@@ -1,8 +1,8 @@
-# Garage to Glory
+# Issa Startup
 
 A 3D game where you live as a startup founder. It runs in a web browser. Everything it needs is in this folder, and it does not depend on Claude or any other service.
 
-The name is a placeholder. Change it in `public/index.html`, `public/main.js` and this file.
+To change the name, edit it in `public/index.html`, `public/main.js` and this file.
 
 ## Play it on your laptop
 
@@ -18,7 +18,7 @@ Double-clicking `index.html` will not work, because browsers block games loaded 
 1. Put this folder in a GitHub repository, so that `README.md` and `wrangler.jsonc` are at the top level.
 2. Make a free account at https://dash.cloudflare.com and open **Workers & Pages**.
 3. Choose **Create application**, then **GitHub**, and pick your repository.
-4. Name the project `garage-to-glory`. It must match `name` in `wrangler.jsonc`.
+4. Name the project `issastartup`. It must match `name` in `wrangler.jsonc`.
 5. Leave the build command empty. Keep the deploy command as `npx wrangler deploy`.
 6. Choose **Save and Deploy**. You get a public link ending in `workers.dev`.
 
