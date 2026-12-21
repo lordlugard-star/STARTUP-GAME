@@ -7,7 +7,7 @@ import { PLACES } from './town.js';
 const $ = id => document.getElementById(id), KEY = 'garage-to-glory-save', SET = 'garage-to-glory-settings-2';
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = n => Math.floor(n).toLocaleString('en'), usd = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en');
-const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, del(k) { try { localStorage.removeItem(k); } catch { } } };
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch { } } };
 const SHIRTS = [0xe8492f, 0x13807b, 0xffc83d, 0x3b62c4, 0x8a4fbf, 0x2a2f3a], SKINS = [0x5c3a24, 0x8a5a34, 0xb97f50, 0xdba877, 0xf3cfab], HAIRS = [0x1d1512, 0x4a2c1a, 0xa8642a, 0xe0b95a, 0x9a9a9a];
 const HAIRSTYLES = ['short', 'afro', 'locs', 'bun', 'bob', 'fade', 'hijab', 'none'];
 const hex = c => '#' + c.toString(16).padStart(6, '0');
@@ -113,17 +113,22 @@ const effectText = f => { const L = { cash: 'cash', bugs: 'bugs', hype: 'hype', 
 const row = (title, sub, act, label, why, cls = 'go') => `<div class="item"><div><b>${title}</b><small>${sub}</small></div><button class="${cls}" data-do="${act}" ${why ? 'disabled' : ''}>${why || label}</button></div>`;
 const SHOP_TEXT = { goodBed: 'You rest faster', goodDesk: 'You work 15% faster', coffeeMachine: 'Coffee is free and stronger', bigArcade: 'Playing gives more Fun' };
 const swatches = (k, list) => `<div class="sw" role="group">${list.map(c => `<button type="button" data-look="${k}:${c}" style="background:${hex(c)}" aria-label="${k} colour" aria-pressed="${sim.s.look[k] === c}"></button>`).join('')}</div>`;
+const ago = t => { const m = Math.floor((Date.now() - t) / 60000), say = (n, w) => `${n} ${w}${n > 1 ? 's' : ''} ago`; return !t ? 'earlier' : m < 1 ? 'just now' : m < 60 ? say(m, 'minute') : m < 1440 ? say(Math.floor(m / 60), 'hour') : say(Math.floor(m / 1440), 'day'); };
 const VIEWS = {
+  welcome: () => { const s = sim.s; return `<h2>Welcome back!</h2><p>${esc(s.name)} is waiting for you. Last saved ${ago(s.savedAt)}.</p>
+    <div class="big"><div><small>Day</small><b>${sim.day}</b></div><div><small>Cash</small><b class="${s.cash < 0 ? 'neg' : ''}">${usd(s.cash)}</b></div><div><small>Users</small><b>${num(s.users)}</b></div></div><div class="foot"><button class="quiet" data-do="restart">New game</button><button class="go" data-do="continue">Continue</button></div>`; },
+  elsewhere: () => `<h2>Playing in another tab</h2><p>This game is open somewhere else in this browser, so this one stopped to protect your progress.</p><div class="foot"><button class="go" data-do="here">Play here instead</button></div>`,
   start: () => `<h2>Issa Startup</h2><p>You have a garage, ${usd(sim.s.cash)} and an idea. Reach ${num(balance.end.winUsers)} users before the money runs out.</p>
     <h3><label for="nm">Name your startup</label></h3><input type="text" id="nm" maxlength="24" autocomplete="off" placeholder="My startup" value="${esc(sim.s.name === 'My startup' ? '' : sim.s.name)}">
     <h3>Shirt</h3>${swatches('shirt', SHIRTS)}<h3>Skin</h3>${swatches('skin', SKINS)}<h3>Hair</h3>${swatches('hair', HAIRS)}
     <div class="styles">${HAIRSTYLES.map(h => `<button type="button" data-look="hairStyle:${h}" aria-pressed="${sim.s.look.hairStyle === h}">${h === 'none' ? 'Bald' : h[0].toUpperCase() + h.slice(1)}</button>`).join('')}</div>
-    <div class="foot"><button class="go" data-do="begin">Start playing</button></div>`,
+    <div class="foot">${load() ? '<button class="quiet" data-do="back">Back to my saved game</button>' : ''}<button class="go" data-do="begin">Start playing</button></div>`,
   town: () => `<h2>Around town</h2><p>Your founder walks there by themselves. The clock keeps running, so plan your trips.</p>${[['cafe', 'Lunch, and company while you eat'], ['park', 'Free fun and a rest'], ['hub', 'Meet founders, build hype'], ['bank', 'Pitch in person for better odds'], ['gear', 'Upgrades for your office'], ['agent', 'Move to a bigger office']].map(([id, t]) => row(PLACES[id].label, t, 'goto:' + id, 'Choose')).join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
   help: () => `<h2>How to play</h2><ul><li>Click an object in the room, then pick what to do. You can line up four things.</li><li>Your desk is where you build, fix bugs, promote and freelance.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below $0 and the startup is over.</li><li>Short of cash? Freelance at your desk.</li></ul>
     <h3>Looking around</h3><ul><li>Drag to turn, scroll to zoom. Right-drag or W, A, S, D slides the view.</li><li>Click the front door or open Town to go out. Click people to say hello.</li><li>Space pauses. Keys 1, 2 and 3 change the speed.</li></ul>
+    <h3>Your progress</h3><p>${saveOk ? 'The game saves by itself every few seconds, on this device and in this browser. Clearing your browsing data erases it, and private windows do not keep it.' : 'This browser is not letting the game save. Try a normal window instead of a private one.'}</p>
     <h3>Settings</h3><div class="foot"><button class="quiet" data-do="low">Graphics: ${settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="sound">Sound: ${settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><div class="foot"><button class="go" data-do="close">Back to the game</button></div>`,
-  restart: () => `<h2>Start over?</h2><p>This wipes your current startup for good.</p><div class="foot"><button class="quiet" data-do="close">Keep playing</button><button class="go" data-do="new">Yes, start over</button></div>`,
+  restart: () => `<h2>Start over?</h2><p>Starting a new startup replaces ${esc(sim.s.name)} for good.</p><div class="foot"><button class="quiet" data-do="${started ? 'close' : 'back'}">Keep ${esc(sim.s.name)}</button><button class="go" data-do="new">Yes, start over</button></div>`,
   shop: () => `<h2>Shop</h2><p>You have ${usd(sim.s.cash)}.</p>${Object.entries(balance.shop).map(([id, i]) => row(i.name, SHOP_TEXT[id] || esc(i.effect), 'buy:' + id, 'Buy for ' + usd(i.cost), sim.whyBuy(id))).join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
   office: () => `<h2>Office</h2><p>A bigger place fits more people and speeds up work. Check the rent first.</p>${Object.entries(balance.offices).map(([id, o]) => row(o.name, `${usd(o.rentPerDay)} rent a day, ${o.maxStaff} staff desk${o.maxStaff > 1 ? 's' : ''}, work speed ${o.workMultiplier}x`, 'move:' + id, 'Move for ' + usd(o.moveCost), sim.whyMove(id))).join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
   team: () => { const s = sim.s, w = sim.whyHire(); return `<h2>Team</h2><p>${s.staff.length} of ${sim.officeInfo.maxStaff} desks taken. Hiring costs $${balance.staff.hireFee}, then daily pay. New people start work tomorrow.</p>
@@ -144,7 +149,9 @@ $('modal').onclick = e => {
   if (L) { const [k, c] = L.dataset.look.split(':'); sim.s.name = $('nm').value.trim() || 'My startup'; sim.s.look[k] = isNaN(c) ? c : +c; const y = $('modal').scrollTop; rebuild(); open('start'); $('modal').scrollTop = y; return; }
   const b = e.target.closest('[data-do]'); if (!b) return; const [d, arg] = b.dataset.do.split(':'); beep(523);
   if (d === 'close') close();
-  if (d === 'begin') { sim.s.name = $('nm').value.trim() || 'My startup'; started = true; close(); save(); }
+  if (d === 'begin') { sim.s.name = $('nm').value.trim() || 'My startup'; resume(); }
+  if (d === 'continue' || d === 'here') { const s = load(); if (d === 'here' || s && s.savedAt !== sim.s.savedAt) newGame(s); if (modalOpen !== 'start') resume(); }
+  if (d === 'back') newGame(load());
   if (d === 'goto') { close(); goto(arg); }
   if (d === 'buy') { sim.buy(arg); open('shop'); }
   if (d === 'move') { sim.move(arg); close(); toast(`Welcome to the ${balance.offices[arg].name.toLowerCase()}`); }
@@ -154,7 +161,7 @@ $('modal').onclick = e => {
   if (d === 'sound') { settings.sound = !settings.sound; store.set(SET, settings); open('help'); }
   if (d === 'low') { settings.low = !settings.low; store.set(SET, settings); makeWorld(); open('help'); }
   if (d === 'restart') open('restart');
-  if (d === 'new') { store.del(KEY); started = false; newGame(); }
+  if (d === 'new') { started = false; newGame(); } // the old save stays until Start playing
 };
 
 /* ---- goals ---- */
@@ -252,14 +259,25 @@ function frame(now) {
   // First visit on a slow machine: drop to low graphics without being asked.
   if (settings.low === null && !document.hidden) { frames++; slowT += dt; if (slowT > 4) { settings.low = frames / slowT < 28; store.set(SET, settings); if (settings.low) { makeWorld(); toast('Switched to low graphics to keep things smooth'); } } }
 }
-function save() { if (started && !sim.s.bust) store.set(KEY, sim.s); }
+let saveOk = true;
+function save() {
+  if (!started || sim.s.bust) return;
+  sim.s.savedAt = Date.now(); const ok = store.set(KEY, sim.s), el = $('saved');
+  if (saveOk && !ok) toast('This browser is not letting the game save. Your progress will be lost when you close it.', 9000);
+  saveOk = ok; el.textContent = ok ? 'Saved' : 'Not saving'; el.classList.toggle('neg', !ok);
+}
 document.addEventListener('visibilitychange', () => document.hidden && save());
+addEventListener('pagehide', save);
+// Two open tabs would overwrite each other, so the one that started playing last wins.
+addEventListener('storage', e => { if (e.key === KEY && e.newValue && started) { started = false; open('elsewhere'); } });
 function newGame(saved) {
   sim = new Sim(balance, saved); if (!saved) sim.s.look = { shirt: SHIRTS[0], skin: SKINS[2], hair: HAIRS[0], trousers: 0x34405c, hairStyle: 'short', top: 'hoodie' };
   morning = launchNews = false; ending = null; queueKey = 'x'; wire(); world ? rebuild() : makeWorld(); setSpeed(1); drawPanels();
-  if (saved) { started = true; close(); toast(`Welcome back to ${sim.s.name}`); } else open('start');
+  started = false; $('saved').textContent = ''; open(saved ? 'welcome' : 'start');
 }
+function resume() { started = true; close(); save(); }
 const good = s => s?.v === 1 && s.needs && Array.isArray(s.queue) && balance.offices[s.office];
-function start() { const s = store.get(KEY); newGame(good(s) ? s : null); $('loading').remove(); requestAnimationFrame(frame); }
+function load() { const s = store.get(KEY); return good(s) ? s : null; }
+function start() { newGame(load()); $('loading').remove(); requestAnimationFrame(frame); }
 start();
 window.game = { get sim() { return sim; }, get world() { return world; }, advance, drawPanels, open, close, setSpeed }; // for testing

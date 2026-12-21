@@ -15,6 +15,7 @@ small{font-size:13px;color:var(--soft);font-weight:500}p{margin:0}
 
 #top{position:fixed;inset:12px 12px auto;display:flex;gap:8px;align-items:stretch;pointer-events:none}#top>*{pointer-events:auto}
 .clock{display:flex;flex-direction:column;justify-content:center;max-width:220px}.clock b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clock span{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.name{display:flex;gap:8px;align-items:baseline;justify-content:space-between}#saved{flex:none;font-size:12px;line-height:1.2;color:var(--good)}
 .stat{min-width:96px;display:flex;flex-direction:column;justify-content:center;line-height:1.2}.stat b{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.neg{color:var(--bad)!important}
 .speeds,.menu{padding:5px;display:flex;align-items:center;gap:2px}.speeds{margin-left:auto}.speeds button{min-width:42px;padding:0 8px}.speeds .on{background:var(--coral);color:#fff}
 #goal{position:fixed;top:84px;left:12px;width:272px;background:var(--sun)}#goal small{color:#5a4300}#goal b{display:block;font-size:18px;line-height:1.2}#goal p{font-size:14px;margin:4px 0 8px}#goal .bar{background:rgba(90,67,0,.2)}#goal .bar i{background:var(--ink)}
