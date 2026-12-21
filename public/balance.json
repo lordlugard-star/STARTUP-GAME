@@ -1,0 +1,538 @@
+{
+ "status": "version 2, calmer needs and lower costs after Lugard played version 1",
+ "time": {
+  "gameMinutesPerRealSecond": 7,
+  "speeds": [
+   1,
+   3,
+   8
+  ],
+  "dayStartHour": 7,
+  "forcedSleepHour": 25,
+  "napHours": 1,
+  "sleepAlwaysEndsAtHour": 7,
+  "sleepCountsAsNightFromHour": 20
+ },
+ "start": {
+  "cash": 1500,
+  "needs": {
+   "energy": 100,
+   "food": 70,
+   "fun": 60,
+   "company": 60
+  },
+  "buildPoints": 0,
+  "productLevel": 0,
+  "bugs": 0,
+  "hype": 0,
+  "users": 0,
+  "ownership": 100,
+  "office": "garage"
+ },
+ "needs": {
+  "lossPerHourAwake": {
+   "energy": 2.6,
+   "food": 3.2,
+   "fun": 2,
+   "company": 2
+  },
+  "extraLossPerHourWorking": {
+   "energy": 0.6,
+   "food": 0,
+   "fun": 1,
+   "company": 0
+  },
+  "lossPerHourAsleep": {
+   "energy": 0,
+   "food": 1,
+   "fun": 0,
+   "company": 0
+  },
+  "lowWarning": 25,
+  "critical": 15,
+  "collapse": {
+   "hoursLost": 8,
+   "cost": 60,
+   "energyAfter": 50,
+   "foodAfter": 50
+  }
+ },
+ "workSpeed": {
+  "atMood0": 0.5,
+  "atMood100": 1.25,
+  "criticalNeedMultiplier": 0.5
+ },
+ "careActions": {
+  "sleep": {
+   "object": "bed",
+   "energyPerHour": 12.5
+  },
+  "meal": {
+   "object": "kitchen",
+   "minutes": 45,
+   "cost": 10,
+   "food": 60
+  },
+  "snack": {
+   "object": "fridge",
+   "minutes": 15,
+   "cost": 5,
+   "food": 20
+  },
+  "coffee": {
+   "object": "coffee",
+   "minutes": 10,
+   "cost": 3,
+   "energy": 12,
+   "maxPerDay": 3
+  },
+  "play": {
+   "object": "arcade",
+   "minutes": 60,
+   "cost": 0,
+   "fun": 45
+  },
+  "call": {
+   "object": "phone",
+   "minutes": 30,
+   "cost": 0,
+   "company": 35,
+   "fun": 5
+  },
+  "lunch": {
+   "object": "cafe",
+   "minutes": 45,
+   "cost": 12,
+   "food": 65,
+   "company": 20
+  },
+  "latte": {
+   "object": "cafe",
+   "minutes": 30,
+   "cost": 5,
+   "energy": 10,
+   "company": 25,
+   "fun": 10,
+   "perDay": 2
+  },
+  "relax": {
+   "object": "park",
+   "minutes": 60,
+   "cost": 0,
+   "fun": 30,
+   "energy": 10
+  },
+  "network": {
+   "object": "hub",
+   "minutes": 90,
+   "cost": 10,
+   "company": 35,
+   "hype": 15,
+   "perDay": 1
+  },
+  "chat": {
+   "object": "npc",
+   "minutes": 15,
+   "cost": 0,
+   "company": 12,
+   "fun": 5,
+   "newUsers": 3,
+   "perDay": 4
+  }
+ },
+ "workActions": {
+  "build": {
+   "object": "desk",
+   "perHour": {
+    "buildPoints": 10,
+    "bugs": 0.5
+   }
+  },
+  "fix": {
+   "object": "desk",
+   "needsLaunch": true,
+   "perHour": {
+    "bugs": -3
+   }
+  },
+  "promote": {
+   "object": "desk",
+   "needsLaunch": true,
+   "perHour": {
+    "hype": 6
+   }
+  },
+  "freelance": {
+   "object": "desk",
+   "perHour": {
+    "cash": 20
+   }
+  }
+ },
+ "product": {
+  "levels": [
+   {
+    "level": 1,
+    "name": "First version",
+    "pointsToReach": 150,
+    "baseNewUsers": 10,
+    "wordOfMouth": 0.04,
+    "incomePerUserPerDay": 0.2
+   },
+   {
+    "level": 2,
+    "name": "Useful",
+    "pointsToReach": 400,
+    "baseNewUsers": 20,
+    "wordOfMouth": 0.07,
+    "incomePerUserPerDay": 0.25
+   },
+   {
+    "level": 3,
+    "name": "Polished",
+    "pointsToReach": 900,
+    "baseNewUsers": 35,
+    "wordOfMouth": 0.1,
+    "incomePerUserPerDay": 0.3
+   },
+   {
+    "level": 4,
+    "name": "Loved",
+    "pointsToReach": 1800,
+    "baseNewUsers": 50,
+    "wordOfMouth": 0.13,
+    "incomePerUserPerDay": 0.35
+   },
+   {
+    "level": 5,
+    "name": "Famous",
+    "pointsToReach": 3200,
+    "baseNewUsers": 70,
+    "wordOfMouth": 0.16,
+    "incomePerUserPerDay": 0.4
+   }
+  ],
+  "newUsersPerHypePerLevel": 1.0,
+  "hypeMax": 100,
+  "hypeKeptOvernight": 0.8,
+  "baseUsersLostPerDay": 0.02,
+  "extraLostPerBug": 0.002,
+  "maxLostPerDay": 0.3,
+  "serverCostPerUserPerDay": 0.01
+ },
+ "staff": {
+  "hireFee": 100,
+  "skillRange": [
+   0.8,
+   1.2
+  ],
+  "note": "Per full day at skill 1. Pay is multiplied by skill. Staff work 9:00 to 17:00.",
+  "roles": {
+   "builder": {
+    "payPerDay": 60,
+    "perDay": {
+     "buildPoints": 60,
+     "bugs": 3
+    }
+   },
+   "tester": {
+    "payPerDay": 45,
+    "perDay": {
+     "bugs": -12
+    }
+   },
+   "promoter": {
+    "payPerDay": 50,
+    "perDay": {
+     "hype": 20
+    }
+   }
+  }
+ },
+ "offices": {
+  "garage": {
+   "name": "Garage",
+   "moveCost": 0,
+   "rentPerDay": 20,
+   "maxStaff": 1,
+   "workMultiplier": 1.0,
+   "minUsers": 0
+  },
+  "studio": {
+   "name": "Small studio",
+   "moveCost": 1200,
+   "rentPerDay": 60,
+   "maxStaff": 3,
+   "workMultiplier": 1.1,
+   "minUsers": 200
+  },
+  "loft": {
+   "name": "City loft",
+   "moveCost": 4000,
+   "rentPerDay": 150,
+   "maxStaff": 6,
+   "workMultiplier": 1.25,
+   "minUsers": 1000
+  }
+ },
+ "shop": {
+  "goodBed": {
+   "name": "Comfy bed",
+   "cost": 250,
+   "effect": "sleep gives 16 energy per hour instead of 12.5"
+  },
+  "goodDesk": {
+   "name": "Pro desk",
+   "cost": 350,
+   "effect": "founder work output x1.15"
+  },
+  "coffeeMachine": {
+   "name": "Coffee machine",
+   "cost": 120,
+   "effect": "coffee is free and gives 16 energy"
+  },
+  "bigArcade": {
+   "name": "Arcade cabinet",
+   "cost": 200,
+   "effect": "play gives 65 fun instead of 45"
+  }
+ },
+ "investors": {
+  "minutes": 120,
+  "triesPerDay": 1,
+  "successChance": {
+   "base": 0.3,
+   "perMoodPoint": 0.005,
+   "max": 0.8
+  },
+  "deals": [
+   {
+    "name": "Early backer",
+    "minLevel": 2,
+    "minUsers": 300,
+    "cash": 5000,
+    "ownershipGiven": 15
+   },
+   {
+    "name": "Growth fund",
+    "minLevel": 3,
+    "minUsers": 1500,
+    "cash": 20000,
+    "ownershipGiven": 20
+   }
+  ],
+  "inPersonBonus": 0.2
+ },
+ "events": {
+  "chancePerMorning": 0.35,
+  "firstDay": 3,
+  "noRepeatWithinDays": 5,
+  "list": [
+   {
+    "id": "viral",
+    "needsLaunch": true,
+    "text": "Somebody famous shared your product!",
+    "choices": [
+     {
+      "label": "Ride the wave",
+      "effect": {
+       "hype": 35,
+       "energy": -10
+      }
+     },
+     {
+      "label": "Thank them politely",
+      "effect": {
+       "hype": 20
+      }
+     }
+    ]
+   },
+   {
+    "id": "outage",
+    "needsLaunch": true,
+    "text": "Your servers fell over in the night.",
+    "choices": [
+     {
+      "label": "Pay an expert",
+      "effect": {
+       "cash": -300
+      }
+     },
+     {
+      "label": "Patch it yourself",
+      "effect": {
+       "bugs": 10,
+       "energy": -5
+      }
+     }
+    ]
+   },
+   {
+    "id": "press",
+    "needsLaunch": true,
+    "text": "A reporter wants to talk to you.",
+    "choices": [
+     {
+      "label": "Do the interview",
+      "effect": {
+       "hype": 20,
+       "energy": -15
+      }
+     },
+     {
+      "label": "Say no",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "copycat",
+    "needsLaunch": true,
+    "text": "A copycat launched something similar.",
+    "choices": [
+     {
+      "label": "Run a discount",
+      "effect": {
+       "cash": -250
+      }
+     },
+     {
+      "label": "Ignore them",
+      "effect": {
+       "usersPercent": -8
+      }
+     }
+    ]
+   },
+   {
+    "id": "bigClient",
+    "needsLaunch": true,
+    "text": "A company wants a custom version.",
+    "choices": [
+     {
+      "label": "Take the job",
+      "effect": {
+       "cash": 800,
+       "bugs": 8
+      }
+     },
+     {
+      "label": "Stay focused",
+      "effect": {
+       "buildPoints": 15
+      }
+     }
+    ]
+   },
+   {
+    "id": "laptop",
+    "needsLaunch": false,
+    "text": "Your laptop is making a burning smell.",
+    "choices": [
+     {
+      "label": "Replace it",
+      "effect": {
+       "cash": -250
+      }
+     },
+     {
+      "label": "Keep using it",
+      "effect": {
+       "buildPoints": -20,
+       "fun": -10
+      }
+     }
+    ]
+   },
+   {
+    "id": "grant",
+    "needsLaunch": false,
+    "text": "A small business grant is open.",
+    "choices": [
+     {
+      "label": "Fill in the forms",
+      "effect": {
+       "cash": 500,
+       "fun": -20
+      }
+     },
+     {
+      "label": "Skip it",
+      "effect": {
+       "fun": 5
+      }
+     }
+    ]
+   },
+   {
+    "id": "friend",
+    "needsLaunch": false,
+    "text": "An old friend is at the door.",
+    "choices": [
+     {
+      "label": "Hang out",
+      "effect": {
+       "company": 30,
+       "fun": 15,
+       "cash": -20
+      }
+     },
+     {
+      "label": "Too busy today",
+      "effect": {
+       "company": -15,
+       "buildPoints": 10
+      }
+     }
+    ]
+   },
+   {
+    "id": "noise",
+    "needsLaunch": false,
+    "text": "The neighbours are having a party.",
+    "choices": [
+     {
+      "label": "Join in",
+      "effect": {
+       "fun": 30,
+       "company": 20,
+       "energy": -25
+      }
+     },
+     {
+      "label": "Wear earplugs",
+      "effect": {
+       "energy": -10
+      }
+     }
+    ]
+   },
+   {
+    "id": "idea",
+    "needsLaunch": false,
+    "text": "You woke up with a brilliant idea.",
+    "choices": [
+     {
+      "label": "Write it down",
+      "effect": {
+       "buildPoints": 25
+      }
+     },
+     {
+      "label": "Tell everyone",
+      "effect": {
+       "company": 15,
+       "hype": 10
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "end": {
+  "winUsers": 5000,
+  "winNeedsPositiveDailyProfit": true,
+  "bustAfterDaysInDebt": 3
+ }
+}

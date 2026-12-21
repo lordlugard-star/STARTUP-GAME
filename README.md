@@ -1,2 +1,47 @@
-# STARTUP-GAME
-A 3D WORLD SIMULATING THE STRATUP JOUURNEY
+# Garage to Glory
+
+A 3D game where you live as a startup founder. It runs in a web browser. Everything it needs is in this folder, and it does not depend on Claude or any other service.
+
+The name is a placeholder. Change it in `public/index.html`, `public/main.js` and this file.
+
+## Play it on your laptop
+
+1. Install **Node.js** (the LTS version) from https://nodejs.org. You only do this once.
+2. Open a terminal in this folder. On Windows, open the folder, click the address bar, type `cmd` and press Enter.
+3. Type `npm start` and press Enter.
+4. Open the address it shows, usually http://localhost:3000.
+
+Double-clicking `index.html` will not work, because browsers block games loaded that way.
+
+## Put it online for free with Cloudflare
+
+1. Put this folder in a GitHub repository, so that `README.md` and `wrangler.jsonc` are at the top level.
+2. Make a free account at https://dash.cloudflare.com and open **Workers & Pages**.
+3. Choose **Create application**, then **GitHub**, and pick your repository.
+4. Name the project `garage-to-glory`. It must match `name` in `wrangler.jsonc`.
+5. Leave the build command empty. Keep the deploy command as `npx wrangler deploy`.
+6. Choose **Save and Deploy**. You get a public link ending in `workers.dev`.
+
+After that, every change you push to GitHub goes online by itself. Cloudflare does not charge for serving files like these.
+
+## Change the game
+
+Open this folder in OpenCode, VS Code or any editor. Good first changes:
+
+| I want to change | Open |
+|---|---|
+| Hunger, tiredness, prices, pay, rent, the goal | `public/balance.json` |
+| Town colours, building names, the people in the street | the top of `public/town.js` |
+| Office size and furniture places | the top of `public/world.js` |
+| Words, windows and goals | `public/main.js` |
+| Colours and layout of the panels | `public/style.css` |
+| The rules themselves | `public/sim.js` |
+| How people and furniture look | `public/art/art.js` |
+
+Save the file and reload the page. Run `npm test` to check that the rules still work.
+
+## Good to know
+
+- Progress is saved in the browser you play in. Another browser or device starts fresh.
+- Playing with other people is not built yet. That needs a small server part, which can be added to the same Cloudflare project later.
+- `public/vendor` holds three.js 0.180.0 (MIT) and the Rubik font (Open Font License).

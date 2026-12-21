@@ -1,0 +1,6 @@
+{
+  // Settings for Cloudflare. "name" must match the project name you type in Cloudflare.
+  "name": "garage-to-glory",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}

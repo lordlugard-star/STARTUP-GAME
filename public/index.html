@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Garage to Glory</title>
+<meta name="description" content="A single-player 3D life and business simulation game in the style of The Sims. The player runs a startup founder living in a garage: click furniture to work, eat, sleep and play, build a product, win users, hire a team, move office and avoid going broke. Colourful low-poly room seen from above, with a startup tycoon feel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="stage"><canvas id="view" aria-label="Your office. Click the furniture to choose what to do."></canvas></div>
+<div id="labels"></div>
+
+<header id="top">
+  <div class="card clock"><b id="company">Garage to Glory</b><span id="time"></span></div>
+  <div class="card stat"><small>Cash</small><b id="cash"></b></div>
+  <div class="card stat"><small>Users</small><b id="users"></b></div>
+  <div class="card speeds" role="group" aria-label="Game speed">
+    <button data-speed="0" aria-label="Pause">❚❚</button><button data-speed="1">1x</button><button data-speed="3">3x</button><button data-speed="8">8x</button>
+  </div>
+  <nav class="card menu"><button data-open="town">Town</button><button data-open="shop">Shop</button><button data-open="team">Team</button><button data-open="office">Office</button><button data-open="help">Help</button></nav>
+</header>
+
+<section id="goal" class="card"><small>Next goal</small><b id="goalT"></b><p id="goalH"></p><div class="bar" id="goalBar"><i></i></div></section>
+
+<section id="biz" class="card">
+  <div class="row"><b id="level"></b><span id="pts"></span></div><div class="bar build"><i id="ptsBar"></i></div>
+  <div class="row"><span>Hype</span><span id="hype"></span></div><div class="bar hype"><i id="hypeBar"></i></div>
+  <div class="row"><span>Bugs</span><b id="bugs"></b></div>
+  <hr>
+  <div class="row"><span>Income a day</span><b id="income"></b></div>
+  <div class="row"><span>Costs a day</span><b id="costs"></b></div>
+  <p id="runway"></p>
+</section>
+
+<section id="me" class="card">
+  <svg id="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="17" r="2.2" class="k"/><circle cx="26" cy="17" r="2.2" class="k"/><path id="mouth" d="" class="m"/></svg>
+  <div id="needs"></div>
+  <div id="queue" aria-live="polite"></div>
+</section>
+
+<div id="bubble" hidden><span></span><div class="bar"><i></i></div></div>
+<div id="tip" hidden></div>
+<div id="menu" class="card" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="veil" hidden><div id="modal" class="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<p id="loading">Opening the garage…</p>
+<script>
+  // If the game cannot start, say so instead of loading forever.
+  const stuck = () => { const l = document.getElementById('loading'); if (l) l.textContent = 'The 3D view could not start. Try opening this page in an up-to-date Chrome.'; };
+  addEventListener('error', stuck); addEventListener('unhandledrejection', stuck);
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
