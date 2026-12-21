@@ -42,6 +42,6 @@ Save the file and reload the page. Run `npm test` to check that the rules still 
 
 ## Good to know
 
-- Progress is saved in the browser you play in. Another browser or device starts fresh.
+- The game saves by itself every few seconds in the browser you play in. Another browser, device or web address starts fresh. Clearing browsing data erases the save, and private windows do not keep it.
 - Playing with other people is not built yet. That needs a small server part, which can be added to the same Cloudflare project later.
 - `public/vendor` holds three.js 0.180.0 (MIT) and the Rubik font (Open Font License).
