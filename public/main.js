@@ -114,7 +114,7 @@ const row = (title, sub, act, label, why, cls = 'go') => `<div class="item"><div
 const SHOP_TEXT = { goodBed: 'You rest faster', goodDesk: 'You work 15% faster', coffeeMachine: 'Coffee is free and stronger', bigArcade: 'Playing gives more Fun' };
 const swatches = (k, list) => `<div class="sw" role="group">${list.map(c => `<button type="button" data-look="${k}:${c}" style="background:${hex(c)}" aria-label="${k} colour" aria-pressed="${sim.s.look[k] === c}"></button>`).join('')}</div>`;
 const VIEWS = {
-  start: () => `<h2>Garage to Glory</h2><p>You have a garage, ${usd(sim.s.cash)} and an idea. Reach ${num(balance.end.winUsers)} users before the money runs out.</p>
+  start: () => `<h2>Issa Startup</h2><p>You have a garage, ${usd(sim.s.cash)} and an idea. Reach ${num(balance.end.winUsers)} users before the money runs out.</p>
     <h3><label for="nm">Name your startup</label></h3><input type="text" id="nm" maxlength="24" autocomplete="off" placeholder="My startup" value="${esc(sim.s.name === 'My startup' ? '' : sim.s.name)}">
     <h3>Shirt</h3>${swatches('shirt', SHIRTS)}<h3>Skin</h3>${swatches('skin', SKINS)}<h3>Hair</h3>${swatches('hair', HAIRS)}
     <div class="styles">${HAIRSTYLES.map(h => `<button type="button" data-look="hairStyle:${h}" aria-pressed="${sim.s.look.hairStyle === h}">${h === 'none' ? 'Bald' : h[0].toUpperCase() + h.slice(1)}</button>`).join('')}</div>

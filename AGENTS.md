@@ -14,7 +14,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 ## Rules
 - To add an action: add it to `ACTIONS` in `sim.js`, its numbers to `careActions` in `balance.json`, and a pose in `POSE` in `main.js`.
 - 1 unit = 1 metre. The office lot is x 0 to 14, z 0 to 9. The street is in front, at larger z.
-- Saves live in localStorage under `garage-to-glory-save`. Old saves must keep loading: give new fields a default in the `Sim` constructor.
+- Saves live in localStorage under `garage-to-glory-save` (the old game name, kept on purpose: renaming it would lose players' saves). Old saves must keep loading: give new fields a default in the `Sim` constructor.
 - Target machine: 8 GB RAM and 128 MB graphics memory. Join static shapes into one mesh, and avoid large textures.
 - Escape anything the player typed before putting it in HTML (`esc`).
 - Multiplayer comes later. Keep rules in `sim.js` free of screen code so that a server can run them.
