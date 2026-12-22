@@ -1,7 +1,11 @@
 // The phone in the founder's pocket: a home screen with apps. This file only makes the pictures; main.js handles the taps.
 import { WEEK, money } from '../sim.js';
-import { CUSTOMERS, CIRCLES, INVESTORS, SOCIAL } from '../story.js';
+import { CUSTOMERS, CIRCLES, INVESTORS } from '../story.js';
 import { esc, num, svg, face, clock, line, when } from './parts.js';
+import { schoolPage } from './school.js';
+import { jobsPage } from './jobs.js';
+import { socialPage, newSocial } from './social.js';
+import { callPage, ringPage } from './call.js';
 import { teamChat, unreadTeam } from './teamchat.js';
 import { dashboardNews } from './dashboard.js';
 
@@ -25,6 +29,11 @@ const APPS = {
     'School',
     '#3b62c4',
     '<path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3.500 2.500 8.500 2.500 12 0v-5.500M22 9v6"/>',
+  ],
+  jobs: [
+    'Jobs',
+    '#b5562a',
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/><circle cx="16.5" cy="15.5" r="2"/>',
   ],
   shop: ['Shop', '#e89a12', '<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
@@ -56,11 +65,10 @@ const APPS = {
   ],
   town: ['Map', '#13807b', '<path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/>'],
 };
-const GRID = ['first', 'startup', 'work', 'team', 'bank', 'school', 'shop', 'office', 'help'],
+const GRID = ['first', 'startup', 'work', 'team', 'school', 'jobs', 'bank', 'shop', 'office', 'help'],
   DOCK = ['contacts', 'messages', 'social', 'town'];
 // These apps open as their own window: app name, then window name.
 export const OUTSIDE = { startup: 'dash', shop: 'shop', team: 'team', office: 'office', help: 'help', town: 'town' };
-export const newSocial = s => s.feed.filter(p => !p.seen && p.who !== 'me').length;
 export function phoneView(sim, balance, ui) {
   const s = sim.s,
     unread = s.log.filter(m => !m.read).length,
@@ -69,6 +77,7 @@ export function phoneView(sim, balance, ui) {
       social: newSocial(s),
       startup: dashboardNews(sim),
       work: unreadTeam(s) || (s.issue ? 1 : 0),
+      school: s.school ? sim.gaps.length : 0,
     };
   const icon = id => {
     const [l, c, d] = APPS[id];
@@ -83,7 +92,7 @@ export function phoneView(sim, balance, ui) {
         log.forEach(m => (m.read = 1));
         return [
           sim.nameOf(ui.person),
-          `<div class="chat">${log.map(m => `<p>${esc(m.text)}<small>${when(sim, m.t)}</small></p>`).join('')}</div>`,
+          `<div class="chat">${log.map(m => `<p class="${m.me ? 'me' : ''}">${esc(m.text)}<small>${when(sim, m.t)}</small></p>`).join('')}</div>`,
           'app:messages',
         ];
       }
@@ -117,48 +126,24 @@ export function phoneView(sim, balance, ui) {
             )
             .join(''),
         ];
-      const call =
-          c.id === 'mum' || c.id === 'dad'
-            ? 'home'
-            : INVESTORS[c.id] || c.id === 'school' || c.id === 'teacher'
-              ? ''
-              : 'call',
-        w = call && sim.why(call, 'me'),
+      const parent = c.id === 'mum' || c.id === 'dad',
+        call = parent ? 'home' : INVESTORS[c.id] || c.id === 'school' || c.id === 'teacher' ? '' : 'call',
+        w = call && sim.why(call, parent ? c.id : 'me'),
         iw = c.circle && sim.whyInvite(c.circle),
         has = s.log.some(m => m.who === c.id);
       return [
         '',
         `<div class="card-of">${face(c.name)}<h3>${esc(c.name)}</h3><p>${esc(CUSTOMERS[c.id]?.about || c.job)}</p></div><div class="acts">
-        ${call ? `<button data-do="dial:${call}" ${w ? 'disabled' : ''}>Call<small>${esc(w || sim.note(call))}</small></button>` : ''}<button data-do="chat:${esc(c.id)}" ${has ? '' : 'disabled'}>Messages<small>${has ? 'Read them' : 'None yet'}</small></button>
+        ${call ? `<button data-do="dial:${call},${parent ? c.id : 'me'}" ${w ? 'disabled' : ''}>Call<small>${esc(w || (parent ? 'Talk about anything' : sim.note(call)))}</small></button>` : ''}<button data-do="chat:${esc(c.id)}" ${has ? '' : 'disabled'}>Messages<small>${has ? 'Read them' : 'None yet'}</small></button>
         ${c.circle ? `<button data-do="invite:${c.circle}" ${iw ? 'disabled' : ''}>Ask to share<small>${esc(iw || 'With ' + CIRCLES[c.circle].name.toLowerCase())}</small></button><button data-do="find:${c.id}">Go and see<small>In town</small></button>` : ''}</div>`,
         'app:contacts',
       ];
     },
-    social: () => {
-      s.feed.forEach(p => (p.seen = 1));
-      const done = sim.whyPost('story');
-      return [
-        SOCIAL.name,
-        `<div class="me-row">${face(s.name)}<span><b>${esc(s.name)}</b><small>${num(s.fans)} followers</small></span></div>
-        ${
-          done
-            ? '<p class="none">You posted today. Come back tomorrow.</p>'
-            : `<div class="acts three">${Object.entries(SOCIAL.kinds)
-                .map(
-                  ([k, [l]]) =>
-                    `<button data-do="post:${k}" ${sim.whyPost(k) ? 'disabled' : ''}>${l.replace(/^(Tell|Post) an? /, '').replace(/^\w/, c => c.toUpperCase())}<small>${sim.whyPost(k) || (s.lastPost === k ? 'Same as last time' : 'Post it')}</small></button>`,
-                )
-                .join('')}</div>`
-        }
-        ${s.feed
-          .map((p, i) => {
-            const name = p.who === 'me' ? s.name : p.who;
-            return `<article>${face(name)}<div><b>${esc(name)}</b> <small>${when(sim, p.t)}</small><p>${esc(p.text)}</p><button class="like${p.liked ? ' on' : ''}" data-do="like:${i}" aria-pressed="${!!p.liked}" aria-label="Like">${svg(APPS.social[2])}${num(p.likes + (p.liked ? 1 : 0))}</button></div></article>`;
-          })
-          .reverse()
-          .join('')}`,
-      ];
-    },
+    social: () => socialPage(sim, ui.person),
+    jobs: () => jobsPage(sim, ui.person),
+    school: () => schoolPage(sim, ui.person),
+    call: () => callPage(sim),
+    ring: () => ringPage(sim),
     first: () => [
       'First 100',
       `<div class="ring" style="--p:${Math.min(100, s.users)}"><b>${num(Math.min(100, s.users))}</b><small>of 100</small></div><p class="none">${s.hundred ? 'You did it. Your first 100 people know you by name.' : s.spread ? 'Strangers are coming too. Keep going to 100.' : `At ${balance.circles.spreadAt}, strangers start to come by themselves.`}</p>
@@ -178,16 +163,7 @@ export function phoneView(sim, balance, ui) {
         top = Math.max(1, ...h);
       return [
         'Money',
-        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}${line(`${num(sim.paying)} people pay you, a day`, money(inc))}${sim.owed ? line('Customers owe you', money(sim.owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
-      ];
-    },
-    school: () => {
-      const c = s.school;
-      return [
-        'School',
-        !c
-          ? '<p class="none">This save is from before school was added.</p>'
-          : `<div class="ring" style="--p:${c.grade * 5}"><b>${c.grade.toFixed(1)}</b><small>out of 20</small></div><p class="none">${c.grade >= balance.school.passGrade ? 'You are passing.' : `You need ${balance.school.passGrade} to pass.`}</p>${line('Class today', s.today.class ? 'Done' : sim.weekday > 4 ? 'Weekend' : 'Not yet')}${line('Studied today', s.today.study || s.today.lesson ? 'Yes' : 'Not yet')}${line('Fees', c.paid ? 'Paid' : money(sim.feesNow), !c.paid && c.late)}${line("Dad's trust", Math.round(c.trust) + '%', c.trust < 25)}${line('Letters to your parents', c.notices || 0, c.notices)}`,
+        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}${line(`${num(sim.paying)} people pay you, a day`, money(inc))}${sim.owed ? line('Customers owe you', money(sim.owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${sim.job ? line('Your job, each shift', money(sim.job.pay)) : ''}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
       ];
     },
   };
@@ -196,8 +172,9 @@ export function phoneView(sim, balance, ui) {
     inner = `<div class="home"><div class="bigclock"><b>${clock(sim.minuteOfDay)}</b><small>${WEEK[sim.weekday]}, day ${sim.day}</small></div><div class="grid">${GRID.map(icon).join('')}</div><div class="dock">${DOCK.map(icon).join('')}</div></div>`;
   else {
     const page = APP[ui.app](),
-      [title, body, back] = Array.isArray(page) ? page : [page.title, page.body];
-    inner = `<div class="inapp app-${ui.app}"><header><button data-do="${back || 'home'}" aria-label="Back">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><h2>${esc(title)}</h2></header><div class="screen"${page.end ? ' data-end' : ''}>${body}</div>${page.foot || ''}</div>`;
+      [title, body, back] = Array.isArray(page) ? page : [page.title, page.body, page.back],
+      talking = ui.app === 'call' || ui.app === 'ring'; // no way back to the other apps during a call
+    inner = `<div class="inapp app-${ui.app}"><header>${talking ? '' : `<button data-do="${back || 'home'}" aria-label="Back">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>`}<h2>${esc(title)}</h2></header><div class="screen"${page.end ? ' data-end' : ''}>${body}</div>${page.foot || ''}</div>`;
   }
-  return `<div class="handset${ui.app ? '' : ' at-home'}">${status}${inner}<button class="homebar" data-do="${ui.app ? 'home' : 'close'}" aria-label="${ui.app ? 'Home screen' : 'Put the phone away'}"><i></i></button></div>`;
+  return `<div class="handset${ui.app ? '' : ' at-home'}">${status}${inner}<button class="homebar" data-do="${{ call: 'hangup', ring: 'nocall' }[ui.app] || (ui.app ? 'home' : 'close')}" aria-label="${ui.app ? 'Home screen' : 'Put the phone away'}"><i></i></button></div>`;
 }

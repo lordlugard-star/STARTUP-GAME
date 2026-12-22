@@ -1,6 +1,6 @@
 // The rules of the game. No drawing here, so it can be tested on its own.
 // All numbers come from balance.json. Each subject has its own file in rules/, and they are all joined into Sim below.
-import { HOME_CALLS, TEACHER_LINES, SOCIAL, INVESTORS, CIRCLES } from './story.js';
+import { INVESTORS, CIRCLES } from './story.js';
 import { DAY, WEEK, money, clamp, join } from './rules/common.js';
 import * as school from './rules/school.js';
 import * as people from './rules/people.js';
@@ -8,10 +8,14 @@ import * as selling from './rules/selling.js';
 import * as surprises from './rules/surprises.js';
 import * as team from './rules/team.js';
 import * as customers from './rules/customers.js';
+import * as social from './rules/social.js';
+import * as calls from './rules/calls.js';
+import * as jobs from './rules/jobs.js';
+import * as soon from './rules/soon.js';
 export { DAY, WEEK, money };
 
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
-const SUBJECTS = [school, people, selling, surprises, team, customers];
+const SUBJECTS = [school, people, selling, surprises, team, customers, social, calls, jobs, soon];
 
 export const ACTIONS = {
   idea: { label: 'Choose what to build', verb: 'Thinking', at: 'desk', panel: 'ideas' },
@@ -19,6 +23,9 @@ export const ACTIONS = {
   fix: { label: 'Fix bugs', verb: 'Fixing bugs', at: 'desk', work: true },
   promote: { label: 'Promote', verb: 'Promoting', at: 'desk', work: true },
   freelance: { label: 'Freelance for cash', verb: 'Freelancing', at: 'desk', work: true },
+  gig: { label: 'Do the job for your client', verb: 'Working for a client', at: 'desk', work: true },
+  homework: { label: 'Do your homework', verb: 'Doing homework', at: 'desk' },
+  shift: { label: 'Go to work', verb: 'On your shift', at: 'work' },
   dash: { label: 'Open your dashboard', verb: 'Looking at the numbers', at: 'desk', panel: 'dash' },
   study: { label: 'Study', verb: 'Studying', at: 'desk' },
   sleep: { label: 'Sleep', verb: 'Sleeping', at: 'bed' },
@@ -27,7 +34,7 @@ export const ACTIONS = {
   coffee: { label: 'Drink coffee', verb: 'Drinking coffee', at: 'coffee' },
   play: { label: 'Play a game', verb: 'Playing', at: 'arcade' },
   call: { label: 'Call a friend', verb: 'On the phone', at: 'phone' },
-  home: { label: 'Call home', verb: 'Talking to your parents', at: 'phone' },
+  home: { label: 'Call home', verb: 'Calling home', at: 'phone', panel: 'none' },
   pitch: { label: 'Pitch an investor', verb: 'Pitching', at: 'phone' },
   lunch: { label: 'Have lunch', verb: 'Having lunch', at: 'cafe' },
   latte: { label: 'Coffee with a stranger', verb: 'Having coffee', at: 'cafe' },
@@ -55,6 +62,7 @@ export class Sim {
     this.on = () => {};
     this.s = saved ? this.upgrade(saved) : this.fresh();
     this.s.today ||= {};
+    if (!this.s.board.length) this.jobsMorning(); // the first ads, for a new game or an older save
   }
   // Saves from before the student story: money was in dollars, and there was no school. They keep playing, without school.
   upgrade(s) {
@@ -80,6 +88,8 @@ export class Sim {
     for (const c of s.candidates) c.asked ||= [];
     this.s = out;
     this.upgradeTeam();
+    this.upgradeSchool();
+    this.upgradeSocial();
     this.nameUsers();
     return out;
   }
@@ -178,17 +188,19 @@ export class Sim {
       w = this.b.workActions[id];
     const S = this.b.school,
       hour = this.minuteOfDay / 60;
-    if (id === 'class' || id === 'study' || id === 'fees') {
-      if (!s.school) return 'This save is from before school was added';
-      if (id === 'fees')
-        return s.school.paid ? 'Already paid' : s.cash < this.feesNow ? `You need ${money(this.feesNow)}` : '';
-      if (id === 'class' && s.school.late) return 'Pay your fees first';
-      if (id === 'class' && this.weekday > 4) return 'No class at the weekend';
-      if (id === 'class' && (hour < S.classFromHour || hour >= S.classUntilHour))
-        return `Class starts before ${S.classUntilHour}:00, Monday to Friday`;
+    if (id === 'class') {
+      const w = this.whyClass();
+      if (w) return w;
     }
+    if (id === 'fees') return this.whyFees();
+    if (id === 'homework') return this.whyHomework();
+    if (id === 'shift') return this.whyShift();
+    if (id === 'gig' && !s.gig) return 'No client is waiting for you';
+    if (id === 'home') return this.whyCall(target === 'dad' ? 'dad' : 'mum');
+    if (id === 'study' && !this.atSchool)
+      return s.school ? 'You lost your place' : 'This save is from before school was added';
     if (id === 'lesson') {
-      if (!s.school) return 'This save is from before school was added';
+      if (!this.atSchool) return s.school ? 'You lost your place' : 'This save is from before school was added';
       if (this.weekday > 4 || hour < 7 || hour >= 16) return 'Mr Ndi is there Monday to Friday, 7:00 to 16:00';
     }
     if (id === 'site' && this.weekday === 6) return 'No work on Sunday';
@@ -225,14 +237,23 @@ export class Sim {
       return this.launched ? `${this.paying} pay, ${money(this.owed)} owed` : 'Customers, price and features';
     if (id === 'idea') return this.idea ? 'Now: ' + this.idea.name : `${s0(this.s.ideas.length)} so far`;
     if (id === 'sell') return 'Read them, then choose your words';
+    if (id === 'class' && this.testToday)
+      return `${this.isExam(this.day) ? 'Exam' : 'Test'} today: ${this.testDays.length} questions`;
     if (id === 'class')
       return `3 hours. Grade +${S.classGrade}${this.s.needs.energy < S.sleepyBelowEnergy ? ', but you may fall asleep' : ''}`;
     if (id === 'lesson') return `45 minutes. Grade +${S.lessonGrade}`;
     if (id === 'enter') return 'See who is there';
-    if (id === 'study') return `Grade +${S.studyGrade}`;
+    if (id === 'study') {
+      const gap = this.gaps.find(g => g.notes);
+      return gap ? `Catch up on ${gap.title}` : `Grade +${S.studyGrade}`;
+    }
+    if (id === 'homework') return `1 hour. Grade +${S.homeworkGrade}`;
+    if (id === 'gig')
+      return `${Math.ceil(this.s.gig.left / this.workSpeed)} hours left, by ${this.dueText(this.s.gig.due)}`;
+    if (id === 'shift') return this.job ? `${this.job.name}, until ${this.job.to}:00` : '';
     if (id === 'fees') return money(this.feesNow);
     if (id === 'site') return `5 hours. +${money(c.pays)}, very tiring`;
-    if (id === 'home') return `Company +${c.company}, ${money(c.cost)}`;
+    if (id === 'home') return 'Mum. She always answers';
     if (id === 'build') return `+${(this.rate('build') * this.ideaSpeed).toFixed(0)} build points an hour`;
     if (id === 'fix') return `${this.s.bugs.toFixed(0)} bugs to squash`;
     if (id === 'promote') return 'Brings new users';
@@ -302,6 +323,7 @@ export class Sim {
     if (ACTIONS[a.id]?.panel) {
       this.s.did[a.id] = 1;
       if (a.id === 'fees') this.payFees();
+      if (a.id === 'home') this.startCall(a.target === 'dad' ? 'dad' : 'mum');
       if (a.id === 'sell') this.startTalk(this.customerOf(a.target));
       this.unlock(a.id);
       this.on('panel', ACTIONS[a.id].panel);
@@ -318,6 +340,7 @@ export class Sim {
         this.s.t +
         (a.night ? (this.b.time.sleepAlwaysEndsAtHour * 60 - this.minuteOfDay + DAY) % DAY : this.b.time.napHours * 60);
     }
+    if (a.id === 'shift') this.shiftStarts(a);
     a.on = true;
     this.s.did[a.id] = 1;
     if (a.id === 'freelance') this.unlock(a.id);
@@ -358,6 +381,8 @@ export class Sim {
     if (doing) this.act(a, min, h);
     if (s.nextMoment && s.t >= s.nextMoment && !s.moment && (!doing || working) && !this.isNight) this.startMoment();
     this.teamHour();
+    this.jobsTick();
+    this.runSoon();
     const before = Math.floor(s.t / DAY),
       m0 = this.minuteOfDay;
     s.t += min;
@@ -403,6 +428,10 @@ export class Sim {
       if (p.bugs) s.bugs = Math.max(0, s.bugs + p.bugs * v);
       if (p.hype) s.hype = clamp(s.hype + p.hype * v);
       if (p.cash) s.cash += p.cash * v;
+      if (p.gig) {
+        this.gigWork(p.gig * v);
+        if (!s.gig) return;
+      }
       const low = ['energy', 'food'].find(k => n[k] < B.needs.critical);
       if (low && a.m > 60) {
         this.on(
@@ -420,6 +449,16 @@ export class Sim {
         return this.finish();
       }
       if (s.queue.length > 1 && a.m >= 120) this.finish();
+      return;
+    }
+    if (a.id === 'shift') {
+      const part = Math.min(min, a.length) / ((this.job.to - this.job.from) * 60);
+      for (const [k, v] of Object.entries(this.job.gives)) if (k in n) n[k] = clamp(n[k] + v * part);
+      if (s.t + min >= a.until - 1e-6) {
+        this.give({ hype: this.job.gives.hype || 0 });
+        this.shiftDone();
+        this.finish();
+      }
       return;
     }
     const total = a.id === 'pitch' || a.id === 'meet' ? B.investors.minutes : c.minutes,
@@ -446,28 +485,15 @@ export class Sim {
   }
   // What school, home and the hustles give you when they are finished.
   done(a) {
-    const s = this.s,
-      S = this.b.school;
-    if (a.id === 'class') {
-      this.addGrade(S.classGrade * (a.sleepy ? 0.5 : 1));
-      this.on('toast', a.sleepy ? 'You slept through half the class.' : 'You followed the whole class.');
-    }
-    if (a.id === 'study') this.addGrade(S.studyGrade);
-    if (a.id === 'lesson') {
-      this.addGrade(S.lessonGrade);
-      this.tell('teacher', this.pick(TEACHER_LINES));
-    }
+    if (a.id === 'class') this.classDone(a.sleepy);
+    if (a.id === 'study') this.studyDone();
+    if (a.id === 'lesson') this.lessonDone();
+    if (a.id === 'homework') this.homeworkDone();
     if (a.id === 'chat') this.on('hello', a.target);
     if (a.id === 'site') {
       const p = this.b.careActions.site.pays;
-      s.cash += p;
+      this.s.cash += p;
       this.on('toast', `Chef Talla counts ${money(p)} into your hand.`);
-    }
-    if (a.id === 'home') {
-      const t = s.school ? s.school.trust : 60,
-        list = HOME_CALLS[t < 35 ? 'low' : t < 70 ? 'mid' : 'high'];
-      this.addTrust(S.trustCallHome);
-      this.tell(...this.spoken(this.pick(list)));
     }
     this.unlock(a.id);
   }
@@ -558,15 +584,10 @@ export class Sim {
       this.tell(l.who, l.text);
     }
     this.s.later = this.s.later.filter(l => l.day > this.day);
-    for (const [who, text] of [this.pick(SOCIAL.others)]) this.feed({ who, text, likes: Math.floor(this.rnd() * 30) });
-    if (this.s.sales && this.rnd() < 0.5)
-      this.feed({
-        who: this.pick(SOCIAL.fans),
-        text: this.pick(SOCIAL.praise)
-          .replace('{it}', this.idea?.short || 'the app')
-          .replace('{me}', this.s.name),
-        likes: Math.floor(this.rnd() * 40),
-      });
+    this.othersPost();
+    this.schoolMorning();
+    this.callsMorning();
+    this.jobsMorning();
     const s = this.s,
       E = this.b.events,
       d = this.day;

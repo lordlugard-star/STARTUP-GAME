@@ -9,7 +9,11 @@ import { g, balance, store, load, KEY, SET } from './ui/state.js';
 import { esc, num, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES } from './ui/parts.js';
 import { WINDOWS } from './ui/windows.js';
 import { GAMES, play, stopGame } from './ui/games.js';
-import { newSocial, OUTSIDE } from './ui/phone.js';
+import { OUTSIDE } from './ui/phone.js';
+import { newSocial, socialClicks } from './ui/social.js';
+import { schoolClicks } from './ui/school.js';
+import { jobsClicks } from './ui/jobs.js';
+import { callClicks } from './ui/call.js';
 import { dashboardClicks, dashboardNews } from './ui/dashboard.js';
 import { teamChatClicks, unreadTeam } from './ui/teamchat.js';
 import { beep as sfx, music, setCalm, wake } from './ui/audio.js';
@@ -38,6 +42,8 @@ const POSE = {
   meet: 'talk',
   chat: 'talk',
   study: 'type',
+  homework: 'type',
+  shift: 'talk',
   home: 'talk',
   class: 'type',
   lesson: 'talk',
@@ -120,9 +126,11 @@ const goInside = id => {
   fade();
 };
 const fade = () => $('stage').animate([{ opacity: 0.15 }, { opacity: 1 }], 350);
+// Things you do on your phone, wherever you are.
+const onPhone = a => ['me', 'mum', 'dad'].includes(a.target);
 // Which building an action happens in, or null for outside and your own room.
 function placeOf(a) {
-  if (a.target === 'me') return g.world.inside;
+  if (onPhone(a)) return g.world.inside;
   if (a.id === 'enter') return a.target;
   if (String(a.target).startsWith('in:')) return a.target.split(':')[1];
   const at = ACTIONS[a.id]?.at;
@@ -209,19 +217,32 @@ function faceCustomer() {
 const toPerson = a => ACTIONS[a.id]?.at === 'npc';
 function itemOf(a) {
   const p = g.world.people.get('founder').g.position;
-  if (a.target === 'me' || a.id === 'enter') return { x: p.x, z: p.z + 1, top: 1.8, spot: p.clone() }; // right here, on your phone
-  const at = ACTIONS[a.id].at;
+  if (onPhone(a) || a.id === 'enter') return { x: p.x, z: p.z + 1, top: 1.8, spot: p.clone() }; // right here, on your phone
+  const at = a.id === 'shift' ? a.target.replace('in:', '') : ACTIONS[a.id].at;
   return toPerson(a) ? g.world.besideOf(a.target) : g.world.items[at + ':' + a.id] || g.world.items[at];
 }
+// The small game that comes with an action, once a day. In class that is the lesson of the day, or the test on a Friday.
+function startMini(id) {
+  const s = g.sim,
+    kind = id === 'class' && s.testToday ? 'test' : id;
+  if (!s.canPlay(kind)) return;
+  g.mini = { kind };
+  if (kind === 'class') g.mini.lesson = s.lessonOf(s.day);
+  if (kind === 'test') {
+    g.mini.exam = s.isExam(s.day);
+    g.mini.questions = s.testDays.map(d => ({ quiz: s.lessonOf(d).quiz, known: !!s.s.school.known[d] }));
+    if (!g.mini.questions.length) g.mini = null;
+  }
+}
 function settle(a, again) {
-  if (!again && GAMES[a.id] && a.m < 1 && g.sim.canPlay(a.id)) g.mini = { kind: a.id };
+  if (!again && GAMES[a.id] && a.m < 1) startMini(a.id);
   const it = itemOf(a);
   if (!it) return;
   if (a.id === 'chat') {
     g.world.hold(a.target);
     g.world.faceEach(a.target);
   }
-  g.world.use('founder', it, ACTIONS[a.id].work ? 'type' : POSE[a.id] || 'idle');
+  g.world.use('founder', it, ACTIONS[a.id].work || a.target === 'desk' ? 'type' : POSE[a.id] || 'idle');
   const f = g.world.people.get('founder'),
     k = a.k;
   if (a.id === 'site') f.g.add((block ||= g.world.block()));
@@ -251,6 +272,10 @@ function wire() {
     if (k === 'teamchat') {
       beep(660, 880);
       notify(`${v.name}, in the team chat`, v.text, () => CLICKS.app('work'));
+    }
+    if (k === 'comment') {
+      beep(784, 988);
+      notify(`${v.who} on Social`, v.text, () => CLICKS.social(String(v.id)));
     }
     if (k === 'ask') {
       beep(880, 1175);
@@ -390,8 +415,17 @@ function closeMenu() {
 function openMenu(hit, x, y) {
   const m = $('menu'),
     sch = g.sim.s.school,
-    hide = { study: !sch, lesson: !sch, fees: !sch || sch.paid, sell: !g.sim.customerOf(hit.npc) },
+    hide = {
+      study: !sch,
+      lesson: !sch,
+      fees: !sch || sch.paid,
+      sell: !g.sim.customerOf(hit.npc),
+      gig: !g.sim.s.gig,
+      homework: g.sim.whyHomework(),
+    },
     ids = Object.keys(ACTIONS).filter(a => ACTIONS[a].at === hit.type && !hide[a]);
+  const work = g.sim.job && g.sim.shiftTarget;
+  if (work && work.replace('in:', '') === hit.type) ids.unshift('shift');
   if (INTERIORS[hit.type] && g.world.inside !== hit.type) ids.push('enter');
   $('tip').hidden = true;
   m.innerHTML =
@@ -399,7 +433,7 @@ function openMenu(hit, x, y) {
     ids
       .map(id => {
         const w = g.sim.why(id, hit.npc);
-        return `<button data-act="${id}" data-target="${hit.npc || (id === 'enter' ? hit.type : '')}" ${w ? 'disabled' : ''}>${ACTIONS[id].label}<small>${w || g.sim.note(id)}</small></button>`;
+        return `<button data-act="${id}" data-target="${hit.npc || (id === 'enter' ? hit.type : id === 'shift' ? work : '')}" ${w ? 'disabled' : ''}>${ACTIONS[id].label}<small>${w || g.sim.note(id)}</small></button>`;
       })
       .join('');
   m.hidden = false;
@@ -620,7 +654,7 @@ function open(v) {
   $('modal').focus({ preventScroll: true });
   const end = document.querySelector('#modal .screen[data-end]');
   if (end) end.scrollTop = end.scrollHeight;
-  if (v === 'game' && g.mini.result === undefined) play(g.mini.kind, $('arena'), beep, endMini);
+  if (v === 'game' && g.mini.result === undefined) play(g.mini.kind, $('arena'), beep, endMini, g.mini);
 }
 // Redraw a window without jumping back to its top.
 function samePlace(v) {
@@ -631,6 +665,14 @@ function samePlace(v) {
 }
 let fresh = false;
 function endMini(n) {
+  if (g.mini.kind === 'test') {
+    g.mini.result = n;
+    g.mini.mark = g.sim.markTest(n);
+    beep(...(g.mini.mark >= 10 ? [523, 659, 784] : [294, 220]));
+    if (g.mini.mark === 20) confetti();
+    open('game');
+    return save();
+  }
   const k = g.mini.kind,
     score = g.sim.playedGame(k, n),
     G = balance.games;
@@ -707,11 +749,6 @@ const CLICKS = {
     g.ui = { app: 'messages', person: arg };
     open('phone');
   },
-  like(arg) {
-    const p = g.sim.s.feed[+arg];
-    p.liked = !p.liked;
-    samePlace('phone');
-  },
   moment(arg) {
     g.sim.chooseMoment(+arg);
     const r = g.sim.s.moment.result;
@@ -758,16 +795,16 @@ const CLICKS = {
   },
   dial(arg) {
     close();
-    doAct(arg, 'me');
+    doAct(...arg.split(','));
+  },
+  // Start something from the phone: study, homework, the job for a client, or your shift.
+  act(arg) {
+    close();
+    doAct(arg, arg === 'shift' ? g.sim.shiftTarget : '');
   },
   invite(arg) {
     g.sim.invite(arg);
     samePlace('phone');
-    save();
-  },
-  post(arg) {
-    g.sim.post(arg);
-    open('phone');
     save();
   },
   interview(arg) {
@@ -898,8 +935,6 @@ const CLICKS = {
     fresh = true;
     open('paths');
   },
-  ...dashboardClicks,
-  ...teamChatClicks,
   town: () => open('town'),
   ideas: () => open('ideas'),
   here() {
@@ -914,12 +949,19 @@ const CLICKS = {
   },
 };
 
+// The apps bring their own buttons. Two buttons may not have the same name.
+for (const clicks of [dashboardClicks, teamChatClicks, socialClicks, schoolClicks, jobsClicks, callClicks])
+  for (const name in clicks) {
+    if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
+    CLICKS[name] = clicks[name];
+  }
+
 /* ---- goals ---- */
 const GOALS = [
   [
     'Pay the late school fees',
     'You are out of class until you do. The chantier pays the same day.',
-    s => !s.school?.late,
+    s => !s.school?.late || s.school.out,
     s => s.cash / (balance.school.fees + balance.school.lateFine),
   ],
   ['Go to class', 'Tap School. Class is Monday to Friday, before 14:00.', s => !s.school || s.did.class],
@@ -946,7 +988,7 @@ const GOALS = [
   [
     'Pay the school fees',
     `${usd(balance.school.fees)}, by Friday at midnight. Tap School.`,
-    s => !s.school || s.school.paid,
+    s => !s.school || s.school.paid || s.school.out,
     s => s.cash / balance.school.fees,
   ],
   [
@@ -958,7 +1000,7 @@ const GOALS = [
   [
     'Reach 10 out of 20',
     'Go to class every day and study at your desk.',
-    s => !s.school || s.school.grade >= balance.school.passGrade,
+    s => !s.school || s.school.out || s.school.grade >= balance.school.passGrade,
     s => s.school.grade / 10,
   ],
   ['Tell the world', 'Tap your desk, then Promote.', s => s.did.promote || s.level < 1],
@@ -1049,11 +1091,14 @@ function drawPanels() {
   const sc = s.school;
   $('school').hidden = !sc;
   if (sc) {
-    set('grade', `${sc.grade.toFixed(1)}/20`);
+    set('grade', sc.out ? 'No school' : `${sc.grade.toFixed(1)}/20`);
+    const shift = g.sim.shiftToday && !s.today.shift;
+    $('jobRow').hidden = !shift;
+    if (shift) set('work', `${g.sim.job.from}:00`);
     $('grade').classList.toggle('neg', sc.grade < balance.school.passGrade);
     set('trust', `${Math.round(sc.trust)}%`);
     $('trust').classList.toggle('neg', sc.trust < 25);
-    $('feesRow').hidden = sc.paid;
+    $('feesRow').hidden = sc.paid || sc.out;
     set('fees', sc.late ? 'late!' : 'by Friday');
   }
   $('runway').hidden = s.cash >= 0;
@@ -1081,7 +1126,7 @@ function drawBubble() {
         ? 480
         : a.id === 'pitch' || a.id === 'meet'
           ? balance.investors.minutes
-          : balance.careActions[a.id]?.minutes;
+          : a.length || balance.careActions[a.id]?.minutes;
   b.lastElementChild.hidden = w || a.id === 'sleep';
   if (tot) b.lastElementChild.firstElementChild.style.width = Math.min(100, (a.m / tot) * 100) + '%';
   const [x, y] = g.world.screen(
@@ -1175,6 +1220,11 @@ function advance(dt) {
     if (s.scene != null) return open('scene');
     if (s.moment) return open('moment');
     if (g.mini) return open('game');
+    if (s.call || s.ringing) {
+      g.ui = { app: s.call ? 'call' : 'ring', person: '' };
+      if (!s.call) beep(880, 0, 880);
+      return open('phone');
+    }
     if (s.interview) return open('interview');
     if (s.talk) {
       faceCustomer();

@@ -51,8 +51,15 @@ export const rules = {
     return (
       B.needBase +
       B.needPerSellDifficulty * this.idea.sell +
-      Math.min(B.needPerWinMax, B.needPerWin * (this.s.sold[t?.who] || 0))
+      Math.min(B.needPerWinMax, B.needPerWin * (this.s.sold[t?.who] || 0)) +
+      (this.badMarks ? B.needBadMarks : 0)
     );
+  },
+
+  // Nobody wants a study app from somebody who fails at school.
+  get badMarks() {
+    const c = this.s.school;
+    return this.s.idea === 'past' && !!c && (c.out || c.grade < this.b.school.passGrade);
   },
 
   startTalk(who) {

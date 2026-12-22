@@ -57,6 +57,7 @@ export const fxChips = f =>
           food: 'Food',
           fun: 'Fun',
           company: 'Company',
+          fans: 'Followers',
         };
       return `<b class="${up ? 'yes' : 'nope'}">${n > 0 ? '+' : ''}${n.toLocaleString('en')} ${L[k]}</b>`;
     })
