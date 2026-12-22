@@ -2,6 +2,7 @@
 // LAYOUT is an entry of OFFICES (world.js), makeShell builds the room itself, and the things are added to the art set.
 import * as THREE from 'three';
 import { addItems, SEAT } from './art/art.js';
+import { onTop } from './setup.js';
 import { Surface, chance, mix, soft } from './surface.js';
 
 const WALL = 2.7;
@@ -346,31 +347,34 @@ addItems(kit => {
       label: 'Study table',
       size: [1.25, 1.1, 0.62],
       build(o, G) {
-        const k = new Kit();
+        const clutter = onTop(G),
+          top = new Kit(),
+          k = new Kit();
         k.box(1.25, 0.04, 0.62, 0, 0.66, 0, '#b87a48', { r: 0.01 });
         for (const z of [-0.2, 0, 0.2]) k.box(1.24, 0.003, 0.008, 0, 0.7, z, WOOD2, FLAT);
         k.box(1.1, 0.09, 0.03, 0, 0.57, -0.25, WOOD, FLAT);
         for (const x of [-0.56, 0.56]) for (const z of [-0.25, 0.25]) k.box(0.055, 0.66, 0.055, x, 0, z, WOOD, FLAT);
         k.box(0.16, 0.03, 0.12, -0.56, 0, 0.25, '#c9b38e', FLAT); // folded card under the short leg
-        laptop(G, k, 0.02, 0.7);
+        laptop(clutter, top, 0.02, 0.7);
         [RED, BLUE, GREEN, GOLD].forEach((c, i) =>
-          book(k, -0.45 + (i % 2) * 0.015, 0.7 + i * 0.036, -0.12, c, i * 0.12 - 0.15),
+          book(top, -0.45 + (i % 2) * 0.015, 0.7 + i * 0.036, -0.12, c, i * 0.12 - 0.15),
         );
-        book(k, 0.36, 0.7, 0.14, CREAM, 0.25);
-        k.rod([0.32, 0.74, 0.1], [0.42, 0.74, 0.18], 0.006, BLUE);
-        k.cyl(0.04, 0.036, 0.1, -0.33, 0.7, 0.2, GREEN); // milk tin with pens
+        book(top, 0.36, 0.7, 0.14, CREAM, 0.25);
+        top.rod([0.32, 0.74, 0.1], [0.42, 0.74, 0.18], 0.006, BLUE);
+        top.cyl(0.04, 0.036, 0.1, -0.33, 0.7, 0.2, GREEN); // milk tin with pens
         [RED, INK, GOLD].forEach((c, i) =>
-          k.rod([-0.33, 0.74, 0.2], [-0.35 + i * 0.025, 0.88, 0.19 + i * 0.012], 0.006, c, 4),
+          top.rod([-0.33, 0.74, 0.2], [-0.35 + i * 0.025, 0.88, 0.19 + i * 0.012], 0.006, c, 4),
         );
         // a lamp to study at night
-        k.cyl(0.07, 0.08, 0.02, 0.5, 0.7, -0.18, INK);
-        k.rod([0.5, 0.72, -0.18], [0.54, 0.98, -0.2], 0.01, INK);
-        k.rod([0.54, 0.98, -0.2], [0.36, 1.1, -0.1], 0.01, INK);
-        k.cyl(0.03, 0.08, 0.1, 0.34, 1.03, -0.08, CORAL, { rz: -0.3 });
+        top.cyl(0.07, 0.08, 0.02, 0.5, 0.7, -0.18, INK);
+        top.rod([0.5, 0.72, -0.18], [0.54, 0.98, -0.2], 0.01, INK);
+        top.rod([0.54, 0.98, -0.2], [0.36, 1.1, -0.1], 0.01, INK);
+        top.cyl(0.03, 0.08, 0.1, 0.34, 1.03, -0.08, CORAL, { rz: -0.3 });
         const b = new Kit();
         b.ball(0.07, 0.05, 0.07, 0.33, 1.02, -0.075, '#fff0b8', { seg: 8 });
-        G.add(b.mesh(glow, false));
-        return done(G, k, { spots: work });
+        clutter.add(b.mesh(glow, false));
+        clutter.add(top.mesh());
+        return done(G, k, { desk: { w: 1.25, d: 0.62, y: 0.7 }, spots: work });
       },
     },
     foldingTable: {

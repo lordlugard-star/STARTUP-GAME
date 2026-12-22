@@ -2,6 +2,7 @@
 // LAYOUT is an entry of OFFICES (world.js). It fills the whole plot, and goes back to z = -4.
 import * as THREE from 'three';
 import { addItems, SEAT } from './art/art.js';
+import { onTop } from './setup.js';
 import { Surface, chance, glows, mix } from './surface.js';
 
 const UP = 2.96, // the upper floor
@@ -933,17 +934,20 @@ addItems(kit => {
       label: 'Your desk',
       size: [1.7, 1.2, 0.75],
       build(o, G) {
-        const k = new Kit();
+        const clutter = onTop(G),
+          top = new Kit(),
+          k = new Kit();
         k.box(1.7, 0.05, 0.75, 0, 0.65, 0, DARK, { r: 0.012 });
         for (const x of [-0.72, 0.72]) k.box(0.05, 0.65, 0.65, x, 0, 0, WOOD, FLAT);
         k.box(0.38, 0.34, 0.6, 0.48, 0.3, 0, WOOD, FLAT).box(0.2, 0.015, 0.01, 0.48, 0.5, 0.306, GOLD, FLAT);
-        screen(G, k, -0.3, 0.82, -0.2, 0.56, 0.34);
-        screen(G, k, 0.32, 0.82, -0.2, 0.56, 0.34);
-        k.box(0.44, 0.015, 0.14, 0, 0.7, 0.14, STEEL, { r: 0.006 }).ball(0.06, 0.035, 0.09, 0.32, 0.712, 0.15, INK, {
-          seg: 8,
-        });
-        k.cyl(0.038, 0.034, 0.09, -0.55, 0.7, 0.12, WHITE);
-        return put(G, k, { spots: work(0.66, [0.8, 0, 0.8]) });
+        screen(clutter, top, -0.3, 0.82, -0.2, 0.56, 0.34);
+        screen(clutter, top, 0.32, 0.82, -0.2, 0.56, 0.34);
+        top
+          .box(0.44, 0.015, 0.14, 0, 0.7, 0.14, STEEL, { r: 0.006 })
+          .ball(0.06, 0.035, 0.09, 0.32, 0.712, 0.15, INK, { seg: 8 });
+        top.cyl(0.038, 0.034, 0.09, -0.55, 0.7, 0.12, WHITE);
+        clutter.add(top.mesh());
+        return put(G, k, { desk: { w: 1.7, d: 0.75, y: 0.7 }, spots: work(0.66, [0.8, 0, 0.8]) });
       },
     },
     studioDesk: {

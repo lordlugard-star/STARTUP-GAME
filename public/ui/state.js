@@ -35,6 +35,7 @@ export const g = {
   ui: { app: '', person: '' }, // where you are on the phone
   pathPick: '', // the character chosen on the opening screen
   pivotTo: '', // the idea you may change to
+  ready: null, // the big project that was just finished
   mini: null, // the small game being played
   waiting: false, // the short silence before a surprise shows its result
   saveOk: true,

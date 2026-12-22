@@ -42,10 +42,28 @@ const look = async () => {
   };
   // In every home, with everything from the shop and a full team, you must be able to walk to each thing.
   const W = game.world,
-    shop = ['goodBed', 'goodDesk', 'coffeeMachine', 'bigArcade', 'sofa', 'art', 'bike'];
+    shop = [
+      'goodBed',
+      'goodDesk',
+      'coffeeMachine',
+      'bigArcade',
+      'sofa',
+      'art',
+      'bike',
+      ...Object.keys(game.sim.b.shop).filter(id => game.sim.b.shop[id].slot),
+    ],
+    setup = {
+      computer: 'proPc',
+      screen: 'tradeScreens',
+      lights: 'colorLights',
+      keys: 'gamingKeys',
+      glow: 'all',
+      show: 'charts',
+    };
   for (const [home, plan] of Object.entries(game.offices))
     for (const bought of [[], shop]) {
-      W.build(home, bought);
+      W.build(home, bought, bought.length ? setup : game.sim.deskSetup);
+      W.live(0.1, { name: 'Test', users: 5, days: [1, 5] });
       plan.desks.forEach((d, i) => W.deskFor(i));
       const things = { ...W.items, ...W.staffDesks.map(d => ({ ...d, type: 'desk of the team' })) };
       for (const [id, it] of Object.entries(things)) {
@@ -54,7 +72,7 @@ const look = async () => {
           bad.push(`${home}: you cannot walk to ${it.type || id}`);
       }
     }
-  W.build(s.office, s.shop);
+  W.build(s.office, s.shop, game.sim.deskSetup);
   click('paths');
   click('path:builder');
   click('begin');
@@ -64,7 +82,7 @@ const look = async () => {
   game.sim.hire(0, 'month');
   game.sim.post('story');
   game.advance(0.1);
-  for (const w of ['shop', 'team', 'office', 'help', 'town', 'ideas', 'dash', 'pool', 'darts', 'rush']) {
+  for (const w of ['shop', 'tech', 'team', 'office', 'help', 'town', 'ideas', 'dash', 'pool', 'darts', 'rush']) {
     game.open(w);
     check(w);
     game.close();
@@ -79,7 +97,7 @@ const look = async () => {
   }
   click('homestab:shop');
   if (game.modalOpen !== 'shop') bad.push('homes: the second tab does not open');
-  for (const id of Object.keys(game.sim.b.shop))
+  for (const id of Object.keys(game.sim.b.shop).filter(id => !game.sim.b.shop[id].slot))
     if (!modal.querySelector(`[data-do="buy:${id}"]`)) bad.push(`homes: you cannot buy ${id}`);
   const before = s.cash;
   click('buy:sofa');
@@ -88,6 +106,43 @@ const look = async () => {
   if (game.modalOpen !== 'shop' || modal.querySelector('[data-do="buy:sofa"]'))
     bad.push('homes: buying does not show the thing as yours');
   check('homes, after buying');
+  // The tech setup: every thing is sold, the desk is shown, and what you choose is kept.
+  click('homestab:tech');
+  if (!modal.querySelector('#setup-view')) bad.push('tech: you do not see your desk');
+  for (const id of [
+    'fastLaptop',
+    'gamingPc',
+    'proPc',
+    'bigScreen',
+    'curvedScreen',
+    'tradeScreens',
+    'colorLights',
+    'gamingKeys',
+    'gamingChair',
+  ])
+    click(`buy:${id}`);
+  click('usetech:gamingPc');
+  click('glow:pink');
+  click('onscreen:city');
+  check('tech, after buying');
+  const own = game.sim.deskSetup;
+  if (own.computer !== 'gamingPc' || own.screen !== 'tradeScreens' || own.glow !== 'pink' || own.show !== 'city')
+    bad.push(`tech: the desk is not what you chose: ${JSON.stringify(own)}`);
+  if (!W.setup || W.setup.own.computer !== 'gamingPc') bad.push('tech: the new computer is not on the desk');
+  click('dash:big');
+  click(`bigstart:${game.sim.bigProjects[0].id}`);
+  check('big projects');
+  if (!game.sim.project) bad.push('a big project does not start');
+  game.sim.projectWork(99);
+  game.advance(0.1);
+  while (game.modalOpen && game.modalOpen !== 'ready') {
+    game.close();
+    game.advance(0.1);
+  }
+  check('a finished project');
+  click('readyseen');
+  game.open('office');
+  click('homestab:shop');
   click('homestab:office');
   if (game.modalOpen !== 'office') bad.push('homes: the first tab does not open');
   game.close();

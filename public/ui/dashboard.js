@@ -4,7 +4,7 @@ import { CIRCLES, FIRST_NAMES } from '../story.js';
 import { g, balance } from './state.js';
 import { esc, num, face, fxChips } from './parts.js';
 
-const TABS = { today: 'Today', people: 'Customers', inbox: 'Inbox', product: 'Product' };
+const TABS = { today: 'Today', people: 'Customers', inbox: 'Inbox', product: 'Product', big: 'Projects' };
 const HELP = {
   pay: 'More people pay',
   keep: 'Fewer people leave',
@@ -34,6 +34,7 @@ const PAGES = {
       hour = Math.floor(s.t / 60); // the list changes every hour
     return `<div class="stats">${stat(A.people, num(s.users))}${stat('They pay', num(sim.paying))}${stat('Income a day', money(sim.dailyIncome))}${stat('Owed to you', money(sim.owed), sim.owed)}</div>
       ${s.toShip ? `<button class="tip" data-do="dash:product">You can add a new feature. Choose one.</button>` : ''}${sim.openAsks.length ? `<button class="tip" data-do="dash:inbox">${sim.openAsks.length === 1 ? 'A customer is' : sim.openAsks.length + ' customers are'} waiting for your answer.</button>` : ''}
+      ${!s.project && startable(sim) ? `<button class="tip" data-do="dash:big">Your computer is strong enough for something big: ${esc(startable(sim).name)}.</button>` : ''}
       ${days.length > 1 ? `<h3>${A.people}, last ${days.length} days</h3><div class="hist" role="img" aria-label="From ${num(days[0])} to ${num(days.at(-1))}">${days.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}
       <h3>Right now</h3><p>${label}: <b>${num(Math.round(s.users * each))}</b></p>
       ${
@@ -94,7 +95,23 @@ const PAGES = {
         })
         .join('')}`;
   },
+  big(sim) {
+    return `<p>Big projects need a good computer. While you work on one, your normal building waits.</p>${sim.bigProjects.map(p => big(sim, p)).join('')}<div class="foot"><button class="quiet" data-do="homestab:tech">See computers and screens</button></div>`;
+  },
 };
+const startable = sim => sim.bigProjects.find(p => !sim.whyProject(p.id));
+function big(sim, p) {
+  const s = sim.s,
+    B = balance.projects[p.power],
+    ready = s.projects.includes(p.id),
+    now = s.project?.id === p.id,
+    why = sim.whyProject(p.id),
+    needs = [sim.computerFor(p.power), p.screen && 'a better screen', `product level ${B.level}`]
+      .filter(Boolean)
+      .join(', ');
+  return `<section class="bigwork${ready ? ' ready' : ''}"><div><b>${esc(p.name)}</b><small>${esc(p.what)}. ${HELP[p.help]}.</small></div>${ready ? '<span class="chip yes">Ready</span>' : ''}
+    ${ready ? '' : `<p>${now ? `${Math.floor(sim.projectPart * 100)}% ready` : `About ${B.hours} hours at your desk. Needs: ${needs}.`}</p>`}${now ? `<div class="bar"><i style="width:${sim.projectPart * 100}%"></i></div><button class="go" data-do="act:project">Work on it now</button>` : ready ? '' : `<button class="${why ? 'quiet' : 'go'}" data-do="bigstart:${p.id}" ${why ? 'disabled' : ''}>${why || 'Start this project'}</button>`}</section>`;
+}
 
 function customer(sim, a) {
   const state = a.owes
@@ -164,6 +181,10 @@ export const dashboardClicks = {
   },
   price(id) {
     g.sim.setPrice(id);
+    again();
+  },
+  bigstart(id) {
+    g.sim.startProject(id);
     again();
   },
   ship(id) {

@@ -2,6 +2,7 @@
 // LAYOUT is an entry of OFFICES (world.js), makeShell builds the walls and floors, and addItems adds the furniture.
 import * as THREE from 'three';
 import { addItems, SEAT } from './art/art.js';
+import { onTop } from './setup.js';
 import { Surface, bricks, chance, glows, mix, soft } from './surface.js';
 
 const W = 11,
@@ -999,7 +1000,9 @@ addItems(kit => {
       label: 'Your desk',
       size: [1.45, 1.2, 0.65],
       build(o, G) {
-        const k = new Kit();
+        const clutter = onTop(G),
+          top = new Kit(),
+          k = new Kit();
         // an old door on two trestles
         k.box(1.45, 0.045, 0.65, 0, 0.655, 0, WOOD, FLAT);
         for (const x of [-0.36, 0.36]) k.box(0.56, 0.003, 0.4, x, 0.7, 0, '#b87a48', FLAT);
@@ -1012,39 +1015,44 @@ addItems(kit => {
               DARK,
               5,
             );
-        laptop(G, k, 0, 0.705, 0);
+        laptop(clutter, top, 0, 0.705, 0);
         [RED, GREEN, OCHRE].forEach((c, i) =>
-          k.box(0.2, 0.035, 0.26, -0.5, 0.703 + i * 0.036, -0.1, c, { r: 0, ry: i * 0.12 }),
+          top.box(0.2, 0.035, 0.26, -0.5, 0.703 + i * 0.036, -0.1, c, { r: 0, ry: i * 0.12 }),
         );
-        k.cyl(0.035, 0.03, 0.09, 0.35, 0.703, 0.12, WHITE, { seg: 10 });
-        k.box(0.2, 0.008, 0.27, -0.42, 0.703, 0.16, WHITE, { r: 0, ry: 0.2 });
-        k.cyl(0.07, 0.08, 0.02, 0.58, 0.7, -0.16, INK)
+        top.cyl(0.035, 0.03, 0.09, 0.35, 0.703, 0.12, WHITE, { seg: 10 });
+        top.box(0.2, 0.008, 0.27, -0.42, 0.703, 0.16, WHITE, { r: 0, ry: 0.2 });
+        top
+          .cyl(0.07, 0.08, 0.02, 0.58, 0.7, -0.16, INK)
           .rod([0.58, 0.72, -0.16], [0.62, 1.02, -0.2], 0.01, INK)
           .rod([0.62, 1.02, -0.2], [0.44, 1.12, -0.1], 0.01, INK);
-        k.cyl(0.03, 0.08, 0.1, 0.42, 1.04, -0.08, RED, { rz: -0.3 });
+        top.cyl(0.03, 0.08, 0.1, 0.42, 1.04, -0.08, RED, { rz: -0.3 });
         const s = new Kit();
         s.ball(0.08, 0.05, 0.08, 0.41, 1.03, -0.075, LAMP, { seg: 8 });
-        G.add(s.mesh(glow, false));
-        return put(G, k, { spots: work(0.62, [0.8, 0, 0.75]) });
+        clutter.add(s.mesh(glow, false));
+        clutter.add(top.mesh());
+        return put(G, k, { desk: { w: 1.45, d: 0.65, y: 0.703 }, spots: work(0.62, [0.8, 0, 0.75]) });
       },
     },
     flatBigDesk: {
       label: 'Your new desk',
       size: [1.5, 1.25, 0.7],
       build(o, G) {
-        const k = new Kit();
+        const clutter = onTop(G),
+          top = new Kit(),
+          k = new Kit();
         k.box(1.5, 0.05, 0.7, 0, 0.65, 0, DARK, { r: 0.012 });
         k.box(0.42, 0.62, 0.6, 0.5, 0.03, 0, WOOD, FLAT).box(0.05, 0.65, 0.6, -0.7, 0, 0, WOOD, FLAT);
         for (let i = 0; i < 3; i++) weave(k, 0.36, 0.17, 0.5, 0.07 + i * 0.195, 0.3);
-        monitor(G, k, -0.12, 0.82, -0.2, 0.78, 0.42);
-        laptop(G, k, 0.52, 0.7, -0.06, '#4a4d57');
-        k.box(0.42, 0.015, 0.14, -0.14, 0.7, 0.16, WHITE, FLAT).ball(0.06, 0.035, 0.09, 0.16, 0.712, 0.17, INK, {
-          seg: 8,
-        });
-        k.cyl(0.035, 0.03, 0.09, -0.6, 0.7, 0.15, OCHRE, { seg: 10 });
-        k.cyl(0.06, 0.045, 0.1, -0.62, 0.7, -0.18, CLAY, { seg: 10 });
-        for (let i = 0; i < 5; i++) leaf(k, -0.62, 0.88, -0.18, i * 1.26, 0.18, 0.07, 0.5, i % 2 ? LEAF : LEAF2);
-        return put(G, k, { spots: work(0.64, [0.85, 0, 0.8]) });
+        monitor(clutter, top, -0.12, 0.82, -0.2, 0.78, 0.42);
+        laptop(clutter, top, 0.52, 0.7, -0.06, '#4a4d57');
+        top
+          .box(0.42, 0.015, 0.14, -0.14, 0.7, 0.16, WHITE, FLAT)
+          .ball(0.06, 0.035, 0.09, 0.16, 0.712, 0.17, INK, { seg: 8 });
+        top.cyl(0.035, 0.03, 0.09, -0.6, 0.7, 0.15, OCHRE, { seg: 10 });
+        top.cyl(0.06, 0.045, 0.1, -0.62, 0.7, -0.18, CLAY, { seg: 10 });
+        for (let i = 0; i < 5; i++) leaf(top, -0.62, 0.88, -0.18, i * 1.26, 0.18, 0.07, 0.5, i % 2 ? LEAF : LEAF2);
+        clutter.add(top.mesh());
+        return put(G, k, { desk: { w: 1.5, d: 0.7, y: 0.7 }, spots: work(0.64, [0.85, 0, 0.8]) });
       },
     },
     flatTeamDesk: {

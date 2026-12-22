@@ -21,7 +21,7 @@ export const rules = {
   // Good beds, quiet streets and a nice room: you lose less of this need.
   comfort(need) {
     const home = this.officeInfo.comfort ?? 1;
-    if (need === 'energy') return home;
+    if (need === 'energy') return home * (this.has('gamingChair') ? 0.95 : 1);
     if (need === 'fun') return this.has('sofa') ? 0.85 : 1;
     return need === 'company' && this.has('art') ? 0.85 : 1;
   },

@@ -22,9 +22,10 @@ export const rules = {
   },
 
   /* ---- everybody who uses it ---- */
-  // How many features of one kind you have added. See help in apps.js.
+  // How many features and big projects of one kind you have added. See help in apps.js.
   helps(kind) {
-    return this.app ? this.app.features.filter(f => f.help === kind && this.s.shipped.includes(f.id)).length : 0;
+    const count = (list, ready) => list.filter(f => f.help === kind && ready.includes(f.id)).length;
+    return count(this.app?.features || [], this.s.shipped) + count(this.bigProjects, this.s.projects);
   },
   // The part of your users who pay, from 0 to 1.
   get payingShare() {

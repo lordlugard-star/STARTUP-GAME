@@ -424,12 +424,13 @@ export function createArt(THREE) {
       const c = o.color || CREAM, k = new Kit(); k.box(1.4, 0.045, 0.7, 0, 0.655, 0, c, { r: 0.018 });
       for (const x of [-0.62, 0.62]) for (const z of [-0.27, 0.27]) k.rod([x, 0, z], [x * 0.96, 0.66, z * 0.94], 0.022, WOOD, 8);
       k.box(0.36, 0.2, 0.56, 0.42, 0.455, -0.02, WOOD); k.box(0.32, 0.15, 0.02, 0.42, 0.48, 0.265, c); k.box(0.1, 0.018, 0.02, 0.42, 0.55, 0.28, INK, { r: 0.006 });
-      k.box(0.2, 0.014, 0.16, 0, 0.7, -0.2, INK, { r: 0.006 }); k.box(0.045, 0.16, 0.025, 0, 0.7, -0.22, INK); k.box(0.68, 0.41, 0.03, 0, 0.8, -0.2, INK, { r: 0.014 });
-      k.box(0.42, 0.016, 0.14, 0, 0.7, 0.19, STEEL, { r: 0.007 }); for (let r = 0; r < 3; r++) k.box(0.38, 0.008, 0.032, 0, 0.714, 0.15 + r * 0.041, CREAM, { r: 0 });
-      k.ball(0.06, 0.035, 0.09, 0.29, 0.712, 0.19, STEEL, { seg: 8 }); k.cyl(0.038, 0.034, 0.085, -0.5, 0.7, 0.08, CORAL); k.cyl(0.033, 0.033, 0.003, -0.5, 0.784, 0.08, '#4a2a1c');
-      k.box(0.17, 0.03, 0.23, -0.5, 0.7, -0.18, TEAL, { r: 0.008, ry: 0.2 }); k.box(0.15, 0.025, 0.21, -0.5, 0.73, -0.18, GOLD, { r: 0.008, ry: -0.1 });
-      k.box(0.07, 0.07, 0.005, 0.23, 1.1, -0.18, '#ffe27a', { r: 0, rz: 0.1 }); G.add(k.mesh());
-      const s = screen(0.64, 0.36); s.position.set(0, 0.825, -0.183); G.add(s); return { spots: deskSpot(0.62), parts: { screen: s } };
+      const top = new THREE.Group(), t = new Kit(); top.name = 'onTop'; G.add(top); // see onTop in setup.js
+      t.box(0.2, 0.014, 0.16, 0, 0.7, -0.2, INK, { r: 0.006 }); t.box(0.045, 0.16, 0.025, 0, 0.7, -0.22, INK); t.box(0.68, 0.41, 0.03, 0, 0.8, -0.2, INK, { r: 0.014 });
+      t.box(0.42, 0.016, 0.14, 0, 0.7, 0.19, STEEL, { r: 0.007 }); for (let r = 0; r < 3; r++) t.box(0.38, 0.008, 0.032, 0, 0.714, 0.15 + r * 0.041, CREAM, { r: 0 });
+      t.ball(0.06, 0.035, 0.09, 0.29, 0.712, 0.19, STEEL, { seg: 8 }); t.cyl(0.038, 0.034, 0.085, -0.5, 0.7, 0.08, CORAL); t.cyl(0.033, 0.033, 0.003, -0.5, 0.784, 0.08, '#4a2a1c');
+      t.box(0.17, 0.03, 0.23, -0.5, 0.7, -0.18, TEAL, { r: 0.008, ry: 0.2 }); t.box(0.15, 0.025, 0.21, -0.5, 0.73, -0.18, GOLD, { r: 0.008, ry: -0.1 });
+      t.box(0.07, 0.07, 0.005, 0.23, 1.1, -0.18, '#ffe27a', { r: 0, rz: 0.1 }); G.add(k.mesh()); top.add(t.mesh());
+      const s = screen(0.64, 0.36); s.position.set(0, 0.825, -0.183); top.add(s); return { desk: { w: 1.4, d: 0.7, y: 0.7 }, spots: deskSpot(0.62), parts: { screen: s } };
     } },
     starterDesk: { label: 'Starter desk with laptop', size: [1.2, 0.95, 0.65], build(o, G) {
       const k = new Kit(); k.box(1.2, 0.04, 0.65, 0, 0.66, 0, o.color || WOOD, { r: 0.012 }); k.box(1.0, 0.004, 0.02, 0, 0.7, -0.22, WOOD2, { r: 0 });

@@ -1764,9 +1764,11 @@ body.pitching #top .stat {
   gap: 4px;
   padding: 0 14px 10px;
   border-bottom: 1px solid var(--line);
+  overflow-x: auto;
 }
 .dash nav button {
   padding: 0 14px;
+  flex: none;
 }
 .dash nav .on {
   background: var(--ink);
@@ -2819,4 +2821,115 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
 }
 .chapter .hook {
   font-weight: 700;
+}
+/* ---- the setup on your desk ---- */
+.setup {
+  position: relative;
+}
+#setup-view {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 46vh;
+  object-fit: cover;
+  border-radius: 18px;
+  background: #1b2a33;
+}
+.setup > button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-height: 44px;
+}
+.pick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 14px;
+}
+.pick > span {
+  font-weight: 700;
+  min-width: 124px;
+}
+.pick .sw {
+  margin: 0;
+}
+.pick .sw .all {
+  background: conic-gradient(#ff3b2f, #ffb020, #23d67a, #2f8bff, #9a4bff, #ff3f8f, #ff3b2f);
+}
+.shows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shows button {
+  background: #eaf1f2;
+  min-height: 44px;
+  padding: 6px 14px;
+}
+.shows .on {
+  background: var(--teal);
+  color: #fff;
+}
+.thing .facts {
+  margin-top: 6px;
+}
+.bigwork {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.bigwork.ready {
+  border-color: var(--teal);
+}
+.bigwork > p,
+.bigwork > .bar,
+.bigwork > button {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.bigwork b,
+.bigwork small {
+  display: block;
+}
+@media (max-width: 760px) {
+  .dash nav {
+    gap: 0;
+    padding: 0 8px 10px;
+  }
+  .dash nav button {
+    padding: 0 9px;
+    font-size: 15px;
+  }
+}
+
+/* At your desk: the screen is left to the setup. */
+#view-desk {
+  position: fixed;
+  right: 12px;
+  bottom: 80px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(20, 35, 45, 0.28);
+}
+body.at-desk :is(#goal, #biz, #labels, #tip) {
+  visibility: hidden;
+}
+body:is(.intro, .talking) #view-desk {
+  visibility: hidden;
+}
+@media (max-width: 760px) {
+  #view-desk {
+    right: 8px;
+    bottom: 166px;
+  }
 }
