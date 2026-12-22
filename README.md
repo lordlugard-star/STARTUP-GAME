@@ -37,6 +37,7 @@ Open this folder in OpenCode, VS Code or any editor. Good first changes:
 | Your dashboard: customers' messages, features | `public/apps.js` |
 | What your team writes in the chat | `public/teamwork.js` |
 | Courses, subjects, lecturers, lessons and questions | `public/lessons.js` |
+| Money from Dad: the words | `public/family.js` |
 | Alone or with a team: the words | `public/ways.js` |
 | Universities and classmates: names, words and colours | `public/schools.js` |
 | Jobs, their hours and pay | `public/jobs.js` |

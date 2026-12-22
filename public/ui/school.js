@@ -1,6 +1,7 @@
 // The School app: today, your marks, lessons to catch up on, and the people you know there.
 import { WEEK, money } from '../sim.js';
 import { COURSES, SUBJECTS, BY_DOING } from '../lessons.js';
+import { PRIDE } from '../family.js';
 import { SCHOOLS, CLASSMATES } from '../schools.js';
 import { g, balance } from './state.js';
 import { esc, line, face, fxChips } from './parts.js';
@@ -24,6 +25,18 @@ function week(sim) {
     })
     .join('')}</div>`;
 }
+// The whole semester: which subject on which day, with whom.
+const timetable = sim =>
+  sim.term.chosen
+    ? `<h3>Your timetable</h3><table class="table"><tbody>${WEEK.slice(0, 5)
+        .map((name, i) => {
+          const x = SUBJECTS[sim.term.subjects[i]];
+          return `<tr class="${sim.weekday === i ? 'now' : ''}"><th>${name}</th><td>${x ? `<b>${esc(x.name)}</b><small>${esc(x.by)}</small>` : 'Free for your startup'}</td></tr>`;
+        })
+        .join(
+          '',
+        )}</tbody></table><p class="none">Every day from ${balance.school.classFromHour}:00, come before ${balance.school.classUntilHour}:00. Classes from day ${sim.term.from} to ${sim.examsFrom - 3}, exams from day ${sim.examsFrom}, one a day in the same order.</p>`
+    : '';
 const examsText = sim => {
   const days = sim.examsFrom - sim.day;
   return days > 0 ? `In ${days} day${days > 1 ? 's' : ''}` : 'This week';
@@ -48,10 +61,18 @@ export function markTable(marks) {
     .join('')}</tbody></table>`;
 }
 
+// How proud Dad is, and what that is worth.
+const dad = sim => {
+  const { extraChance } = balance.family,
+    often = Math.round(1 / extraChance[sim.pride]);
+  return `${line("Dad's trust", Math.round(sim.s.school.trust) + '%', sim.s.school.trust < 25)}${line('Dad today', PRIDE[sim.pride].name, sim.pride < 2)}${line('He sends every Sunday', money(sim.weeklyMoney), !sim.weeklyMoney)}
+    <p class="none">${sim.weeklyMoney ? `And a surprise about every ${often} days. The prouder he is, the more and the more often.` : 'Pay your fees, get good marks and answer the phone, and he starts to send again.'}</p>`;
+};
+
 // The other way: no class today, and the whole day for your startup.
 const skipText = sim =>
   sim.rawDay
-    ? `<p class="none">${sim.plan ? 'You can also skip class today' : 'No class today'}. Then you work ${Math.round(balance.semester.rawWork * 100)}% faster at your desk, and learn faster by doing.${sim.plan ? ' The register does not wait.' : ''}</p>`
+    ? `<p class="none">No class for you today. You work ${Math.round(balance.semester.rawWork * 100)}% faster at your desk, and learn faster by doing.</p>`
     : '';
 
 // What you are good at. How it came, by class or by work, makes no difference.
@@ -84,12 +105,13 @@ const PAGES = {
       ${week(sim)}
       ${sim.day < sim.term.from ? `<p class="none">${sim.whenTermStarts}.</p>` : line('Exams', examsText(sim))}
       ${skipText(sim)}
+      ${timetable(sim)}
       ${line('Classes missed this semester', sim.missedNow, sim.missedNow > 2)}
       ${line('Fees', c.paid ? 'Paid' : c.late ? `${money(sim.feesNow)}, late` : `${money(sim.feesNow)} by Friday`, c.late)}
       ${c.paid ? '' : `<div class="acts one">${button('payfees', 'Pay the fees now', 'From your phone', sim.whyFees())}</div>`}
       ${h ? line('Homework for Thursday', { '': 'To do', done: 'Given in', copied: 'Given in', none: 'Not done' }[h.state], h.state === 'none') : ''}
       ${open ? `<div class="acts">${button('act:homework', 'Do it now', '1 hour at your desk')}${button('copywork', 'Copy from Junior', 'Fast, but risky')}</div>` : ''}
-      ${line("Dad's trust", Math.round(c.trust) + '%', c.trust < 25)}
+      ${dad(sim)}
       <div class="acts one">${button('leave', 'Ask for a free day', `${WEEK[(sim.leaveDay - 1) % 7]}. The register is signed for you`, sim.whyLeave())}</div>`;
   },
   marks: sim => {
@@ -157,7 +179,7 @@ export function schoolPage(sim, tab) {
   if (c.out)
     return {
       title: 'School',
-      body: `<p class="none">You are not registered any more. The whole day is yours: you work ${Math.round(balance.semester.rawWork * 100)}% faster on weekdays and learn by doing. The school kept your marks, so you can come back if you want.</p>${skills(sim)}<div class="acts one">${button('register', 'Register again', money(sim.backCost), sim.whyBack())}</div>`,
+      body: `<p class="none">You are not registered any more. The whole day is yours: you work ${Math.round(balance.semester.rawWork * 100)}% faster on weekdays and learn by doing. The school kept your marks, so you can come back if you want.</p>${skills(sim)}<div class="acts one">${button('register', 'Register again', money(sim.backCost), sim.whyBack())}</div>${dad(sim)}`,
     };
   return {
     title: 'School',

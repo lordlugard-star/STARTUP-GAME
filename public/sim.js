@@ -1,11 +1,12 @@
 // The rules of the game. No drawing here, so it can be tested on its own.
 // All numbers come from balance.json. Each subject has its own file in rules/, and they are all joined into Sim below.
-import { INVESTORS, CIRCLES } from './story.js';
+import { INVESTORS, CIRCLES, NEWS } from './story.js';
 import { DAY, WEEK, money, clamp, join } from './rules/common.js';
 import { adOf } from './rules/jobs.js';
 import * as school from './rules/school.js';
 import * as courses from './rules/courses.js';
 import * as way from './rules/way.js';
+import * as family from './rules/family.js';
 import * as campus from './rules/campus.js';
 import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
@@ -30,6 +31,7 @@ export const SUBJECTS = [
   school,
   courses,
   campus,
+  family,
   people,
   selling,
   surprises,
@@ -138,6 +140,7 @@ export class Sim {
     this.dropMates();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
+    s.news = s.news.filter(n => NEWS[n.id]);
     if (!this.idea) s.idea = s.talk = null;
     if (!this.job) s.job = null;
     if (!this.gig) s.gig = null;
@@ -641,6 +644,7 @@ export class Sim {
     this.wayNight();
     s.hype *= P.hypeKeptOvernight;
     this.schoolNight();
+    this.familyNight(today);
     s.interview = null;
     s.coffees = 0;
     s.today = {};
@@ -676,6 +680,7 @@ export class Sim {
     this.s.later = this.s.later.filter(l => l.day > this.day);
     this.othersPost();
     this.schoolMorning();
+    this.familyMorning();
     this.callsMorning();
     this.jobsMorning();
     const s = this.s,

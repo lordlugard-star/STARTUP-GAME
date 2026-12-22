@@ -3085,6 +3085,64 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
 }
 
 /* At your desk: the screen is left to the setup. */
+/* Every school day: go to class, or not today. */
+#classCall {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: 134px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  border: 2px solid var(--teal);
+}
+#classCall[hidden] {
+  display: none;
+}
+#classCall div {
+  display: grid;
+  line-height: 1.25;
+  margin-right: 8px;
+}
+#classCall button {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+body:is(.intro, .talking) #classCall {
+  visibility: hidden;
+}
+@media (max-width: 760px) {
+  #classCall {
+    bottom: 164px;
+    width: calc(100% - 16px);
+  }
+  #classCall div {
+    flex: 1;
+  }
+  #classCall button {
+    padding: 0 12px;
+  }
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table :is(th, td) {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.table td small {
+  display: block;
+}
+.table .now {
+  background: #eaf5f4;
+}
 #view-desk {
   position: fixed;
   right: 12px;
@@ -3106,6 +3164,9 @@ body:is(.intro, .talking) #view-desk {
   #view-desk {
     right: 8px;
     bottom: 166px;
+  }
+  #classCall:not([hidden]) ~ #view-desk {
+    bottom: 264px;
   }
 }
 

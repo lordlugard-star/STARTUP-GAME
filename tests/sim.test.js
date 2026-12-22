@@ -71,7 +71,8 @@ const sensible = sim => {
   if (h >= 23 || h < 7) return 'sleep';
   if (n.fun < 25) return 'play';
   if (n.company < 25) return 'call';
-  if (!sim.why('class') && sim.goes !== false) return 'class';
+  if (sim.goes === false) sim.skipClass();
+  else if (!sim.why('class')) return 'class';
   if (sim.goes !== false && s.school?.grade < 11 && !sim.why('study')) return 'study';
   if (s.cash < 15000) return !sim.why('site') ? 'site' : 'freelance';
   if (target(sim)) return 'sell';

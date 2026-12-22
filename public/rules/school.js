@@ -98,7 +98,7 @@ export const rules = {
     this.s.news.push(n);
     this.s.log.push({
       t: Math.floor(this.s.t),
-      who: ['goodWeek', 'goodWeekNoMoney', 'badWeek', 'cutOff'].includes(n.id) ? 'dad' : 'school',
+      who: ['sunday', 'cutOff'].includes(n.id) ? 'dad' : 'school',
       text: NEWS[n.id].title + (n.grade ? `: ${n.grade} out of 20` : ''),
     });
   },
@@ -131,6 +131,18 @@ export const rules = {
     if (hour < S.classFromHour || hour >= S.classUntilHour)
       return `${p.exam ? 'The exam' : 'Class'} starts before ${S.classUntilHour}:00, Monday to Friday`;
     return p.exam && this.barred(p.slot) ? `You were never in ${p.subject.name}, so you cannot sit the exam` : '';
+  },
+  // Class has started and you did not say yet if you go. The screen shows a button until you do.
+  get classCalls() {
+    const s = this.s;
+    return !!s.school && !s.today.class && !s.today.skip && !this.whyClass() && !s.queue.some(a => a.id === 'class');
+  },
+  // "Not today": nothing is lost yet, you can still go before the doors close.
+  skipClass() {
+    if (!this.classCalls) return;
+    this.s.today.skip = 1;
+    const more = Math.round(this.b.semester.rawWork * 100);
+    this.on('toast', `No class today. At your desk you work ${more}% faster.`);
   },
   // Lessons of this semester that you do not understand yet, and that a paper can still ask about.
   get gaps() {
@@ -304,14 +316,6 @@ export const rules = {
       this.news({ id: 'feesLate' });
       this.liesComeOut();
       this.addTrust(S.trustFeesLate);
-    }
-    if (wd === 5) {
-      // Sunday morning: the family looks at the week
-      const ok = c.grade >= S.passGrade,
-        m = ok ? S.pocketMoney * (this.uni.pocket ?? 1) : 0;
-      s.cash += m;
-      this.news({ id: ok ? (m ? 'goodWeek' : 'goodWeekNoMoney') : 'badWeek', grade: +c.grade.toFixed(1), money: m });
-      this.addTrust(ok ? S.trustGoodWeek : S.trustBadWeek);
     }
   },
   schoolDayEnds(day, wd) {

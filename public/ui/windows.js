@@ -186,7 +186,8 @@ export const WINDOWS = {
       fill = {
         grade: n.grade,
         pass: S.passGrade,
-        money: usd(n.money || 0),
+        dad: n.dad,
+        sent: n.money ? `He sends you ${usd(n.money)}.` : 'No money this week.',
         fine: usd(S.lateFine),
         rent: usd(balance.offices.garage.rentPerDay),
         back: usd(g.sim.backCost),

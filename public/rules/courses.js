@@ -89,9 +89,9 @@ export const rules = {
     if (this.skillIn(id) > before)
       this.on('toast', `${SUBJECTS[id].name}: ${this.skillIn(id)} of ${skillMax}. You learned it by ${BY_DOING[id]}.`);
   },
-  // A working day on which you do not go to class. The whole day is for your startup, and you work faster.
+  // A working day without class, because there is none, it is over, or you said no. Your head is with your startup, and you work faster.
   get rawDay() {
-    return !!this.s.school && this.weekday < 5 && !this.s.today.class;
+    return !!this.s.school && this.weekday < 5 && !this.s.today.class && (!!this.s.today.skip || !!this.whyClass());
   },
   // Why a subject fits the startup that you build now. '' when it does not.
   fitOf(id) {

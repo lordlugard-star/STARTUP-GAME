@@ -169,13 +169,66 @@ test('late at the big university: you sign, but you hear nothing', () => {
 test('private schools: Dad pays more, trusts less, and gives less pocket money', () => {
   const trust = id => student(id).s.school.trust;
   assert.ok(trust('aurelia') < trust('kolemba'));
-  const pocket = id => {
-    const sim = live(student(id), 6);
-    sim.step(18 * 60);
-    return sim.s.news.find(n => n.id.startsWith('goodWeek'));
+  const sent = id => student(id).weeklyMoney;
+  assert.ok(sent('aurelia') < sent('kolemba') && sent('aurelia') > 0);
+});
+test('every Sunday Dad sends money, more when he is prouder, and sometimes a surprise', () => {
+  const sunday = trust => {
+    const sim = live(student(), 7);
+    sim.s.school.trust = trust;
+    // Midnight before Sunday is behind us, so look at the next one.
+    live(sim, 13);
+    sim.s.school.trust = trust;
+    sim.s.soon = [];
+    sim.step(17 * 60);
+    return sim.s.news.find(n => n.id === 'sunday');
   };
-  assert.ok(pocket('kolemba').money > 0);
-  assert.equal(pocket('horizon').id, 'goodWeekNoMoney');
+  assert.equal(sunday(5).money, 0, 'he trusts you 15 now, and that is not enough');
+  assert.ok(sunday(30).money < sunday(55).money && sunday(55).money < sunday(90).money);
+  const surprises = trust => {
+    const sim = student();
+    let n = 0;
+    sim.dadSends = () => n++;
+    for (let d = 1; d <= 300; d++) {
+      sim.s.t = d * 1440 + 420;
+      sim.s.school.trust = trust;
+      sim.familyMorning();
+      sim.s.t += 12 * 60;
+      sim.runSoon();
+    }
+    return n;
+  };
+  assert.equal(surprises(5), 0);
+  assert.ok(surprises(30) < surprises(65) && surprises(65) < surprises(95));
+  const sim = student(),
+    { cash } = sim.s;
+  sim.s.school.trust = 95;
+  sim.dadSends();
+  assert.ok(sim.s.cash > cash && sim.s.log.at(-1).who === 'dad');
+  // Without a place at school he still sends what he thinks you deserve.
+  live(sim, 13);
+  sim.loseSchool();
+  sim.s.school.trust = 50;
+  const before = sim.s.cash;
+  sim.familyNight(13);
+  assert.equal(sim.s.cash - before, sim.weeklyMoney);
+});
+test('the class button: there on every school day, until you go, say no, or it is too late', () => {
+  const sim = student(),
+    s = sim.s;
+  assert.ok(sim.classCalls && !sim.rawDay, 'nothing is decided yet');
+  sim.skipClass();
+  assert.ok(!sim.classCalls && sim.rawDay);
+  assert.equal(sim.why('class'), '', 'you can still change your mind');
+  live(sim, 2, () => false);
+  assert.ok(sim.classCalls, 'a new day, a new question');
+  sim.enqueue('class');
+  assert.ok(!sim.classCalls);
+  s.queue = [];
+  s.t = 1440 + 15 * 60;
+  assert.ok(!sim.classCalls && sim.rawDay, 'after 14:00');
+  s.t = 5 * 1440 + 9 * 60;
+  assert.ok(!sim.classCalls, 'not on Saturday');
 });
 test('school points buy each favour once a semester', () => {
   const sim = student('ndara'),
@@ -284,6 +337,7 @@ test('class makes you better, and staying away takes nothing from you', () => {
 test('without class you work faster, and learn by doing', () => {
   const sim = student(),
     s = sim.s;
+  sim.skipClass();
   assert.ok(sim.rawDay);
   const { workSpeed } = sim;
   s.today.class = 1;

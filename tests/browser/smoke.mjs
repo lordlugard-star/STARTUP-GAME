@@ -121,10 +121,17 @@ const look = async () => {
   if (![...W.people.values()].some(e => e.name === game.sim.plan.subject.by))
     bad.push('school: the lecturer of today is not there');
   W.leave();
+  // The button of every school day.
+  s.t = 8 * 60;
+  s.today = {};
+  const call = document.getElementById('classCall');
+  for (let i = 0; i < 50 && call.hidden; i++) await new Promise(ok => setTimeout(ok, 100));
+  if (call.hidden || !call.textContent.includes(game.sim.plan.subject.name)) bad.push('school: no button for class');
   // The whole way to a CA: walk to school, sit down, listen, take a sheet of paper, answer, and see your mark.
   s.t = 8 * 60;
   game.sim.term.caDay = 1;
-  game.sim.enqueue('class');
+  call.querySelector('[data-class="go"]').click();
+  if (!call.hidden || s.queue[0]?.id !== 'class') bad.push('school: the button does not take you to class');
   for (let i = 0; i < 600 && game.modalOpen !== 'game'; i++) {
     if (game.modalOpen) game.close();
     game.advance(0.1);

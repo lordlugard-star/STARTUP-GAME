@@ -29,6 +29,8 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | One course with its subjects | 0.17.0 | Medium | Eight courses. It decides what you learn and which lecturers can help. You add one or two subjects that match. |
 | Good at a subject | 0.17.0 | Big | Up to 10 in each of 17 subjects. Each helps one part of your startup, and twice as much when it fits what you build. |
 | Skip class and just build | 0.17.0 | Big | The other way to win. You work 25% faster on that day and learn by doing, but lose marks, Dad's trust and your room. |
+| Class button and timetable | 0.17.0 | Medium | Every school day you decide with one tap: class, or a faster day at your desk. |
+| Money from Dad | 0.17.0 | Medium | Up to 24,000 FCFA every Sunday, and surprises on other days. The prouder he is, the more and the more often. |
 | Attendance register | 0.17.0 | Big | Being in class is worth 10 of the 100 marks in each subject. If you never come, you cannot sit the exam. |
 | CA and exam | 0.17.0 | Big | The CA (with the register) is 30 marks and comes without a warning. The exam is 70. You need 50 on average, so skipping class to build is a real risk. |
 | School points and favours | 0.17.0 | Medium | 10 or 15 points buy hype, cash, code or people for your startup, once a semester each. |

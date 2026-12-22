@@ -1296,7 +1296,38 @@ function drawPanels() {
   $('goalBar').hidden = !goal[3];
   if (goal[3]) $('goalBar').firstElementChild.style.width = Math.min(1, goal[3](s)) * 100 + '%';
   drawQueue();
+  drawClassCall(set);
 }
+// Every school day, from the first hour until the doors close: go to class, or not.
+function drawClassCall(set) {
+  const box = $('classCall'),
+    show = g.sim.classCalls && !g.modalOpen;
+  if (show && box.hidden && calledOn !== g.sim.day) {
+    calledOn = g.sim.day;
+    beep(784, 659);
+  }
+  box.hidden = !show;
+  if (!show) return;
+  const { subject, exam } = g.sim.plan;
+  set('classT', g.sim.toEnrol ? 'Your first class' : `${exam ? 'Exam: ' : ''}${subject.name}`);
+  set(
+    'classH',
+    `${g.sim.toEnrol ? 'Choose what you study first' : subject.by}. Come before ${balance.school.classUntilHour}:00`,
+  );
+}
+let calledOn = 0; // the day of the last bell
+$('classCall').onclick = e => {
+  const b = e.target.closest('[data-class]');
+  if (!b) return;
+  if (b.dataset.class === 'skip') g.sim.skipClass();
+  else {
+    // Leave what you are doing, but not work that somebody pays you for.
+    if (!g.sim.s.queue.some(a => ['shift', 'site', 'pitchnight'].includes(a.id)))
+      for (const a of [...g.sim.s.queue]) g.sim.cancel(a.k);
+    doAct('class');
+  }
+  drawPanels();
+};
 // The button that takes you to your desk and back to the room.
 function drawView() {
   const live = !!g.world.closeUp?.live,

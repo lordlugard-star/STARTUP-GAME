@@ -46,7 +46,7 @@ export const SCHOOLS = {
     look: { wall: 0xfaf5ea, trim: 0x7a1f3a, roof: 0x8a3a2e },
     line: 'Air conditioning, neckties, and classmates whose parents own things.',
     good: "A classmate's parent can order from you",
-    bad: 'Dad pays so much that he watches you closely. No pocket money',
+    bad: 'Dad pays so much that he watches you closely. He sends less money',
     favour: {
       by: "A classmate's mother",
       label: 'An order from her company',
@@ -58,7 +58,7 @@ export const SCHOOLS = {
     look: { wall: 0xdfe8ee, trim: 0x1f6fb2, roof: 0x2c3a47 },
     line: 'New computers, a glass door, and a demo day with cameras.',
     good: 'Demo day brings hype and users',
-    bad: 'Dad pays a lot. No pocket money',
+    bad: 'Dad pays a lot, and sends less money',
     favour: {
       by: 'Partners office',
       label: 'A place at demo day',

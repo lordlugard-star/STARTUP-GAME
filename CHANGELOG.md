@@ -3,7 +3,7 @@
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
 ## 0.17.0, 22 December 2026: university, and your own way
-- You choose your university at the start: three public and three private ones, all invented. Each is good for something and hard in another way. If you cannot decide, the game picks one. With a private school Dad pays much more, so he trusts you less at first and gives less pocket money, or none.
+- You choose your university at the start: three public and three private ones, all invented. Each is good for something and hard in another way. If you cannot decide, the game picks one. With a private school Dad pays much more, so he trusts you less at first and sends less money.
 - You choose one course: Cybersecurity, Software engineering, Computer science, Data analysis, Business management, Marketing and communication, Accounting and finance, or Electronics. Each has three subjects of its own, and you add one or two that match it. Subjects that do not match are not offered. With one, you have a free weekday.
 - 17 subjects, each with its own lecturer, four lessons and eight questions.
 - You get good at subjects, from 0 to 10, and that helps your startup for good. A subject helps twice as much when it fits what you build. The page where you choose what to build says which ones.
@@ -17,6 +17,9 @@ The newest version is at the top. Each version is on the public site once it is 
 - Classmates as a team: Steve tells everybody, Eric collects the money, Larissa tests and designs, Nadine builds. Get to know them in class and say hello. They work in the evening, get a part of your company instead of pay, and stop during exams.
 - The big story has two new scenes with your classmates. What you answer can decide who stands in for you on the last day.
 - A new school building. From the street: a gate with the name of your university, a courtyard with a mango tree, two floors with open galleries, a clock tower and a round lecture hall, in the colours of your school. Inside: a lecture hall with long benches, walls of pierced blocks with the sun coming through, a painted band, a long board and a fees window with iron bars.
+- Every school day a small card asks you: go to class, or not today. One tap takes you there and stops what you were doing. If you say no, you work faster at your desk that day. Until 14:00 you can still change your mind.
+- Your timetable is in the School app: which subject on which day, with whom, and when the exams are.
+- Dad sends money every Sunday, and sometimes a surprise on another day. How proud he is decides how much (from nothing to 24,000 FCFA a week) and how often he surprises you. The School app shows both. At a private school it is less.
 - The Friday tests are gone. Old saved games go on: you choose a school and a course, and your first semester starts on the next Monday.
 
 ## 0.16.0, 22 December 2026: lo-fi music

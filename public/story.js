@@ -28,18 +28,7 @@ export const NEWS = {
     title: 'The school called Dad',
     text: 'Dad: "The fees are not paid? So where is my money?" You are out of class until you pay, and there is now a late fine of {fine}.',
   },
-  goodWeek: {
-    title: 'Sunday call from home',
-    text: 'Your average is {grade} out of 20. Mum: "You see? When you want, you can." She sends you {money}.',
-  },
-  goodWeekNoMoney: {
-    title: 'Sunday call from home',
-    text: 'Your average is {grade} out of 20. Mum: "Good. Your school took all our money, so I am sending you a prayer."',
-  },
-  badWeek: {
-    title: 'Sunday call from home',
-    text: 'Your average is {grade} out of 20, and you need {pass}. Dad: "This is what I am paying for?" No pocket money this week.',
-  },
+  sunday: { title: 'Sunday call from home', text: 'Your average is {grade} out of 20. Dad: "{dad}" {sent}' },
   examFail: {
     title: 'You failed the semester',
     text: 'Your semester average is {grade} out of 20, and you need {pass}. The school office: "This is a warning. If it happens again, you lose your place."',

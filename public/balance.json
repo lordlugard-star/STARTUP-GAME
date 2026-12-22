@@ -946,7 +946,6 @@
   "trustBadWeek": -20,
   "trustFeesPaid": 10,
   "trustFeesLate": -35,
-  "pocketMoney": 10000,
   "lessonGrade": 0.3,
   "noticeAfterMissed": 2,
   "noticeAfterNoStudy": 3,
@@ -959,6 +958,15 @@
   "trustBack": 15,
   "homeworkGrade": 0.4,
   "copyCaught": 0.35
+ },
+ "family": {
+  "note": "Money from Dad, for each level of his pride (trust, 0 to 100). from: where a level starts. weekly: every Sunday. extraChance: how often he sends more on another day, between extraFrom and extraUntil. extraPart: how much that is, as a part of the weekly money.",
+  "from": [0, 20, 40, 60, 80],
+  "weekly": [0, 4000, 9000, 15000, 24000],
+  "extraChance": [0, 0.05, 0.12, 0.22, 0.35],
+  "extraPart": [0.2, 0.6],
+  "extraFrom": 9,
+  "extraUntil": 19
  },
  "semester": {
   "note": "Three weeks: two of classes, then exams from Monday to Friday. extraMin and extraMax: how many subjects you add to the fixed ones of your course. rawWork and rawLearning: on a working day without class you work this much faster, and learn by doing this many times as fast. A subject has 100 marks: presentMarks + caMarks (together the CA, 30) + examMarks. passMark is the average you need. caPart, examPart and resultPart: how much a CA, an exam and the end of the semester move your average out of 20.",
@@ -980,13 +988,13 @@
   "resultPart": 0.6
  },
  "schools": {
-  "note": "dad: what Dad pays at the bank, on top of the 50,000 you carry. trust: how his trust starts. pocket: the part of the pocket money you get. seatsUntil: the hour when the chairs are gone. points multiplies school points. caEarly: the chance of a CA in the first week. favour: what the school can do for you.",
+  "note": "dad: what Dad pays at the bank, on top of the 50,000 you carry. trust: how his trust starts. pocket: the part of the money from Dad you get, see family. seatsUntil: the hour when the chairs are gone. points multiplies school points. caEarly: the chance of a CA in the first week. favour: what the school can do for you.",
   "kolemba": { "kind": "public", "dad": 0, "trust": 0, "pocket": 1, "seatsUntil": 9, "favour": { "people": 14 } },
   "poly": { "kind": "public", "dad": 0, "trust": 0, "pocket": 1, "caEarly": 0.8, "favour": { "points": 60 } },
   "ndara": { "kind": "public", "dad": 0, "trust": 0, "pocket": 1, "points": 1.25, "classEnergy": -8, "favour": { "cash": 30000 } },
-  "aurelia": { "kind": "private", "dad": 300000, "trust": -12, "pocket": 0, "favour": { "cash": 70000 } },
-  "horizon": { "kind": "private", "dad": 250000, "trust": -12, "pocket": 0, "favour": { "hype": 35, "people": 8 } },
-  "brighthill": { "kind": "private", "dad": 150000, "trust": -6, "pocket": 0.5, "warm": 2, "noticeAfterMissed": 1, "favour": { "points": 30, "hype": 15 } }
+  "aurelia": { "kind": "private", "dad": 300000, "trust": -12, "pocket": 0.4, "favour": { "cash": 70000 } },
+  "horizon": { "kind": "private", "dad": 250000, "trust": -12, "pocket": 0.4, "favour": { "hype": 35, "people": 8 } },
+  "brighthill": { "kind": "private", "dad": 150000, "trust": -6, "pocket": 0.7, "warm": 2, "noticeAfterMissed": 1, "favour": { "points": 30, "hype": 15 } }
  },
  "campus": {
   "note": "skills: how much each subject helps at the most, see SKILLS in lessons.js. That is for the startups it fits, see subjects in IDEAS (story.js). Elsewhere it helps skillElsewhere of that. You are good at a subject from 0 to skillMax. skillGain: for a class, a passed CA and a passed exam. doing: without school, for an hour at the desk, a talk with a customer, a bill you collected, or a day with your team. School points come from class, a good CA and a passed course. You spend them on favours, each once a semester. mates: warm is how well you must know them, own the part of the company they ask for, gives what they do every evening.",
