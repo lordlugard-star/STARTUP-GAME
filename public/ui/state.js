@@ -1,0 +1,47 @@
+// What the screen files share: the game being played, and the saves in this browser.
+export const store = {
+  get(k) {
+    try {
+      return JSON.parse(localStorage.getItem(k));
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  del(k) {
+    try {
+      localStorage.removeItem(k);
+    } catch {}
+  },
+};
+
+export const KEY = 'garage-to-glory-save', // the old name of the game, kept so that saves are not lost
+  SET = 'garage-to-glory-settings-2';
+export const balance = await (await fetch('balance.json')).json();
+
+export const g = {
+  sim: null, // the rules, see sim.js
+  world: null, // the 3D side, see world.js
+  settings: { low: null, sound: true, music: true, ...store.get(SET) },
+  started: false, // false on the opening screens
+  modalOpen: null, // the name of the open window, see windows.js
+  ui: { app: '', person: '' }, // where you are on the phone
+  pathPick: '', // the character chosen on the opening screen
+  pivotTo: '', // the idea you may change to
+  mini: null, // the small game being played
+  waiting: false, // the short silence before a surprise shows its result
+  saveOk: true,
+};
+
+const good = s => (s?.v === 1 || s?.v === 2) && s.needs && Array.isArray(s.queue) && balance.offices[s.office];
+export function load() {
+  const s = store.get(KEY);
+  return good(s) ? s : null;
+}
