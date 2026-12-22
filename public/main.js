@@ -281,6 +281,16 @@ function startMini(id) {
     if (!g.mini.questions.length) g.mini = null;
   }
 }
+// While you sit at a desk with a setup, the camera is there with you. The button on the screen turns this off and on.
+const atSetup = () => {
+  const a = g.sim.s.queue[0],
+    own = g.world.setup?.own;
+  return !!(a?.on && !g.world.inside && own && (own.computer || own.screen) && itemOf(a) === g.world.items.desk);
+};
+function goToDesk() {
+  if (g.settings.deskView !== false && atSetup()) g.world.showDesk({ live: true });
+  else if (g.sim.s.queue[0]?.on) g.world.endCloseUp(); // busy somewhere else
+}
 function settle(a, again) {
   if (!again && GAMES[a.id] && a.m < 1) startMini(a.id);
   const it = itemOf(a);
@@ -289,6 +299,7 @@ function settle(a, again) {
     g.world.hold(a.target);
     g.world.faceEach(a.target);
   }
+  goToDesk();
   g.world.use('founder', it, ACTIONS[a.id].work || a.target === 'desk' ? 'type' : POSE[a.id] || 'idle');
   const f = g.world.people.get('founder'),
     k = a.k;
@@ -304,6 +315,7 @@ function wire() {
   g.sim.on = (k, v) => {
     const f = g.world.people.get('founder');
     if (k === 'stop') {
+      g.world.endCloseUp();
       block?.removeFromParent();
       g.world.stand(f);
       f.path = [];
@@ -687,7 +699,7 @@ function open(v) {
   g.play = null;
   if (!SHOWS.includes(v)) g.world.setShow(null);
   g.modalOpen = v;
-  if (v !== 'tech') g.world.endCloseUp();
+  if (v !== 'tech' && !g.world.closeUp?.live) g.world.endCloseUp();
   if (v === 'phone') $('toasts').innerHTML = '';
   $('toasts')
     .querySelectorAll('.notif')
@@ -778,6 +790,7 @@ function close() {
   document.body.classList.remove('intro');
   document.body.classList.remove('talking', 'showing', 'pitching');
   $('veil').hidden = true;
+  goToDesk();
 }
 $('modal').onclick = e => {
   const L = e.target.closest('[data-look]');
@@ -1222,11 +1235,31 @@ function drawPanels() {
   if (goal[3]) $('goalBar').firstElementChild.style.width = Math.min(1, goal[3](s)) * 100 + '%';
   drawQueue();
 }
+// The button that takes you to your desk and back to the room.
+function drawView() {
+  const live = !!g.world.closeUp?.live,
+    b = $('view-desk');
+  document.body.classList.toggle('at-desk', live && !g.modalOpen);
+  b.hidden = !(live || atSetup()) || !!g.modalOpen;
+  if (b.dataset.live !== String(live)) {
+    b.dataset.live = live;
+    b.textContent = live ? 'See the whole room' : 'Back to my desk';
+  }
+}
+$('view-desk').onclick = () => {
+  const live = !!g.world.closeUp?.live;
+  if (atSetup()) {
+    g.settings.deskView = !live;
+    store.set(SET, g.settings);
+  }
+  if (live) g.world.endCloseUp();
+  else goToDesk();
+};
 function drawBubble() {
   const a = g.sim.s.queue[0],
     b = $('bubble'),
     e = g.world.people.get('founder');
-  if (!a?.on || g.modalOpen) {
+  if (!a?.on || g.modalOpen || g.world.closeUp) {
     b.hidden = true;
     return;
   }
@@ -1277,7 +1310,14 @@ function drawLabels() {
     }
     v.set(p.x, n ? 2 : p.top + 0.5, p.z);
     const [x, y] = g.world.screen(v);
-    const off = g.modalOpen || g.world.inside || x < 20 || y < 60 || x > innerWidth - 20 || y > innerHeight - 20;
+    const off =
+      g.modalOpen ||
+      g.world.closeUp ||
+      g.world.inside ||
+      x < 20 ||
+      y < 60 ||
+      x > innerWidth - 20 ||
+      y > innerHeight - 20;
     b.hidden = !!off;
     if (!off) b.style.transform = `translate(calc(${x}px - 50%),calc(${y}px - 100%))`;
   }
@@ -1416,6 +1456,7 @@ function frame(now) {
   g.world.live(dt, onScreens());
   g.world.render();
   drawSetup();
+  drawView();
   drawBubble();
   drawLabels();
   if ((panelT += dt) > 0.2) {

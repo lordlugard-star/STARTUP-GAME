@@ -17,7 +17,16 @@ const PACE = 1.9,
   RIDE = 7, // with your own motorbike
   CELL = 0.25,
   DOOR = 1.35,
-  WALL = 2.7;
+  WALL = 2.7,
+  FOV = 32,
+  SHOT_TIME = 11; // seconds
+// The angles of the camera at your desk. turn: from right behind you to the side. at: what it looks at, as along the desk, height
+// and in front of it. wide: how many metres you see from left to right.
+const SHOTS = [
+  { turn: 0.62, pitch: 0.2, reach: 2.5, wide: 1.9, at: [0.05, 0.98, 0.05] }, // over your shoulder
+  { turn: 1.12, pitch: 0.1, reach: 2.2, wide: 1.6, at: [0, 0.98, 0.28] }, // beside you, the light on your face
+  { turn: 0.34, pitch: 0.46, reach: 2.4, wide: 2.8, at: [0, 0.9, 0.1] }, // the whole corner
+];
 export const LABELS = {
   desk: 'Your desk',
   bed: 'Bed',
@@ -99,7 +108,7 @@ export class World {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color();
     this.scene.fog = new THREE.Fog(0xffffff, 48, 105);
-    this.cam = new THREE.PerspectiveCamera(32, 1, 1, 170);
+    this.cam = new THREE.PerspectiveCamera(FOV, 1, 1, 170);
     this.setArea('quartier');
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x9a8672, 1.5);
     this.sun = new THREE.DirectionalLight(0xfff1d6, 2);
@@ -441,17 +450,19 @@ export class World {
     });
     g.add(this.setup.group);
   }
-  // Goes close to your desk and stays there until you move. wide: how much of the picture you will see, from 0 to 1.
-  showDesk(wide = 1) {
+  // Goes close to your desk and stays there until you leave. live: be in the scene, with angles that change slowly.
+  // Without it the desk is only shown, for the picture in the Homes app. wide: how much of the view that picture uses, 0 to 1.
+  showDesk({ live = false, wide = 1 } = {}) {
     const it = this.items.desk;
     if (this.inside || !it) return;
-    this.closeUp ||= { yaw: this.yaw, pitch: this.pitch };
-    Object.assign(this.closeUp, { x: it.x, z: it.z, wide, turned: it.r === 1 });
+    const old = this.closeUp || { yaw: this.yaw, pitch: this.pitch, live: false };
+    const { yaw, pitch } = old;
+    this.closeUp = live && old.live ? old : { yaw, pitch, live, wide, shot: 0, time: 0, turn: 0, tip: 0, zoom: 1 };
+    Object.assign(this.closeUp, { x: it.x, z: it.z, side: it.r === 1 ? -1 : 1 });
   }
   endCloseUp() {
     if (!this.closeUp) return;
-    this.yaw = this.closeUp.yaw;
-    this.pitch = this.closeUp.pitch;
+    this.back = { yaw: this.closeUp.yaw, pitch: this.closeUp.pitch }; // the view of the room you had before
     this.closeUp = null;
   }
 
@@ -770,7 +781,9 @@ export class World {
         );
       }
       const f = this.focus;
-      if (e.id === 'founder' || !f || Math.abs(pos.x - f.x) < 24) e.p.person.update(dt * Math.min(sp || 0, 2.5)); // nobody sees the far ones
+      const body = e.p.person,
+        beat = sp ? Math.min(sp, 2.5) : body.fade < 1 ? 1 : 0; // when the game is paused they still finish sitting down
+      if (e.id === 'founder' || !f || Math.abs(pos.x - f.x) < 24) body.update(dt * beat); // nobody sees the far ones
     }
     if (speed)
       this.town.update(
@@ -873,16 +886,21 @@ export class World {
       if (pts.size === 2) {
         const [a, b] = [...pts.values()],
           d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        this.closeUp = null;
-        if (pinch) this.setZoom((this.zoom * pinch) / d);
+        if (pinch) this.zoomBy(pinch / d);
         pinch = d;
-        this.slide(dx / 2, dy / 2);
+        if (!this.closeUp) this.slide(dx / 2, dy / 2);
         return;
       }
       if (moved < 6) return;
       this.onmove?.();
-      this.closeUp = null;
-      if (e.buttons & 2 || e.shiftKey) this.slide(dx, dy);
+      this.back = null;
+      const c = this.closeUp;
+      if (c) {
+        // At your desk you look around, and the angle waits for you.
+        c.turn = Math.max(-0.7, Math.min(0.7, c.turn - dx * 0.005 * c.side));
+        c.tip = Math.max(-0.2, Math.min(0.6, c.tip + dy * 0.004));
+        c.time = 0;
+      } else if (e.buttons & 2 || e.shiftKey) this.slide(dx, dy);
       else {
         this.yaw = Math.max(0.12, Math.min(1.45, this.yaw - dx * 0.006));
         this.pitch = Math.max(0.3, Math.min(1.3, this.pitch + dy * 0.005));
@@ -902,12 +920,17 @@ export class World {
       'wheel',
       e => {
         e.preventDefault();
-        this.closeUp = null;
-        this.setZoom(this.zoom * Math.exp(e.deltaY * 0.001));
+        this.zoomBy(Math.exp(e.deltaY * 0.001));
         this.onmove?.();
       },
       { passive: false },
     );
+  }
+  zoomBy(k) {
+    const c = this.closeUp;
+    if (!c) return this.setZoom(this.zoom * k);
+    c.zoom = Math.max(0.65, Math.min(1.5, c.zoom * k));
+    c.time = 0;
   }
   setZoom(z) {
     this.zoom = Math.max(0.4, Math.min(2.4, z));
@@ -995,6 +1018,12 @@ export class World {
         ease,
       );
     }
+    if (this.back && !this.closeUp) {
+      const { yaw, pitch } = this.back;
+      this.yaw += (yaw - this.yaw) * ease;
+      this.pitch += (pitch - this.pitch) * ease;
+      if (Math.abs(yaw - this.yaw) + Math.abs(pitch - this.pitch) < 0.004) this.back = null;
+    }
     if (this.near) return this.lookNear(ease);
     if (this.closeUp) return this.lookClose(ease);
     const view = this.o.view || [w / 2, 0.5, d / 2, Math.hypot(w, d)], // the middle of the home and its size
@@ -1017,20 +1046,55 @@ export class World {
     this.glide(new THREE.Vector3(n.x, a < 1 ? -0.7 : -0.35, n.z), a < 1 ? 13 : 10.5, ease);
   }
   lookClose(ease) {
-    const c = this.closeUp,
-      fit = 3 / (2 * Math.tan((this.cam.fov * Math.PI) / 360) * this.cam.aspect * c.wide), // 3 m from left to right
-      turn = (now, to) => now + (to - now) * ease;
-    this.yaw = turn(this.yaw, (c.turned ? 0.98 : 0.6) + Math.sin(performance.now() / 5000) * 0.07);
-    this.pitch = turn(this.pitch, 0.36);
+    const c = this.closeUp;
+    if (c.live) return this.lookLive(ease);
+    const fit = 3 / (2 * Math.tan((FOV * Math.PI) / 360) * this.cam.aspect * c.wide); // 3 m from left to right
+    this.face(c, 0.6 + Math.sin(performance.now() / 5000) * 0.07, 0.36, ease);
     this.glide(new THREE.Vector3(c.x, 0.92, c.z), Math.max(3.4, fit), ease);
   }
-  glide(want, reach, ease) {
+  // Turns towards the desk. turn: how far from right behind the chair.
+  face(c, turn, pitch, ease) {
+    const yaw = c.side < 0 ? Math.PI / 2 - turn : turn;
+    this.yaw += (yaw - this.yaw) * ease;
+    this.pitch += (pitch - this.pitch) * ease;
+  }
+  // You sit at your desk and the camera is there with you. It changes its angle every few seconds, see SHOTS.
+  lookLive(ease) {
+    const c = this.closeUp,
+      now = performance.now();
+    c.time += Math.min(0.1, (now - (c.last || now)) / 1000);
+    c.last = now;
+    if (c.time > SHOT_TIME) {
+      c.time = 0;
+      c.shot = (c.shot + 1) % SHOTS.length;
+    }
+    const s = SHOTS[c.shot],
+      slow = 1 - Math.sqrt(1 - Math.min(1, ease)) ** 0.7,
+      drift = (c.time / SHOT_TIME - 0.5) * 0.16,
+      tall = this.cam.aspect < 1,
+      along = s.at[0],
+      y = s.at[1] - (tall ? 0.2 : 0), // on a phone the panels cover the bottom
+      front = s.at[2],
+      at = c.side < 0 ? new THREE.Vector3(c.x + front, y, c.z + along) : new THREE.Vector3(c.x + along, y, c.z + front),
+      reach = s.reach * c.zoom,
+      // On a tall phone the lens gets wider instead of the camera going further away.
+      fov = (Math.atan(s.wide / 2 / s.reach / Math.min(1.7, this.cam.aspect)) * 360) / Math.PI;
+    this.face(c, s.turn + drift + c.turn, Math.max(0.06, s.pitch + c.tip), slow);
+    this.glide(at, reach, slow, Math.min(74, fov));
+  }
+  glide(want, reach, ease, fov = FOV) {
     if (!this.focus) {
       this.focus = want;
       this.reach = reach;
     } else {
       this.focus.lerp(want, ease);
       this.reach += (reach - this.reach) * ease;
+    }
+    if (this.cam.fov !== fov) {
+      const f = this.cam.fov + (fov - this.cam.fov) * ease;
+      this.cam.fov = Math.abs(f - fov) < 0.02 ? fov : f;
+      this.cam.near = this.cam.fov === FOV ? 1 : 0.35; // so near that the chair would be cut open
+      this.cam.updateProjectionMatrix();
     }
     const t = this.focus,
       dist = this.reach;
@@ -1110,6 +1174,14 @@ export class World {
     } // lamps are on in the buildings
     if (!this.inside) this.homeLight(h);
     else for (const b of this.bulbs) b.visible = false;
+    // At your desk the room gets softer, so that the screens and the coloured light come out.
+    this.ring.visible = !this.closeUp?.live; // the mark that shows where you are
+    this.mood = (this.mood || 0) + ((this.closeUp?.live ? 1 : 0) - (this.mood || 0)) * 0.05;
+    if (this.mood > 0.001) {
+      this.hemi.intensity *= 1 - 0.42 * this.mood;
+      this.sun.intensity *= 1 - 0.5 * this.mood;
+      for (const b of this.bulbs) b.intensity *= 1 - 0.55 * this.mood;
+    }
     this.scene.fog.color.copy(this.scene.background);
     this.town.night(h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0, this.scene.background);
   }
@@ -1138,7 +1210,7 @@ export class World {
   }
   // The moving parts of your setup. data: what the screens can show, see setup-screens.js.
   live(dt, data) {
-    this.setup?.tick(dt, this.dark ?? 0, data);
+    this.setup?.tick(dt, Math.max(this.dark ?? 0, 0.8 * (this.mood || 0)), data);
   }
   // Another scene fills the screen for a while, such as the pool table. It has { scene, cam, tick(dt), end() }.
   setShow(show) {

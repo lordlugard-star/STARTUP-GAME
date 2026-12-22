@@ -73,7 +73,7 @@ function choices(sim) {
 }
 export function techPage(sim) {
   const away = g.world.inside;
-  return `<div class="setup">${away ? '<p class="none">Go home to see your desk. What you buy is brought there.</p>' : '<canvas id="setup-view" width="800" height="450" role="img" aria-label="Your desk, as it looks now"></canvas><button class="quiet" data-do="seedesk">See it in your room</button>'}</div>${choices(sim)}
+  return `<div class="setup">${away ? '<p class="none">Go home to see your desk. What you buy is brought there.</p>' : '<canvas id="setup-view" width="800" height="450" role="img" aria-label="Your desk, as it looks now"></canvas><button class="quiet" data-do="seedesk">Go to your desk</button>'}</div>${choices(sim)}
     ${GROUPS.map(
       ([name, line, slots]) =>
         `<h3>${name}<small>${line}</small></h3><div class="things">${shop()
@@ -91,7 +91,7 @@ const middle = c => {
 };
 export function lookAtSetup() {
   const c = g.world.canvas;
-  g.world.showDesk(middle(c)[2] / c.width);
+  g.world.showDesk({ wide: middle(c)[2] / c.width });
 }
 export function drawSetup() {
   const view = g.modalOpen === 'tech' && document.getElementById('setup-view');
@@ -116,7 +116,7 @@ export const techClicks = {
   },
   seedesk() {
     g.close();
-    g.world.showDesk();
+    g.world.showDesk({ live: true });
   },
   readyseen() {
     g.ready = null;

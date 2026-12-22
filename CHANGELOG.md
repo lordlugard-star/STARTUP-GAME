@@ -7,6 +7,7 @@ The newest version is at the top. Each version is on the public site once it is 
 - Computers: a fast laptop, a gaming PC with a glass side and turning fans, and a white workstation with coloured water pipes.
 - Screens: a big one, a curved one, and six trading screens with moving charts.
 - Light and comfort: honeycomb lamps with a glow on the wall, a lit keyboard with a headset, and a gaming chair.
+- When you sit down to work at your setup, the camera comes to your desk. It looks over your shoulder, then from the side, then at the whole corner. The room gets softer so your screens and lights glow. Drag to look around, and one button takes you back to the whole room.
 - You choose the colour of the light (or all colours, one after the other) and what your screens show: code, the real numbers of your startup, charts, a small game, or a city at night.
 - The setup stands on your desk in all five homes and moves with you.
 - Big projects: every idea has three new ones, on the new Projects page of your dashboard. A stronger computer opens a bigger one, for example an AI tutor that talks. Some need a better screen too. You work on them at your desk, and your screens show how far you are.
