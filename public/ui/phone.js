@@ -41,7 +41,6 @@ const APPS = {
     '#7a3b8f',
     '<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .500 9 2 2-1.500 5-2 9-2V4c-4 0-7 .500-9 2zM12 6v14"/>',
   ],
-  shop: ['Shop', '#e89a12', '<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
   office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
@@ -67,10 +66,10 @@ const APPS = {
   ],
   town: ['Map', '#13807b', '<path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/>'],
 };
-const GRID = ['story', 'first', 'startup', 'work', 'team', 'school', 'jobs', 'bank', 'shop', 'office', 'help'],
+const GRID = ['story', 'first', 'startup', 'work', 'team', 'school', 'jobs', 'bank', 'office', 'help'],
   DOCK = ['contacts', 'messages', 'social', 'town'];
 // These apps open as their own window: app name, then window name.
-export const OUTSIDE = { startup: 'dash', shop: 'shop', team: 'team', office: 'office', help: 'help', town: 'town' };
+export const OUTSIDE = { startup: 'dash', team: 'team', office: 'office', help: 'help', town: 'town' };
 export function phoneView(sim, balance, ui) {
   const s = sim.s,
     unread = s.log.filter(m => !m.read).length,

@@ -35,6 +35,7 @@ export const LAYOUT = {
     desk2: 'bossDesk',
     staffdesk: 'studioDesk',
     chair: 'darkChair',
+    chair2: 'darkChair',
     door: 'woodDoor',
   },
   items: [

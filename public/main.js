@@ -695,9 +695,11 @@ function open(v) {
         ? 'hand'
         : v === 'dash'
           ? 'desk'
-          : SHOWS.includes(v)
-            ? 'show'
-            : '';
+          : ['office', 'shop'].includes(v)
+            ? 'homes'
+            : SHOWS.includes(v)
+              ? 'show'
+              : '';
   document.body.classList.toggle('intro', INTRO.includes(v));
   g.world.tour = v === 'title' || v === 'paths';
   if (v === 'start') {
@@ -944,10 +946,6 @@ const CLICKS = {
   goto(arg) {
     close();
     goto(arg);
-  },
-  buy(arg) {
-    g.sim.buy(arg);
-    open('shop');
   },
   hire(arg) {
     const [i, contract] = arg.split(','),

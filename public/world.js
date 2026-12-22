@@ -387,7 +387,7 @@ export class World {
     const spots = body.userData.spots || {},
       spot = Object.keys(spots)[0];
     if (isDesk) {
-      const ch = prop((!better && own.chair) || 'chair'),
+      const ch = prop((better ? own.chair2 : own.chair) || 'chair'),
         at = spots.work.at;
       ch.position.set(at[0], 0, at[2]);
       ch.rotation.y = Math.PI;

@@ -2,6 +2,19 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.13.0, 22 December 2026: every home has its own feel
+- The three homes between your student room and the villa are new. Before, they were one big room with tables and laptops. Now each one has real rooms and its own style.
+- Two-bedroom flat: a bedroom, an office, a kitchen, a bathroom, a sitting room and a veranda with a yard. Brick with a zigzag pattern, a wall of pierced blocks that lets the sun in, painted floor tiles and wax print.
+- City studio: white brick and one dark green wall with a neon rocket. The bedroom is behind glass, the kitchen has a bar, there is a work corner with a view of the city, and a terrace with string lights.
+- City loft: an old printing works with high red brick walls and arched windows. You climb steel stairs to your bed and a copper bath. Below are the kitchen, the sofa, your team and a glass meeting room.
+- What you buy looks different in every home. The games, for example, become a big television in the flat, a pinball machine in the studio and a pool table in the loft. So "Arcade cabinet" is now called "Better games".
+- The student room and the villa are the same as before.
+- The Homes app on your phone now has two tabs: Houses, and For your home.
+- Houses: the five homes, from your student room up to the villa. Each one has a big picture, the rent, the price, and a sign that says if you live there, if it is yours, or what you still miss.
+- For your home: equipment (bed, desk, coffee machine, arcade), decoration (sofa, pictures and plants), and the motorbike under Getting around. Each thing has its own small drawing.
+- The Shop app is gone from the phone, because Homes sells the same things. The Gear shop in town opens the same tab.
+- Prices and what each thing does are the same as before.
+
 ## 0.12.0, 22 December 2026: a villa worth working for
 - The villa in the GRA is a new house with two floors, a garden and a drive. Before, it was one big hall with rows of desks.
 - Upstairs: your bedroom with a king size bed, a bathroom with a glass shower, and a terrace with two armchairs behind a glass rail. You walk up the stairs to sleep.
