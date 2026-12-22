@@ -1,9 +1,8 @@
-// Choosing your university and your five courses.
-import { COURSES } from '../lessons.js';
+// Choosing your university, your course, and the subjects you add to it.
+import { COURSES, SUBJECTS } from '../lessons.js';
 import { SCHOOLS, KINDS } from '../schools.js';
-import { WEEK } from '../sim.js';
 import { g, balance } from './state.js';
-import { esc, fxChips } from './parts.js';
+import { esc } from './parts.js';
 
 const schoolCard = id => {
   const x = SCHOOLS[id];
@@ -24,33 +23,65 @@ const schools = () =>
       '',
     )}<div class="foot"><button class="quiet" data-do="${g.started ? 'close' : 'paths'}">${g.started ? 'Not now' : 'Back'}</button></div>`;
 
+const names = ids => ids.map(id => SUBJECTS[id].name).join(', ');
+const courseCard = id => {
+  const x = COURSES[id],
+    fits = [...x.core, ...x.options].filter(s => g.sim.fitOf(s));
+  return `<button data-do="course:${id}"><b>${esc(x.name)}</b><span>${esc(x.line)}</span><small>${esc(names(x.core))}</small>${fits.length ? `<span class="fits">Fits your startup: ${esc(names(fits))}</span>` : ''}</button>`;
+};
+// A subject: who teaches it, and what it can do for your startup. tap: you can add it or take it away.
+const subjectCard = (id, tap) => {
+  const x = SUBJECTS[id],
+    sim = g.sim,
+    max = balance.campus.skillMax,
+    skill = sim.skillIn(id),
+    fit = sim.fitOf(id),
+    on = g.extra.includes(id),
+    full = !on && g.extra.length >= balance.semester.extraMax,
+    text = `<b>${esc(x.name)}</b><small>${esc(x.by)}${skill ? `. You have ${skill} of ${max}` : ''}</small><span class="gives">${skill < max ? 'At best: ' : ''}${esc(sim.skillText(id, max))}</span>${fit ? `<span class="fits">Fits your startup. ${esc(fit)}.</span>` : ''}`;
+  return tap
+    ? `<button data-do="extra:${id}" aria-pressed="${on}" ${full ? 'disabled' : ''}>${text}</button>`
+    : `<div>${text}</div>`;
+};
+
 export const enrolWindows = {
   uni: schools, // on the opening screens
   schools, // during the game, for saves from before you could choose
-  courses: () => {
-    const picked = g.courses,
-      why = g.sim.whyCourses(picked);
-    return `<h2>Choose five courses</h2><p>One for each day, in the order you tap them. Every lecturer can also do something for your startup.</p><div class="courses">${Object.entries(
-      COURSES,
-    )
-      .map(([id, x]) => {
-        const at = picked.indexOf(id);
-        return `<button data-do="course:${id}" aria-pressed="${at >= 0}" ${at < 0 && picked.length >= balance.semester.courses ? 'disabled' : ''}><b>${esc(x.name)}</b><em>${at < 0 ? '' : WEEK[at].slice(0, 3)}</em><small>${esc(x.by)}. ${esc(x.favour.label)}</small><span class="notes">${fxChips(balance.campus.favours[id], true)}</span></button>`;
-      })
+  courses: () =>
+    `<h2>What do you study?</h2><p>One course. Each has its own subjects, and you add a few that match. ${g.sim.idea ? `Subjects that fit ${esc(g.sim.idea.short)} help twice as much.` : 'Later, the subjects that fit your startup help twice as much.'}</p>${[
+      ...new Set(Object.values(COURSES).map(x => x.faculty)),
+    ]
+      .map(
+        name =>
+          `<h3>${name}</h3><div class="courses">${Object.keys(COURSES)
+            .filter(id => COURSES[id].faculty === name)
+            .map(courseCard)
+            .join('')}</div>`,
+      )
+      .join('')}<div class="foot"><button class="quiet" data-do="close">Not now</button></div>`,
+  subjects: () => {
+    const x = COURSES[g.course],
+      { extraMin, extraMax } = balance.semester,
+      why = g.sim.whyCourse(g.course, g.extra);
+    return `<h2>${esc(x.name)}</h2><p>${esc(x.line)}</p><h3>In this course</h3><div class="courses">${x.core
+      .map(id => subjectCard(id))
       .join(
         '',
-      )}</div><div class="foot"><button class="quiet" data-do="close">Not now</button><button class="go" data-do="signup" ${why ? 'disabled' : ''}>${why || 'Sign me up'}</button></div>`;
+      )}</div><h3>Add ${extraMin} or ${extraMax}</h3><p>With ${extraMin} you have one more day a week for your startup.</p><div class="courses">${x.options
+      .map(id => subjectCard(id, true))
+      .join(
+        '',
+      )}</div><div class="foot"><button class="quiet" data-do="enrol">Other courses</button><button class="go" data-do="signup" ${why ? 'disabled' : ''}>${why || 'Sign me up'}</button></div>`;
   },
 };
 
 // Opens the window that is still missing. then: go to class afterwards.
 export function enrol(then = false) {
   g.toClass = then;
-  if (g.sim.toEnrol === 'courses') g.courses = [];
   g.open(g.sim.toEnrol);
 }
 export const enrolClicks = {
-  enrol: () => enrol(),
+  enrol: () => enrol(g.toClass),
   uni: () => g.open('uni'),
   enrolat(id) {
     const all = Object.keys(SCHOOLS),
@@ -65,14 +96,19 @@ export const enrolClicks = {
     else this.enrolled();
   },
   course(id) {
-    g.courses = g.courses.includes(id) ? g.courses.filter(x => x !== id) : [...g.courses, id];
+    g.course = id;
+    g.extra = [];
+    g.open('subjects');
+  },
+  extra(id) {
+    g.extra = g.extra.includes(id) ? g.extra.filter(x => x !== id) : [...g.extra, id];
     const box = document.getElementById('modal'),
       y = box.scrollTop;
-    g.open('courses');
+    g.open('subjects');
     box.scrollTop = y;
   },
   signup() {
-    g.sim.chooseCourses(g.courses);
+    g.sim.chooseCourse(g.course, g.extra);
     this.enrolled();
   },
   enrolled() {

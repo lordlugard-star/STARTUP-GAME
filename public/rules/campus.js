@@ -1,12 +1,13 @@
 // Life at the university: which one you go to, school points, favours, and classmates who build with you.
-import { COURSES } from '../lessons.js';
+import { SUBJECTS } from '../lessons.js';
 import { SCHOOLS, CLASSMATES, EXAM_BREAK } from '../schools.js';
 import { clamp } from './common.js';
 
 // place: your university. points: school points. used: the semester in which you had each favour. said: the last answer.
 // warm: how well you know each classmate. greeted: the day of your last hello. mates: the ones in your startup.
+// left: the ones who went away and kept their part, so they can come back for free.
 export const fields = () => ({
-  campus: { place: null, points: 0, used: {}, said: null, warm: {}, greeted: {}, mates: [] },
+  campus: { place: null, points: 0, used: {}, said: null, warm: {}, greeted: {}, mates: [], left: [] },
 });
 
 export const rules = {
@@ -23,7 +24,7 @@ export const rules = {
     this.s.school.trust = clamp(this.s.school.trust + U.trust);
     if (U.warm) this.warmUp(U.warm);
   },
-  // The window that must come before your next class: choose a school, choose courses, or nothing.
+  // The window that must come before your next class: choose a school, choose a course, or nothing.
   get toEnrol() {
     if (!this.atSchool) return '';
     return !this.s.campus.place ? 'schools' : this.term.chosen ? '' : 'courses';
@@ -38,15 +39,15 @@ export const rules = {
   addSchoolPoints(v) {
     if (v > 0) this.s.campus.points += Math.max(1, Math.round(v * this.path.study * (this.uni.points || 1)));
   },
-  // The lecturers of your courses, and your school itself.
+  // The lecturers of your subjects, and your school itself.
   get favours() {
     const C = this.b.campus,
       place = this.s.campus.place,
-      out = this.term.courses.map(id => ({
+      out = this.term.subjects.map(id => ({
         id,
-        by: COURSES[id].by,
-        from: COURSES[id].name,
-        ...COURSES[id].favour,
+        by: SUBJECTS[id].by,
+        from: SUBJECTS[id].name,
+        ...SUBJECTS[id].favour,
         fx: C.favours[id],
         cost: C.favourCost,
       }));
@@ -63,7 +64,7 @@ export const rules = {
   whyFavour(id) {
     const f = this.favours.find(f => f.id === id),
       c = this.s.campus;
-    if (!f) return 'Not one of your courses';
+    if (!f) return 'Not one of your subjects';
     if (c.used[id] === this.term.n) return 'Next semester';
     if (f.fx.points && !this.s.idea) return 'Choose an idea first';
     if ((f.fx.people || f.fx.hype || f.fx.bugs) && !this.launched) return 'Build something first';
@@ -98,16 +99,22 @@ export const rules = {
       c = s.campus,
       M = this.b.campus.mates[id];
     if (c.mates.includes(id)) return 'In your team';
+    if (s.way.id === 'solo') return 'You build alone';
     if (c.mates.length >= this.b.campus.maxMates) return `${this.b.campus.maxMates} is enough`;
     if ((c.warm[id] || 0) < M.warm) return 'Get to know them';
     if (M.grade && s.school.grade < M.grade) return `Needs ${M.grade} out of 20`;
     if (!s.idea) return 'Choose an idea first';
-    return s.own <= M.own ? 'You own too little' : '';
+    return s.own <= this.partOf(id) ? 'You own too little' : '';
+  },
+  // How much of your company a classmate asks for.
+  partOf(id) {
+    return this.s.campus.left?.includes(id) ? 0 : this.b.campus.mates[id].own;
   },
   addMate(id) {
     if (!CLASSMATES[id] || this.whyMate(id)) return;
     this.s.campus.mates.push(id);
-    this.s.own -= this.b.campus.mates[id].own;
+    this.joinedBy();
+    this.s.own -= this.partOf(id);
     this.write({ id, name: CLASSMATES[id].name }, CLASSMATES[id].welcome);
   },
   campusMorning() {
@@ -139,14 +146,15 @@ export const rules = {
   // One classmate, one evening. Returns what really changed.
   mateWork(G) {
     const s = this.s,
+      more = 1 + this.wayBoost('team'),
       did = { points: 0, bugs: 0, hype: 0, users: 0, money: 0, from: '' };
-    if (G.points && this.nextLevel) this.addPoints((did.points = G.points));
+    if (G.points && this.nextLevel) this.addPoints((did.points = G.points * more));
     if (G.bugs && this.launched) {
-      did.bugs = Math.max(-s.bugs, G.bugs);
+      did.bugs = Math.max(-s.bugs, G.bugs * more);
       s.bugs += did.bugs;
     }
     if (G.hype && this.launched) {
-      did.hype = clamp(s.hype + G.hype) - s.hype;
+      did.hype = clamp(s.hype + G.hype * more) - s.hype;
       s.hype += did.hype;
     }
     if (G.people && this.canBring) did.users = this.join(this.pick(this.openCircles), G.people);

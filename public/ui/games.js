@@ -94,7 +94,7 @@ export function play(kind, el, beep, done, mini = {}) {
           () => live,
           right => end([0, 2, 4, 5][right]),
         );
-    return L ? read(`${mini.course}: ${L.title}`, L.teach, 'I understand', go) : go();
+    return L ? read(`${mini.subject}: ${L.title}`, L.teach, 'I understand', go) : go();
   }
   if (kind === 'site') {
     let n = 0,

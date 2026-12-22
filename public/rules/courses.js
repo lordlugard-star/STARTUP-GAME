@@ -1,18 +1,20 @@
-// The semester: your courses, the attendance register, the CAs and the exams. The words are in lessons.js.
-// A course has 100 marks: 30 for the CA (10 for being in class, 20 for the paper) and 70 for the exam.
-import { COURSES, MISSED, CA_STARTS, SCHOOL_SAYS as SAYS } from '../lessons.js';
+// The semester: your course and its subjects, the attendance register, the CAs and the exams. The words are in lessons.js.
+// A subject has 100 marks: 30 for the CA (10 for being in class, 20 for the paper) and 70 for the exam.
+import { COURSES, SUBJECTS, SKILLS, BY_DOING, MISSED, CA_STARTS, SCHOOL_SAYS as SAYS } from '../lessons.js';
 import { WEEK, put, clamp } from './common.js';
 
-export const DEFAULT_COURSES = ['marketing', 'accounting', 'computing', 'management', 'communication'];
+// The subjects of a course: the fixed ones, and the first ones that you can add.
+const plain = (course, n) => [...COURSES[course].core, ...COURSES[course].options.slice(0, n)];
 
-// n: which semester. from: its first day, always a Monday. courses: one for each day from Monday to Friday.
-// chosen: you chose them. sheet: your marks in each course, null until you have them. caDay: the last day on which a CA was given.
-export const newTerm = (n, from, courses = DEFAULT_COURSES) => ({
+// n: which semester. from: its first day, always a Monday. course: what you study. subjects: one for each day from Monday.
+// chosen: you chose them. sheet: your marks in each subject, null until you have them. caDay: the last day on which a CA was given.
+export const newTerm = (n, from, course = 'business', subjects = plain(course, 2)) => ({
   n,
   from,
-  courses: [...courses],
+  course,
+  subjects: [...subjects],
   chosen: false,
-  sheet: courses.map(() => ({ ca: null, exam: null })),
+  sheet: subjects.map(() => ({ ca: null, exam: null })),
   caDay: 0,
 });
 export const mondayAfter = day => day + 7 - ((day - 1) % 7);
@@ -24,24 +26,24 @@ export const rules = {
   get term() {
     return this.s.school.term;
   },
-  // What happens at school on a day: a class or an exam, in which course. Nothing at the weekend and between semesters.
+  // What happens at school on a day: a class or an exam, in which subject. Nothing at the weekend and between semesters.
   planOf(day) {
     const t = this.s.school?.term,
       B = this.b.semester,
       at = day - t?.from,
       slot = at % 7,
       week = Math.floor(at / 7);
-    if (!(at >= 0) || slot >= B.courses || week >= B.weeks) return null;
-    const id = t.courses[slot],
-      course = COURSES[id],
+    if (!(at >= 0) || slot >= t.subjects.length || week >= B.weeks) return null;
+    const id = t.subjects[slot],
+      subject = SUBJECTS[id],
       exam = week >= B.classWeeks,
-      lesson = exam ? null : course.lessons[((t.n - 1) * B.classWeeks + week) % course.lessons.length];
-    return { day, slot, week, id, course, exam, lesson };
+      lesson = exam ? null : subject.lessons[((t.n - 1) * B.classWeeks + week) % subject.lessons.length];
+    return { day, slot, week, id, subject, exam, lesson };
   },
   get plan() {
     return this.planOf(this.day);
   },
-  // The days on which a course has class this semester.
+  // The days on which a subject has class this semester.
   classDays(slot) {
     return Array.from({ length: this.b.semester.classWeeks }, (_, w) => this.term.from + slot + 7 * w);
   },
@@ -50,17 +52,59 @@ export const rules = {
   },
 
   /* ---- choosing ---- */
-  whyCourses(ids) {
-    const n = this.b.semester.courses,
-      left = n - ids.length;
+  // extra: the subjects you add to the fixed ones of the course.
+  whyCourse(course, extra) {
+    const C = COURSES[course],
+      { extraMin, extraMax } = this.b.semester,
+      left = extraMin - extra.length;
     if (this.term.chosen) return 'You chose already. Next semester';
-    if (ids.some(id => !COURSES[id]) || new Set(ids).size !== ids.length) return 'Choose different courses';
-    return left > 0 ? `Choose ${left} more` : left < 0 ? `Only ${n} courses` : '';
+    if (!C) return 'Choose a course';
+    if (extra.some(id => !C.options.includes(id)) || new Set(extra).size !== extra.length)
+      return `That does not match ${C.name}`;
+    return left > 0 ? `Add ${left} more` : extra.length > extraMax ? `${extraMax} at the most` : '';
   },
-  chooseCourses(ids) {
-    if (this.whyCourses(ids)) return;
-    this.term.courses = [...ids];
-    this.term.chosen = true;
+  chooseCourse(course, extra) {
+    if (this.whyCourse(course, extra)) return;
+    const t = this.term;
+    t.course = course;
+    t.subjects = [...COURSES[course].core, ...extra];
+    t.sheet = t.subjects.map(() => ({ ca: null, exam: null }));
+    t.chosen = true;
+  },
+
+  /* ---- what you are good at, and what it does for your startup ---- */
+  // From 0 to skillMax. You learn it in class or by doing the work, and nobody can take it away.
+  skillIn(id) {
+    return Math.floor(this.s.school?.skill[id] || 0);
+  },
+  practise(id, v) {
+    const c = this.s.school;
+    if (c) c.skill[id] = clamp((c.skill[id] || 0) + v, 0, this.b.campus.skillMax);
+  },
+  // You did this much work without a lecturer. On a day without class you learn faster from it.
+  learnByDoing(id, amount = 1) {
+    const { doing, skillMax } = this.b.campus,
+      before = this.skillIn(id);
+    this.practise(id, doing[id] * amount * (this.rawDay ? this.b.semester.rawLearning : 1));
+    if (this.skillIn(id) > before)
+      this.on('toast', `${SUBJECTS[id].name}: ${this.skillIn(id)} of ${skillMax}. You learned it by ${BY_DOING[id]}.`);
+  },
+  // A working day on which you do not go to class. The whole day is for your startup, and you work faster.
+  get rawDay() {
+    return !!this.s.school && this.weekday < 5 && !this.s.today.class;
+  },
+  // Why a subject fits the startup that you build now. '' when it does not.
+  fitOf(id) {
+    return this.idea?.subjects[id] || '';
+  },
+  // How much a subject helps now, as a part of 1. The rules of the startup ask this.
+  boost(id, skill = this.skillIn(id)) {
+    const C = this.b.campus;
+    return ((C.skills[id] / 100) * skill * (this.fitOf(id) ? 1 : C.skillElsewhere)) / C.skillMax;
+  },
+  // The same in words.
+  skillText(id, skill = this.skillIn(id)) {
+    return SKILLS[id].replace('{n}', +(this.boost(id, skill) * 100).toFixed(1));
   },
 
   /* ---- the register and the marks ---- */
@@ -73,7 +117,7 @@ export const rules = {
       signed = register.filter(x => x === 'here' || x === 'leave').length,
       present = Math.round((signed / B.classWeeks) * B.presentMarks);
     return {
-      name: COURSES[this.term.courses[slot]].name,
+      name: SUBJECTS[this.term.subjects[slot]].name,
       register,
       present,
       ca,
@@ -107,8 +151,8 @@ export const rules = {
     if (p.exam ? cell.exam !== null || this.barred(p.slot) : cell.ca !== null || this.term.caDay !== this.day) return;
     return {
       exam: p.exam,
-      course: p.course.name,
-      by: p.course.by,
+      subject: p.subject.name,
+      by: p.subject.by,
       max: p.exam ? B.examMarks : B.caMarks,
       lesson: lost ? null : p.lesson,
       start: p.exam ? '' : CA_STARTS[(this.day + p.slot) % CA_STARTS.length],
@@ -127,6 +171,7 @@ export const rules = {
       cell = this.term.sheet[this.plan.slot];
     cell[paper.exam ? 'exam' : 'ca'] = mark;
     this.pullGrade(mark / paper.max, paper.exam);
+    if (mark >= paper.max / 2) this.practise(this.plan.id, this.b.campus.skillGain[paper.exam ? 'exam' : 'ca']);
     if (!paper.exam && mark >= paper.max / 2) this.addSchoolPoints(this.b.campus.points.ca);
     this.tell('school', put(SAYS[paper.exam ? 'exam' : 'ca'], { ...paper, mark }));
     return mark;
@@ -153,8 +198,8 @@ export const rules = {
       this.tell(
         'junior',
         put(this.pick(MISSED), {
-          subject: yesterday.course.name,
-          by: yesterday.course.by,
+          subject: yesterday.subject.name,
+          by: yesterday.subject.by,
           title: yesterday.lesson.title,
         }),
       );
@@ -165,14 +210,14 @@ export const rules = {
     // The lecturer decides this morning. In the last week it must happen.
     const now = p.week === B.classWeeks - 1 || this.rnd() < (this.uni.caEarly ?? B.caEarly);
     if (now) t.caDay = this.day;
-    if (this.rnd() < (now ? B.rumour : B.falseRumour)) this.tell('junior', put(SAYS.rumour, p.course));
+    if (this.rnd() < (now ? B.rumour : B.falseRumour)) this.tell('junior', put(SAYS.rumour, p.subject));
   },
   // Midnight: a paper that you did not write.
   termNight(day) {
     const p = this.planOf(day),
       B = this.b.semester,
       cell = p && this.term.sheet[p.slot],
-      words = p && { course: p.course.name, by: p.course.by, max: p.exam ? B.examMarks : B.caMarks };
+      words = p && { subject: p.subject.name, by: p.subject.by, max: p.exam ? B.examMarks : B.caMarks };
     if (p?.exam && cell.exam === null) {
       cell.exam = 0;
       this.pullGrade(0, true);
@@ -186,7 +231,7 @@ export const rules = {
     }
   },
   isLastExam(day) {
-    return day === this.examsFrom + this.b.semester.courses - 1;
+    return day === this.examsFrom + this.term.subjects.length - 1;
   },
   // The night after the last exam: the results, and a new semester on Monday.
   termEnds() {
@@ -202,7 +247,12 @@ export const rules = {
     c.grade = clamp(c.grade + (average / 5 - c.grade) * B.resultPart, 0, 20);
     c.past.push({ n: t.n, average: Math.round(average), marks });
     this.addSchoolPoints(this.b.campus.points.passed * marks.filter(m => m.total >= B.passMark).length);
-    Object.assign(c, { term: newTerm(t.n + 1, mondayAfter(this.day - 1), t.courses), days: {}, known: {}, notes: {} });
+    Object.assign(c, {
+      term: newTerm(t.n + 1, mondayAfter(this.day - 1), t.course, t.subjects),
+      days: {},
+      known: {},
+      notes: {},
+    });
     if (passed) {
       c.fails = 0;
       this.news({ id: 'examPass', grade, marks });
@@ -213,12 +263,12 @@ export const rules = {
     this.liesComeOut();
     this.addTrust(S.trustExamFail);
   },
-  // A course in the save may be gone from lessons.js. Another one takes its place.
+  // A course or a subject in the save may be gone from lessons.js. Then you choose again next Monday.
   dropCourses() {
-    const t = this.s.school?.term;
-    if (!t) return;
-    const free = Object.keys(COURSES).filter(id => !t.courses.includes(id));
-    t.courses = t.courses.map(id => (COURSES[id] ? id : free.shift()));
+    const c = this.s.school,
+      t = c?.term;
+    if (!t || (COURSES[t.course] && t.subjects.every(id => SUBJECTS[id]))) return;
+    Object.assign(c, { term: newTerm(t.n, mondayAfter(this.day)), days: {}, known: {}, notes: {} });
   },
   get whenTermStarts() {
     return `The new semester starts on ${WEEK[0]}`;

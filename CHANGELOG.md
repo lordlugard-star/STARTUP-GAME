@@ -2,18 +2,22 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
-## 0.17.0, 22 December 2026: university
+## 0.17.0, 22 December 2026: university, and your own way
 - You choose your university at the start: three public and three private ones, all invented. Each is good for something and hard in another way. If you cannot decide, the game picks one. With a private school Dad pays much more, so he trusts you less at first and gives less pocket money, or none.
-- You choose five courses out of eight, one for each day of the week. Every course has its own lecturer, four lessons and eight questions.
-- A semester is three weeks: two with classes, then five days of exams, one course a day. After it you choose courses again.
-- Every course has 100 marks. The CA is 30: 10 for being on the register, and 20 for a paper. The exam is 70. You need 50 on average.
+- You choose one course: Cybersecurity, Software engineering, Computer science, Data analysis, Business management, Marketing and communication, Accounting and finance, or Electronics. Each has three subjects of its own, and you add one or two that match it. Subjects that do not match are not offered. With one, you have a free weekday.
+- 17 subjects, each with its own lecturer, four lessons and eight questions.
+- You get good at subjects, from 0 to 10, and that helps your startup for good. A subject helps twice as much when it fits what you build. The page where you choose what to build says which ones.
+- Two ways to win. Go to school, or skip class and just build. Without class you work 25% faster at your desk that day, and you learn eight of the subjects by doing the work: building, fixing bugs, making hype, selling and so on. What you pay for it is your marks, Dad's trust and your room. Losing your place at school does not end the game.
+- Build alone or with a team, in the Team app. Alone you get faster and people believe you more, up to 36% after 20 days, but you cannot hire and classmates cannot join. A team does more the longer it stays together, also up to 36%, and sending somebody away costs you some of that. You can change, and then it starts from zero.
+- A semester is three weeks: two with classes, then five days of exams, one subject a day. After it you choose again, the same course or another.
+- Every subject has 100 marks. The CA is 30: 10 for being on the register, and 20 for a paper. The exam is 70. You need 50 on average.
 - A lecturer gives the CA on any day they like. Nobody tells you, but sometimes Junior has heard something. If you are not there, you get 0. If you are never there, you cannot sit the exam.
-- New in the School app: your marks for each course with the register, and a page for the people you know.
-- School points: you get them in class, from a good CA and when you pass a course. You spend them on favours. Every lecturer and every school can do one thing for your startup in a semester.
+- New in the School app: your marks for each subject with the register, what you are good at, and a page for the people you know.
+- School points: you get them in class, from a good CA and when you pass a subject. You spend them on favours. Every lecturer and every school can do one thing for your startup in a semester.
 - Classmates as a team: Steve tells everybody, Eric collects the money, Larissa tests and designs, Nadine builds. Get to know them in class and say hello. They work in the evening, get a part of your company instead of pay, and stop during exams.
 - The big story has two new scenes with your classmates. What you answer can decide who stands in for you on the last day.
 - A new school building. From the street: a gate with the name of your university, a courtyard with a mango tree, two floors with open galleries, a clock tower and a round lecture hall, in the colours of your school. Inside: a lecture hall with long benches, walls of pierced blocks with the sun coming through, a painted band, a long board and a fees window with iron bars.
-- The Friday tests are gone. Old saved games go on: you choose a school and courses, and your first semester starts on the next Monday.
+- The Friday tests are gone. Old saved games go on: you choose a school and a course, and your first semester starts on the next Monday.
 
 ## 0.16.0, 22 December 2026: lo-fi music
 - Five new lo-fi songs, written for this game. They change with where you are: a makossa-style guitar when you walk around town, a gentle one at home, a steady beat when you work, in class and in most places, a sleepy one late at night, and a heavy beat at Pitch Night, the investor house and the game house.

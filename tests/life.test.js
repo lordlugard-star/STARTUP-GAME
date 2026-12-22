@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Sim } from '../public/sim.js';
-import { COURSES } from '../public/lessons.js';
+import { SUBJECTS } from '../public/lessons.js';
 import { SHIFTS, GIGS, SCAMS } from '../public/jobs.js';
 import { CALLS } from '../public/calls.js';
 import { COMMENTS, OPENERS, REMARKS } from '../public/social.js';
@@ -36,8 +36,8 @@ function live(sim, day, hour, school = () => true) {
 }
 const real = s => [s.cash, s.users, s.fans, s.stars, s.school.grade, s.school.trust].every(Number.isFinite);
 
-test('every course has four lessons, and every question has three different answers', () => {
-  for (const [id, c] of Object.entries(COURSES)) {
+test('every subject has four lessons, and every question has three different answers', () => {
+  for (const [id, c] of Object.entries(SUBJECTS)) {
     assert.equal(c.lessons.length, 4, id);
     for (const l of c.lessons) {
       assert.equal(l.quiz.length, 2, l.title);

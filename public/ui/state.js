@@ -35,7 +35,8 @@ export const g = {
   ui: { app: '', person: '' }, // where you are on the phone
   pathPick: '', // the character chosen on the opening screen
   uniPick: '', // the university chosen on the opening screen
-  courses: [], // the courses you are choosing now
+  course: '', // the course you are choosing now
+  extra: [], // and the subjects you add to it
   toClass: false, // go to class once you have chosen
   pivotTo: '', // the idea you may change to
   ready: null, // the big project that was just finished

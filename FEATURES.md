@@ -26,8 +26,10 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | School fees | 0.3.0 | Big | 50,000 FCFA by the first Friday, or 10,000 more and no class. This is your first money problem. |
 | Classes | 0.7.0 | Big | School takes hours away from your startup. Two bad semesters and you lose your place, and Dad stops paying your room. |
 | Choose your university | 0.17.0 | Medium | Six schools. Each changes something: more people to sell to, better points, a grant, or less trust and pocket money from Dad. |
-| Choose five courses | 0.17.0 | Medium | It decides what you learn, and which lecturers can help your startup. |
-| Attendance register | 0.17.0 | Big | Being in class is worth 10 of the 100 marks in each course. If you never come, you cannot sit the exam. |
+| One course with its subjects | 0.17.0 | Medium | Eight courses. It decides what you learn and which lecturers can help. You add one or two subjects that match. |
+| Good at a subject | 0.17.0 | Big | Up to 10 in each of 17 subjects. Each helps one part of your startup, and twice as much when it fits what you build. |
+| Skip class and just build | 0.17.0 | Big | The other way to win. You work 25% faster on that day and learn by doing, but lose marks, Dad's trust and your room. |
+| Attendance register | 0.17.0 | Big | Being in class is worth 10 of the 100 marks in each subject. If you never come, you cannot sit the exam. |
 | CA and exam | 0.17.0 | Big | The CA (with the register) is 30 marks and comes without a warning. The exam is 70. You need 50 on average, so skipping class to build is a real risk. |
 | School points and favours | 0.17.0 | Medium | 10 or 15 points buy hype, cash, code or people for your startup, once a semester each. |
 | Classmates in your team | 0.17.0 | Big | Up to three, each with one role. They work every evening without pay, for 3% to 5% of your company each. |
@@ -42,6 +44,7 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | Selling by talking | 0.3.0 | Big | Building alone brings nobody at the start. You must choose the right words for each person. |
 | First 100 users from people you know | 0.4.0 | Big | Strangers only come after 50 users. Before that, every user is somebody you asked. |
 | Dashboard, prices, and customers who owe you | 0.6.0 | Big | The price decides how many people pay and how many leave. You must also collect your money. |
+| Alone or with a team | 0.17.0 | Big | Alone you work up to 36% faster and sell easier, but nobody helps. A team does up to 36% more the longer it stays together. |
 | Hiring, contracts and team chat | 0.6.0 | Big | People work for you from 9:00 to 17:00, but pay goes out every day. If you ignore them, they leave. |
 | Your team's work shows during the day | 0.9.1 | Medium | You see what you pay for, and you only pay the hours people worked. |
 | Pitch Night | 0.9.0 | Big | Up to 3 rounds of investor money (150,000, 800,000 and 3,000,000 FCFA for a full offer) for a part of your company. |
@@ -95,5 +98,6 @@ The numbers come from `public/balance.json`. When you change one there, change i
 
 ## Not in the game yet
 
+- Joining somebody else's startup as a member of their team.
 - Trading courses and trading. The trading screens are already in the shop, and for now they only speed up work.
 - Playing with other people, and accounts.

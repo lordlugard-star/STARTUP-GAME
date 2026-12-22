@@ -5,6 +5,7 @@ import { DAY, WEEK, money, clamp, join } from './rules/common.js';
 import { adOf } from './rules/jobs.js';
 import * as school from './rules/school.js';
 import * as courses from './rules/courses.js';
+import * as way from './rules/way.js';
 import * as campus from './rules/campus.js';
 import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
@@ -23,6 +24,8 @@ import * as tech from './rules/tech.js';
 export { DAY, WEEK, money };
 
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
+// The subject that work at the desk teaches you, see BY_DOING in lessons.js.
+const TEACHES = { build: 'software', fix: 'ai', promote: 'marketing', freelance: 'maths', project: 'computing' };
 export const SUBJECTS = [
   school,
   courses,
@@ -31,6 +34,7 @@ export const SUBJECTS = [
   selling,
   surprises,
   team,
+  way,
   customers,
   social,
   calls,
@@ -217,12 +221,19 @@ export class Sim {
       n = this.s.needs;
     let v = w.atMood0 + ((w.atMood100 - w.atMood0) * this.mood) / 100;
     if (Math.min(n.energy, n.food, n.fun, n.company) < this.b.needs.critical) v *= w.criticalNeedMultiplier;
-    return v * this.officeInfo.workMultiplier * (this.has('goodDesk') ? 1.15 : 1) * this.techSpeed;
+    return (
+      v *
+      this.officeInfo.workMultiplier *
+      (this.has('goodDesk') ? 1.15 : 1) *
+      this.techSpeed *
+      (this.rawDay ? 1 + this.b.semester.rawWork : 1) *
+      (1 + this.wayBoost('solo'))
+    );
   }
   get dailyCosts() {
     const rent = this.rentNow,
       pay = this.s.staff.reduce((a, p) => a + p.pay, 0);
-    const servers = Math.floor(this.s.users) * this.b.product.serverCostPerUserPerDay;
+    const servers = Math.floor(this.s.users) * this.b.product.serverCostPerUserPerDay * (1 - this.boost('networks'));
     return { rent, pay, servers, total: rent + pay + servers };
   }
   get dailyIncome() {
@@ -291,9 +302,9 @@ export class Sim {
     if (id === 'sell') return 'Read them, then choose your words';
     if (id === 'class' && this.plan) {
       const p = this.plan;
-      if (p.exam) return `Exam: ${p.course.name}, ${this.b.semester.examMarks} marks`;
-      if (this.noSeat) return `${p.course.name}. The chairs are gone, you will hear nothing`;
-      return `${p.course.name}, 3 hours${this.s.needs.energy < S.sleepyBelowEnergy ? '. You may fall asleep' : ''}`;
+      if (p.exam) return `Exam: ${p.subject.name}, ${this.b.semester.examMarks} marks`;
+      if (this.noSeat) return `${p.subject.name}. The chairs are gone, you will hear nothing`;
+      return `${p.subject.name}, 3 hours${this.s.needs.energy < S.sleepyBelowEnergy ? '. You may fall asleep' : ''}`;
     }
     if (id === 'lesson') return `45 minutes. Grade +${S.lessonGrade}`;
     if (id === 'enter') return 'See who is there';
@@ -303,7 +314,7 @@ export class Sim {
     }
     if (id === 'homework') return `1 hour. Grade +${S.homeworkGrade}`;
     if (id === 'gig')
-      return `${Math.ceil(this.s.gig.left / this.workSpeed)} hours left, by ${this.dueText(this.s.gig.due)}`;
+      return `${Math.ceil(this.s.gig.left / this.workSpeed / (1 + this.boost('maths')))} hours left, by ${this.dueText(this.s.gig.due)}`;
     if (id === 'project') return `${this.project.name}, ${Math.floor(this.projectPart * 100)}% ready`;
     if (id === 'shift') return this.job ? `${this.job.name}, until ${this.job.to}:00` : '';
     if (id === 'fees') return money(this.feesNow);
@@ -488,16 +499,18 @@ export class Sim {
     if (w) {
       const v = this.workSpeed * h,
         p = w.perHour;
+      if (TEACHES[a.id]) this.learnByDoing(TEACHES[a.id], h);
       if (p.buildPoints) this.addPoints(p.buildPoints * v * this.ideaSpeed);
-      if (p.bugs) s.bugs = Math.max(0, s.bugs + p.bugs * v);
-      if (p.hype) s.hype = clamp(s.hype + p.hype * v);
+      if (p.bugs)
+        s.bugs = Math.max(0, s.bugs + p.bugs * v * (p.bugs > 0 ? 1 - this.boost('physics') : 1 + this.boost('ai')));
+      if (p.hype) s.hype = clamp(s.hype + p.hype * v * (1 + this.boost('marketing')));
       if (p.cash) s.cash += p.cash * v;
       if (p.gig) {
-        this.gigWork(p.gig * v);
+        this.gigWork(p.gig * v * (1 + this.boost('maths')));
         if (!s.gig) return;
       }
       if (p.project) {
-        this.projectWork(p.project * v);
+        this.projectWork(p.project * v * (1 + this.boost('computing')));
         if (!s.project) return;
       }
       const low = ['energy', 'food'].find(k => n[k] < B.needs.critical);
@@ -603,7 +616,11 @@ export class Sim {
       today = this.day - 1;
     if (s.spread)
       s.users -=
-        s.users * Math.min(P.maxLostPerDay, (P.baseUsersLostPerDay + P.extraLostPerBug * s.bugs) * this.lossBoost);
+        s.users *
+        Math.min(
+          P.maxLostPerDay,
+          (P.baseUsersLostPerDay + P.extraLostPerBug * s.bugs * (1 - this.boost('databases'))) * this.lossBoost,
+        );
     // Growth slows as you run out of people to reach (only matters long after the win).
     if (this.launched && s.spread)
       s.users +=
@@ -621,6 +638,7 @@ export class Sim {
     s.cash += income - costs.total;
     this.customersNight();
     this.teamNight(today);
+    this.wayNight();
     s.hype *= P.hypeKeptOvernight;
     this.schoolNight();
     s.interview = null;

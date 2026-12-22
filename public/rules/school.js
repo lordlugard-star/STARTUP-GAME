@@ -7,6 +7,7 @@ import { newTerm, mondayAfter } from './courses.js';
 const FRIDAY = 4;
 const weekdayOf = day => (day - 1) % 7;
 // days: the register, what you did on each school day (here, missed or leave). known: the lessons you understand.
+// skill: how good you are at each subject, see skillIn in courses.js.
 // notes: photocopies you have. term: this semester, see newTerm. past: the results of the ones before.
 const records = () => ({ days: {}, known: {}, notes: {}, fails: 0, out: false, homework: null, leave: 0 });
 
@@ -21,6 +22,7 @@ export const fields = ({ school: S }) => ({
     homework: { day: 1, state: '' },
     term: newTerm(1, 1),
     past: [],
+    skill: {},
   },
   scene: 0,
   news: [],
@@ -30,7 +32,9 @@ export const rules = {
   // Saves from before courses were added start their first semester next Monday.
   upgradeSchool() {
     const c = this.s.school;
-    if (!c || c.term) return;
+    if (!c) return;
+    c.skill ||= {};
+    if (c.term?.subjects) return;
     Object.assign(c, records(), {
       fails: c.fails || 0,
       out: !!c.out,
@@ -126,7 +130,7 @@ export const rules = {
     if (!p) return this.whenTermStarts;
     if (hour < S.classFromHour || hour >= S.classUntilHour)
       return `${p.exam ? 'The exam' : 'Class'} starts before ${S.classUntilHour}:00, Monday to Friday`;
-    return p.exam && this.barred(p.slot) ? `You were never in ${p.course.name}, so you cannot sit the exam` : '';
+    return p.exam && this.barred(p.slot) ? `You were never in ${p.subject.name}, so you cannot sit the exam` : '';
   },
   // Lessons of this semester that you do not understand yet, and that a paper can still ask about.
   get gaps() {
@@ -136,7 +140,7 @@ export const rules = {
     for (let d = c.term.from; d < Math.min(this.day, this.examsFrom); d++) {
       const p = this.planOf(d);
       if (p && !c.known[d] && this.term.sheet[p.slot].exam === null)
-        out.push({ day: d, notes: !!c.notes[d], subject: p.course.name, title: p.lesson.title });
+        out.push({ day: d, notes: !!c.notes[d], subject: p.subject.name, title: p.lesson.title });
     }
     return out;
   },
@@ -168,7 +172,11 @@ export const rules = {
     }
     this.warmUp(1);
     c.known[p.day] = 1;
-    this.on('toast', `You signed the register. Today you learned ${p.lesson.title}.`);
+    this.practise(p.id, this.b.campus.skillGain.here);
+    this.on(
+      'toast',
+      `You signed the register. Today you learned ${p.lesson.title}. ${p.subject.name}: ${this.skillIn(p.id)} of ${this.b.campus.skillMax}.`,
+    );
   },
   studyDone() {
     this.addGrade(this.b.school.studyGrade);
@@ -221,7 +229,7 @@ export const rules = {
       grade: Math.max(c.grade, S.startGrade),
       paid: true,
       late: false,
-      term: newTerm(c.term.n, mondayAfter(this.day), c.term.courses),
+      term: newTerm(c.term.n, mondayAfter(this.day), c.term.course, c.term.subjects),
     });
     this.addTrust(S.trustBack);
     this.tell('school', SAYS.back);

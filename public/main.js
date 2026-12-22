@@ -169,10 +169,10 @@ const goInside = id => {
           : 'WEEK 6|users 41|sales 3'
         : plan
           ? plan.exam
-            ? `EXAM|${plan.course.name}|No phones`
-            : `${plan.course.name}|${plan.lesson.title}`
+            ? `EXAM|${plan.subject.name}|No phones`
+            : `${plan.subject.name}|${plan.lesson.title}`
           : '';
-  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4, board, night, plan?.course);
+  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4, board, night, plan?.subject);
   fade();
 };
 const fade = () => $('stage').animate([{ opacity: 0.15 }, { opacity: 1 }], 350);
@@ -310,7 +310,7 @@ function startMini(id) {
   if (!s.canPlay(id) || (id === 'class' && (s.plan.exam || s.queue[0]?.late))) return;
   g.mini = { kind: id };
   if (id === 'class')
-    Object.assign(g.mini, { lesson: s.plan.lesson, course: s.plan.course.name, by: s.plan.course.by });
+    Object.assign(g.mini, { lesson: s.plan.lesson, subject: s.plan.subject.name, by: s.plan.subject.by });
 }
 // Shows what changed on your desk. slot: the thing that jumps out, if there is one.
 const newSetup = slot => {
@@ -1045,6 +1045,11 @@ const CLICKS = {
     g.sim.renew(+id, contract);
     open('team');
   },
+  way(id) {
+    g.sim.chooseWay(id);
+    g.open('team');
+    g.save();
+  },
   fire(arg) {
     g.sim.fire(+arg);
     open('team');
@@ -1124,7 +1129,7 @@ const GOALS = [
   ],
   [
     'Go to class',
-    'Tap School and choose your courses. Class is Monday to Friday, before 14:00.',
+    'Tap School to choose what you study. Class is before 14:00. Or skip it and build: both can work.',
     s => !s.school || s.did.class,
   ],
   ['Choose what to build', 'Tap your desk. Do more in town to notice better ideas.', s => !s.school || s.idea],
@@ -1174,7 +1179,11 @@ const GOALS = [
     s => s.users >= 200 || s.office !== 'garage',
     s => s.users / 200,
   ],
-  ['Hire your first person', 'Open Team on your phone. Make sure you can afford the pay.', s => s.did.hired],
+  [
+    'Build alone, or hire somebody',
+    'Open Team on your phone and choose how you want to build.',
+    s => s.did.hired || s.way.id === 'solo',
+  ],
   [
     'Win over an investor',
     'Pitch Night is every Saturday from 16:00 at the Founders hub. Know your numbers.',

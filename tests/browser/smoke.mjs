@@ -95,27 +95,30 @@ const look = async () => {
   game.advance(0.1);
   check('Dad and the money');
   if (!modal.textContent.includes('Kolemba')) bad.push('school: Dad does not say where you study');
-  // School: five courses, then class, with the surprise CA of the lecturer.
+  // School: a course and its subjects, then class, with the surprise CA of the lecturer.
   Object.assign(s, { scene: null });
   game.close();
   if (s.campus.place !== 'kolemba') bad.push('school: the one you chose is not kept');
   document.getElementById('phone').click();
   click('app:school');
   click('enrol');
-  for (const id of ['marketing', 'computing', 'maths', 'economics']) click(`course:${id}`);
-  if (!modal.querySelector('[data-do="signup"]').disabled) bad.push('school: four courses are enough');
-  click('course:physics');
-  check('the eight courses');
+  check('the courses');
+  click('course:marketing');
+  if (!modal.querySelector('[data-do="signup"]').disabled) bad.push('school: no extra subject is enough');
+  click('extra:economics');
+  click('extra:data');
+  if (!modal.querySelector('[data-do="extra:management"]').disabled) bad.push('school: three extra subjects fit');
+  check('the subjects of a course');
   click('signup');
-  if (game.sim.toEnrol) bad.push('school: the courses are not kept');
+  if (game.sim.toEnrol) bad.push('school: the subjects are not kept');
   game.close();
-  W.enter('school', 10, false, 'Marketing|Test', false, game.sim.plan.course);
+  W.enter('school', 10, false, 'Marketing|Test', false, game.sim.plan.subject);
   for (const [id, it] of Object.entries(W.items)) {
     const end = it.spot && W.climb(W.exit, it.spot)?.at(-1);
     if (it.spot && (!end || Math.hypot(end.x - it.spot.x, end.z - it.spot.z) > 0.75))
       bad.push(`school: you cannot walk to ${id}`);
   }
-  if (![...W.people.values()].some(e => e.name === game.sim.plan.course.by))
+  if (![...W.people.values()].some(e => e.name === game.sim.plan.subject.by))
     bad.push('school: the lecturer of today is not there');
   W.leave();
   // The whole way to a CA: walk to school, sit down, listen, take a sheet of paper, answer, and see your mark.

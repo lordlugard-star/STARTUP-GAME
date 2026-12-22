@@ -691,6 +691,7 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
 .paths {
   display: grid;
   gap: 10px;
+  margin-bottom: 12px;
 }
 .path {
   display: grid;
@@ -2107,16 +2108,15 @@ body.pitching #top .stat {
   background: #fbe0dc;
   color: #9c2317;
 }
-/* Choosing five of the eight courses. */
+/* Choosing a course and its subjects. */
 .courses {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 8px;
 }
-.courses button {
+.courses > * {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 8px;
+  gap: 4px;
   align-content: start;
   text-align: left;
   padding: 10px 14px;
@@ -2125,7 +2125,7 @@ body.pitching #top .stat {
   background: #fff;
   line-height: 1.3;
 }
-.courses button[aria-pressed='true'] {
+.courses > [aria-pressed='true'] {
   border-color: var(--teal);
   background: #eaf5f4;
 }
@@ -2135,18 +2135,40 @@ body.pitching #top .stat {
 .courses b {
   font-size: 17px;
 }
-.courses em {
-  font-style: normal;
-  font-weight: 700;
-  color: var(--teal);
+.courses span {
+  font-size: 14px;
+  font-weight: 500;
 }
-.courses small,
-.courses .notes {
+.courses .fits,
+.skill .fits {
+  font-weight: 700;
+}
+.fits {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* One subject you are good at, with its bar. */
+.skill {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.3;
+}
+.skill > :nth-child(n + 3) {
   grid-column: 1 / -1;
 }
-.courses .notes b {
-  font-size: 12.5px;
-  padding: 2px 8px;
+.path.solo {
+  background: #7a2f4b;
+}
+.path.team {
+  background: #0f625e;
+}
+.path em {
+  font-style: normal;
+  font-weight: 800;
 }
 .acts.one {
   grid-template-columns: 1fr;

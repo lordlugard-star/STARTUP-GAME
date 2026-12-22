@@ -46,7 +46,7 @@ export const NEWS = {
   },
   examBarred: {
     title: 'You failed the semester',
-    text: 'You were never on the register of some courses, so you could not sit their exams. Your semester average is {grade} out of 20, and you need {pass}. The school office: "This is a warning. If it happens again, you lose your place."',
+    text: 'You were never on the register of some subjects, so you could not sit their exams. Your semester average is {grade} out of 20, and you need {pass}. The school office: "This is a warning. If it happens again, you lose your place."',
   },
   examPass: {
     title: 'You passed the semester',
@@ -54,7 +54,7 @@ export const NEWS = {
   },
   out: {
     title: 'You lost your place at school',
-    text: 'Two bad semesters. Your classmates stop using what you built, and Dad stops paying your room. You can register again from the School app, for {back}.',
+    text: 'Two bad semesters. Your classmates stop using what you built, and Dad stops paying your room. But the whole day is yours now, and some people build like that. If you want to go back, the School app takes you for {back}.',
   },
   cutOff: {
     title: 'Dad has had enough',
@@ -64,6 +64,7 @@ export const NEWS = {
 
 // What you can build. no = its number in the list of 30. unlock = the actions that let you see the problem.
 // build and sell: 1 easy, 3 hard. pays = money you get for each sale, in FCFA. growth = how well it spreads by itself.
+// subjects = what you can study that helps this startup most, and why.
 // fit = how much each person needs it: 0 not at all, 1 a little, 2 a lot.
 export const IDEAS = {
   chat: {
@@ -78,6 +79,12 @@ export const IDEAS = {
     unlock: [],
     how: '',
     problem: 'You had this idea in the shower. Everybody already has a chat app.',
+    subjects: {
+      design: 'It must feel better than the one they have',
+      marketing: 'You must give people a reason to change',
+      networks: 'Messages must arrive at once',
+      crypto: 'People write private things',
+    },
     fit: { solange: 0, talla: 0, junior: 0, kevin: 0, rose: 0, grace: 0 },
   },
   past: {
@@ -92,6 +99,12 @@ export const IDEAS = {
     unlock: ['class'],
     how: 'Go to class.',
     problem: 'The whole class photocopies the same old exam papers, and nobody can explain the answers.',
+    subjects: {
+      ai: 'The tutor must explain the answers',
+      data: 'It finds the questions that come back every year',
+      communication: 'A hard answer needs simple words',
+      maths: 'Half of the questions are sums',
+    },
     fit: { solange: 1, talla: 0, junior: 2, kevin: 2, rose: 1, grace: 1 },
   },
   pay: {
@@ -106,6 +119,12 @@ export const IDEAS = {
     unlock: ['site'],
     how: 'Work a day at the chantier.',
     problem: 'On pay day everyone shouts, because no one agrees on who worked which day.',
+    subjects: {
+      management: 'You know how a team and its days work',
+      accounting: 'A pay list must be exact',
+      databases: 'Hundreds of days, and none may be lost',
+      physics: 'You speak the language of the site',
+    },
     fit: { solange: 1, talla: 2, junior: 0, kevin: 1, rose: 1, grace: 0 },
   },
   invoice: {
@@ -120,6 +139,12 @@ export const IDEAS = {
     unlock: ['freelance'],
     how: 'Freelance at your desk.',
     problem: 'Your client says "tomorrow" every day. You are not the only one waiting to be paid.',
+    subjects: {
+      accounting: 'An invoice is their subject',
+      communication: 'A reminder must be polite, and still work',
+      software: 'It must never send the same bill twice',
+      economics: 'You know what a late payment costs',
+    },
     fit: { solange: 1, talla: 1, junior: 1, kevin: 2, rose: 0, grace: 1 },
   },
   shop: {
@@ -134,6 +159,12 @@ export const IDEAS = {
     unlock: ['lunch', 'latte', 'gear'],
     how: 'Eat at the café or look around the gear shop.',
     problem: 'The owner writes who owes what in an old notebook. Half the pages are gone.',
+    subjects: {
+      design: 'The owner uses it with one hand',
+      data: 'It says what to buy next',
+      marketing: 'One shopkeeper brings the next',
+      databases: 'The old notebook lost half its pages. Yours may not',
+    },
     fit: { solange: 2, talla: 1, junior: 0, kevin: 0, rose: 1, grace: 1 },
   },
   savings: {
@@ -148,6 +179,12 @@ export const IDEAS = {
     unlock: ['home'],
     how: 'Call home.',
     problem: 'Mum says her savings group quarrelled again about who has paid.',
+    subjects: {
+      security: "It is other people's money",
+      hacking: 'Somebody will try to get in',
+      accounting: 'Every coin needs a line',
+      communication: 'Clear words stop a quarrel',
+    },
     fit: { solange: 2, talla: 1, junior: 1, kevin: 1, rose: 2, grace: 2 },
   },
 };
