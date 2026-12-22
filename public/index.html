@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Issa Startup</title>
-<meta name="description" content="A single-player 3D life and business simulation game in the style of The Sims. The player runs a startup founder living in a garage: click furniture to work, eat, sleep and play, build a product, win users, hire a team, move office and avoid going broke. Colourful low-poly room seen from above, with a startup tycoon feel.">
+<meta name="description" content="A single-player 3D life and business simulation game in the style of The Sims. The player is a struggling student in a made-up Cameroonian town who builds a startup from a small room: go to class, work at the building site, find an idea, sell it to people, hire a team, move office and avoid going broke. Colourful low-poly room seen from above, with a startup tycoon feel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -14,23 +14,20 @@
 
 <header id="top">
   <div class="card clock"><div class="name"><b id="company">Issa Startup</b><small id="saved"></small></div><span id="time"></span></div>
-  <div class="card stat"><small>Cash</small><b id="cash"></b></div>
+  <div class="card stat"><small>Cash, FCFA</small><b id="cash"></b></div>
   <div class="card stat"><small>Users</small><b id="users"></b></div>
   <div class="card speeds" role="group" aria-label="Game speed">
     <button data-speed="0" aria-label="Pause">❚❚</button><button data-speed="1">1x</button><button data-speed="3">3x</button><button data-speed="8">8x</button>
   </div>
-  <nav class="card menu"><button data-open="town">Town</button><button data-open="shop">Shop</button><button data-open="team">Team</button><button data-open="office">Office</button><button data-open="help">Help</button></nav>
 </header>
 
 <section id="goal" class="card"><small>Next goal</small><b id="goalT"></b><p id="goalH"></p><div class="bar" id="goalBar"><i></i></div></section>
 
 <section id="biz" class="card">
+  <div id="school"><div class="row"><span>Grade</span><b id="grade"></b></div><div class="row"><span>Dad's trust</span><b id="trust"></b></div><div class="row" id="feesRow"><span>Fees</span><b id="fees"></b></div><hr></div>
   <div class="row"><b id="level"></b><span id="pts"></span></div><div class="bar build"><i id="ptsBar"></i></div>
-  <div class="row"><span>Hype</span><span id="hype"></span></div><div class="bar hype"><i id="hypeBar"></i></div>
-  <div class="row"><span>Bugs</span><b id="bugs"></b></div>
-  <hr>
-  <div class="row"><span>Income a day</span><b id="income"></b></div>
-  <div class="row"><span>Costs a day</span><b id="costs"></b></div>
+  <div class="row later"><span>Hype</span><span id="hype"></span></div><div class="bar hype"><i id="hypeBar"></i></div>
+  <div class="row later"><span>Bugs</span><b id="bugs"></b></div>
   <p id="runway"></p>
 </section>
 
@@ -40,12 +37,15 @@
   <div id="queue" aria-live="polite"></div>
 </section>
 
+<nav id="dock"><button id="map" data-open="town" aria-label="Open the map"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6.5V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg>Map</button><button id="phone" aria-label="Open your phone"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Phone<b id="badge" hidden></b></button></nav>
+<div id="banner" hidden aria-live="polite"></div>
+
 <div id="bubble" hidden><span></span><div class="bar"><i></i></div></div>
 <div id="tip" hidden></div>
 <div id="menu" class="card" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="veil" hidden><div id="modal" class="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
-<p id="loading">Opening the garage…</p>
+<p id="loading">Opening your room…</p>
 <script>
   // If the game cannot start, say so instead of loading forever.
   const stuck = () => { const l = document.getElementById('loading'); if (l) l.textContent = 'The 3D view could not start. Try opening this page in an up-to-date Chrome.'; };

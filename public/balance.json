@@ -1,5 +1,5 @@
 {
- "status": "version 2, calmer needs and lower costs after Lugard played version 1",
+ "status": "version 4: calmer needs, phone, circles of people, interviews. Money is in FCFA.",
  "time": {
   "gameMinutesPerRealSecond": 7,
   "speeds": [
@@ -11,10 +11,11 @@
   "forcedSleepHour": 25,
   "napHours": 1,
   "sleepAlwaysEndsAtHour": 7,
-  "sleepCountsAsNightFromHour": 20
+  "sleepCountsAsNightFromHour": 20,
+  "busySpeedUp": 2
  },
  "start": {
-  "cash": 1500,
+  "cash": 15000,
   "needs": {
    "energy": 100,
    "food": 70,
@@ -31,20 +32,20 @@
  },
  "needs": {
   "lossPerHourAwake": {
-   "energy": 2.6,
-   "food": 3.2,
-   "fun": 2,
-   "company": 2
+   "energy": 1.5,
+   "food": 1.7,
+   "fun": 1.2,
+   "company": 1.2
   },
   "extraLossPerHourWorking": {
-   "energy": 0.6,
+   "energy": 0.4,
    "food": 0,
-   "fun": 1,
+   "fun": 0.5,
    "company": 0
   },
   "lossPerHourAsleep": {
    "energy": 0,
-   "food": 1,
+   "food": 0.4,
    "fun": 0,
    "company": 0
   },
@@ -52,7 +53,7 @@
   "critical": 15,
   "collapse": {
    "hoursLost": 8,
-   "cost": 60,
+   "cost": 5000,
    "energyAfter": 50,
    "foodAfter": 50
   }
@@ -70,19 +71,19 @@
   "meal": {
    "object": "kitchen",
    "minutes": 45,
-   "cost": 10,
+   "cost": 1000,
    "food": 60
   },
   "snack": {
    "object": "fridge",
    "minutes": 15,
-   "cost": 5,
+   "cost": 300,
    "food": 20
   },
   "coffee": {
    "object": "coffee",
    "minutes": 10,
-   "cost": 3,
+   "cost": 200,
    "energy": 12,
    "maxPerDay": 3
   },
@@ -102,14 +103,14 @@
   "lunch": {
    "object": "cafe",
    "minutes": 45,
-   "cost": 12,
+   "cost": 1200,
    "food": 65,
    "company": 20
   },
   "latte": {
    "object": "cafe",
    "minutes": 30,
-   "cost": 5,
+   "cost": 400,
    "energy": 10,
    "company": 25,
    "fun": 10,
@@ -125,7 +126,7 @@
   "network": {
    "object": "hub",
    "minutes": 90,
-   "cost": 10,
+   "cost": 1000,
    "company": 35,
    "hype": 15,
    "perDay": 1
@@ -138,6 +139,48 @@
    "fun": 5,
    "newUsers": 3,
    "perDay": 4
+  },
+  "class": {
+   "object": "school",
+   "minutes": 180,
+   "cost": 0,
+   "energy": -5,
+   "company": 15,
+   "perDay": 1
+  },
+  "study": {
+   "object": "desk",
+   "minutes": 90,
+   "cost": 0,
+   "energy": -3,
+   "fun": -5,
+   "perDay": 2
+  },
+  "home": {
+   "object": "phone",
+   "minutes": 20,
+   "cost": 100,
+   "company": 20,
+   "perDay": 1
+  },
+  "site": {
+   "object": "chantier",
+   "minutes": 300,
+   "cost": 0,
+   "energy": -18,
+   "food": -8,
+   "fun": -4,
+   "company": 10,
+   "perDay": 1,
+   "pays": 8000
+  },
+  "lesson": {
+   "object": "school",
+   "minutes": 45,
+   "cost": 0,
+   "energy": -3,
+   "company": 8,
+   "perDay": 1
   }
  },
  "workActions": {
@@ -165,7 +208,7 @@
   "freelance": {
    "object": "desk",
    "perHour": {
-    "cash": 20
+    "cash": 1200
    }
   }
  },
@@ -174,10 +217,10 @@
    {
     "level": 1,
     "name": "First version",
-    "pointsToReach": 150,
+    "pointsToReach": 60,
     "baseNewUsers": 10,
     "wordOfMouth": 0.04,
-    "incomePerUserPerDay": 0.2
+    "incomePerUserPerDay": 20
    },
    {
     "level": 2,
@@ -185,7 +228,7 @@
     "pointsToReach": 400,
     "baseNewUsers": 20,
     "wordOfMouth": 0.07,
-    "incomePerUserPerDay": 0.25
+    "incomePerUserPerDay": 25
    },
    {
     "level": 3,
@@ -193,7 +236,7 @@
     "pointsToReach": 900,
     "baseNewUsers": 35,
     "wordOfMouth": 0.1,
-    "incomePerUserPerDay": 0.3
+    "incomePerUserPerDay": 30
    },
    {
     "level": 4,
@@ -201,7 +244,7 @@
     "pointsToReach": 1800,
     "baseNewUsers": 50,
     "wordOfMouth": 0.13,
-    "incomePerUserPerDay": 0.35
+    "incomePerUserPerDay": 35
    },
    {
     "level": 5,
@@ -209,19 +252,19 @@
     "pointsToReach": 3200,
     "baseNewUsers": 70,
     "wordOfMouth": 0.16,
-    "incomePerUserPerDay": 0.4
+    "incomePerUserPerDay": 40
    }
   ],
-  "newUsersPerHypePerLevel": 1.0,
+  "newUsersPerHypePerLevel": 1,
   "hypeMax": 100,
   "hypeKeptOvernight": 0.8,
   "baseUsersLostPerDay": 0.02,
   "extraLostPerBug": 0.002,
   "maxLostPerDay": 0.3,
-  "serverCostPerUserPerDay": 0.01
+  "serverCostPerUserPerDay": 1
  },
  "staff": {
-  "hireFee": 100,
+  "hireFee": 10000,
   "skillRange": [
    0.8,
    1.2
@@ -229,47 +272,51 @@
   "note": "Per full day at skill 1. Pay is multiplied by skill. Staff work 9:00 to 17:00.",
   "roles": {
    "builder": {
-    "payPerDay": 60,
+    "payPerDay": 6000,
     "perDay": {
      "buildPoints": 60,
      "bugs": 3
     }
    },
    "tester": {
-    "payPerDay": 45,
+    "payPerDay": 4500,
     "perDay": {
      "bugs": -12
     }
    },
    "promoter": {
-    "payPerDay": 50,
+    "payPerDay": 5000,
     "perDay": {
      "hype": 20
     }
    }
-  }
+  },
+  "flakyChance": 0.35,
+  "flakyOutput": 0.6,
+  "fanDiscount": 0.85,
+  "questionsPerInterview": 2
  },
  "offices": {
   "garage": {
-   "name": "Garage",
+   "name": "Your room",
    "moveCost": 0,
-   "rentPerDay": 20,
+   "rentPerDay": 1000,
    "maxStaff": 1,
-   "workMultiplier": 1.0,
+   "workMultiplier": 1,
    "minUsers": 0
   },
   "studio": {
    "name": "Small studio",
-   "moveCost": 1200,
-   "rentPerDay": 60,
+   "moveCost": 120000,
+   "rentPerDay": 6000,
    "maxStaff": 3,
    "workMultiplier": 1.1,
    "minUsers": 200
   },
   "loft": {
    "name": "City loft",
-   "moveCost": 4000,
-   "rentPerDay": 150,
+   "moveCost": 400000,
+   "rentPerDay": 15000,
    "maxStaff": 6,
    "workMultiplier": 1.25,
    "minUsers": 1000
@@ -278,22 +325,22 @@
  "shop": {
   "goodBed": {
    "name": "Comfy bed",
-   "cost": 250,
+   "cost": 25000,
    "effect": "sleep gives 16 energy per hour instead of 12.5"
   },
   "goodDesk": {
    "name": "Pro desk",
-   "cost": 350,
+   "cost": 35000,
    "effect": "founder work output x1.15"
   },
   "coffeeMachine": {
    "name": "Coffee machine",
-   "cost": 120,
+   "cost": 12000,
    "effect": "coffee is free and gives 16 energy"
   },
   "bigArcade": {
    "name": "Arcade cabinet",
-   "cost": 200,
+   "cost": 20000,
    "effect": "play gives 65 fun instead of 45"
   }
  },
@@ -310,21 +357,21 @@
     "name": "Early backer",
     "minLevel": 2,
     "minUsers": 300,
-    "cash": 5000,
+    "cash": 500000,
     "ownershipGiven": 15
    },
    {
     "name": "Growth fund",
     "minLevel": 3,
     "minUsers": 1500,
-    "cash": 20000,
+    "cash": 2000000,
     "ownershipGiven": 20
    }
   ],
   "inPersonBonus": 0.2
  },
  "events": {
-  "chancePerMorning": 0.35,
+  "chancePerMorning": 0.2,
   "firstDay": 3,
   "noRepeatWithinDays": 5,
   "list": [
@@ -356,7 +403,7 @@
      {
       "label": "Pay an expert",
       "effect": {
-       "cash": -300
+       "cash": -30000
       }
      },
      {
@@ -394,7 +441,7 @@
      {
       "label": "Run a discount",
       "effect": {
-       "cash": -250
+       "cash": -25000
       }
      },
      {
@@ -413,7 +460,7 @@
      {
       "label": "Take the job",
       "effect": {
-       "cash": 800,
+       "cash": 80000,
        "bugs": 8
       }
      },
@@ -433,7 +480,7 @@
      {
       "label": "Replace it",
       "effect": {
-       "cash": -250
+       "cash": -25000
       }
      },
      {
@@ -453,7 +500,7 @@
      {
       "label": "Fill in the forms",
       "effect": {
-       "cash": 500,
+       "cash": 50000,
        "fun": -20
       }
      },
@@ -475,7 +522,7 @@
       "effect": {
        "company": 30,
        "fun": 15,
-       "cash": -20
+       "cash": -2000
       }
      },
      {
@@ -534,5 +581,99 @@
   "winUsers": 5000,
   "winNeedsPositiveDailyProfit": true,
   "bustAfterDaysInDebt": 3
+ },
+ "school": {
+  "fees": 50000,
+  "feesDueDay": 5,
+  "lateFine": 10000,
+  "startGrade": 8.5,
+  "passGrade": 10,
+  "classGrade": 0.6,
+  "studyGrade": 0.25,
+  "missedClass": -0.7,
+  "sleepyBelowEnergy": 35,
+  "classFromHour": 7,
+  "classUntilHour": 14,
+  "siteFromHour": 6,
+  "siteUntilHour": 14,
+  "startTrust": 50,
+  "trustGoodWeek": 10,
+  "trustBadWeek": -20,
+  "trustFeesPaid": 10,
+  "trustFeesLate": -35,
+  "trustCallHome": 2,
+  "pocketMoney": 10000,
+  "lessonGrade": 0.3,
+  "noticeAfterMissed": 2,
+  "noticeAfterNoStudy": 3,
+  "noticeTrust": -12
+ },
+ "selling": {
+  "startByFit": [
+   5,
+   20,
+   32
+  ],
+  "perExtraLevel": 3,
+  "manyBugs": 10,
+  "manyBugsPenalty": -10,
+  "needBase": 55,
+  "needPerSellDifficulty": 5,
+  "needPerWin": 3,
+  "needPerWinMax": 12,
+  "energy": -4,
+  "failFun": -5,
+  "buildSpeedByDifficulty": [
+   1,
+   1.4,
+   1,
+   0.75
+  ],
+  "peopleBase": 4,
+  "peoplePerFit": 3,
+  "peoplePerLevel": 2
+ },
+ "circles": {
+  "note": "The first 100 people. Strangers only start coming once spreadAt people use the product.",
+  "spreadAt": 50,
+  "inviteMax": [
+   1,
+   2,
+   4
+  ]
+ },
+ "social": {
+  "kinds": {
+   "story": {
+    "hype": 10,
+    "join": 2
+   },
+   "joke": {
+    "hype": 6,
+    "fun": 10,
+    "join": 1
+   },
+   "advert": {
+    "hype": 12,
+    "join": 2
+   }
+  },
+  "sameAgain": 0.4,
+  "fansPerPost": [
+   4,
+   14
+  ]
+ },
+ "moments": {
+  "note": "A surprise during the day. Hours are the earliest and latest time it can happen.",
+  "chancePerDay": 0.85,
+  "fromHour": 9,
+  "toHour": 20,
+  "noRepeatWithinDays": 9
+ },
+ "games": {
+  "siteCashPerPoint": 1000,
+  "classGradePerPoint": 0.15,
+  "buildPointsPerPoint": 2
  }
 }

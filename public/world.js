@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { makeProp, makePerson, spotWorld } from './props.js';
 import { buildTown, BOUNDS, FRONT, LOT, PEOPLE } from './town.js';
+import { INTERIORS, STREET_STAFF } from './interiors.js';
 
 // r = quarter turns. 0 faces the camera, 1 faces right.
 export const OFFICES = {
@@ -71,12 +72,15 @@ export class World {
     this.glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .55, depthWrite: false }));
     this.glow.visible = false; this.scene.add(this.glow);
     this.winMat = new THREE.MeshBasicMaterial({ color: 0xbfe6ff });
+    // Shown under a building's inside, in place of the town
+    this.ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xcfc8b8 })); this.ground.position.set(5, -.2, 5); this.ground.visible = false; this.scene.add(this.ground);
     this.controls(); this.resize(); addEventListener('resize', () => this.resize());
   }
 
   /* ---- room ---- */
-  build(officeId, upgrades) {
-    const o = this.o = OFFICES[officeId];
+  build(officeId, upgrades) { this.home = [officeId, upgrades]; this.inside = null; this.town.group.visible = true; this.ground.visible = false; this.makeRoom(OFFICES[officeId], upgrades); }
+  makeRoom(o, upgrades = [], id = null) {
+    this.o = o; this.near = null;
     if (this.room) { this.scene.remove(this.room); this.room.traverse(m => m.userData.own && m.geometry.dispose()); }
     const room = this.room = new THREE.Group(); this.scene.add(room); this.targets = []; this.items = {}; this.staffDesks = [];
     const box = (w, h, d, c, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); m.userData.own = true; m.receiveShadow = true; room.add(m); return m; };
@@ -91,7 +95,7 @@ export class World {
     box(o.w + .3, .1, .3, o.trim, o.w / 2 - .1, WALL + .05, -.1); box(.3, .1, o.d + .2, o.trim, -.1, WALL + .05, o.d / 2);
     // Low wall at the front and right, with a gap for the door
     box(DOOR - .55, .45, .14, o.wall, (DOOR - .55) / 2, .22, o.d - .02); box(o.w - DOOR - .55, .45, .14, o.wall, (o.w + DOOR + .55) / 2, .22, o.d - .02); box(.14, .45, o.d, o.wall, o.w - .02, .22, o.d / 2);
-    box(1.3, .02, FRONT + .3 - o.d, 0xe6d3ae, DOOR, -.02, (FRONT + .3 + o.d) / 2);
+    if (!id) box(1.3, .02, FRONT + .3 - o.d, 0xe6d3ae, DOOR, -.02, (FRONT + .3 + o.d) / 2);
     for (let i = 0; i < o.windows; i++) {
       const z = 1.6 + i * 1.7; if (z > o.d - 2.6) break;
       box(.05, 1.15, 1.3, 0xffffff, .02, 1.75, z); box(.06, 1, 1.15, 0, .03, 1.75, z, this.winMat); box(.07, 1, .05, 0xffffff, .035, 1.75, z);
@@ -99,12 +103,15 @@ export class World {
     if (o.windows > 1) for (const x of [o.w - 1.6, o.w - 3.9, 2.2].slice(0, o.windows)) { box(1.5, .8, .05, 0xffffff, x, 2.05, .02); box(1.36, .66, .06, 0, x, 2.05, .03, this.winMat); }
     // Walking map
     this.gw = Math.round((BOUNDS.x1 - BOUNDS.x0) / CELL); this.gd = Math.round((BOUNDS.z1 - BOUNDS.z0) / CELL); this.grid = new Uint8Array(this.gw * this.gd);
-    this.fill(BOUNDS.x0, 0, BOUNDS.x1, FRONT, 1); this.fill(.1, .1, o.w - .1, o.d - .15, 0); this.fill(.2, o.d + .2, o.w, FRONT, 0);
-    for (const b of this.town.blocks) this.fill(...b, 1);
-    for (const [type, x, z, r] of o.items) this.place(type, x, z, r, upgrades);
-    o.desks.forEach(([x, z]) => this.staffDesks.push(this.place('staffdesk', x, z, 0, upgrades)));
-    this.place('door', DOOR, o.d - .02, 0, upgrades); this.fill(DOOR - .4, o.d - 1, DOOR + .4, FRONT + .2, 0);
-    for (const p of Object.values(this.town.places)) {
+    this.fill(BOUNDS.x0, 0, BOUNDS.x1, FRONT, 1); this.fill(.1, .1, o.w - .1, o.d - .15, 0); if (!id) this.fill(.2, o.d + .2, o.w, FRONT, 0); else this.fill(BOUNDS.x0, FRONT, BOUNDS.x1, BOUNDS.z1, 1);
+    if (!id) for (const b of this.town.blocks) this.fill(...b, 1);
+    for (const [type, x, z, r, tap] of o.items) this.place(type, x, z, r, upgrades, tap && id);
+    this.seats = {};
+    if (id) { for (const [k, [x, z, r]] of Object.entries(o.chairs)) this.seats[k] = this.place('chair', x, z, r); for (const [k, [x, z, r, tap]] of Object.entries(o.desks)) this.seats[k] = this.place('staffdesk', x, z, r, [], tap && id); }
+    else o.desks.forEach(([x, z]) => this.staffDesks.push(this.place('staffdesk', x, z, 0, upgrades)));
+    this.place('door', DOOR, o.d - .02, 0, upgrades); this.fill(DOOR - .4, o.d - 1, DOOR + .4, id ? o.d : FRONT + .2, 0);
+    if (id) for (const [act, m] of Object.entries(o.me)) this.items[id + ':' + act] = typeof m === 'string' ? this.seats[m] : { x: m[2], z: m[3], top: 1.4, spot: new THREE.Vector3(m[0], 0, m[1]) };
+    else for (const p of Object.values(this.town.places)) {
       const s = p.foot.getSize(new THREE.Vector3()), hit = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), new THREE.MeshBasicMaterial({ visible: false }));
       p.foot.getCenter(hit.position); hit.userData = { type: p.id, own: true, foot: p.foot }; room.add(hit); this.targets.push(hit); this.items[p.id] = p;
     }
@@ -113,7 +120,7 @@ export class World {
   }
   fill(x0, z0, x1, z1, v) { const [a, b] = this.cell({ x: x0 + .01, z: z0 + .01 }), [c, d] = this.cell({ x: x1 - .01, z: z1 - .01 }); for (let j = b; j <= d; j++) this.grid.fill(v, j * this.gw + a, j * this.gw + c + 1); }
   indoors(p) { return p.x > -.2 && p.z < this.o.d && p.x < this.o.w; }
-  place(type, x, z, r, up = []) {
+  place(type, x, z, r, up = [], tap) {
     const isDesk = type === 'desk' || type === 'staffdesk';
     const model = { desk: up.includes('goodDesk') ? 'desk2' : 'desk', staffdesk: 'desk', bed: up.includes('goodBed') ? 'bed2' : 'bed', coffee: up.includes('coffeeMachine') ? 'coffee2' : 'coffee', arcade: up.includes('bigArcade') ? 'arcade2' : 'arcade' }[type] || type;
     const g = new THREE.Group(), body = prop(model); g.add(body); g.position.set(x, 0, z); g.rotation.y = r * Math.PI / 2;
@@ -123,7 +130,7 @@ export class World {
     g.traverse(m => { if (m.isMesh) { if (!body.userData.kind) m.castShadow = m.receiveShadow = true; } });
     this.room.add(g); g.updateMatrixWorld(true);
     const local = (lx, lz) => new THREE.Vector3(lx, 0, lz).applyMatrix4(g.matrixWorld);
-    const item = { type, g, x, z, r, size, front: b.max.z };
+    const item = { type, chair: type === 'chair', g, x, z, r, size, front: b.max.z };
     if (type === 'door') item.leaf = body;
     if (spot) { item.art = body; item.artSpot = spot; item.spot = spotWorld(body, spot).from; }
     else item.spot = local(0, b.max.z + (type === 'door' ? .5 : .42));
@@ -131,11 +138,45 @@ export class World {
       const fb = new THREE.Box3().setFromObject(g).expandByScalar(type === 'door' ? -.02 : .08);
       this.fill(fb.min.x, fb.min.z, fb.max.x, fb.max.z, 1);
     }
-    if (LABELS[type]) {
+    if (LABELS[type] || tap) {
       const wb = new THREE.Box3().setFromObject(g), s = wb.getSize(new THREE.Vector3()), hit = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), new THREE.MeshBasicMaterial({ visible: false }));
-      wb.getCenter(hit.position); hit.userData = { type, own: true, foot: wb }; this.room.add(hit); this.targets.push(hit); item.top = wb.max.y; this.items[type] = item;
+      wb.getCenter(hit.position); hit.userData = { type: tap || type, own: true, foot: wb }; this.room.add(hit); this.targets.push(hit); item.top = wb.max.y; this.items[tap || type] = item;
     }
     return item;
+  }
+
+  /* ---- inside the buildings ---- */
+  enter(id, hour = 12, weekend = false) {
+    const o = INTERIORS[id]; this.inside = id; this.town.group.visible = false; this.ground.visible = true; this.makeRoom(o, [], id);
+    for (const e of this.people.values()) if (e.id !== 'founder') { e.g.visible = false; e.away = true; }
+    o.staff.forEach((d, i) => {
+      if (d.open && (hour < d.open[0] || hour >= d.open[1] || (id === 'school' && weekend)) || !d.keep && (hour < 6 || hour >= 23)) return;
+      this.addStaff(`in:${id}:${i}`, d, d.seat && this.seats[d.seat]);
+    });
+    const f = this.people.get('founder'); this.stand(f); f.path = []; f.then = null; f.pose = 'idle'; f.g.position.set(DOOR, 0, o.d - .8); this.aim(1);
+  }
+  get exit() { return { x: DOOR, z: this.o.d - .6 }; }
+  leave() {
+    const id = this.inside, f = this.people.get('founder'); if (!id) return;
+    for (const k of [...this.people.keys()]) if (String(k).startsWith('in:')) this.removePerson(k);
+    this.stand(f); f.path = []; f.then = null; f.pose = 'idle'; this.build(...this.home);
+    for (const e of this.people.values()) if (e.away) { e.away = false; e.g.visible = true; }
+    f.g.position.copy(this.town.places[id].spot); this.aim(1);
+  }
+  // Someone with a job in one place: standing, seated, or walking their rounds.
+  addStaff(id, d, seat) {
+    const at = d.at || [seat.x, seat.z, 0], e = this.addPerson(id, { ...d.look, ...d.look2 }, { x: at[0], z: at[1] });
+    Object.assign(e, { staff: d, name: d.name, job: d.job, wait: 2, turn: at[2] * Math.PI / 2, pose: d.pose || 'idle' }); e.g.rotation.y = e.turn;
+    if (d.block) { const b = this.block(); e.g.add(b); }
+    if (seat) this.use(id, seat, e.pose);
+    return e;
+  }
+  block() { const b = new THREE.Mesh(this.blockGeo ||= new THREE.BoxGeometry(.42, .22, .24), this.blockMat ||= new THREE.MeshLambertMaterial({ color: 0xa9a294 })); b.position.set(0, .82, .4); return b; }
+  // The waitress brings the order to your table.
+  serve(what, then) {
+    const e = [...this.people.values()].find(e => e.staff?.serves); if (!e) return then();
+    const [x, z] = e.staff.serves; e.wait = 9; e.carry = what;
+    this.walk(e.id, { x, z }, () => { e.carry = null; e.pose = 'talk'; this.faceEach(e.id); e.wait = 3; then(); });
   }
 
   /* ---- people ---- */
@@ -176,37 +217,40 @@ export class World {
   // Settle a person at an object: seated, lying down, or standing and facing it.
   use(id, item, pose) {
     const e = this.people.get(id); e.path = []; e.then = null; e.pose = pose;
-    if (item.art) { e.seat = item; e.turn = null; e.p.person.use(item.art, item.artSpot); }
+    if (item.art) { e.seat = item; e.turn = null; e.p.person.use(item.art, item.artSpot); if (item.chair) this.seatedPose(e, pose); }
     else if (item.rest) { e.g.position.set(item.rest.x, 0, item.rest.z); e.turn = item.turn; }
     else { e.g.position.set(item.spot.x, 0, item.spot.z); e.turn = Math.atan2(item.x - item.spot.x, item.z - item.spot.z); }
   }
+  seatedPose(e, pose) { e.p.person.play(pose, pose === 'type' ? {} : { seated: true }); }
   moveAll(dt, speed) {
     for (const e of this.people.values()) {
+      if (e.away) continue;
       const pos = e.g.position, pace = e.npc ? 1.3 : e.id === 'founder' && !this.indoors(pos) ? JOG : PACE, sp = e.npc ? Math.min(speed, 1.5) : speed;
-      if (e.npc) this.wander(e, dt * sp);
+      if (e.npc || e.staff?.rounds) this.wander(e, dt * sp);
       if (e.path.length) {
         let left = dt * pace * sp;
         while (left > 0 && e.path.length) { const t = e.path[0], dx = t.x - pos.x, dz = t.z - pos.z, d = Math.hypot(dx, dz); if (d > .01) e.turn = Math.atan2(dx, dz); if (d <= left) { pos.x = t.x; pos.z = t.z; e.path.shift(); left -= d; } else { pos.x += dx / d * left; pos.z += dz / d * left; left = 0; } }
       }
       if (!e.path.length && e.pose === 'walk') { e.pose = 'idle'; const f = e.then; e.then = null; f?.(); }
       if (e.turn != null) { let d = (e.turn - e.g.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI; e.g.rotation.y += d * Math.min(1, dt * 12); }
-      const key = e.pose + (e.pose === 'walk' ? pace : ''); if (!e.seat && e.key !== key) { e.key = key; e.p.person.play(e.pose === 'sad' ? 'tired' : e.pose, e.pose === 'walk' ? { speed: pace } : e.pose === 'sleep' ? { height: .02 } : {}); }
-      e.p.person.update(dt * Math.min(sp || 0, 2.5));
+      const key = e.pose + (e.pose === 'walk' ? pace : ''); if (!e.seat && e.key !== key) { e.key = key; e.p.person.play(e.pose === 'sad' ? 'tired' : e.pose, e.pose === 'walk' ? { speed: pace, hold: e.carry || undefined } : e.pose === 'sleep' ? { height: .02 } : {}); }
+      const f = this.focus; if (e.id === 'founder' || !f || Math.abs(pos.x - f.x) < 24) e.p.person.update(dt * Math.min(sp || 0, 2.5)); // nobody sees the far ones
     }
     if (speed) this.town.update(dt * Math.min(speed, 2), [...this.people.values()].map(e => e.g.position));
-    const door = this.items.door, near = [...this.people.values()].some(e => Math.hypot(e.g.position.x - door.x, e.g.position.z - door.z) < 1.5);
+    const door = this.items.door, near = [...this.people.values()].some(e => !e.away && Math.hypot(e.g.position.x - door.x, e.g.position.z - door.z) < 1.5);
     this.swing = (this.swing || 0) + ((near ? 1 : 0) - (this.swing || 0)) * Math.min(1, dt * 8); door.art?.userData.setOpen?.(this.swing); door.leaf?.userData.setOpen?.(this.swing);
   }
 
   // Passers-by stroll about, and stop when you want to talk.
   addNeighbours() {
-    PEOPLE.slice(0, this.low ? 3 : 6).forEach((look, i) => { const e = this.addPerson('npc' + i, look, this.town.stroll()); e.npc = true; e.name = look.name; e.wait = i; const [a, b] = this.freeNear(this.cell(e.g.position)); Object.assign(e.g.position, this.middle(a, b)); });
+    if (!this.low) STREET_STAFF.forEach((d, i) => this.addStaff('st:' + i, d));
+    PEOPLE.forEach((look, i) => { const e = this.addPerson('npc' + i, look, this.town.stroll()); e.npc = true; e.name = look.name; e.wait = i; const [a, b] = this.freeNear(this.cell(e.g.position)); Object.assign(e.g.position, this.middle(a, b)); });
   }
-  wander(e, dt) { if (e.held) { if (e.path.length) { e.path = []; e.then = null; e.pose = 'idle'; } return; } if (e.path.length || (e.wait -= dt) > 0) return; e.wait = 2 + Math.random() * 6; const to = this.town.stroll(); this.walk(e.id, to); }
+  wander(e, dt) { if (e.held) { if (e.path.length) { e.path = []; e.then = null; e.pose = 'idle'; } return; } if (e.path.length || (e.wait -= dt) > 0) return; e.wait = 2 + Math.random() * 6; const R = e.staff?.rounds, to = R ? { x: R[Math.floor(Math.random() * R.length)][0], z: 0 } : this.town.stroll(); if (R) to.z = R.find(r => r[0] === to.x)[1]; this.walk(e.id, to); }
   // Everyone the founder is not talking to may move on.
-  hold(id) { for (const e of this.people.values()) if (e.npc && e.held !== (e.id === id)) { e.held = e.id === id; e.pose = 'idle'; } }
+  hold(id) { for (const e of this.people.values()) if (e.staff && !e.seat && !e.staff.rounds && e.id !== id && e.pose !== 'walk') { e.pose = e.staff.pose || 'idle'; e.turn = e.staff.at[2] * Math.PI / 2; } for (const e of this.people.values()) if (e.npc && e.held !== (e.id === id)) { e.held = e.id === id; e.pose = 'idle'; } }
   besideOf(id) { const e = this.people.get(id); if (!e) return null; const p = e.g.position, f = this.people.get('founder').g.position, d = Math.hypot(f.x - p.x, f.z - p.z) || 1, k = Math.min(1, .9 / d); return { x: p.x, z: p.z, top: 1.8, spot: new THREE.Vector3(p.x + (f.x - p.x) * k, 0, p.z + (f.z - p.z) * k) }; }
-  faceEach(id) { const a = this.people.get(id), b = this.people.get('founder').g.position; if (a) { a.turn = Math.atan2(b.x - a.g.position.x, b.z - a.g.position.z); a.pose = 'talk'; } }
+  faceEach(id) { const a = this.people.get(id), b = this.people.get('founder').g.position; if (a && !a.seat) { a.turn = Math.atan2(b.x - a.g.position.x, b.z - a.g.position.z); a.pose = 'talk'; } }
 
   /* ---- camera and pointer ---- */
   controls() {
@@ -229,7 +273,7 @@ export class World {
   slide(dx, dy) { const k = .0011 * (this.reach || 20); this.pan.x += (-dx * Math.cos(this.yaw) - dy * Math.sin(this.yaw)) * k; this.pan.z += (dx * Math.sin(this.yaw) - dy * Math.cos(this.yaw)) * k; this.pan.clampLength(0, 45); }
   pick(x, y) {
     const box = this.canvas.getBoundingClientRect();
-    for (const e of this.people.values()) if (e.npc) { const [a, b] = this.screen(new THREE.Vector3(e.g.position.x, .9, e.g.position.z)); if (Math.abs(a - x + box.left) < 20 && Math.abs(b - y + box.top) < 34) return { type: 'npc', npc: e.id, foot: new THREE.Box3().setFromCenterAndSize(e.g.position, new THREE.Vector3(.5, 1, .5)) }; }
+    for (const e of this.people.values()) if ((e.npc || e.staff) && !e.away) { const [a, b] = this.screen(new THREE.Vector3(e.g.position.x, .9, e.g.position.z)); if (Math.abs(a - x + box.left) < 20 && Math.abs(b - y + box.top) < 34) return { type: 'npc', npc: e.id, foot: new THREE.Box3().setFromCenterAndSize(e.g.position, new THREE.Vector3(.5, 1, .5)) }; }
     const r = this.canvas.getBoundingClientRect(); this.ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), this.cam);
     const hit = this.ray.intersectObjects(this.targets)[0], p = this.ray.ray.intersectPlane(this.plane, new THREE.Vector3());
     return { type: hit?.object.userData.type, foot: hit?.object.userData.foot, floor: p && p.x > BOUNDS.x0 && p.z > 0 && p.x < BOUNDS.x1 && p.z < BOUNDS.z1 ? p : null };
@@ -245,9 +289,18 @@ export class World {
   // Looks at the office while the founder is in, and follows along outside.
   aim(ease = 1) {
     if (!this.o) return; const { w, d } = this.o, a = this.cam.aspect, f = this.people.get('founder')?.g.position, out = f && !this.indoors(f);
+    if (this.tour) { const t = performance.now() / 9000; this.yaw = .7 + Math.sin(t) * .2; return this.glide(new THREE.Vector3(3 + Math.sin(t * .8) * 15, 1, 12), 27 * Math.max(1, 1.1 / this.cam.aspect), ease); }
+    if (this.near) return this.lookNear(ease);
     const want = (out ? new THREE.Vector3(f.x, .8, f.z) : new THREE.Vector3(w / 2, .5, d / 2)).add(this.pan);
     want.x = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, want.x)); want.z = Math.max(-2, Math.min(BOUNDS.z1, want.z));
     const reach = (out ? 21 * Math.max(1, 1.35 / a) : Math.hypot(w, d) * Math.max(1.36, 1.95 / a) + 2.4) * this.zoom;
+    this.glide(want, reach, ease);
+  }
+  // Close view for a conversation, with the two people in the upper half so the words fit below.
+  lookNear(ease) { const n = this.near, a = this.cam.aspect;
+    if (n.side && a > 1) return this.glide(new THREE.Vector3(n.x + Math.cos(this.yaw) * 1.5, .85, n.z - Math.sin(this.yaw) * 1.5), 7.5, ease);
+    this.glide(new THREE.Vector3(n.x, a < 1 ? -.7 : -.35, n.z), a < 1 ? 13 : 10.5, ease); }
+  glide(want, reach, ease) {
     if (!this.focus) { this.focus = want; this.reach = reach; } else { this.focus.lerp(want, ease); this.reach += (reach - this.reach) * ease; }
     const t = this.focus, dist = this.reach;
     this.cam.position.set(t.x + Math.sin(this.yaw) * Math.cos(this.pitch) * dist, t.y + Math.sin(this.pitch) * dist, t.z + Math.cos(this.yaw) * Math.cos(this.pitch) * dist);
@@ -257,11 +310,13 @@ export class World {
 
   /* ---- light through the day ---- */
   setHour(h) {
+    if (!this.inside) for (const [k, e] of this.people) if (e.staff && String(k).startsWith('st:')) e.g.visible = h > 6 && h < 17.5;
     const K = [[0, 0x16233f, .75, .35, 0x9db4ff], [5.5, 0x24365c, .8, .4, 0xa9b8ff], [7, 0xf2a980, 1.3, 1.5, 0xffd0a0], [9, 0x8fd3e8, 1.6, 2.1, 0xfff1d6], [16.5, 0x8fd3e8, 1.6, 2.1, 0xfff1d6], [19, 0xee8a63, 1.2, 1.4, 0xffb27a], [21, 0x24305a, .85, .5, 0xb4b8ff], [24, 0x16233f, .75, .35, 0x9db4ff]];
     let i = 0; while (i < K.length - 2 && h >= K[i + 1][0]) i++;
     const a = K[i], b = K[i + 1], f = (h - a[0]) / (b[0] - a[0]), c = new THREE.Color(b[1]);
     this.scene.background.set(a[1]).lerp(c, f); this.winMat.color.copy(this.scene.background).lerp(new THREE.Color(0xffffff), .35);
     this.hemi.intensity = a[2] + (b[2] - a[2]) * f; this.sun.intensity = a[3] + (b[3] - a[3]) * f; this.sun.color.set(a[4]).lerp(new THREE.Color(b[4]), f);
+    if (this.inside) { this.hemi.intensity = Math.max(1.35, this.hemi.intensity); this.sun.intensity = Math.max(1.3, this.sun.intensity); if (h < 6.5 || h > 19) this.sun.color.set(0xffdca8); } // lamps are on in the buildings
     this.scene.fog.color.copy(this.scene.background); this.town.night(h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0, this.scene.background);
   }
   render() { this.renderer.render(this.scene, this.cam); }
