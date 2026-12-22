@@ -3,6 +3,7 @@
 // look: checker (nothing), wood, marble or carpet. band: a second colour low on the walls. dim: under 1 for a darker room.
 // windows: how many on the left wall, back: where they are on the back wall.
 // hang: things on the walls, signs: words on the walls, lamps: from above, light: coloured light on the floor. See decorate() in world.js.
+// night: what is different for a person on Pitch Night. false: not here then. 'only': here only then.
 // chairs and desks are places to sit. me says where you go for each action: a chair, or a spot to stand and what to look at.
 const S = { a: 0x5c3a24, b: 0x8a5a34, c: 0x4a2c1a },
   H = 0x1d1512;
@@ -12,6 +13,31 @@ const P = (name, job, shirt, hairStyle, extra) => ({
   look: { shirt, skin: S.a, hair: H, hairStyle, trousers: 0x34405c },
   ...extra,
 });
+
+// At the investor house on working days, and in front of the stage on Pitch Night.
+const INVESTORS = [
+  P('Madame Eyenga', 'Investor', 0x2a2f3a, 'bun', {
+    seat: 'a',
+    open: [8, 19],
+    pose: 'type',
+    look2: { top: 'blazer', under: 0xf4efe6, glasses: 0x22303a },
+    say: ['I do not invest in ideas. I invest in people who sell.', 'What did you learn from your last ten customers?'],
+  }),
+  P('Mr Oumarou', 'Growth fund', 0x8f3b2c, 'none', {
+    seat: 'q',
+    open: [9, 18],
+    pose: 'talk',
+    look2: { top: 'blazer', under: 0xf4efe6, beard: true },
+    say: ['Growth is good. Growth with profit is a religion.'],
+  }),
+  P('Chantal', 'His accountant', 0x13807b, 'bob', {
+    seat: 'p',
+    open: [9, 18],
+    pose: 'type',
+    look2: { top: 'blazer', under: 0xffffff },
+    say: ['He sees the dream. I see the receipts.'],
+  }),
+];
 
 export const INTERIORS = {
   cafe: {
@@ -195,7 +221,7 @@ export const INTERIORS = {
     ],
     signs: [
       ['TALK TO USERS', 8.6, 2.15, { w: 3.4, h: 0.6, ink: '#ffe45c', lit: true }],
-      ['WEEK 6|users 41|sales 3', 3.2, 1.95, { w: 1.9, h: 0.95, ink: '#22303a' }],
+      ['{board}', 3.2, 1.95, { w: 1.9, h: 0.95, ink: '#22303a', out: 0.07 }],
     ],
     lamps: [
       ['lamp1', 6.7, 3.4],
@@ -217,9 +243,9 @@ export const INTERIORS = {
       ['plant', 0.6, 6.4, 0],
       ['plant', 12.4, 3, 0],
     ],
-    chairs: { p: [2.2, 3.4, 2], q: [3.2, 3.7, 2], r: [4.2, 3.4, 2] },
+    chairs: { p: [2.2, 3.4, 2], q: [3.2, 3.7, 2], r: [4.2, 3.4, 2], s: [2.6, 4.7, 2], t: [3.8, 4.7, 2] },
     desks: { a: [6.7, 3.1, 0], b: [9.4, 3.1, 0] },
-    me: { network: [5.4, 5.2, 6.4, 4.9], shift: [1.6, 6.4, 1.4, 7.6] },
+    me: { network: [5.4, 5.2, 6.4, 4.9], pitchnight: [3.2, 2.1, 3.2, 3.7], shift: [1.6, 6.4, 1.4, 7.6] },
     staff: [
       P('Nadia', 'Runs the hub, helps founders', 0xe8492f, 'locs', {
         at: [6.4, 4.9, 3],
@@ -239,16 +265,24 @@ export const INTERIORS = {
       P('Jordan', 'Founder, on the stage', 0xffc83d, 'fade', {
         at: [2.9, 1.95, 0],
         pose: 'talk',
+        night: {
+          at: null,
+          seat: 's',
+          pose: 'sit',
+          say: ['They asked me how many goats have paid. None. No goat has paid.'],
+        },
         say: ['Shh, I am practising. "Imagine a world where goats have GPS."'],
       }),
       P('Mado', 'Listens to every pitch', 0x3b62c4, 'afro', {
         seat: 'p',
         pose: 'sit',
+        night: { seat: 't', say: ['The last one said that he has a million users. The accountant laughed.'] },
         say: ['I give marks. That one gets a four.'],
       }),
       P('Blaise', 'Founder', 0xe8492f, 'short', {
         seat: 'r',
         pose: 'sit',
+        night: false,
         say: ['Goats with GPS. I should have thought of that.'],
       }),
       P('Tina', 'Designer on a break', 0xf08fb0, 'bob', {
@@ -261,6 +295,7 @@ export const INTERIORS = {
         pose: 'game',
         say: ['The table is my second office. My first office has no table.'],
       }),
+      ...INVESTORS.map((p, i) => ({ ...p, seat: 'pqr'[i], open: null, keep: 1, pose: 'sit', night: 'only' })),
     ],
   },
   bank: {
@@ -303,35 +338,12 @@ export const INTERIORS = {
     desks: { a: [5.6, 2.3, 2, 1] },
     me: { meet: 'me', shift: [2.2, 4.4, 1.2, 4.4] },
     staff: [
-      P('Madame Eyenga', 'Investor', 0x2a2f3a, 'bun', {
-        seat: 'a',
-        open: [8, 19],
-        pose: 'type',
-        look2: { top: 'blazer', under: 0xf4efe6, glasses: 0x22303a },
-        say: [
-          'I do not invest in ideas. I invest in people who sell.',
-          'What did you learn from your last ten customers?',
-        ],
-      }),
+      ...INVESTORS.map(p => ({ ...p, night: false })),
       P('Victor', 'Her assistant', 0xf4efe6, 'fade', {
         at: [0.55, 4.4, 1],
         open: [8, 19],
         look2: { top: 'shirt' },
         say: ['One pitch a day. She does not like people who come back angry.'],
-      }),
-      P('Mr Oumarou', 'Growth fund', 0x8f3b2c, 'none', {
-        seat: 'q',
-        open: [9, 18],
-        pose: 'talk',
-        look2: { top: 'blazer', under: 0xf4efe6, beard: true },
-        say: ['Growth is good. Growth with profit is a religion.'],
-      }),
-      P('Chantal', 'His accountant', 0x13807b, 'bob', {
-        seat: 'p',
-        open: [9, 18],
-        pose: 'type',
-        look2: { top: 'blazer', under: 0xffffff },
-        say: ['He sees the dream. I see the receipts.'],
       }),
       P('Gaston', 'Waits for his turn', 0xffc83d, 'short', {
         seat: 'w',

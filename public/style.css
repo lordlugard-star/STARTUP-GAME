@@ -1524,6 +1524,36 @@ body.talking :is(#dock, #goal, #biz, #me, #labels) {
   width: 3px;
   background: var(--ink);
 }
+/* Pitch Night */
+.who.asks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* They ask for these numbers, so the top bar does not show them. */
+body.pitching #top .stat {
+  visibility: hidden;
+}
+.warm.marks u {
+  opacity: 0.55;
+}
+#modal .clock-bar {
+  height: 6px;
+  margin: 0 0 8px;
+}
+.clock-bar i {
+  background: var(--teal);
+}
+.clock-bar.late i {
+  background: var(--bad);
+}
+.big.two {
+  grid-template-columns: 1fr 1fr;
+}
+.better b {
+  display: block;
+  color: #14633a;
+}
 @media (max-width: 760px) {
   #top {
     inset: 8px 8px auto;

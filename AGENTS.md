@@ -4,11 +4,11 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 
 ## Layout
 - `public/sim.js`: the core rules: time, needs, actions, night and morning. No DOM or three.js here. State is plain JSON in `sim.s`, and the UI listens through `sim.on(kind, value)`.
-- `public/rules/`: one file per subject (school, people, selling, surprises, team, customers, social, calls, jobs, homes, play). Each exports `fields` (what it saves) and `rules` (methods and getters). `SUBJECTS` in `sim.js` joins them into `Sim`; two rules may not share a name. `soon.js` runs a rule later: `this.soon(minutes, 'ruleName', data)`.
+- `public/rules/`: one file per subject (school, people, selling, surprises, team, customers, social, calls, jobs, homes, play, pitch). Each exports `fields` (what it saves) and `rules` (methods and getters). `SUBJECTS` in `sim.js` joins them into `Sim`; two rules may not share a name. `soon.js` runs a rule later: `this.soon(minutes, 'ruleName', data)`.
 - `public/balance.json`: every number. Change numbers here, not in code.
 - `public/story.js`: every line people say, the ideas you can build, the customers and how they like to be talked to. Words and small settings only.
 - `public/moments.js`: who you can start as (`PATHS`), the surprise decisions (`MOMENTS`) and the class questions (`QUIZ`). Words and small settings only.
-- `public/apps.js`: what each product shows on your dashboard: features, customer messages, activity. `public/teamwork.js`: the team chat. `lessons.js`, `jobs.js`, `social.js` and `calls.js`: the words for school, work, the social app and phone calls.
+- `public/apps.js`: what each product shows on your dashboard: features, customer messages, activity. `public/teamwork.js`: the team chat. `lessons.js`, `jobs.js`, `social.js`, `calls.js` and `pitch.js`: the words for school, work, the social app, phone calls and Pitch Night.
 - `public/ui/`: the windows. `state.js` holds what they share (`g`), `windows.js` is the list of windows, `parts.js` has the small pieces, and `phone.js` and each app (`dashboard.js`, `teamchat.js`, `school.js`, `jobs.js`, `social.js`, `call.js`) have their own files with their own buttons. `games.js` is the small games at work and in class, `gamehouse.js` the windows of the game house, `pool.js` and `rush.js` two games with their own 3D scene (`world.setShow`), `audio.js` the music, made in code.
 - `public/pool.js`: the rules and physics of pool, without drawing. `public/play.js`: the people you play against.
 - `public/interiors.js`: the inside of each building, its furniture, and the people with a job there. `world.enter(id)` and `world.leave()` swap the room.
@@ -37,6 +37,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - Users only grow by themselves after `circles.spreadAt` people; until then every user comes from a circle, through `sim.join`.
 
 - To add a surprise, add it to `MOMENTS`. A `risk` with `later` tells its result the next morning. The tests try every choice.
+- To add a Pitch Night question, add it to `PITCH_QUESTIONS` in `pitch.js`, with one answer worth 2. `when` decides who gets it, from the facts in `pitchFacts`. The points are under `pitchNight` in `balance.json`.
 - Small games give a bonus once a day and can always be skipped. Their rewards are under `games` in `balance.json`.
 
 ## Check

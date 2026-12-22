@@ -2,6 +2,17 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.9.0, 22 December 2026: Pitch Night
+- Every Saturday from 16:00 to 19:00 you can go on stage at the Founders hub and pitch to three investors: Madame Eyenga, Mr Oumarou and his accountant Chantal. You need a product and 10 users.
+- They ask five questions that you do not know before, and you have 30 seconds for each. The questions fit your real life in the game: your users, who pays, your debts, your bugs, your team, your marks, even the game house.
+- Some questions ask for your real numbers. If you make them bigger, you lose points.
+- You see a score out of 100. Up to 35 points come from your startup, 10 from how you start and 55 from your answers. From 50 points somebody makes an offer. From 70 and from 85 the offer is better.
+- You can take the offer, ask to give away less, or say no. At the end you see the better answers.
+- There are three rounds: from 10, 300 and 1,500 users. Each one pays more.
+- Nadia writes to you on Saturday morning, and Map shows when the next Pitch Night is.
+- The screen above the stage at the hub shows its words now. They were hidden behind it before.
+- Money on your phone shows how much of the company is still yours.
+
 ## 0.8.2, 22 December 2026: safer and lighter
 - Walking in and out of buildings no longer fills up the graphics memory. Before, a long game could become slow on a small laptop.
 - If your saved game cannot be opened, the game still starts, tells you, and keeps a copy. Before, it could stay on "Opening your room" or let a new game write over it.
