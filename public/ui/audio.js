@@ -43,6 +43,27 @@ function shaker(t, vol) {
   s.connect(f).connect(g).connect(bus);
   s.start(t);
 }
+// The sounds of the game house. v is how hard, 0 to 1.
+let silent = false;
+export const setSilent = v => {
+  silent = v;
+};
+export function knock(kind, v = 1) {
+  if (!ac || silent) return;
+  const t = ac.currentTime,
+    loud = Math.min(1, 0.15 + v) * 0.22;
+  if (kind === 'ball') {
+    note(1900 + Math.random() * 300, t, 0.045, loud, 'sine');
+    note(820, t, 0.03, loud * 0.6, 'triangle');
+  }
+  if (kind === 'rail') note(150, t, 0.09, loud * 0.8, 'sine');
+  if (kind === 'dart') note(240, t, 0.07, 0.2, 'square');
+  if (kind === 'coin') [988, 1319].forEach((f, i) => note(f, t + i * 0.07, 0.14, 0.08));
+  if (kind === 'pocket') {
+    note(170, t, 0.16, 0.2, 'triangle');
+    note(95, t + 0.09, 0.24, 0.24, 'sine');
+  }
+}
 // Sixteen steps a bar, four bars. Each row is one bar of the melody, as steps of the scale; -1 is silence.
 const SCALE = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
 const TUNE = [

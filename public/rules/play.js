@@ -1,0 +1,96 @@
+// The game house: pool with or without money, darts, and the okada game. Also okada work, which is the same ride for real.
+import { RIVALS, FIRST_WIN, CAUGHT } from '../play.js';
+import { money } from './common.js';
+
+// match: the pool game you are in. If you close the game in the middle, the money is gone. beaten: rivals you won against.
+export const fields = () => ({ match: null, beaten: {}, poolGames: 0, best: { darts: 0, rush: 0 } });
+
+export const rules = {
+  // A steady hand needs sleep. Practice helps you to see further. Both are 0 to 1.
+  get steady() {
+    return Math.min(1, this.s.needs.energy / 35);
+  },
+  get practice() {
+    return Math.min(1, this.s.poolGames / 12);
+  },
+  whyPlay(game) {
+    const P = this.b.play;
+    if (this.s.cash < P.cost[game]) return `You need ${money(P.cost[game])}`;
+    return this.s.needs.energy < 8 ? 'Too tired to stand' : '';
+  },
+  whyStake(rival, stake) {
+    return this.s.cash < stake + this.b.play.cost.pool ? 'Not enough cash' : '';
+  },
+  startPool(rival, stake) {
+    if (!RIVALS[rival].stakes.includes(stake) || this.whyStake(rival, stake)) return false;
+    this.s.cash -= this.b.play.cost.pool + stake;
+    this.s.match = { rival, stake };
+    return true;
+  },
+  // Returns what you got, for the last screen.
+  endPool(won) {
+    const s = this.s,
+      m = s.match;
+    if (!m) return null;
+    s.match = null;
+    s.poolGames++;
+    s.cash += won ? m.stake * 2 : 0;
+    const first = won && !s.beaten[m.rival] ? FIRST_WIN[m.rival] : null;
+    if (won) s.beaten[m.rival] = (s.beaten[m.rival] || 0) + 1;
+    if (first) this.give(first.fx);
+    this.give(won ? { fun: 35, company: 20 } : { fun: m.stake ? 5 : 20, company: 20 });
+    this.leaveGames(this.b.play.minutes.pool);
+    return { cash: won ? m.stake * 2 : 0, lost: won ? 0 : m.stake, first: first?.text };
+  },
+  payGame(game) {
+    this.s.cash -= this.b.play.cost[game];
+  },
+  // points: 0 to 150.
+  dartsDone(points) {
+    const P = this.b.play,
+      s = this.s,
+      record = points > s.best.darts,
+      prize = points >= P.dartsPrizeFrom ? P.dartsPrize : 0;
+    if (record) s.best.darts = points;
+    s.cash += prize;
+    this.give({ fun: 18, company: 8 });
+    this.leaveGames(P.minutes.darts);
+    return { record, prize };
+  },
+  rushDone(metres) {
+    const record = metres > this.s.best.rush;
+    if (record) this.s.best.rush = metres;
+    this.give({ fun: 25 });
+    this.leaveGames(this.b.play.minutes.rush);
+    return { record, prize: 0 };
+  },
+  // Time passes while you play. In class time, somebody may tell your parents.
+  leaveGames(minutes) {
+    const hour = Math.floor(this.minuteOfDay / 60),
+      hiding = this.atSchool && this.weekday < 5 && hour >= 7 && hour < 14 && !this.s.today.class && !this.onLeave;
+    if (hiding && this.rnd() < this.b.play.seenChance) {
+      this.addTrust(this.b.play.seenTrust);
+      this.tell('dad', CAUGHT.replace('{hour}', `${hour}:00`));
+    }
+    this.step(minutes);
+  },
+
+  /* ---- okada work ---- */
+  whyOkada() {
+    if (this.s.today.okada) return 'Done for today';
+    return this.s.needs.energy < 25 ? 'Too tired to ride' : '';
+  },
+  startOkada() {
+    this.s.today.okada = 1;
+  },
+  okadaDone(metres) {
+    const P = this.b.play,
+      own = this.has('bike'),
+      pay = Math.round((Math.min(P.okadaMax, metres * P.okadaPerMetre) * (own ? P.okadaOwnBike : 1)) / 100) * 100,
+      repair = metres < P.okadaCrashUnder ? P.okadaRepair : 0;
+    this.s.cash += pay - repair;
+    this.give({ energy: -12, food: -5, fun: 5, company: 8 });
+    this.step(P.minutes.okada);
+    return { pay, repair };
+  },
+};

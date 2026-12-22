@@ -2,6 +2,18 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.8.0, 22 December 2026: better homes, and the game house
+- A game house at the end of the street. Play pool against Bobo, Mama Joe or Old Sam, for fun or for money. You turn the stick, pull it back and let go.
+- Darts, and Okada Rush: three lanes, potholes, goats and taxis.
+- Your life changes your games. Tired means a shaking hand. The more you play, the further you see where the ball goes. In class time, somebody may tell Dad.
+- Your games change your life. The first win against each person brings something, and Old Sam puts your app in his shops.
+- Ride okada for real money, once a day, from the Jobs app.
+- Homes: rent or buy a flat, a studio, a loft or a villa in the GRA. If you buy, you pay no more rent. You can sell again.
+- The streets around you look different in the quartier, in the centre and in the GRA.
+- Better homes tire you less. In the GRA, investors listen better.
+- Every building has its own floor, walls, signs, lamps and people. At the hub somebody practises a pitch while others play ping-pong.
+- New in the shop: a sofa, pictures and plants, and a motorbike that makes you faster in town.
+
 ## 0.7.0, 22 December 2026: school, jobs and people talk back
 - School is real now. Each class teaches one lesson. There is a test every Friday and an exam every second Friday.
 - If you miss a class, that question in the test is hidden and you can only guess. Get the notes from Junior and study, or ask Mr Ndi.

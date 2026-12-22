@@ -1,6 +1,6 @@
 // Picks each piece of furniture from the art set (art/art.js) or from the extras.
 import { makeProp as art, spotWorld } from './art/art.js';
-import { makeBasic } from './props-basic.js';
+import { makeBasic, makeSign } from './props-basic.js';
 const PICK = {
   desk: ['starterDesk'],
   desk2: ['desk'],
@@ -10,5 +10,5 @@ const PICK = {
   arcade2: ['arcade'],
 };
 export const makeProp = n => (PICK[n] ? art(...PICK[n]) : makeBasic(n) || art(n));
-export { spotWorld };
+export { spotWorld, makeSign };
 export { makePerson } from './art/art.js';

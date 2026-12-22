@@ -12,10 +12,12 @@ import * as social from './rules/social.js';
 import * as calls from './rules/calls.js';
 import * as jobs from './rules/jobs.js';
 import * as soon from './rules/soon.js';
+import * as homes from './rules/homes.js';
+import * as play from './rules/play.js';
 export { DAY, WEEK, money };
 
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
-const SUBJECTS = [school, people, selling, surprises, team, customers, social, calls, jobs, soon];
+const SUBJECTS = [school, people, selling, surprises, team, customers, social, calls, jobs, soon, homes, play];
 
 export const ACTIONS = {
   idea: { label: 'Choose what to build', verb: 'Thinking', at: 'desk', panel: 'ideas' },
@@ -50,8 +52,11 @@ export const ACTIONS = {
   site: { label: 'Work for the day', verb: 'Carrying blocks', at: 'chantier' },
   enter: { label: 'Go inside', verb: 'Going in', at: 'place', panel: 'none' },
   outside: { label: 'Go outside', verb: 'Going out', at: 'door', panel: 'none' },
+  pool: { label: 'Play pool', verb: 'Playing pool', at: 'gamehouse', panel: 'pool' },
+  darts: { label: 'Throw darts', verb: 'Throwing darts', at: 'gamehouse', panel: 'darts' },
+  rush: { label: 'Play Okada Rush', verb: 'Playing', at: 'gamehouse', panel: 'rush' },
   hire: { label: 'Hire someone', verb: 'Hiring', at: 'phone', panel: 'team' },
-  move: { label: 'Move office', verb: 'Looking at offices', at: 'agent', panel: 'office' },
+  move: { label: 'See the homes', verb: 'Looking at homes', at: 'agent', panel: 'office' },
 };
 
 const s0 = n => `${n} idea${n === 1 ? '' : 's'}`;
@@ -171,7 +176,7 @@ export class Sim {
     return v * this.officeInfo.workMultiplier * (this.has('goodDesk') ? 1.15 : 1);
   }
   get dailyCosts() {
-    const rent = this.dadPaysRent ? 0 : this.officeInfo.rentPerDay,
+    const rent = this.rentNow,
       pay = this.s.staff.reduce((a, p) => a + p.pay, 0);
     const servers = Math.floor(this.s.users) * this.b.product.serverCostPerUserPerDay;
     return { rent, pay, servers, total: rent + pay + servers };
@@ -196,6 +201,7 @@ export class Sim {
     if (id === 'homework') return this.whyHomework();
     if (id === 'shift') return this.whyShift();
     if (id === 'gig' && !s.gig) return 'No client is waiting for you';
+    if (id === 'pool' || id === 'darts' || id === 'rush') return this.whyPlay(id);
     if (id === 'home') return this.whyCall(target === 'dad' ? 'dad' : 'mum');
     if (id === 'study' && !this.atSchool)
       return s.school ? 'You lost your place' : 'This save is from before school was added';
@@ -254,6 +260,8 @@ export class Sim {
     if (id === 'fees') return money(this.feesNow);
     if (id === 'site') return `5 hours. +${money(c.pays)}, very tiring`;
     if (id === 'home') return 'Mum. She always answers';
+    if (id === 'pool') return `${money(this.b.play.cost.pool)} a game`;
+    if (id === 'darts' || id === 'rush') return `${money(this.b.play.cost[id])}. Best: ${this.s.best[id]}`;
     if (id === 'build') return `+${(this.rate('build') * this.ideaSpeed).toFixed(0)} build points an hour`;
     if (id === 'fix') return `${this.s.bugs.toFixed(0)} bugs to squash`;
     if (id === 'promote') return 'Brings new users';
@@ -279,7 +287,7 @@ export class Sim {
   }
   get pitchChance() {
     const c = this.b.investors.successChance;
-    return Math.min(c.max, c.base + c.perMoodPoint * this.mood);
+    return Math.min(c.max, c.base + c.perMoodPoint * this.mood + (this.officeInfo.pitch || 0));
   }
   chanceOf(id) {
     const c = this.b.investors;
@@ -323,6 +331,7 @@ export class Sim {
     if (ACTIONS[a.id]?.panel) {
       this.s.did[a.id] = 1;
       if (a.id === 'fees') this.payFees();
+      if (a.id === 'darts' || a.id === 'rush') this.payGame(a.id);
       if (a.id === 'home') this.startCall(a.target === 'dad' ? 'dad' : 'mum');
       if (a.id === 'sell') this.startTalk(this.customerOf(a.target));
       this.unlock(a.id);
@@ -375,7 +384,7 @@ export class Sim {
             h *
               (asleep
                 ? B.needs.lossPerHourAsleep[k]
-                : B.needs.lossPerHourAwake[k] + (working ? B.needs.extraLossPerHourWorking[k] : 0)),
+                : (B.needs.lossPerHourAwake[k] + (working ? B.needs.extraLossPerHourWorking[k] : 0)) * this.comfort(k)),
         );
       }
     if (doing) this.act(a, min, h);
@@ -616,22 +625,6 @@ export class Sim {
     this.s.shop.push(id);
     this.s.did.bought = 1;
     this.on('shop', id);
-  }
-  whyMove(id) {
-    const o = this.b.offices[id],
-      s = this.s;
-    if (id === s.office) return 'You are here';
-    if (s.users < o.minUsers) return `Needs ${o.minUsers.toLocaleString('en')} users`;
-    if (s.staff.length > o.maxStaff) return 'Too small for your team';
-    return s.cash < o.moveCost ? 'Not enough cash' : '';
-  }
-  move(id) {
-    if (this.whyMove(id)) return;
-    const s = this.s;
-    s.cash -= this.b.offices[id].moveCost;
-    s.office = id;
-    s.queue = [];
-    this.on('office');
   }
   get score() {
     return Math.round(this.s.own * 100 - (this.s.winDay || this.day) * 50);

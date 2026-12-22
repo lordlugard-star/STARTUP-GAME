@@ -17,6 +17,12 @@ export const THEME = {
   skyline: [0xe9a58c, 0x9cc5c9, 0xf0cf8e, 0xb7b3dc, 0xdfe3e0, 0xd98f7e],
   cars: [0xe8492f, 0x3b62c4, 0xffc83d],
 };
+// Where a home is. back: what stands behind the street. Colours here replace the ones in THEME.
+export const AREAS = {
+  quartier: { name: 'the quartier', back: 'low', road: 0x5d5148, pavement: 0xddc7a0 },
+  centre: { name: 'the centre', back: 'tall' },
+  gra: { name: 'the GRA', back: 'villas', grass: 0x79c267, road: 0x565f6e, pavement: 0xe9e4d8, path: 0xf1ece0 },
+};
 // x is the middle of the building. Fronts face the street. sells = what you can do there (see ACTIONS in sim.js).
 export const PLACES = {
   bank: { label: 'Investor house', x: -26, w: 8, h: 6.4, color: 0xf1e7d3, trim: 0x2b4a7d, style: 'columns' },
@@ -25,7 +31,8 @@ export const PLACES = {
   cafe: { label: 'Corner café', x: -6.8, w: 8, h: 3.6, color: 0xf4b860, trim: 0xe8492f, style: 'awning' },
   hub: { label: 'Founders hub', x: 21.5, w: 8, h: 3.8, color: 0x13807b, trim: 0xffc83d, style: 'glass' },
   chantier: { label: 'Chantier', x: 31, w: 8, h: 3.6, color: 0xb9b1a3, trim: 0xf2b134, style: 'site' },
-  agent: { label: 'Office agent', x: 41, w: 7.5, h: 5, color: 0xe58a74, trim: 0xffffff, style: 'awning' },
+  gamehouse: { label: 'Game house', x: 51.5, w: 9, h: 4.6, color: 0x3b2a4a, trim: 0xff5fa2, style: 'neon' },
+  agent: { label: 'House agent', x: 41, w: 7.5, h: 5, color: 0xe58a74, trim: 0xffffff, style: 'awning' },
   park: { label: 'Park', bench: [7, 23.2] },
 };
 export const PEOPLE = [
@@ -71,14 +78,12 @@ export const PEOPLE = [
   },
   { name: 'Grace', shirt: 0xf4efe6, skin: 0x8a5a34, hair: 0x1d1512, hairStyle: 'bob', top: 'blazer', under: 0x13807b },
 ];
-export const BOUNDS = { x0: -42, x1: 47, z0: 0, z1: 35 };
+export const BOUNDS = { x0: -42, x1: 57, z0: 0, z1: 35 };
 export const LOT = 14,
   FRONT = 10.2,
   STREET = { walk1: [10.4, 13], road: [13, 18.4], walk2: [18.4, 21] };
-const rnd = (
-  s => () =>
-    (s = (s * 16807) % 2147483647) / 2147483647
-)(77);
+const dice = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+let rnd = dice(77);
 
 // Collects coloured shapes and joins them into one, which keeps weak graphics chips happy.
 class Kit {
@@ -160,8 +165,72 @@ function buildSite(k, p, zc, z1) {
     .box(0.7, 0.05, 0.05, wood, x0 + 3.9, 0.65, z1 - 0.6); // wheelbarrow
 }
 
-export function buildTown(low) {
-  const T = THEME,
+// What you see behind the street and at its two ends. Only for the view.
+function behind(k, windows, T, kind) {
+  const roof = [0x9aa3a8, 0xa5583f, 0x7d8a90],
+    house = (x, w, h, z, d) => {
+      const c = T.skyline[Math.floor(rnd() * 6)];
+      if (kind === 'low') {
+        // small houses with tin roofs, a water tank here and there
+        k.box(w, h, d, c, x, 0, z - d / 2).box(
+          w + 0.8,
+          0.16,
+          d + 0.8,
+          roof[Math.floor(rnd() * 3)],
+          x,
+          h,
+          z - d / 2 + 0.2,
+        );
+        if (rnd() < 0.4)
+          k.cyl(0.6, 0.6, 1, 0x2b4a7d, x + w * 0.2, h + 0.9, z - 2).box(
+            0.9,
+            0.8,
+            0.9,
+            0x6b7a82,
+            x + w * 0.2,
+            h + 0.1,
+            z - 2,
+          );
+      } else if (kind === 'villas') {
+        const white = rnd() < 0.6 ? 0xfbf7ee : 0xf0dfc4;
+        k.box(w, h, d, white, x, 0, z - d / 2).box(w * 0.5, 2.6, 0.5, white, x, 0, z + 0.4);
+        k.add(new THREE.ConeGeometry(w * 0.78, 2.2, 4).rotateY(Math.PI / 4), 0x9c4a34, x, h + 1.1, z - d / 2);
+      } else k.box(w, h, d, c, x, 0, z - d / 2).box(w + 0.3, 0.3, d + 0.3, 0xf4efe6, x, h, z - d / 2);
+      windows(x, z + 0.02, w, h, 1);
+    };
+  let x = -56;
+  while (x < 76) {
+    const w = kind === 'villas' ? 9 + rnd() * 3 : kind === 'low' ? 5 + rnd() * 3 : 6 + rnd() * 5,
+      h = kind === 'villas' ? 4.4 + rnd() * 1.4 : kind === 'low' ? 3 + rnd() * 1.6 : 7 + rnd() * 11,
+      z = -9 - rnd() * 4;
+    house(x + w / 2, w, h, z, 8);
+    x += w + 1 + rnd() * 3;
+    if (kind === 'villas') {
+      palm(k, x + 0.6, z + 1.5, 1.3);
+      x += 3;
+    }
+  }
+  if (kind === 'villas') for (let i = -56; i < 76; i += 4) k.box(3.9, 1.1, 0.5, 0x2f7d4f, i, 0, -4.6);
+  for (const [x, w, h] of [
+    [-48, 9, 6],
+    [63, 9, 6],
+    [74, 9, 10],
+  ])
+    house(x, w, kind === 'low' ? h * 0.6 : kind === 'villas' ? 4.8 : h, 9, 8);
+}
+function palm(k, x, z, s = 1) {
+  k.cyl(0.1 * s, 0.17 * s, 2.7 * s, 0x9a7449, x, 0, z, 6);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2,
+      leaf = new THREE.BoxGeometry(1.25 * s, 0.05, 0.3 * s).translate(0.6 * s, 0, 0).rotateZ(-0.42);
+    k.add(leaf, i % 2 ? 0x3f9a56 : 0x2f8f6b, x, 2.72 * s, z, a);
+  }
+}
+
+export function buildTown(low, area = 'centre') {
+  rnd = dice(77); // the same town every time
+  const A = AREAS[area],
+    T = { ...THEME, ...A },
     k = new Kit(),
     glass = new Kit(),
     ground = new Kit(),
@@ -239,6 +308,22 @@ export function buildTown(low) {
       for (const c of [-3, -1.2, 1.2, 3]) k.cyl(0.2, 0.24, 3.6, 0xffffff, p.x + c, 0.1, z1 + 0.65);
       k.box(p.w, 0.5, 1.3, p.trim, p.x, 3.7, z1 + 0.5);
     }
+    if (p.style === 'neon') {
+      // the game house: bright stripes and a giant ball on the roof
+      for (const [y, c] of [
+        [2.75, 0xff5fa2],
+        [3.05, 0x4fd8ff],
+        [3.35, 0xffc83d],
+      ])
+        glass.box(p.w - 0.6, 0.12, 0.1, c, p.x, y, f);
+      k.blob(0.8, 0x15191d, p.x, p.h + 1, zc + 2).add(
+        new THREE.CircleGeometry(0.4, 16),
+        0xffffff,
+        p.x,
+        p.h + 1,
+        zc + 2.82,
+      );
+    }
     if (p.style === 'glass') {
       glass.box(p.w - 0.8, 0.8, 0.1, 0xffffff, p.x, 2.7, f);
       k.box(0.12, 1.8, 0.12, 0xffffff, p.x - 2, p.h + 0.2, zc).box(1.1, 0.6, 0.06, p.trim, p.x - 1.45, p.h + 1.4, zc);
@@ -262,32 +347,7 @@ export function buildTown(low) {
       .cyl(0.03, 0.03, 1.4, 0xffffff, x, 0.7, 11.1);
     block(x - 0.5, 10.6, x + 0.5, 11.6);
   }
-  // More town behind and to the sides, just for the view
-  let bx = -52;
-  while (bx < 66) {
-    const w = 6 + rnd() * 5,
-      h = 5 + rnd() * 9,
-      z = -9 - rnd() * 4;
-    k.box(w, h, 8, T.skyline[Math.floor(rnd() * 6)], bx + w / 2, 0, z - 4).box(
-      w + 0.3,
-      0.3,
-      8.3,
-      0xf4efe6,
-      bx + w / 2,
-      h,
-      z - 4,
-    );
-    windows(bx + w / 2, z + 0.02, w, h, 1);
-    bx += w + 1 + rnd() * 3;
-  }
-  for (const [x, w, h] of [
-    [-48, 9, 6],
-    [51, 9, 6],
-    [62, 9, 10],
-  ]) {
-    k.box(w, h, 8, T.skyline[Math.floor(rnd() * 6)], x, 0, 5).box(w + 0.3, 0.3, 8.3, 0xffffff, x, h, 5);
-    windows(x, 9.02, w, h, 1);
-  }
+  behind(k, windows, T, A.back);
   // Trees
   const tree = (x, z, s = 1, solid = true) => {
     const c = T.leaves[Math.floor(rnd() * 4)];
@@ -304,7 +364,13 @@ export function buildTown(low) {
     tree(x, z, 0.8 + rnd() * 0.7);
   }
   for (let i = 0; i < 30; i++) tree(-60 + rnd() * 130, 38 + rnd() * 22, 1 + rnd() * 0.8, false);
-  for (const x of [15.6, -1.4, -11.7, 26.4]) tree(x, 9.3, 0.75);
+  for (const x of [15.6, -1.4, -11.7, 26.4]) A.back === 'villas' ? palm(k, x, 9.3) : tree(x, 9.3, 0.75);
+  if (A.back === 'villas') {
+    // hedges and flowers around your garden
+    for (const x of [-0.6, 14.5]) k.box(0.5, 0.8, 9, 0x2f7d4f, x, 0, 5);
+    for (let i = 0; i < 9; i++) k.blob(0.16, [0xe8492f, 0xffc83d, 0xf08fb0][i % 3], 3.4 + i * 1.15, 0.14, 9.95);
+    for (let x = -36; x < 56; x += 11) palm(k, x, 22.4, 1.1);
+  }
   // Pond, fountain, paths
   ground
     .add(new THREE.CircleGeometry(4.6, 22).rotateX(-Math.PI / 2), T.path, -14, -0.04, 28.5)
@@ -351,7 +417,7 @@ export function buildTown(low) {
   };
   // Street lamps, post box, bins
   const bulbs = [];
-  for (let x = -38; x < 47; x += 8.5)
+  for (let x = -38; x < 57; x += 8.5)
     for (const z of [12.6, 18.8]) {
       k.cyl(0.05, 0.08, 3, T.lamp, x, 0, z, 6).box(0.5, 0.08, 0.18, T.lamp, x, 3, z);
       bulbs.push([x, z]);
@@ -401,7 +467,7 @@ export function buildTown(low) {
             return dx > 0 && dx < 3.4 && Math.abs(q.z - p.z) < 1.3;
           });
         if (!ahead) p.x += c.v * c.dir * dt;
-        if (p.x * c.dir > 58) p.x = -58 * c.dir;
+        if (p.x * c.dir > 66) p.x = -66 * c.dir;
       }
     },
     night(f, sky) {

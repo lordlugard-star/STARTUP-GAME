@@ -356,7 +356,22 @@
    "rentPerDay": 1000,
    "maxStaff": 2,
    "workMultiplier": 1,
-   "minUsers": 0
+   "minUsers": 0,
+   "area": "quartier",
+   "comfort": 1,
+   "about": "One room for everything. Dad pays while he trusts you."
+  },
+  "flat": {
+   "name": "Two-room flat",
+   "area": "quartier",
+   "moveCost": 45000,
+   "rentPerDay": 3000,
+   "price": 450000,
+   "maxStaff": 3,
+   "workMultiplier": 1.05,
+   "comfort": 0.95,
+   "minUsers": 0,
+   "about": "A little more space, on the same street."
   },
   "studio": {
    "name": "Small studio",
@@ -364,7 +379,11 @@
    "rentPerDay": 6000,
    "maxStaff": 3,
    "workMultiplier": 1.1,
-   "minUsers": 200
+   "minUsers": 200,
+   "area": "centre",
+   "price": 900000,
+   "comfort": 0.92,
+   "about": "In the centre, close to offices and noise."
   },
   "loft": {
    "name": "City loft",
@@ -372,7 +391,24 @@
    "rentPerDay": 15000,
    "maxStaff": 6,
    "workMultiplier": 1.25,
-   "minUsers": 1000
+   "minUsers": 1000,
+   "area": "centre",
+   "price": 2200000,
+   "comfort": 0.88,
+   "about": "Big windows, and space for a real team."
+  },
+  "villa": {
+   "name": "Villa in the GRA",
+   "area": "gra",
+   "moveCost": 900000,
+   "rentPerDay": 30000,
+   "price": 4500000,
+   "maxStaff": 8,
+   "workMultiplier": 1.35,
+   "comfort": 0.78,
+   "pitch": 0.1,
+   "minUsers": 1500,
+   "about": "Quiet, green and guarded. Investors take you more seriously here."
   }
  },
  "shop": {
@@ -395,6 +431,21 @@
    "name": "Arcade cabinet",
    "cost": 20000,
    "effect": "play gives 65 fun instead of 45"
+  },
+  "sofa": {
+   "name": "Soft sofa",
+   "cost": 45000,
+   "effect": "you lose Fun 15% slower"
+  },
+  "art": {
+   "name": "Pictures and plants",
+   "cost": 18000,
+   "effect": "you lose Company 15% slower"
+  },
+  "bike": {
+   "name": "Motorbike",
+   "cost": 350000,
+   "effect": "you move twice as fast in town, and earn more with okada rides"
   }
  },
  "investors": {
@@ -822,5 +873,32 @@
   "chancePerStar": 0.12,
   "answerMinutes": 120,
   "missesAllowed": 2
+ },
+ "homes": {
+  "note": "comfort: under 1 you get tired more slowly. pitch: better odds with investors. price: buy it and pay no rent.",
+  "sellsFor": 0.85,
+  "trustOwner": 8
+ },
+ "play": {
+  "cost": {
+   "pool": 500,
+   "darts": 200,
+   "rush": 300
+  },
+  "minutes": {
+   "pool": 45,
+   "darts": 20,
+   "rush": 20,
+   "okada": 180
+  },
+  "dartsPrizeFrom": 120,
+  "dartsPrize": 1000,
+  "seenChance": 0.35,
+  "seenTrust": -6,
+  "okadaPerMetre": 9,
+  "okadaMax": 9000,
+  "okadaOwnBike": 1.35,
+  "okadaCrashUnder": 150,
+  "okadaRepair": 1500
  }
 }

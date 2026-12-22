@@ -1,17 +1,67 @@
 // A few extra pieces the art set does not have: kitchen counter, phone table, plain coffee pot, small TV.
 import * as THREE from 'three';
 const mats = {},
-  M = c => (mats[c] ||= new THREE.MeshLambertMaterial({ color: c }));
+  // A colour, or glow(colour) for something that shines by itself.
+  M = c =>
+    (mats[c] ||= c.glow ? new THREE.MeshBasicMaterial({ color: c.glow }) : new THREE.MeshLambertMaterial({ color: c })),
+  glow = colour => ({ glow: colour, toString: () => 'glow' + colour });
+// Each part is a box: width, height, depth, colour, then where it stands: x, y, z and a turn.
+// A part that begins with 'c' is a cylinder: radius, height, colour, then x, y, z. A third kind, 'b', is a ball.
 const G = parts => {
   const g = new THREE.Group();
-  for (const [w, h, d, c, x = 0, y = 0, z = 0, ry = 0] of parts) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
-    m.position.set(x, y + h / 2, z);
-    m.rotation.y = ry;
+  for (const p of parts) {
+    let m;
+    if (p[0] === 'c' || p[0] === 'b') {
+      const [kind, r, h, c, x = 0, y = 0, z = 0, lie = 0] = p;
+      m = new THREE.Mesh(
+        kind === 'c' ? new THREE.CylinderGeometry(r, r, h, 14) : new THREE.SphereGeometry(r, 12, 8).scale(1, h, 1),
+        M(c),
+      );
+      m.position.set(x, lie ? y : y + (kind === 'c' ? h / 2 : r * h), z);
+      if (lie) m.rotation.x = Math.PI / 2;
+    } else {
+      const [w, h, d, c, x = 0, y = 0, z = 0, ry = 0] = p;
+      m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+      m.position.set(x, y + h / 2, z);
+      m.rotation.y = ry;
+    }
     g.add(m);
   }
   return g;
 };
+// A board with words on it. lit makes it shine like a neon sign.
+export function makeSign(text, { w = 2, h = 0.6, ink = '#ffffff', back = null, lit = false } = {}) {
+  const c = document.createElement('canvas'),
+    x = c.getContext('2d');
+  c.width = 512;
+  c.height = Math.round((512 * h) / w);
+  if (back) {
+    x.fillStyle = back;
+    x.fillRect(0, 0, c.width, c.height);
+  }
+  const lines = text.split('|'),
+    font = s => `800 ${s}px Rubik, sans-serif`;
+  x.font = font(100);
+  const widest = Math.max(...lines.map(l => x.measureText(l).width)),
+    size = Math.min((c.height * 0.72) / lines.length, (100 * 470) / widest);
+  x.font = font(size);
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillStyle = ink;
+  if (lit) {
+    x.shadowColor = ink;
+    x.shadowBlur = 22;
+  }
+  lines.forEach((l, i) => {
+    const y = c.height / 2 + (i - (lines.length - 1) / 2) * size * 1.18;
+    x.fillText(l, 256, y);
+    if (lit) x.fillText(l, 256, y);
+  });
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const Mat = lit ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new Mat({ map, transparent: !back }));
+}
 const W = 0xf4efe6,
   D = 0x2a2f3a,
   WOOD = 0xb9793f,
@@ -60,6 +110,15 @@ const P = {
       [0.3, 0.04, 0.3, W, -0.6, 0.96],
       [0.2, 0.1, 0.2, 0xc98a4b, -0.6, 1],
     ]),
+  counter2: () =>
+    G([
+      [2.6, 1.05, 0.6, 0x5a3622],
+      [2.7, 0.06, 0.72, W, 0, 1.05],
+      [2.5, 0.06, 0.02, 0xf2b134, 0, 0.5, 0.31],
+      [0.34, 0.24, 0.04, D, 0.7, 1.11, 0.05],
+      ['c', 0.09, 0.14, TEAL, -0.8, 1.11],
+      ['b', 0.14, 1, 0x3f9a56, -0.8, 1.22],
+    ]),
   cafetable: () =>
     G([
       [0.85, 0.05, 0.85, W, 0, 0.68],
@@ -98,6 +157,247 @@ const P = {
     G([
       [0.6, 0.45, 0.5, 0xc99a62],
       [0.45, 0.35, 0.4, 0xd9ad78, 0.05, 0.45, 0, 0.3],
+    ]),
+  // ---- the game house ----
+  pooltable: () =>
+    G([
+      [2.7, 0.16, 1.5, 0x6b3a22, 0, 0.68],
+      [2.44, 0.02, 1.24, 0x1f8f6b, 0, 0.83],
+      [2.44, 0.05, 0.05, 0x187557, 0, 0.83, 0.62],
+      [2.44, 0.05, 0.05, 0x187557, 0, 0.83, -0.62],
+      ...[-1.1, 1.1].flatMap(x => [-0.5, 0.5].map(z => [0.18, 0.68, 0.18, 0x4b2716, x, 0, z])),
+      ...[-1.22, 0, 1.22].flatMap(x => [-0.62, 0.62].map(z => ['c', 0.09, 0.05, 0x15191d, x, 0.82, z])),
+      ['b', 0.05, 1, W, -0.6, 0.85, 0.05],
+      ['b', 0.05, 1, RED, 0.5, 0.85, 0],
+      ['b', 0.05, 1, YEL, 0.6, 0.85, 0.06],
+      ['b', 0.05, 1, 0x15191d, 0.6, 0.85, -0.06],
+      ['b', 0.05, 1, RED, 0.72, 0.85, 0.12],
+      ['b', 0.05, 1, YEL, 0.25, 0.85, -0.38],
+    ]),
+  babyfoot: () =>
+    G([
+      [1.4, 0.3, 0.8, 0x8a4fbf, 0, 0.55],
+      [1.24, 0.02, 0.64, 0x3fa35c, 0, 0.8],
+      ...[-0.6, 0.6].flatMap(x => [-0.3, 0.3].map(z => [0.1, 0.55, 0.1, D, x, 0, z])),
+      ...[-0.45, -0.15, 0.15, 0.45].flatMap((x, i) => [
+        ['c', 0.015, 1.3, 0xb9c4cc, x, 0.95, 0, 1],
+        ['c', 0.035, 0.14, D, x, 0.95, i % 2 ? 0.66 : -0.66, 1],
+        ...[-0.18, 0.02, 0.2].map(z => [0.05, 0.16, 0.04, i % 2 ? RED : YEL, x, 0.83, z]),
+      ]),
+    ]),
+  bar: () =>
+    G([
+      [3, 1, 0.55, 0x3b2a4a],
+      [3.1, 0.07, 0.7, 0xf2b134, 0, 1],
+      [2.9, 0.05, 0.02, glow(0xff5fa2), 0, 0.2, 0.29],
+      [2.9, 0.05, 0.02, glow(0x4fd8ff), 0, 0.75, 0.29],
+      ...[-1.1, -0.95, -0.3, 0.9].map((x, i) => ['c', 0.05, 0.22, [RED, TEAL, YEL, 0x8ec3e6][i], x, 1.07, 0.05]),
+    ]),
+  stool: () =>
+    G([
+      ['c', 0.2, 0.08, RED, 0, 0.6],
+      ['c', 0.035, 0.6, D],
+      ['c', 0.18, 0.03, D],
+    ]),
+  bottles: () =>
+    G([
+      [2.4, 0.05, 0.22, WOOD, 0, 0],
+      [2.4, 0.05, 0.22, WOOD, 0, 0.5],
+      ...Array.from({ length: 14 }, (_, i) => [
+        'c',
+        0.055,
+        0.26 + (i % 3) * 0.06,
+        [RED, TEAL, YEL, 0x8a4fbf, 0x8ec3e6][i % 5],
+        -1.05 + (i % 7) * 0.35,
+        i < 7 ? 0.05 : 0.55,
+      ]),
+    ]),
+  dartboard: () =>
+    G([
+      ['c', 0.42, 0.05, D, 0, 0, 0, 1],
+      ['c', 0.34, 0.06, W, 0, 0, 0, 1],
+      ['c', 0.25, 0.07, 0x1f8f6b, 0, 0, 0, 1],
+      ['c', 0.16, 0.08, W, 0, 0, 0, 1],
+      ['c', 0.07, 0.09, RED, 0, 0, 0, 1],
+    ]),
+  cues: () =>
+    G([
+      [0.9, 0.08, 0.06, 0x6b3a22, 0, 0.4],
+      [0.9, 0.08, 0.06, 0x6b3a22, 0, 1.3],
+      ...[-0.3, -0.1, 0.1, 0.3].map(x => ['c', 0.02, 1.6, 0xe0b95a, x, 0.05, 0.05]),
+    ]),
+  // ---- the investor house ----
+  meeting: () =>
+    G([
+      [3.4, 0.08, 1.3, 0x5a3622, 0, 0.7],
+      [2.6, 0.7, 0.3, 0x3f2718],
+      ...[-1.1, 0, 1.1].flatMap(x => [
+        [0.3, 0.015, 0.22, W, x, 0.78, 0.35, 0.1],
+        [0.3, 0.015, 0.22, W, x, 0.78, -0.35, -0.1],
+      ]),
+      ['c', 0.12, 0.2, 0x8ec3e6, 0, 0.78],
+    ]),
+  pillar: () =>
+    G([
+      [0.6, 0.16, 0.6, W],
+      ['c', 0.2, 2.4, 0xffffff, 0, 0.16],
+      [0.6, 0.16, 0.6, 0xf2b134, 0, 2.54],
+    ]),
+  chart: () =>
+    G([
+      [1.7, 1, 0.05, D],
+      [1.58, 0.88, 0.02, 0x16263a, 0, 0.06, 0.03],
+      ...[0.2, 0.3, 0.26, 0.44, 0.56, 0.72].map((h, i) => [0.15, h, 0.01, glow(0x49e0a0), -0.6 + i * 0.24, 0.1, 0.045]),
+    ]),
+  frame: () =>
+    G([
+      [0.9, 0.7, 0.05, 0xf2b134],
+      [0.78, 0.58, 0.02, 0x8ec3e6, 0, 0.06, 0.025],
+      [0.78, 0.22, 0.02, 0x3f9a56, 0, 0.06, 0.03],
+      ['c', 0.09, 0.02, 0xffc83d, 0.2, 0.5, 0.03, 1],
+    ]),
+  mask: () =>
+    G([
+      [0.34, 0.6, 0.08, 0x5a3622],
+      [0.4, 0.12, 0.1, 0x8a5a34, 0, 0.5],
+      [0.08, 0.04, 0.04, W, -0.08, 0.34, 0.05],
+      [0.08, 0.04, 0.04, W, 0.08, 0.34, 0.05],
+      [0.14, 0.05, 0.04, RED, 0, 0.12, 0.05],
+    ]),
+  // ---- the founders hub ----
+  stage: () =>
+    G([
+      [3.2, 0.2, 1.7, 0x3b2a4a],
+      [3.2, 0.04, 0.04, glow(0xffc83d), 0, 0.14, 0.86],
+      [0.5, 1, 0.35, WOOD, 1.1, 0.2, 0.2],
+      ['c', 0.015, 0.25, D, 1.1, 1.2, 0.2],
+      ['b', 0.04, 1, D, 1.1, 1.42, 0.2],
+    ]),
+  screen: () =>
+    G([
+      [2.2, 1.2, 0.06, D],
+      [2.08, 1.08, 0.02, 0xf4efe6, 0, 0.06, 0.03],
+    ]),
+  pingpong: () =>
+    G([
+      [2.3, 0.06, 1.25, 0x2b5fae, 0, 0.7],
+      [2.3, 0.01, 0.03, W, 0, 0.76],
+      [0.03, 0.16, 1.35, W, 0, 0.76],
+      ...[-0.9, 0.9].flatMap(x => [-0.45, 0.45].map(z => [0.07, 0.7, 0.07, D, x, 0, z])),
+      ['b', 0.035, 1, 0xffffff, 0.5, 0.95, 0.2],
+    ]),
+  beanbag: () =>
+    G([
+      ['b', 0.42, 0.62, RED],
+      ['b', 0.3, 0.7, 0xf0705c, 0, 0.28, -0.18],
+    ]),
+  beanbag2: () =>
+    G([
+      ['b', 0.42, 0.62, YEL],
+      ['b', 0.3, 0.7, 0xffd873, 0, 0.28, -0.18],
+    ]),
+  booth: () =>
+    G([
+      [1.1, 2.1, 0.08, 0x8a4fbf, 0, 0, -0.5],
+      [0.08, 2.1, 1, 0x8a4fbf, -0.52],
+      [0.08, 2.1, 1, 0x8a4fbf, 0.52],
+      [1.12, 0.08, 1.06, 0x6b3a99, 0, 2.1],
+      [0.8, 0.05, 0.35, WOOD, 0, 0.85, -0.28],
+      [0.7, 0.05, 0.03, glow(0xfff3c4), 0, 1.9, -0.44],
+    ]),
+  // ---- shops ----
+  bench: () =>
+    G([
+      [2, 0.08, 0.7, WOOD, 0, 0.82],
+      [0.1, 0.82, 0.6, D, -0.9],
+      [0.1, 0.82, 0.6, D, 0.9],
+      [0.5, 0.03, 0.36, D, -0.4, 0.9],
+      [0.2, 0.02, 0.12, 0x49c46b, -0.4, 0.93],
+      [0.3, 0.16, 0.2, RED, 0.6, 0.9],
+      ['c', 0.02, 0.5, D, 0.15, 0.9, -0.2],
+      [0.26, 0.05, 0.14, glow(0xfff3c4), 0.05, 1.38, -0.1],
+    ]),
+  phones: () =>
+    G([
+      [2, 1.1, 0.04, 0xf4efe6],
+      ...Array.from({ length: 15 }, (_, i) => [
+        0.2,
+        0.28,
+        0.03,
+        [D, 0x3b62c4, RED, TEAL, 0x8a4fbf][(i * 3) % 5],
+        -0.76 + (i % 5) * 0.38,
+        0.06 + Math.floor(i / 5) * 0.35,
+        0.03,
+      ]),
+    ]),
+  showcase: () =>
+    G([
+      [1.8, 0.4, 0.6, D],
+      [1.8, 0.45, 0.6, 0xbfe6ff, 0, 0.4],
+      [1.84, 0.05, 0.64, W, 0, 0.85],
+      [0.3, 0.14, 0.2, YEL, -0.5, 0.9],
+      [0.24, 0.1, 0.2, RED, 0.3, 0.9],
+    ]),
+  models: () =>
+    G([
+      [1.9, 0.75, 1, WOOD],
+      [1.96, 0.05, 1.06, 0x3f9a56, 0, 0.75],
+      [0.4, 0.22, 0.34, W, -0.55, 0.8, 0.1],
+      [0.46, 0.07, 0.4, RED, -0.55, 1.02, 0.1],
+      [0.3, 0.5, 0.3, 0x8ec3e6, 0.1, 0.8, -0.15],
+      [0.6, 0.24, 0.36, 0xfff3e0, 0.6, 0.8, 0.15],
+      [0.66, 0.07, 0.42, 0x8f3b2c, 0.6, 1.04, 0.15],
+      [0.3, 0.02, 0.16, 0x5cc0dd, 0.2, 0.8, 0.32],
+    ]),
+  keys: () =>
+    G([
+      [1.2, 0.7, 0.05, WOOD],
+      ...Array.from({ length: 10 }, (_, i) => [
+        0.05,
+        0.16,
+        0.03,
+        i % 3 ? YEL : 0xb9c4cc,
+        -0.44 + (i % 5) * 0.22,
+        0.12 + Math.floor(i / 5) * 0.3,
+        0.04,
+      ]),
+    ]),
+  map: () =>
+    G([
+      [1.8, 1.1, 0.04, 0xdfe6c8],
+      [1.8, 0.1, 0.02, 0x9aa3a8, 0, 0.5, 0.02],
+      [0.1, 1.1, 0.02, 0x9aa3a8, 0.3, 0, 0.02],
+      [0.5, 0.3, 0.02, 0x3f9a56, -0.5, 0.7, 0.025],
+      [0.3, 0.2, 0.02, RED, 0.62, 0.72, 0.025],
+      [0.3, 0.2, 0.02, YEL, 0.65, 0.18, 0.025],
+      [0.4, 0.2, 0.02, 0x5cc0dd, -0.4, 0.15, 0.025],
+    ]),
+  // Hangs from above. The long cord goes up to a ceiling that you do not see.
+  lamp1: () =>
+    G([
+      ['c', 0.01, 1.3, D, 0, 2.05],
+      ['c', 0.2, 0.14, YEL, 0, 1.92],
+      ['c', 0.16, 0.03, glow(0xfff3c4), 0, 1.9],
+    ]),
+  lamp2: () =>
+    G([
+      ['c', 0.01, 1.3, D, -0.7, 2.05],
+      ['c', 0.01, 1.3, D, 0.7, 2.05],
+      [1.7, 0.12, 0.4, 0x1f8f6b, 0, 1.94],
+      [1.6, 0.03, 0.32, glow(0xfff3c4), 0, 1.92],
+    ]),
+  moto: () =>
+    G([
+      ['c', 0.27, 0.1, D, -0.55, 0.27, 0, 1],
+      ['c', 0.27, 0.1, D, 0.55, 0.27, 0, 1],
+      ['c', 0.12, 0.12, 0xb9c4cc, -0.55, 0.27, 0, 1],
+      ['c', 0.12, 0.12, 0xb9c4cc, 0.55, 0.27, 0, 1],
+      [0.8, 0.22, 0.22, RED, 0.02, 0.42],
+      [0.75, 0.1, 0.26, D, -0.2, 0.66],
+      [0.3, 0.2, 0.24, RED, 0.28, 0.6],
+      [0.06, 0.5, 0.06, 0xb9c4cc, 0.48, 0.4],
+      [0.06, 0.06, 0.6, D, 0.44, 0.9],
+      ['c', 0.08, 0.06, glow(0xfff3c4), 0.56, 0.76],
     ]),
 };
 export const makeBasic = n => P[n]?.();

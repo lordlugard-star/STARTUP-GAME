@@ -74,7 +74,7 @@ export const rules = {
   whyHire(contract = 'day') {
     const C = this.b.staff.contracts[contract];
     return this.s.staff.length >= this.officeInfo.maxStaff
-      ? 'No free desk. A bigger office has more.'
+      ? 'No free desk. A bigger home has more.'
       : this.s.cash < C.fee
         ? `You need ${money(C.fee)}`
         : '';
