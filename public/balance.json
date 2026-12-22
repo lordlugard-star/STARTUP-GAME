@@ -508,6 +508,14 @@
    "work": 1.08,
    "effect": "work x1.08"
   },
+  "stackScreens": {
+   "name": "Stacked screens",
+   "group": "tech",
+   "slot": "screen",
+   "cost": 160000,
+   "work": 1.08,
+   "effect": "work x1.08"
+  },
   "tradeScreens": {
    "name": "Trading screens",
    "group": "tech",
@@ -530,11 +538,81 @@
    "cost": 28000,
    "effect": "only for the look"
   },
+  "tablet": {
+   "name": "Tablet on a stand",
+   "group": "tech",
+   "slot": "tablet",
+   "cost": 55000,
+   "effect": "only for the look"
+  },
+  "phoneDock": {
+   "name": "Phone dock",
+   "group": "tech",
+   "slot": "phone",
+   "cost": 12000,
+   "effect": "only for the look"
+  },
+  "oakDesk": {
+   "name": "Solid wood desk",
+   "group": "tech",
+   "slot": "desk",
+   "cost": 35000,
+   "effect": "only for the look, in your colours"
+  },
+  "gamerDesk": {
+   "name": "Gaming desk",
+   "group": "tech",
+   "slot": "desk",
+   "cost": 70000,
+   "effect": "only for the look, in your colours"
+  },
+  "standDesk": {
+   "name": "Desk that goes up",
+   "group": "tech",
+   "slot": "desk",
+   "cost": 90000,
+   "effect": "only for the look, in your colours"
+  },
+  "glassDesk": {
+   "name": "Glass desk",
+   "group": "tech",
+   "slot": "desk",
+   "cost": 110000,
+   "effect": "only for the look, in your colours"
+  },
+  "bossDesk": {
+   "name": "Boss desk",
+   "group": "tech",
+   "slot": "desk",
+   "cost": 150000,
+   "effect": "only for the look, in your colours"
+  },
+  "shellChair": {
+   "name": "Round chair",
+   "group": "tech",
+   "slot": "chair",
+   "cost": 20000,
+   "effect": "you get tired 5% slower"
+  },
+  "meshChair": {
+   "name": "Office chair",
+   "group": "tech",
+   "slot": "chair",
+   "cost": 35000,
+   "effect": "you get tired 5% slower"
+  },
   "gamingChair": {
    "name": "Gaming chair",
    "group": "tech",
    "slot": "chair",
    "cost": 45000,
+   "effect": "you get tired 5% slower"
+  },
+  "bossChair": {
+   "name": "Boss chair",
+   "group": "tech",
+   "slot": "chair",
+   "cost": 95000,
    "effect": "you get tired 5% slower"
   }
  },

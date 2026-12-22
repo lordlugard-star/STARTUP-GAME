@@ -2,6 +2,20 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.15.0, 22 December 2026: make your setup your own
+- The Tech setup page has two parts now: Get new things, and Make it yours. On the second one your desk stays on the screen while you choose, and every tap shows at once.
+- Five desks (solid wood, gaming, one that goes up, glass, and a boss desk) and four chairs (round, office, gaming, boss). They come with you to all five homes.
+- You choose the colour of the top and the legs of the desk, of the chair and its stripes or frame, and of the computer and keys, from 14 colours.
+- Stacked screens: your laptop below, a big screen above it, and one on each side, with a gap between them.
+- A tablet on a stand and a phone dock for the corner of your desk. They show a part of what your screens show.
+- 24 stickers for your desk, your chair and your computer.
+- "Surprise me" mixes colours and stickers for you. "Back to how it was made" takes them all off.
+- Every chair you buy makes you tired a little slower, as the gaming chair did. Two chairs do not count twice.
+
+## 0.14.1, 22 December 2026: replace what is on your desk
+- When you buy a computer or a screen and there is already one on your desk, the game asks if you want to replace it. You see the old one and the new one next to each other.
+- The old one goes into storage. It says so in the shop, and you can put it back on your desk with one press.
+
 ## 0.14.0, 22 December 2026: tech setups for your desk
 - The Homes app has a new tab, Tech setup. At the top you see your own desk, live, and it changes the moment you buy something.
 - Computers: a fast laptop, a gaming PC with a glass side and turning fans, and a white workstation with coloured water pipes.

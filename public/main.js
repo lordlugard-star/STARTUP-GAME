@@ -19,6 +19,7 @@ import { teamChatClicks, unreadTeam } from './ui/teamchat.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
 import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
+import { customizeClicks } from './ui/customize.js';
 import { pitchClicks, pitchStarts } from './ui/pitch.js';
 import { beep as sfx, music, setCalm, setSilent, wake } from './ui/audio.js';
 
@@ -281,6 +282,12 @@ function startMini(id) {
     if (!g.mini.questions.length) g.mini = null;
   }
 }
+// Shows what changed on your desk. slot: the thing that jumps out, if there is one.
+const newSetup = slot => {
+  if (g.world.inside) return; // your desk is ready when you come home, see walkOut
+  g.world.equip(g.sim.deskSetup);
+  if (slot) g.world.setup.pop(slot);
+};
 // While you sit at a desk with a setup, the camera is there with you. The button on the screen turns this off and on.
 const atSetup = () => {
   const a = g.sim.s.queue[0],
@@ -397,15 +404,13 @@ function wire() {
     if (k === 'staff') syncStaff(true);
     if (k === 'shop' || k === 'office') {
       if (k === 'office') g.world.endCloseUp(); // the desk of the old home
-      if (k === 'office' || !g.world.inside) rebuild();
-      if (k === 'shop') g.world.setup?.pop(balance.shop[v].slot);
+      const slot = k === 'shop' && balance.shop[v].slot;
+      if (slot) newSetup(slot);
+      else if (k === 'office' || !g.world.inside) rebuild();
       beep(659, 880);
     }
-    // Another computer or screen from the ones you own
-    if (k === 'setup' && !g.world.inside) {
-      rebuild();
-      g.world.setup.pop(v);
-    }
+    // Another one of the things you own, or another colour. v: what changed, if it should jump out.
+    if (k === 'setup') newSetup(v);
     if (k === 'morning') morning = true;
     if (k === 'chapter') chapterNews = true;
     if (k === 'win') ending = 'win';
@@ -1059,6 +1064,7 @@ for (const clicks of [
   gameClicks,
   homesClicks,
   techClicks,
+  customizeClicks,
   pitchClicks,
 ])
   for (const name in clicks) {

@@ -54,9 +54,15 @@ const look = async () => {
     ],
     setup = {
       computer: 'proPc',
-      screen: 'tradeScreens',
+      screen: 'stackScreens',
       lights: 'colorLights',
       keys: 'gamingKeys',
+      desk: 'bossDesk',
+      chair: 'bossChair',
+      tablet: 'tablet',
+      phone: 'phoneDock',
+      colors: { desk: 'violet', trim: 'gold' },
+      stickers: { desk: ['rocket'], chair: ['cat'], computer: ['gg'] },
       glow: 'all',
       show: 'charts',
     };
@@ -72,6 +78,11 @@ const look = async () => {
           bad.push(`${home}: you cannot walk to ${it.type || id}`);
       }
     }
+  // Everything that is sold for the setup has a shape.
+  for (const [id, { slot }] of Object.entries(game.sim.b.shop).filter(([, t]) => t.slot)) {
+    W.equip({ ...setup, [slot]: id });
+    if (!W.setup.group.getObjectByName(slot)?.children.length) bad.push(`tech: ${id} has no shape`);
+  }
   W.build(s.office, s.shop, game.sim.deskSetup);
   click('paths');
   click('path:builder');
@@ -118,13 +129,41 @@ const look = async () => {
     'tradeScreens',
     'colorLights',
     'gamingKeys',
+    'tablet',
+    'phoneDock',
+    'gamerDesk',
     'gamingChair',
-  ])
+  ]) {
+    // A second computer or screen asks first, and buys nothing until you say yes.
+    const second = !!game.sim.deskSetup[game.sim.b.shop[id].slot];
+    if (second) {
+      if (modal.querySelector(`[data-do="buy:${id}"]`))
+        bad.push(`tech: ${id} does not ask before it replaces something`);
+      click(`swap:${id}`);
+      if (id === 'curvedScreen') {
+        check('tech, the question');
+        click(`keeptech:${id}`);
+        if (game.sim.has(id) || modal.querySelector('.swap')) bad.push('tech: "keep" buys it all the same');
+        click(`swap:${id}`);
+      }
+    }
     click(`buy:${id}`);
+  }
   click('usetech:gamingPc');
+  check('tech, after buying');
+  click('techpart:own');
+  click('paint:desk.violet');
+  click('stick:rocket');
+  click('stickon:chair');
+  click('stick:cat');
+  check('tech, make it yours');
+  click('surprise');
+  click('plain');
   click('glow:pink');
   click('onscreen:city');
-  check('tech, after buying');
+  click('paint:desk.violet');
+  if (JSON.stringify(W.setup.own.colors) !== '{"desk":"violet"}') bad.push('tech: the colour is not on the desk');
+  click('techpart:buy');
   const own = game.sim.deskSetup;
   if (own.computer !== 'gamingPc' || own.screen !== 'tradeScreens' || own.glow !== 'pink' || own.show !== 'city')
     bad.push(`tech: the desk is not what you chose: ${JSON.stringify(own)}`);

@@ -3,7 +3,7 @@
 import { money } from '../sim.js';
 import { AREAS } from '../town.js';
 import { g, balance } from './state.js';
-import { esc, num, svg, SHOP_TEXT } from './parts.js';
+import { esc, num, svg, SHOP_TEXT, focusOn } from './parts.js';
 import { techPage } from './tech.js';
 
 const TABS = { office: 'Houses', tech: 'Tech setup', shop: 'For your home' };
@@ -126,8 +126,6 @@ const arrive = id => {
   );
   g.save();
 };
-// The window is drawn again after a click, so we give the keyboard its place back.
-const focusOn = what => document.querySelector(`#modal ${what}`)?.focus({ preventScroll: true });
 export const homesClicks = {
   homestab(tab) {
     g.open(tab);

@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import { Sim } from '../public/sim.js';
 import { IDEAS } from '../public/story.js';
 import { PROJECTS } from '../public/projects.js';
+import { STICKERS } from '../public/stickers.js';
+import { STICKER_ROOM } from '../public/rules/tech.js';
 const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const balance = read('../public/balance.json');
 const tech = Object.keys(balance.shop).filter(id => balance.shop[id].slot);
@@ -17,7 +19,9 @@ const rich = () => {
 
 test('what you buy stands on your desk, and you choose between the ones you own', () => {
   const s = rich();
-  assert.deepEqual(s.deskSetup, { computer: '', screen: '', lights: '', keys: '', glow: 'blue', show: 'code' });
+  const empty = s.deskSetup;
+  assert.ok(['computer', 'screen', 'desk', 'chair', 'lights', 'keys', 'tablet', 'phone'].every(k => empty[k] === ''));
+  assert.deepEqual([empty.glow, empty.show, empty.colors, empty.stickers], ['blue', 'code', {}, {}]);
   for (const id of tech) s.buy(id);
   assert.equal(s.deskSetup.computer, 'proPc');
   assert.equal(s.deskSetup.screen, 'tradeScreens');
@@ -25,6 +29,30 @@ test('what you buy stands on your desk, and you choose between the ones you own'
   s.setUp('computer', 'gamingPc');
   assert.equal(s.deskSetup.computer, 'gamingPc');
   assert.equal(s.power, 4, 'the best computer counts, not the one on the desk');
+});
+
+test('your colours and stickers are kept, and only so many stickers fit', () => {
+  const s = rich();
+  s.buy('gamerDesk');
+  s.paint('desk', 'violet');
+  s.paint('legs', 'white');
+  for (const id of STICKERS) s.stick('desk', id);
+  assert.equal(s.deskSetup.stickers.desk.length, STICKER_ROOM.desk);
+  s.stick('desk', STICKERS[0]);
+  assert.equal(s.deskSetup.stickers.desk.length, STICKER_ROOM.desk - 1, 'a second tap takes it off');
+  const later = new Sim(balance, JSON.parse(JSON.stringify(s.s))).deskSetup;
+  assert.deepEqual(later.colors, { desk: 'violet', legs: 'white' });
+  assert.deepEqual(later.stickers, s.deskSetup.stickers);
+});
+
+test('any chair of your own makes you tired a little slower', () => {
+  const s = rich(),
+    before = s.comfort('energy');
+  s.buy('shellChair');
+  assert.ok(s.comfort('energy') < before);
+  const one = s.comfort('energy');
+  s.buy('bossChair');
+  assert.equal(s.comfort('energy'), one, 'a second chair does not add to it');
 });
 
 test('only the best computer and the best screen make you faster', () => {

@@ -104,3 +104,5 @@ export const when = (sim, t) => {
   return d < 1 ? clock(t % 1440) : d === 1 ? 'Yesterday' : WEEK[Math.floor(t / 1440) % 7];
 };
 export const line = (l, v, bad) => `<div class="line"><span>${l}</span><b class="${bad ? 'neg' : ''}">${v}</b></div>`;
+// A window is drawn again after a click, so this gives the keyboard its place back.
+export const focusOn = what => document.querySelector(`#modal ${what}`)?.focus({ preventScroll: true });

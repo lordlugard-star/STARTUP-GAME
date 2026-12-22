@@ -2729,6 +2729,7 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
   grid-template-columns: 84px 1fr;
   gap: 12px 14px;
   align-items: center;
+  align-content: start;
   border: 2px solid var(--line);
   border-radius: 18px;
   padding: 12px;
@@ -2932,4 +2933,91 @@ body:is(.intro, .talking) #view-desk {
     right: 8px;
     bottom: 166px;
   }
+}
+
+/* The question before you replace a computer or a screen */
+.swap {
+  grid-column: 1 / -1;
+  background: #fff3cf;
+  border-radius: 14px;
+  padding: 14px;
+}
+.swap p {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.swap-pics {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  font-size: 26px;
+  font-weight: 700;
+}
+.swap-pics svg {
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  background: #fff;
+}
+.swap-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swap-do button {
+  flex: 1 1 150px;
+}
+
+/* The two pages of the tech setup, and the page to make it yours */
+.parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #eaf1f2;
+  border-radius: 14px;
+  padding: 5px;
+  margin-top: 12px;
+}
+.parts button {
+  background: none;
+  min-height: 44px;
+}
+.parts .on {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(20, 35, 45, 0.25);
+}
+.setup:has(+ .parts [data-do='techpart:own'].on) {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+}
+.pick .sw .usual {
+  background-image: linear-gradient(135deg, transparent 44%, #fff 44%, #fff 56%, transparent 56%);
+}
+.stickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.stickers button {
+  background: #dfe8ea;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  padding: 5px;
+  aspect-ratio: 1;
+}
+.stickers .on {
+  border-color: var(--teal);
+  background: #d5efe9;
+}
+.stickers button:disabled {
+  opacity: 0.4;
+}
+.stickers svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
