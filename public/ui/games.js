@@ -7,6 +7,7 @@ const mix = a =>
     .map(x => x[1]);
 const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 export const GAMES = {
+  test: {}, // the Friday test, see testWindow in windows.js
   site: {
     title: 'Lift the blocks',
     how: 'Press when the marker is in the green. Five blocks.',
@@ -14,7 +15,7 @@ export const GAMES = {
   },
   class: {
     title: 'Mr Ndi points at you',
-    how: 'Answer three questions for better marks.',
+    how: 'Listen to the lesson, then answer three questions.',
     win: n => `${Math.round((n * 3) / 5)} of 3 right`,
   },
   build: {
@@ -23,12 +24,41 @@ export const GAMES = {
     win: n => `${n} out of 5 for clean code`,
   },
 };
+// Questions one after the other. Without the lesson (known is false) the answers are hidden, so you guess.
+function ask(qs, el, beep, live, end) {
+  let i = 0,
+    right = 0;
+  const show = () => {
+    if (!live()) return;
+    if (i === qs.length) return end(right);
+    const { quiz, known } = qs[i],
+      [q, ...a] = quiz,
+      opts = mix(a);
+    el.innerHTML = `<p class="step">Question ${i + 1} of ${qs.length}</p><p class="says plain">${esc(q)}</p>${known ? '' : '<p class="warn">You were not in class for this one. Guess.</p>'}${opts.map((o, n) => `<button class="choice" data-a="${o === a[0] ? 1 : 0}">${known ? esc(o) : `Answer ${'ABC'[n]}`}</button>`).join('')}`;
+    el.querySelector('button').focus({ preventScroll: true });
+    el.onclick = e => {
+      const b = e.target.closest('[data-a]');
+      if (!b) return;
+      el.onclick = null;
+      const ok = b.dataset.a === '1';
+      right += ok;
+      beep(...(ok ? [659, 880] : [220]));
+      el.querySelectorAll('[data-a]').forEach((x, n) => {
+        x.textContent = opts[n];
+        x.classList.add(x.dataset.a === '1' ? 'right' : x === b ? 'wrong' : 'dim');
+      });
+      i++;
+      setTimeout(show, known ? 950 : 1500);
+    };
+  };
+  show();
+}
 let stop = null;
 export const stopGame = () => {
   stop?.();
   stop = null;
 };
-export function play(kind, el, beep, done) {
+export function play(kind, el, beep, done, mini = {}) {
   stopGame();
   let live = true,
     raf;
@@ -42,32 +72,23 @@ export function play(kind, el, beep, done) {
       done(n);
     }
   };
+  if (kind === 'test') return ask(mini.questions, el, beep, () => live, end);
   if (kind === 'class') {
-    const qs = mix(QUIZ).slice(0, 3);
-    let i = 0,
-      right = 0;
-    const show = () => {
-      if (!live) return;
-      if (i === qs.length) return end([0, 2, 4, 5][right]);
-      const [q, ...a] = qs[i],
-        opts = mix(a);
-      el.innerHTML = `<p class="step">Question ${i + 1} of 3</p><p class="says plain">${esc(q)}</p>${opts.map(o => `<button class="choice" data-a="${o === a[0] ? 1 : 0}">${esc(o)}</button>`).join('')}`;
-      el.querySelector('button').focus({ preventScroll: true });
-      el.onclick = e => {
-        const b = e.target.closest('[data-a]');
-        if (!b) return;
-        el.onclick = null;
-        const ok = b.dataset.a === '1';
-        right += ok;
-        beep(...(ok ? [659, 880] : [220]));
-        el.querySelectorAll('[data-a]').forEach(x => {
-          x.classList.add(x.dataset.a === '1' ? 'right' : x === b ? 'wrong' : 'dim');
-        });
-        i++;
-        setTimeout(show, 950);
-      };
-    };
-    return show();
+    const L = mini.lesson,
+      more = mix(QUIZ).map(quiz => ({ quiz, known: true })),
+      qs = L ? [{ quiz: L.quiz, known: true }, ...more.slice(0, 2)] : more.slice(0, 3),
+      go = () =>
+        ask(
+          qs,
+          el,
+          beep,
+          () => live,
+          right => end([0, 2, 4, 5][right]),
+        );
+    if (!L) return go();
+    el.innerHTML = `<p class="step">${esc(L.subject)}: ${esc(L.title)}</p><p class="says">${esc(L.teach)}</p><button class="go big-btn">I understand</button>`;
+    el.querySelector('button').onclick = go;
+    return;
   }
   if (kind === 'site') {
     let n = 0,

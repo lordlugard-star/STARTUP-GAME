@@ -181,6 +181,18 @@
    "energy": -3,
    "company": 8,
    "perDay": 1
+  },
+  "homework": {
+   "object": "desk",
+   "minutes": 60,
+   "cost": 0,
+   "energy": -3,
+   "fun": -3,
+   "perDay": 1
+  },
+  "shift": {
+   "object": "work",
+   "note": "length, pay and tiredness of each job are in jobs.js"
   }
  },
  "workActions": {
@@ -209,6 +221,12 @@
    "object": "desk",
    "perHour": {
     "cash": 1200
+   }
+  },
+  "gig": {
+   "object": "desk",
+   "perHour": {
+    "gig": 1
    }
   }
  },
@@ -636,12 +654,22 @@
   "trustBadWeek": -20,
   "trustFeesPaid": 10,
   "trustFeesLate": -35,
-  "trustCallHome": 2,
   "pocketMoney": 10000,
   "lessonGrade": 0.3,
   "noticeAfterMissed": 2,
   "noticeAfterNoStudy": 3,
-  "noticeTrust": -12
+  "noticeTrust": -12,
+  "notesCost": 300,
+  "testPart": 0.2,
+  "examPart": 0.35,
+  "barredAfter": 4,
+  "failsAllowed": 2,
+  "trustExamPass": 8,
+  "trustExamFail": -15,
+  "backCost": 80000,
+  "trustBack": 15,
+  "homeworkGrade": 0.4,
+  "copyCaught": 0.35
  },
  "selling": {
   "startByFit": [
@@ -666,7 +694,8 @@
   ],
   "peopleBase": 4,
   "peoplePerFit": 3,
-  "peoplePerLevel": 2
+  "peoplePerLevel": 2,
+  "needBadMarks": 6
  },
  "circles": {
   "note": "The first 100 people. Strangers only start coming once spreadAt people use the product.",
@@ -697,7 +726,13 @@
   "fansPerPost": [
    4,
    14
-  ]
+  ],
+  "comments": [
+   2,
+   5
+  ],
+  "commentsWithin": 420,
+  "plugChance": 0.35
  },
  "moments": {
   "note": "A surprise during the day. Hours are the earliest and latest time it can happen.",
@@ -772,5 +807,20 @@
   "askChance": 0.65,
   "askWaits": 3,
   "askLost": 3
+ },
+ "calls": {
+  "mumCallsAfter": 3,
+  "declineTrust": -2,
+  "lieCosts": 6
+ },
+ "jobs": {
+  "note": "How many ads you see, and how companies answer. The jobs themselves are in jobs.js.",
+  "shifts": 3,
+  "gigs": 3,
+  "scamChance": 0.25,
+  "chance": 0.75,
+  "chancePerStar": 0.12,
+  "answerMinutes": 120,
+  "missesAllowed": 2
  }
 }

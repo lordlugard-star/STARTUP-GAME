@@ -1,0 +1,138 @@
+// The social app: your posts, the comments under them, and private messages that can bring you users.
+import { SOCIAL, COMMENTS, REMARKS, OPENERS, DM_BACK } from '../social.js';
+import { CUSTOMERS, CIRCLES, FIRST_NAMES } from '../story.js';
+import { clamp } from './common.js';
+
+// dms: people you wrote to, by name: wait (no answer yet), yes or no.
+export const fields = () => ({ feed: [], fans: 0, lastPost: '', dms: {} });
+
+export const rules = {
+  // Posts from older saves have no number and no comments.
+  upgradeSocial() {
+    for (const p of this.s.feed) {
+      p.id ??= this.s.nid++;
+      p.comments ??= [];
+    }
+  },
+  feed(p) {
+    const F = this.s.feed,
+      post = { t: Math.floor(this.s.t), id: this.s.nid++, comments: [], ...p };
+    F.push(post);
+    if (F.length > 20) F.shift();
+    return post;
+  },
+  postOf(id) {
+    return this.s.feed.find(p => p.id === +id);
+  },
+  whyPost(kind) {
+    return this.s.today.post ? 'You posted today' : kind === 'advert' && !this.launched ? 'Build something first' : '';
+  },
+  post(kind) {
+    if (this.whyPost(kind)) return;
+    const s = this.s,
+      B = this.b.social,
+      k = B.kinds[kind],
+      f = s.lastPost === kind ? B.sameAgain : 1,
+      [lo, hi] = B.fansPerPost;
+    s.today.post = 1;
+    s.lastPost = kind;
+    s.fans += Math.round((lo + this.rnd() * (hi - lo)) * f);
+    s.hype = clamp(s.hype + k.hype * f);
+    if (k.fun) s.needs.fun = clamp(s.needs.fun + k.fun * f);
+    const p = this.feed({
+      who: 'me',
+      kind,
+      text: this.pick(SOCIAL.kinds[kind][1])
+        .replace('{day}', this.day)
+        .replace('{it}', this.idea?.short || 'what I built'),
+      likes: Math.round((s.fans * 0.4 + this.rnd() * 12) * f),
+    });
+    const n = Math.round((B.comments[0] + this.rnd() * (B.comments[1] - B.comments[0])) * f);
+    for (let i = 0; i < n; i++) this.soon(10 + this.rnd() * B.commentsWithin, 'commentComes', p.id);
+  },
+  othersPost() {
+    const [who, text] = this.pick(SOCIAL.others);
+    this.feed({ who, text, likes: Math.floor(this.rnd() * 30) });
+    if (this.s.sales && this.rnd() < 0.5)
+      this.feed({
+        who: this.pick(SOCIAL.fans),
+        text: this.pick(SOCIAL.praise)
+          .replace('{it}', this.idea?.short || 'the app')
+          .replace('{me}', this.s.name),
+        likes: Math.floor(this.rnd() * 40),
+      });
+  },
+
+  /* ---- comments under your posts ---- */
+  commentComes(id) {
+    const p = this.postOf(id);
+    if (!p) return;
+    const free = FIRST_NAMES.filter(n => !p.comments.some(c => c.who === n)),
+      kind = this.pick(Object.keys(COMMENTS).filter(k => COMMENTS[k].on.includes(p.kind))),
+      who = this.pick(free);
+    p.comments.push({ who, kind, text: this.pick(COMMENTS[kind].text), t: Math.floor(this.s.t), fresh: 1 });
+    this.on('comment', { who, text: p.comments.at(-1).text, id: p.id });
+  },
+  answerComment(id, n, i) {
+    const p = this.postOf(id),
+      c = p?.comments[n],
+      a = COMMENTS[c?.kind]?.answers[i];
+    if (!a || c.answer != null) return;
+    c.answer = i;
+    this.give(a.fx);
+    const yes = this.launched && !!this.idea && this.rnd() < a.p;
+    c.back = yes ? a.yes : a.no;
+    if (yes) c.joined = this.signUp(c.who, 1);
+  },
+  // What you write under somebody else's post.
+  remark(id, kind) {
+    const p = this.postOf(id),
+      R = REMARKS[kind];
+    if (!p || p.who === 'me' || p.mine) return;
+    p.mine = kind;
+    const yes = kind === 'plug' && this.rnd() < this.b.social.plugChance;
+    p.comments.push({ who: 'me', text: this.pick(R.text).replace('{it}', this.idea?.short || 'an app') });
+    p.comments.push({ who: p.who, text: kind === 'plug' ? R.back[yes ? 0 : 1] : this.pick(R.back) });
+    if (kind === 'kind') this.give({ company: 6, fans: 1 });
+    if (kind === 'joke') this.give({ fun: 6, fans: 2 });
+    if (kind === 'plug') yes ? this.signUp(p.who, 1) : this.give({ fans: -3 });
+  },
+
+  /* ---- private messages ---- */
+  // Which of your groups this person belongs to. For a stranger, any group that still has room.
+  groupOf(name) {
+    const s = this.s,
+      known = Object.values(CUSTOMERS).find(c => c.name === name)?.circle,
+      room = Object.keys(CIRCLES).filter(c => (s.people[c] || 0) < CIRCLES[c].size);
+    return room.includes(known) ? known : this.pick(room.length ? room : Object.keys(CIRCLES));
+  },
+  signUp(name, n) {
+    return this.join(this.groupOf(name), n);
+  },
+  whyReach(name) {
+    if (!this.launched || !this.idea) return 'Build something first';
+    const d = this.s.dms[name];
+    return d === 'wait' ? 'Waiting for an answer' : d === 'yes' ? 'Uses your product' : d === 'no' ? 'Said no' : '';
+  },
+  reach(name, how) {
+    if (this.whyReach(name)) return;
+    const o = OPENERS[how],
+      s = this.s;
+    s.dms[name] = 'wait';
+    s.cash -= o.cost || 0;
+    s.log.push({
+      t: Math.floor(s.t),
+      who: name,
+      me: 1,
+      read: 1,
+      text: o.say.replace('{name}', name).replace('{it}', this.idea.short),
+    });
+    this.soon(15 + this.rnd() * 60, 'reachAnswer', { name, how });
+  },
+  reachAnswer({ name, how }) {
+    const yes = this.launched && !!this.idea && this.rnd() < OPENERS[how].p - (this.s.bugs > 10 ? 0.15 : 0);
+    this.s.dms[name] = yes ? 'yes' : 'no';
+    if (yes) this.signUp(name, 1 + Math.floor(this.rnd() * 3));
+    this.tell(name, this.pick(DM_BACK[yes ? 'yes' : 'no']));
+  },
+};

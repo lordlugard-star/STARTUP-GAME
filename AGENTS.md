@@ -4,12 +4,12 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 
 ## Layout
 - `public/sim.js`: the core rules: time, needs, actions, night and morning. No DOM or three.js here. State is plain JSON in `sim.s`, and the UI listens through `sim.on(kind, value)`.
-- `public/rules/`: one file per subject (school, people, selling, surprises, team, customers). Each exports `fields` (what it saves) and `rules` (methods and getters). `SUBJECTS` in `sim.js` joins them into `Sim`; two rules may not share a name.
+- `public/rules/`: one file per subject (school, people, selling, surprises, team, customers, social, calls, jobs). Each exports `fields` (what it saves) and `rules` (methods and getters). `SUBJECTS` in `sim.js` joins them into `Sim`; two rules may not share a name. `soon.js` runs a rule later: `this.soon(minutes, 'ruleName', data)`.
 - `public/balance.json`: every number. Change numbers here, not in code.
 - `public/story.js`: every line people say, the ideas you can build, the customers and how they like to be talked to. Words and small settings only.
 - `public/moments.js`: who you can start as (`PATHS`), the surprise decisions (`MOMENTS`) and the class questions (`QUIZ`). Words and small settings only.
-- `public/apps.js`: what each product shows on your dashboard: features, customer messages, activity. `public/teamwork.js`: the team chat.
-- `public/ui/`: the windows. `state.js` holds what they share (`g`), `windows.js` is the list of windows, `parts.js` has the small pieces, and `dashboard.js`, `teamchat.js` and `phone.js` have their own files with their own buttons. `games.js` is the small games, `audio.js` the music, made in code.
+- `public/apps.js`: what each product shows on your dashboard: features, customer messages, activity. `public/teamwork.js`: the team chat. `lessons.js`, `jobs.js`, `social.js` and `calls.js`: the words for school, work, the social app and phone calls.
+- `public/ui/`: the windows. `state.js` holds what they share (`g`), `windows.js` is the list of windows, `parts.js` has the small pieces, and `phone.js` and each app (`dashboard.js`, `teamchat.js`, `school.js`, `jobs.js`, `social.js`, `call.js`) have their own files with their own buttons. `games.js` is the small games, `audio.js` the music, made in code.
 - `public/interiors.js`: the inside of each building, its furniture, and the people with a job there. `world.enter(id)` and `world.leave()` swap the room.
 - `public/world.js`: three.js scene, camera, clicking, path finding, people. `OFFICES` holds room layouts.
 - `public/town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data meant to be swapped for another town.

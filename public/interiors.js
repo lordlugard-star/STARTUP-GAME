@@ -38,7 +38,7 @@ export const INTERIORS = {
       e: [8.05, 5.9, 3],
     },
     desks: {},
-    me: { lunch: 'me', latte: 'me' },
+    me: { lunch: 'me', latte: 'me', shift: [4.6, 3.9, 2.5, 3] },
     staff: [
       P('Paulette', 'Waitress', 0xe8492f, 'bun', {
         at: [3.4, 1.8, 0],
@@ -103,7 +103,7 @@ export const INTERIORS = {
     ],
     chairs: { a: [2.2, 3.9, 2], b: [4.6, 3.9, 2], c: [7, 3.9, 2], d: [2.2, 6, 2], me: [4.6, 6, 2], e: [7, 6, 2] },
     desks: {},
-    me: { class: 'me', lesson: [5.6, 2.2, 6.2, 1.4], fees: [8.9, 2.6, 10.4, 2.6] },
+    me: { class: 'me', lesson: [5.6, 2.2, 6.2, 1.4], fees: [8.9, 2.6, 10.4, 2.6], shift: [5.6, 2.2, 6.2, 1.4] },
     staff: [
       P('Mr Ndi', 'Teacher', 0x2b4a7d, 'short', {
         at: [6.2, 1.4, 0],
@@ -161,7 +161,7 @@ export const INTERIORS = {
     ],
     chairs: {},
     desks: { a: [2.4, 2.8, 0], b: [8.2, 2.8, 0] },
-    me: { network: [4.6, 4.4, 5.8, 4.1] },
+    me: { network: [4.6, 4.4, 5.8, 4.1], shift: [4.6, 4.4, 5.8, 4.1] },
     staff: [
       P('Nadia', 'Runs the hub, helps founders', 0xe8492f, 'locs', {
         at: [5.8, 4.1, 3],
@@ -203,7 +203,7 @@ export const INTERIORS = {
     ],
     chairs: { me: [5.4, 3.75, 2] },
     desks: { a: [5.4, 2.3, 2, 1] },
-    me: { meet: 'me' },
+    me: { meet: 'me', shift: 'me' },
     staff: [
       P('Madame Eyenga', 'Investor', 0x2a2f3a, 'bun', {
         seat: 'a',
@@ -243,7 +243,7 @@ export const INTERIORS = {
     ],
     chairs: {},
     desks: {},
-    me: { gear: [5, 3.5, 5, 2] },
+    me: { gear: [5, 3.5, 5, 2], shift: [5, 3.5, 5, 2] },
     staff: [
       P('Bertrand', 'Sells and repairs gear', 0xffc83d, 'short', {
         at: [5, 1.8, 0],

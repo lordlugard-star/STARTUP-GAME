@@ -70,10 +70,8 @@ const sensible = sim => {
   if (h >= 23 || h < 7) return 'sleep';
   if (n.fun < 25) return 'play';
   if (n.company < 25) return 'call';
-  if (!s.did.class || s.school?.grade < 11) {
-    if (!sim.why('class')) return 'class';
-    if (!sim.why('study')) return 'study';
-  }
+  if (!sim.why('class')) return 'class';
+  if (s.school?.grade < 11 && !sim.why('study')) return 'study';
   if (s.cash < 15000) return !sim.why('site') ? 'site' : 'freelance';
   if (target(sim)) return 'sell';
   if (s.bugs > 10 && sim.launched) return 'fix';
@@ -83,7 +81,15 @@ const sensible = sim => {
 test('sensible play wins without collapsing', () => {
   for (const seed of [1, 2, 3]) {
     const r = play(seed, sensible);
-    if (process.env.SHOW) console.log(r.sim.day, r.s.idea, Math.round(r.s.cash), r.s.school);
+    if (process.env.SHOW)
+      console.log(
+        r.sim.day,
+        r.s.idea,
+        Math.round(r.s.cash),
+        r.s.school.grade,
+        r.s.school.results.map(x => x.mark),
+        r.collapses,
+      );
     assert.ok(r.s.won);
     assert.equal(r.collapses, 0);
   }

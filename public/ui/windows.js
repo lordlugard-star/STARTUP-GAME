@@ -46,6 +46,11 @@ function member(p) {
   return `<div class="item"><div><b>${p.name}, ${ROLE[p.role][0].toLowerCase()}</b><small>${usd(p.pay)} a day. ${left < 1 ? 'Last day today' : `${left} day${left > 1 ? 's' : ''} left`}.</small></div><span class="chip ${tone}">${feels}</span><button class="quiet" data-do="fire:${p.id}">Let go${cost ? `<small>Costs ${usd(cost)}</small>` : ''}</button></div>${left < 2 ? `<p>Keep ${p.name} for longer?</p>${contracts(p, `renew:${p.id}`)}` : ''}`;
 }
 
+const testWindow = t =>
+  t.result === undefined
+    ? `<h2>${t.exam ? 'Exam' : 'Friday test'}</h2><p>${t.questions.length} questions about ${t.exam ? 'these two weeks' : 'this week'}. If you missed a lesson, you have to guess.</p><div id="arena"></div>`
+    : `<h2>${t.exam ? 'Exam' : 'Friday test'}</h2><p class="score">${t.mark} / 20</p><p>${t.result} of ${t.questions.length} right. Your average is now <b>${g.sim.s.school.grade.toFixed(1)}</b>.</p><div class="foot"><button class="go" data-do="endgame">Continue</button></div>`;
+
 export const WINDOWS = {
   title: () => {
     const s = load();
@@ -79,6 +84,7 @@ export const WINDOWS = {
   },
   game: () => {
     const G = GAMES[g.mini.kind];
+    if (g.mini.kind === 'test') return testWindow(g.mini);
     return `<h2>${G.title}</h2>${g.mini.result === undefined ? `<p>${G.how}</p><div id="arena"></div><button class="skip" data-do="skipgame">Skip this</button>` : `<p class="score">${g.mini.result === 5 ? 'Perfect!' : g.mini.result > 2 ? 'Well done' : 'It is a start'}</p><p>${G.win(g.mini.result)}. <b>${g.mini.reward}</b></p><div class="foot"><button class="go" data-do="endgame">Continue</button></div>`}`;
   },
   scene: () => {
@@ -121,9 +127,10 @@ export const WINDOWS = {
         money: usd(n.money || 0),
         fine: usd(S.lateFine),
         rent: usd(balance.offices.garage.rentPerDay),
+        back: usd(S.backCost),
       };
     if (n.id === 'notice')
-      return `<h2>${esc(x.title)}</h2><p>School office: “${esc(n.text)}”</p><p class="says">${esc(g.sim.nameOf(n.who))}: ${esc(n.reply)}</p><p>They trust you less now. Go to class, study at your desk or ask Mr Ndi for help.</p><div class="foot"><button class="go" data-do="news">Okay</button></div>`;
+      return `<h2>${esc(x.title)}</h2><p>School office: “${esc(n.text)}”</p><p class="says">${esc(g.sim.nameOf(n.who))}: ${esc(n.reply)}</p><p>They trust you less now. Go to class, and catch up in the School app.</p><div class="foot"><button class="go" data-do="news">Okay</button></div>`;
     return `<h2>${esc(x.title)}</h2><p>${esc(x.text.replace(/\{(\w+)\}/g, (_, k) => fill[k]))}</p><div class="foot"><button class="go" data-do="news">Okay</button></div>`;
   },
   ideas: () => {
@@ -160,7 +167,7 @@ export const WINDOWS = {
       .filter(Boolean)
       .join(' ');
     return `<div class="who"><h2>${esc(c.name)}</h2><small>${esc(c.job)}. ${esc(c.about)}</small></div><div class="row"><small>Interest</small><small>${t.result ? '' : 'Needs to reach the mark'}</small></div><div class="bar warm"><i style="width:${t.warm}%"></i><u style="left:${g.sim.sellNeed}%"></u></div>
-    ${t.said ? `<p class="mine">You: ${say(t.said, t.step - 1)}</p>` : `<p class="cue">${esc(c.cue[t.mood])}</p>`}<p class="says">${esc(lines)}</p>
+    ${g.sim.badMarks && !t.step ? '<p class="cue">Everybody knows your marks. A study app is harder to sell while you fail.</p>' : ''}${t.said ? `<p class="mine">You: ${say(t.said, t.step - 1)}</p>` : `<p class="cue">${esc(c.cue[t.mood])}</p>`}<p class="says">${esc(lines)}</p>
     ${
       t.result
         ? `<p>${t.result === 'yes' ? `<b>Sold!</b> +${usd(t.cash)}. ${t.users ? `${t.users} ${CIRCLES[c.circle].name.toLowerCase()} start using it.` : 'Everyone in this group already uses it.'}` : t.fit ? 'No sale today. Look at how they stand before you speak, and try again tomorrow.' : 'No sale. This person does not have the problem you are solving. Who does?'}</p><div class="foot"><button class="go" data-do="endtalk">${t.result === 'yes' ? 'Yes!' : 'Okay'}</button></div>`
@@ -182,7 +189,7 @@ export const WINDOWS = {
       .join('')}<h3>People you can sell to</h3>${Object.entries(CUSTOMERS)
       .map(([id, c]) => row(c.name, `${c.job}. ${c.about}`, 'find:' + id, 'Find'))
       .join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
-  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday, or your grade drops. You need 10 out of 20.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, or freelance at your desk.</li></ul>
+  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday. Every Friday there is a test, and every second Friday an exam. If you missed a lesson, you can only guess.</li><li>The School app shows what you missed. Get the notes, then study. Two bad exams and you lose your place.</li><li>The Jobs app has work with fixed hours and small jobs for your desk. Check if they fit with class.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, or freelance at your desk.</li></ul>
     <h3>Looking around</h3><ul><li>Drag to turn. Scroll, or pinch with two fingers, to zoom. Two fingers, right-drag or W, A, S, D slides the view.</li><li>Tap the front door or tap Map to go out. Click people to say hello.</li><li>Space pauses. Keys 1, 2 and 3 change the speed.</li></ul>
     <h3>Your progress</h3><p>${g.saveOk ? 'The game saves by itself every few seconds, on this device and in this browser. Clearing your browsing data erases it, and private windows do not keep it.' : 'This browser is not letting the game save. Try a normal window instead of a private one.'}</p>
     <div class="foot"><button class="go" data-do="close">Back to the game</button></div>`,

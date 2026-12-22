@@ -21,25 +21,6 @@ export const OPENING = [
 export const AFTER_OPENING =
   'Dad goes home. The fees are in your pocket, mixed with your own small money. Nobody is checking.';
 
-// PLACEHOLDER: what you hear when you call home. It depends on how much Dad trusts you.
-export const HOME_CALLS = {
-  low: [
-    'Dad: "So you still remember our number."',
-    'Mum: "Your father does not want to talk today. Have you eaten?"',
-    'Dad: "Your cousin has a real job now. You, it is computer, computer."',
-  ],
-  mid: [
-    'Mum: "Is this startup thing a job? Will they give you a payslip?"',
-    'Dad: "And school? I did not ask about the computer."',
-    'Mum: "Eat well, and sleep. The computer will still be there tomorrow."',
-  ],
-  high: [
-    'Dad: "I told your uncle about you. He laughed, but I told him."',
-    'Mum: "We are praying for you. Do not forget class."',
-    'Dad: "Hmm. It seems you are serious."',
-  ],
-};
-
 // Messages that come by themselves in the morning. {grade} and {money} are filled in by the game. PLACEHOLDER lines.
 export const NEWS = {
   notice: { title: 'The school wrote to your parents' },
@@ -54,6 +35,22 @@ export const NEWS = {
   badWeek: {
     title: 'Sunday call from home',
     text: 'Your average is {grade} out of 20, and you need {pass}. Dad: "This is what I am paying for?" No pocket money this week.',
+  },
+  examFail: {
+    title: 'You failed the exam period',
+    text: 'Your average is {grade} out of 20, and you need {pass}. The school office: "This is a warning. If it happens again, you lose your place."',
+  },
+  examBarred: {
+    title: 'You could not sit the exam',
+    text: 'You missed too many classes. The mark is 0. The school office: "This is a warning. If it happens again, you lose your place."',
+  },
+  examPass: {
+    title: 'You passed the exam period',
+    text: 'Your average is {grade} out of 20. Dad says nothing for a moment. Then: "I will tell your uncle."',
+  },
+  out: {
+    title: 'You lost your place at school',
+    text: 'Two bad exam periods. Your classmates stop using what you built, and Dad stops paying your room. You can register again from the School app, for {back}.',
   },
   cutOff: {
     title: 'Dad has had enough',
@@ -377,43 +374,6 @@ export const TEACHER_LINES = [
   'Read chapter four again. Then come and explain it to me.',
   'Better. Keep this rhythm until the exam.',
 ];
-
-// The social app. You post once a day. Others post in the morning.
-export const SOCIAL = {
-  name: 'Social',
-  kinds: {
-    story: [
-      'Tell a true story',
-      [
-        'Day {day}. Slept four hours, but it works. Somebody tell my father.',
-        'A customer said no to me today. Tomorrow I go back.',
-      ],
-    ],
-    joke: [
-      'Post a joke',
-      [
-        'My startup has two employees: me, and me when I am tired.',
-        'My bank app opened and laughed before I could see the number.',
-      ],
-    ],
-    advert: [
-      'Post an advert',
-      ['Try {it}. Built right here, by one of us.', 'You asked, I built it: {it}. Message me.'],
-    ],
-  },
-  others: [
-    ['Junior', 'Who has the notes from this morning? Asking for me.'],
-    ['Tantine Rose', 'Light is gone again on our street. If you have a generator, we are neighbours.'],
-    ['Kevin', 'Client said "I will pay tomorrow". It has been tomorrow for three weeks.'],
-    ['Ma Solange', 'Fresh tomatoes. Come early, no credit.'],
-    ['Grace', 'Proud of everyone building something this year.'],
-    ['Chef Talla', "Need two strong people on site tomorrow, six o'clock sharp."],
-    ['Brice', 'Everybody is a CEO now. Who will fix my tap?'],
-    ['Carine', 'Exams are close and I have read one page.'],
-  ],
-  fans: ['Junior', 'Kevin', 'Tantine Rose'],
-  praise: ['I use {it} from {me}. It really helps, try it.', 'Did you see what {me} built? From our street!'],
-};
 
 // ---- interviews ---- Each question shows you one thing. good and bad are the two possible answers.
 export const QUESTIONS = {

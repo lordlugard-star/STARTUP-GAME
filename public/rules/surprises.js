@@ -34,6 +34,7 @@ export const rules = {
       else if (k === 'grade') this.addGrade(v);
       else if (k === 'hype') s.hype = clamp(s.hype + v);
       else if (k === 'bugs') s.bugs = Math.max(0, s.bugs + v);
+      else if (k === 'fans') s.fans = Math.max(0, s.fans + v);
       else if (k === 'points') {
         if (s.idea) this.addPoints(v);
       } else if (k === 'own') s.own = Math.max(1, s.own + v);

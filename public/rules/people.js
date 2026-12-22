@@ -1,8 +1,7 @@
-// The people you know: contacts, messages, your first 100 users and the social app.
-import { CUSTOMERS, CIRCLES, FIRST_NAMES, CONTACTS, INVESTORS, SOCIAL } from '../story.js';
-import { clamp } from './common.js';
+// The people you know: contacts, messages and your first 100 users.
+import { CUSTOMERS, CIRCLES, FIRST_NAMES, CONTACTS, INVESTORS } from '../story.js';
 
-export const fields = () => ({ people: {}, spread: false, hundred: false, log: [], feed: [], fans: 0, lastPost: '' });
+export const fields = () => ({ people: {}, spread: false, hundred: false, log: [] });
 
 export const rules = {
   get spreadLeft() {
@@ -15,11 +14,6 @@ export const rules = {
     L.push({ t: Math.floor(this.s.t), who, text });
     if (L.length > 60) L.shift();
     this.on('message', { who, text });
-  },
-
-  spoken(line) {
-    const m = line.match(/^(Mum|Dad): "(.*)"$/);
-    return m ? [m[1].toLowerCase(), m[2]] : ['mum', line];
   },
 
   // Everyone you can reach. Customers appear once you have met them, investors once they said yes.
@@ -93,38 +87,5 @@ export const rules = {
           : `${a} and ${n - 1} other${n > 2 ? 's' : ''} are trying it.`,
     );
     return n;
-  },
-
-  whyPost(kind) {
-    return this.s.today.post ? 'You posted today' : kind === 'advert' && !this.launched ? 'Build something first' : '';
-  },
-
-  post(kind) {
-    if (this.whyPost(kind)) return;
-    const s = this.s,
-      B = this.b.social,
-      k = B.kinds[kind],
-      f = s.lastPost === kind ? B.sameAgain : 1,
-      [lo, hi] = B.fansPerPost;
-    const text = this.pick(SOCIAL.kinds[kind][1])
-        .replace('{day}', this.day)
-        .replace('{it}', this.idea?.short || 'what I built'),
-      fans = Math.round((lo + this.rnd() * (hi - lo)) * f);
-    s.today.post = 1;
-    s.lastPost = kind;
-    s.fans += fans;
-    s.hype = clamp(s.hype + k.hype * f);
-    if (k.fun) s.needs.fun = clamp(s.needs.fun + k.fun * f);
-    this.feed({ who: 'me', text, likes: Math.round((s.fans * 0.4 + this.rnd() * 12) * f) });
-    if (this.launched && s.idea) {
-      const n = Math.floor(this.rnd() * (k.join * f + 1));
-      if (n) this.tell('junior', `I saw your post. ${this.join('class', n) ? 'We are trying it.' : 'Nice one.'}`);
-    }
-  },
-
-  feed(p) {
-    const F = this.s.feed;
-    F.push({ t: Math.floor(this.s.t), ...p });
-    if (F.length > 20) F.shift();
   },
 };
