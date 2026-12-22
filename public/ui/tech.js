@@ -3,7 +3,7 @@ import { money } from '../sim.js';
 import { GLOWS } from '../setup.js';
 import { SHOWS } from '../setup-screens.js';
 import { g, balance } from './state.js';
-import { esc, hex } from './parts.js';
+import { esc, focusOn, hex } from './parts.js';
 
 // The groups on the page: name, line, and which slots of balance.json are in it.
 const GROUPS = [
@@ -37,22 +37,34 @@ const DRAW = {
   gamingChair: `<path fill="#17191f" d="M20 5h24l3 32H17z"/><path fill="#e5352b" d="M20 5h5l-2 32h-6zM39 5h5l3 32h-6zM26 9h12v6H26z"/><path fill="#17191f" d="M13 36h38v8H13z"/><path fill="#e5352b" d="M13 36h6v8h-6zM45 36h6v8h-6z"/><path stroke="#2b2e38" stroke-width="4" stroke-linecap="round" d="M32 44v9M18 57l14-5 14 5"/>`,
 };
 
+let asking = ''; // what you want to buy while something else stands in its place
+// The question before you replace a computer or a screen: the old one, the new one, and what happens to the old one.
+function swap(sim, id, t, old) {
+  const was = balance.shop[old].name,
+    faster = t.work > Math.max(...sim.ownedTech(t.slot).map(o => balance.shop[o].work)),
+    pic = o => `<svg viewBox="0 0 64 64" aria-hidden="true">${DRAW[o]}</svg>`;
+  return `<div class="swap"><div class="swap-pics">${pic(old)}<span aria-hidden="true">→</span>${pic(id)}</div>
+    <p><b>You already have a ${t.slot} on your desk: ${esc(was)}.</b> Do you want to replace it with this one: ${esc(t.name)}?</p>
+    <p>The old one goes into storage. It stays yours, and you can put it back.${faster ? '' : ` You will not work faster with the new one.`}</p>
+    <div class="swap-do"><button class="go" data-do="buy:${id}">Replace it, ${money(t.cost)}</button><button class="quiet" data-do="keeptech:${id}">Keep the old one</button></div></div>`;
+}
 const shop = () => Object.entries(balance.shop).filter(([, t]) => t.group === 'tech');
 function thing(sim, id, t) {
   const mine = sim.has(id),
     why = sim.whyBuy(id),
     on = sim.deskSetup[t.slot],
     used = on === undefined || on === id,
+    taken = !mine && !why && on, // something else stands there
     opens = t.power && sim.bigProjects.find(p => p.power === t.power),
     facts = [t.work && `You work ${Math.round((t.work - 1) * 100)}% faster`, opens && `Opens: ${opens.name}`].filter(
       Boolean,
     );
   const button = !mine
-    ? `<button class="go" data-do="buy:${id}" aria-label="${esc(`${why || 'Buy'}: ${t.name}`)}" ${why ? 'disabled' : ''}>${why || 'Buy'}</button>`
+    ? `<button class="go" data-do="${taken ? 'swap' : 'buy'}:${id}" aria-label="${esc(`${why || 'Buy'}: ${t.name}`)}" ${why ? 'disabled' : ''}>${why || 'Buy'}</button>`
     : used
       ? '<span class="chip yes">On your desk</span>'
-      : `<button data-do="usetech:${id}">Use this one</button>`;
-  return `<section class="thing${mine ? ' own' : ''}" id="thing-${id}" tabindex="-1"><svg viewBox="0 0 64 64" aria-hidden="true">${DRAW[id]}</svg><div><h4>${esc(t.name)}</h4><p>${TEXT[id]}</p>${facts.length ? `<p class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</p>` : ''}</div><div class="thing-buy"><b>${money(t.cost)}</b>${button.replace('On your desk', t.slot === 'chair' ? 'Yours' : 'On your desk')}</div></section>`;
+      : `<button class="quiet" data-do="usetech:${id}">Put it on my desk</button>`;
+  return `<section class="thing${mine ? ' own' : ''}" id="thing-${id}" tabindex="-1"><svg viewBox="0 0 64 64" aria-hidden="true">${DRAW[id]}</svg><div><h4>${esc(t.name)}</h4><p>${TEXT[id]}</p>${facts.length ? `<p class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</p>` : ''}</div>${taken && asking === id ? swap(sim, id, t, on) : `<div class="thing-buy">${mine ? `<span>${used ? '' : 'In storage'}</span>` : `<b>${money(t.cost)}</b>`}${button.replace('On your desk', t.slot === 'chair' ? 'Yours' : 'On your desk')}</div>`}</section>`;
 }
 function choices(sim) {
   const own = sim.deskSetup,
@@ -107,6 +119,17 @@ const change = (what, value) => {
 export const techClicks = {
   glow: id => change('glow', id),
   onscreen: id => change('show', id),
+  swap(id) {
+    asking = id;
+    g.samePlace('tech');
+    focusOn(`#thing-${id} .swap .go`);
+    document.querySelector(`#thing-${id}`).scrollIntoView({ block: 'nearest' });
+  },
+  keeptech(id) {
+    asking = '';
+    g.samePlace('tech');
+    focusOn(`#thing-${id}`);
+  },
   usetech(id) {
     const { slot } = balance.shop[id];
     g.sim.setUp(slot, id);

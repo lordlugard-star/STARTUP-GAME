@@ -2729,6 +2729,7 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
   grid-template-columns: 84px 1fr;
   gap: 12px 14px;
   align-items: center;
+  align-content: start;
   border: 2px solid var(--line);
   border-radius: 18px;
   padding: 12px;
@@ -2932,4 +2933,39 @@ body:is(.intro, .talking) #view-desk {
     right: 8px;
     bottom: 166px;
   }
+}
+
+/* The question before you replace a computer or a screen */
+.swap {
+  grid-column: 1 / -1;
+  background: #fff3cf;
+  border-radius: 14px;
+  padding: 14px;
+}
+.swap p {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.swap-pics {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  font-size: 26px;
+  font-weight: 700;
+}
+.swap-pics svg {
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  background: #fff;
+}
+.swap-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swap-do button {
+  flex: 1 1 150px;
 }

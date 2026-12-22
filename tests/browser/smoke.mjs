@@ -119,8 +119,22 @@ const look = async () => {
     'colorLights',
     'gamingKeys',
     'gamingChair',
-  ])
+  ]) {
+    // A second computer or screen asks first, and buys nothing until you say yes.
+    const second = !!game.sim.deskSetup[game.sim.b.shop[id].slot];
+    if (second) {
+      if (modal.querySelector(`[data-do="buy:${id}"]`))
+        bad.push(`tech: ${id} does not ask before it replaces something`);
+      click(`swap:${id}`);
+      if (id === 'curvedScreen') {
+        check('tech, the question');
+        click(`keeptech:${id}`);
+        if (game.sim.has(id) || modal.querySelector('.swap')) bad.push('tech: "keep" buys it all the same');
+        click(`swap:${id}`);
+      }
+    }
     click(`buy:${id}`);
+  }
   click('usetech:gamingPc');
   click('glow:pink');
   click('onscreen:city');

@@ -2,6 +2,10 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.14.1, 22 December 2026: replace what is on your desk
+- When you buy a computer or a screen and there is already one on your desk, the game asks if you want to replace it. You see the old one and the new one next to each other.
+- The old one goes into storage. It says so in the shop, and you can put it back on your desk with one press.
+
 ## 0.14.0, 22 December 2026: tech setups for your desk
 - The Homes app has a new tab, Tech setup. At the top you see your own desk, live, and it changes the moment you buy something.
 - Computers: a fast laptop, a gaming PC with a glass side and turning fans, and a white workstation with coloured water pipes.
