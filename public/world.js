@@ -190,11 +190,7 @@ export class World {
     this.setup = null;
     if (this.room) {
       this.scene.remove(this.room);
-      this.room.traverse(m => {
-        if (!m.userData.own) return;
-        m.geometry.dispose();
-        m.material.map?.dispose(); // the pictures of the signs
-      });
+      this.giveBack(this.room);
     }
     const room = (this.room = new THREE.Group());
     this.scene.add(room);
@@ -399,11 +395,11 @@ export class World {
     const spots = body.userData.spots || {},
       spot = Object.keys(spots)[0];
     if (isDesk) {
-      const mine = type === 'desk' && up.includes('gamingChair') && 'gamingChair',
-        ch = prop(mine || (better ? own.chair2 : own.chair) || 'chair'),
+      const ch = prop((better ? own.chair2 : own.chair) || 'chair'),
         at = spots.work.at;
       ch.position.set(at[0], 0, at[2]);
       ch.rotation.y = Math.PI;
+      ch.name = 'chair';
       g.add(ch);
     }
     g.traverse(m => {
@@ -436,19 +432,41 @@ export class World {
       item.top = wb.max.y;
       this.items[tap || type] = item;
     }
-    if (type === 'desk' && !this.inside && this.home[2]) this.equip(g, body, x, z, r, this.home[2]);
+    if (type === 'desk' && !this.inside && this.home[2]) {
+      this.deskPlace = { g, body, x, z, r };
+      this.equip(this.home[2]);
+    }
     return item;
   }
-  // Puts your computer, screens and lights on your desk. Its light reaches far, so this comes after the walking map.
-  equip(g, body, x, z, r, own) {
-    body.getObjectByName('onTop').visible = !(own.computer || own.screen || own.keys);
+  // Puts your setup on your desk, and takes away what was there before. A desk or chair of your own takes the place of the
+  // one that the home has. The light of a setup reaches far, so this comes after the walking map.
+  equip(own) {
+    const { g, body, x, z, r } = this.deskPlace,
+      onTop = body.getObjectByName('onTop');
+    if (this.setup) {
+      g.remove(this.setup.group);
+      this.giveBack(this.setup.group);
+    }
+    this.home[2] = own;
+    onTop.visible = !(own.computer || own.screen || own.keys || own.tablet);
+    for (const part of onTop.parent.children) if (part !== onTop) part.visible = !own.desk;
+    g.getObjectByName('chair').visible = !own.chair;
     this.setup = makeSetup(own, body.userData.desk, {
+      seat: body.userData.spots.work.at,
       wall: r === 1 ? x : z - (this.o.z0 ?? 0),
       side: r === 1 ? -1 : 1,
       comb: this.o.comb,
       low: this.low,
     });
     g.add(this.setup.group);
+  }
+  // Gives the memory of things that were made for one room back to the graphics card.
+  giveBack(group) {
+    group.traverse(m => {
+      if (!m.userData.own) return;
+      m.geometry.dispose();
+      m.material.map?.dispose(); // the pictures of the signs and the screens
+    });
   }
   // Goes close to your desk and stays there until you leave. live: be in the scene, with angles that change slowly.
   // Without it the desk is only shown, for the picture in the Homes app. wide: how much of the view that picture uses, 0 to 1.
@@ -462,6 +480,7 @@ export class World {
   }
   endCloseUp() {
     if (!this.closeUp) return;
+    this.stepAside(null);
     this.back = { yaw: this.closeUp.yaw, pitch: this.closeUp.pitch }; // the view of the room you had before
     this.closeUp = null;
   }
@@ -1047,10 +1066,19 @@ export class World {
   }
   lookClose(ease) {
     const c = this.closeUp;
+    this.stepAside(c);
     if (c.live) return this.lookLive(ease);
     const fit = 3 / (2 * Math.tan((FOV * Math.PI) / 360) * this.cam.aspect * c.wide); // 3 m from left to right
     this.face(c, 0.6 + Math.sin(performance.now() / 5000) * 0.07, 0.36, ease);
-    this.glide(new THREE.Vector3(c.x, 0.92, c.z), Math.max(3.4, fit), ease);
+    this.glide(new THREE.Vector3(c.x, 0.92, c.z), Math.max(2.8, fit), ease);
+  }
+  // Who stands next to the desk would be in front of the camera. c: where the camera is, or null when it goes away again.
+  stepAside(c) {
+    const e = this.people.get('founder');
+    if (!e) return;
+    const hide = !!c && !e.seat && Math.hypot(e.g.position.x - c.x, e.g.position.z - c.z) < 3.2;
+    if (hide || e.aside) e.g.visible = !hide;
+    e.aside = hide;
   }
   // Turns towards the desk. turn: how far from right behind the chair.
   face(c, turn, pitch, ease) {

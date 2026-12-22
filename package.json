@@ -1,6 +1,6 @@
 {
   "name": "issastartup",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "private": true,
   "type": "module",
   "description": "A 3D life and startup simulation game that runs in the browser",

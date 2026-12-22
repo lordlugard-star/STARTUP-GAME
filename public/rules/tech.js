@@ -2,7 +2,13 @@
 import { PROJECTS } from '../projects.js';
 import { CIRCLES } from '../story.js';
 
-// setup: which computer and screen stand on the desk, the colour of the light, and what the screens show.
+// Of these you use one at a time. The others are in storage.
+const ONE_OF = ['computer', 'screen', 'desk', 'chair'];
+export const PAINTED = ['desk', 'legs', 'chair', 'trim', 'gear'];
+// How many stickers fit on each thing
+export const STICKER_ROOM = { desk: 6, chair: 4, computer: 4 };
+
+// setup: what you use of each kind, your colours and stickers, the colour of the light, and what the screens show.
 // project: the big project you work on. projects: the ones that are ready.
 export const fields = () => ({
   setup: { computer: '', screen: '', glow: 'blue', show: 'code' },
@@ -17,9 +23,11 @@ export const rules = {
   },
   // What stands on the desk, for the 3D side.
   get deskSetup() {
-    const { glow, show } = this.s.setup,
-      on = slot => (this.has(this.s.setup[slot]) ? this.s.setup[slot] : this.ownedTech(slot).at(-1) || '');
-    return { computer: on('computer'), screen: on('screen'), lights: on('lights'), keys: on('keys'), glow, show };
+    const { glow, show, colors = {}, stickers = {} } = this.s.setup,
+      on = slot => (this.has(this.s.setup[slot]) ? this.s.setup[slot] : this.ownedTech(slot).at(-1) || ''),
+      out = { glow, show, colors, stickers };
+    for (const slot of [...ONE_OF, 'lights', 'keys', 'tablet', 'phone']) out[slot] = on(slot);
+    return out;
   },
   // How strong your best computer is. The old laptop is 1.
   get power() {
@@ -33,10 +41,22 @@ export const rules = {
   setUp(what, value) {
     this.s.setup[what] = value;
   },
+  // color: a name from COLORS in setup-furniture.js, or '' for how it was made.
+  paint(part, color) {
+    this.setUp('colors', { ...this.s.setup.colors, [part]: color });
+  },
+  // Puts a sticker on, or takes it off. Nothing happens when there is no room left.
+  stick(where, id) {
+    const all = this.s.setup.stickers || {},
+      now = all[where] || [],
+      off = now.includes(id);
+    if (!off && now.length >= STICKER_ROOM[where]) return;
+    this.setUp('stickers', { ...all, [where]: off ? now.filter(x => x !== id) : [...now, id] });
+  },
   // Something new goes on the desk at once.
   placeTech(id) {
     const { slot } = this.b.shop[id];
-    if (slot in this.s.setup) this.setUp(slot, id);
+    if (ONE_OF.includes(slot)) this.setUp(slot, id);
     if (id === 'tradeScreens') this.setUp('show', 'charts');
   },
 

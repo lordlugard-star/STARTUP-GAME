@@ -1,8 +1,10 @@
 // The setup on your desk: computer, screens, coloured light, keyboard and speakers, and the chair that goes with it.
 // Every home has its own desk, and says how big its top is with desk: { w, d, y }. Things here are placed from that.
 import * as THREE from 'three';
-import { addItems, SEAT } from './art/art.js';
+import { addItems } from './art/art.js';
 import { makeScreen } from './setup-screens.js';
+import { CHAIRS, COLORS, DESKS } from './setup-furniture.js';
+import { decals } from './setup-stickers.js';
 
 const INK = '#17191f',
   INK2 = '#2b2e38',
@@ -19,47 +21,11 @@ export const GLOWS = {
   green: 0x23d67a,
   all: 0,
 };
-export const SLOTS = ['computer', 'screen', 'lights', 'keys'];
 
 let tools; // what art.js gives to addItems
 addItems(kit => {
   tools = kit;
-  return {
-    gamingChair: {
-      label: 'Gaming chair',
-      size: [0.6, 1.15, 0.6],
-      build(o, G) {
-        const k = new kit.Kit(),
-          RED = '#e5352b';
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2,
-            [x, z] = [Math.cos(a) * 0.25, Math.sin(a) * 0.25];
-          k.rod([0, 0.08, 0], [x, 0.05, z], 0.02, INK2, 5).ball(0.06, 0.06, 0.06, x, 0.03, z, INK, { seg: 6 });
-        }
-        k.cyl(0.03, 0.03, 0.22, 0, 0.07, 0, STEEL, { seg: 8 });
-        k.box(0.46, 0.09, 0.46, 0, SEAT - 0.09, 0.02, INK, { r: 0.035 });
-        for (const s of [-1, 1]) {
-          k.box(0.07, 0.12, 0.44, s * 0.21, SEAT - 0.08, 0.02, RED, { r: 0.03 });
-          k.box(0.08, 0.5, 0.09, s * 0.2, SEAT + 0.08, -0.21, RED, { r: 0.03, rx: -0.14, ry: -s * 0.25 });
-          k.box(0.04, 0.16, 0.04, s * 0.27, SEAT, -0.04, INK2, FLAT).box(
-            0.07,
-            0.03,
-            0.25,
-            s * 0.27,
-            SEAT + 0.16,
-            0.02,
-            INK,
-            { r: 0.012 },
-          );
-        }
-        k.box(0.36, 0.72, 0.08, 0, SEAT + 0.02, -0.24, INK, { r: 0.035, rx: -0.14 });
-        k.box(0.26, 0.12, 0.06, 0, SEAT + 0.56, -0.245, RED, { r: 0.028, rx: -0.14 });
-        for (const x of [-0.09, 0.09]) k.box(0.03, 0.5, 0.012, x, SEAT + 0.06, -0.193, WHITE, { r: 0, rx: -0.14 });
-        G.add(k.mesh());
-        return { spots: { sit: { at: [0, 0, 0], turn: 0, from: [0, 0, 0.55], play: 'sit', seated: true } } };
-      },
-    },
-  };
+  return {};
 });
 
 // A home puts everything that lies on its desk in here, so that it can make room for your setup.
@@ -76,7 +42,7 @@ class Panes {
   pos = [];
   uv = [];
   // part: which part of the picture it shows, from 0 to 1: left, bottom, right, top
-  add(kit, w, h, [x, y, z], { bend = 0, turn = 0, tilt = 0, part = [0, 0, 1, 1], rim = 0.014 } = {}) {
+  add(kit, w, h, [x, y, z], { bend = 0, turn = 0, tilt = 0, part = [0, 0, 1, 1], rim = 0.014, color = INK } = {}) {
     const N = bend ? 14 : 1,
       place = new THREE.Matrix4().compose(
         new THREE.Vector3(x, y, z),
@@ -110,7 +76,7 @@ class Panes {
     }
     box.computeVertexNormals();
     box.applyMatrix4(place);
-    kit.add(box, INK);
+    kit.add(box, color);
   }
   mesh(material) {
     const g = new THREE.BufferGeometry();
@@ -142,9 +108,9 @@ const SCREENS = {
       h = 0.225;
     k.box(0.05, 0.62, 0.04, x, y, -0.27, INK2, FLAT).box(0.42, 0.014, 0.2, x, y, -0.22, INK2, { r: 0.005 });
     for (const row of [0, 1])
-      k.rod([x - 0.4, y + 0.24 + row * 0.27, -0.2], [x, y + 0.24 + row * 0.27, -0.26], 0.012, INK2).rod(
+      k.rod([x - 0.4, y + 0.24 + row * 0.27, -0.2], [x, y + 0.24 + row * 0.27, -0.29], 0.012, INK2).rod(
         [x + 0.4, y + 0.24 + row * 0.27, -0.2],
-        [x, y + 0.24 + row * 0.27, -0.26],
+        [x, y + 0.24 + row * 0.27, -0.29],
         0.012,
         INK2,
       );
@@ -159,12 +125,41 @@ const SCREENS = {
       });
     }
   },
+  // A laptop below, and three screens above it that stand around you with a gap between them. up: higher, over a tower.
+  stackScreens(k, panes, { x, y, up }) {
+    const low = y + 0.33 + up,
+      h = 0.34;
+    k.box(0.05, low - y + 0.2, 0.035, x, y, -0.26, INK2, FLAT).box(0.36, 0.014, 0.16, x, y, -0.23, INK2, { r: 0.005 });
+    panes.add(k, 0.64, h, [x, low, -0.21], { part: [0.26, 0, 0.74, 1], rim: 0.01 });
+    for (const s of [-1, 1]) {
+      k.rod([x, low + h / 2, -0.275], [x + s * 0.4, low + h / 2, -0.275], 0.014, INK2).rod(
+        [x + s * 0.4, low + h / 2, -0.275],
+        [x + s * 0.51, low + h / 2, -0.165],
+        0.014,
+        INK2,
+      );
+      panes.add(k, 0.34, h, [x + s * 0.5, low, -0.13], {
+        turn: -s * 0.5,
+        part: s < 0 ? [0, 0, 0.26, 1] : [0.74, 0, 1, 1],
+        rim: 0.01,
+      });
+    }
+  },
 };
+// A tablet or a phone that leans on a small stand. turn: towards you.
+function leaning(k, panes, { x, y, z, w, h, turn, color, part }) {
+  k.box(w * 0.5, 0.01, 0.09, x, y, z, INK2, { r: 0.004, ry: turn }).box(0.03, h * 0.6, 0.012, x, y, z - 0.035, INK2, {
+    r: 0,
+    ry: turn,
+    rx: -0.3,
+  });
+  panes.add(k, w, h, [x, y + 0.022, z + 0.012], { turn, tilt: -0.3, part, rim: 0.007, color });
+}
 
 /* ---- computers ---- */
-function laptop(k, lit, panes, { x, y, z, turn, fine }) {
+function laptop(k, lit, panes, { x, y, z, turn, fine, color }) {
   const w = fine ? 0.42 : 0.36,
-    body = fine ? '#3b3f4a' : STEEL,
+    body = color || (fine ? '#3b3f4a' : STEEL),
     [c, s] = [Math.cos(turn), Math.sin(turn)],
     at = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c],
     put = (kit, bw, bh, bd, dx, up, dz, color) => {
@@ -175,14 +170,14 @@ function laptop(k, lit, panes, { x, y, z, turn, fine }) {
   put(fine ? lit : k, w - 0.07, 0.003, 0.1, 0, 0.0165, 0.09, INK);
   put(k, 0.12, 0.002, 0.065, 0, 0.0165, 0.2, fine ? '#4c515e' : '#aab1bb');
   const [px, pz] = at(0, 0);
-  panes.add(k, w - 0.03, 0.235, [px, y + 0.02, pz], { turn, tilt: -0.24, rim: 0.01 });
+  panes.add(k, w - 0.03, 0.235, [px, y + 0.02, pz], { turn, tilt: -0.24, rim: 0.01, color: color || INK });
 }
 // A tower with a glass side. white: the strong one, with pipes of coloured water. Returns its fans.
-function tower(k, lit, { x, y, z, side, white }) {
+function tower(k, lit, { x, y, z, side, white, color }) {
   const w = 0.21,
     h = white ? 0.5 : 0.42,
     d = 0.42,
-    c = white ? WHITE : INK,
+    c = color || (white ? WHITE : INK),
     g = x + side * (w / 2),
     fans = [];
   k.box(w, 0.02, d, x, y + 0.01, z, c, FLAT).box(w, 0.02, d, x, y + h - 0.02, z, c, FLAT);
@@ -242,16 +237,19 @@ function fan([x, y, z, r], led) {
 }
 
 /* ---- keyboard, mouse, headset, speakers ---- */
-function keys(k, lit, { x, y, side, room }) {
+function mouse(k, lit, { x, y, color = INK }) {
+  k.ball(0.06, 0.036, 0.1, x, y + 0.018, 0.15, color, { seg: 9 });
+  lit.box(0.008, 0.005, 0.05, x, y + 0.033, 0.13, WHITE, FLAT);
+}
+function keys(k, lit, { x, y, side, room, color = INK }) {
   k.box(0.7, 0.005, 0.24, x + side * 0.1, y, 0.15, INK, FLAT); // the mat
   for (const dz of [0.03, 0.27]) lit.box(0.7, 0.004, 0.006, x + side * 0.1, y + 0.003, dz, WHITE, FLAT);
   k.box(0.42, 0.014, 0.14, x, y + 0.005, 0.15, INK2, FLAT);
   lit.box(0.405, 0.004, 0.125, x, y + 0.018, 0.15, WHITE, FLAT);
   for (let i = 0; i < 13; i++)
     for (let j = 0; j < 4; j++)
-      k.box(0.024, 0.012, 0.024, x - 0.186 + i * 0.031, y + 0.019, 0.103 + j * 0.031, INK, FLAT);
-  k.ball(0.06, 0.036, 0.1, x + side * 0.32, y + 0.022, 0.15, INK, { seg: 9 });
-  lit.box(0.008, 0.005, 0.05, x + side * 0.32, y + 0.037, 0.13, WHITE, FLAT);
+      k.box(0.024, 0.012, 0.024, x - 0.186 + i * 0.031, y + 0.019, 0.103 + j * 0.031, color, FLAT);
+  mouse(k, lit, { x: x + side * 0.32, y: y + 0.004, color });
   if (!room) return;
   // Speakers only fit next to a normal screen on a wide desk.
   for (const s of [-1, 1]) {
@@ -262,13 +260,13 @@ function keys(k, lit, { x, y, side, room }) {
     lit.box(0.1, 0.006, 0.004, px, y + 0.012, -0.113, WHITE, FLAT);
   }
 }
-function headset(k, lit, { x, y }) {
-  k.cyl(0.06, 0.07, 0.015, x, y, 0.03, INK2).cyl(0.01, 0.01, 0.24, x, y, 0.03, INK2);
+function headset(k, lit, { x, y, z = 0.03, color = INK }) {
+  k.cyl(0.06, 0.07, 0.015, x, y, z, INK2).cyl(0.01, 0.01, 0.24, x, y, z, INK2);
   const band = new THREE.TorusGeometry(0.085, 0.013, 6, 16, Math.PI);
-  k.add(band, INK, x, y + 0.165, 0.03);
+  k.add(band, color, x, y + 0.165, z);
   for (const s of [-1, 1]) {
-    k.cyl(0.045, 0.045, 0.035, x + s * 0.085, y + 0.12, 0.03, INK, { rz: Math.PI / 2 });
-    lit.cyl(0.03, 0.03, 0.04, x + s * 0.087, y + 0.1175, 0.03, WHITE, { rz: Math.PI / 2 });
+    k.cyl(0.045, 0.045, 0.035, x + s * 0.085, y + 0.12, z, color, { rz: Math.PI / 2 });
+    lit.cyl(0.03, 0.03, 0.04, x + s * 0.087, y + 0.1175, z, WHITE, { rz: Math.PI / 2 });
   }
 }
 
@@ -338,10 +336,52 @@ function lamps(k, lit, { y, w, back, comb }) {
   lit.box(w - 0.06, 0.012, 0.012, 0, y - 0.075, 0.27, WHITE, FLAT); // under the front of the desk
 }
 
-// own: what you have in each slot, with the colour and what the screens show. desk: the top of this desk. wall: how far behind it the wall is.
+// Where the stickers go on the desk and on the computer. turn: see decals in setup-stickers.js.
+const onDesk = ({ w, d, y }) =>
+  [
+    [w / 2 - 0.085, d / 2 - 0.085, 0.2],
+    [-w / 2 + 0.085, d / 2 - 0.085, -0.25],
+    [w / 2 - 0.21, d / 2 - 0.08, -0.12],
+    [-w / 2 + 0.21, d / 2 - 0.08, 0.15],
+    [w / 2 - 0.08, d / 2 - 0.21, -0.3],
+    [-w / 2 + 0.08, d / 2 - 0.21, 0.3],
+  ].map(([x, z, a]) => ({ at: [x, y + 0.004, z], turn: [-Math.PI / 2, 0, a], size: 0.125 }));
+const onTower = ({ x, y, z, side, white }) =>
+  [
+    [0.07, 0.1, 0.12],
+    [-0.09, 0.09, -0.18],
+    [0.08, 0.3, -0.15],
+    [-0.1, 0.31, 0.2],
+  ].map(([dz, up, a]) => ({
+    at: [x + side * 0.107, y + up * (white ? 1.2 : 1), z + dz],
+    turn: [0, (side * Math.PI) / 2, a],
+    size: 0.12,
+  }));
+const onLaptop = ({ x, y, z, turn, fine }) =>
+  [-1, 1]
+    .flatMap(s => [s * (fine ? 0.165 : 0.14), s * 0.095])
+    .map((dx, i) => ({
+      at: [
+        x + dx * Math.cos(turn) + 0.205 * Math.sin(turn),
+        y + 0.02,
+        z - dx * Math.sin(turn) + 0.205 * Math.cos(turn),
+      ],
+      turn: [-Math.PI / 2, turn, i % 2 ? 0.2 : -0.2],
+      size: 0.055,
+    }));
+const onChair = ({ y, z, w, h, lean }) =>
+  [
+    [0, 0.26, 0.05],
+    [-0.24, -0.06, -0.2],
+    [0.24, 0.0, 0.18],
+    [0.02, -0.32, -0.06],
+  ].map(([u, v, a]) => ({ at: [-u * w, y + v * h, z - v * h * lean], turn: [-lean, Math.PI, a], size: w * 0.46 }));
+
+// own: what you have in each slot, with your colours, your stickers, the light and what the screens show, see deskSetup in rules/tech.js.
+// desk: the top of this desk. seat: where the chair stands. wall: how far behind the desk the wall is.
 // comb: where the honeycomb lamps hang, when the usual place is taken.
 // side: 1 when the camera sees the right side of the desk, -1 for the left. That is where the tower stands.
-export function makeSetup(own, desk, { wall, side, comb, low }) {
+export function makeSetup(own, desk, { seat, wall, side, comb, low }) {
   const group = new THREE.Group(),
     { w, d, y } = desk,
     led = new THREE.MeshBasicMaterial(),
@@ -349,29 +389,63 @@ export function makeSetup(own, desk, { wall, side, comb, low }) {
     shine = airy(),
     fans = [],
     slots = {},
-    gear = own.computer || own.screen || own.keys,
+    colors = own.colors || {},
+    stickers = own.stickers || {},
+    paint = (part, usual) => COLORS[colors[part]] || COLORS[usual],
+    gear = own.computer || own.screen || own.keys || own.tablet || own.phone,
     isTower = own.computer === 'gamingPc' || own.computer === 'proPc',
+    stacked = own.screen === 'stackScreens',
     screen = gear ? makeScreen() : null,
     back = -wall + 0.02,
+    free = isTower ? side : -side, // the end of the desk where no computer stands
     // The screens stand a little to one side when something is next to them.
-    x = !own.screen ? 0 : isTower ? side * 0.1 : -side * (own.screen === 'bigScreen' ? 0.2 : 0.1);
+    x = !own.screen || stacked ? 0 : isTower ? side * 0.1 : -side * (own.screen === 'bigScreen' ? 0.2 : 0.1);
   const slot = (name, build) => {
     const k = new tools.Kit(),
       lit = new tools.Kit(),
+      glass = new tools.Kit(),
       panes = new Panes(),
       g = (slots[name] = new THREE.Group());
-    build(k, lit, panes);
+    g.name = name;
+    build(k, lit, panes, glass);
     if (k.parts.length) g.add(k.mesh());
     if (lit.parts.length) {
       const m = lit.mesh(led, false);
       m.geometry.deleteAttribute('color');
       g.add(m);
     }
+    if (glass.parts.length)
+      g.add(glass.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.45 }), false));
     if (panes.pos.length) g.add(panes.mesh(new THREE.MeshBasicMaterial({ map: screen.map })));
     group.add(g);
+    return g;
   };
+  const stick = (where, spots) => stickers[where]?.length && slots[where].add(decals(stickers[where], spots));
 
-  if (gear)
+  const table = DESKS[own.desk];
+  slot('desk', (k, lit, panes, glass) =>
+    table?.build({ k, lit, glass }, desk, paint('desk', table.colors[0]), paint('legs', table.colors[1])),
+  );
+  stick('desk', onDesk(desk));
+  const chair = CHAIRS[own.chair];
+  if (chair) {
+    const g = slot('chair', k => chair.build(k, paint('chair', chair.colors[0]), paint('trim', chair.colors[1])));
+    g.position.set(seat[0], 0, seat[2]);
+    g.rotation.y = Math.PI;
+    stick('chair', onChair(chair.back));
+  }
+  if (own.computer || own.screen) {
+    const color = paint('gear'),
+      // A laptop stands below stacked screens, in front of you without a screen, and else at the side.
+      middle = !own.screen || stacked,
+      lap = {
+        x: middle ? 0 : side * (w / 2 - 0.24),
+        y,
+        z: middle ? -0.02 : -0.03,
+        turn: middle ? 0 : -side * 0.42,
+        fine: own.computer === 'fastLaptop' || isTower,
+        color,
+      };
     slot('computer', (k, lit, panes) => {
       if (isTower) {
         const at = {
@@ -380,32 +454,71 @@ export function makeSetup(own, desk, { wall, side, comb, low }) {
           z: Math.min(-0.02, d / 2 - 0.24),
           side,
           white: own.computer === 'proPc',
+          color,
         };
         for (const f of tower(k, lit, at)) fans.push(fan(f, led));
-        if (own.screen) return;
+        lap.tower = at;
       }
-      const alone = !own.screen;
-      laptop(k, lit, panes, {
-        x: alone ? 0 : side * (w / 2 - 0.24),
-        y,
-        z: alone ? -0.02 : -0.03,
-        turn: alone ? 0 : -side * 0.42,
-        fine: own.computer === 'fastLaptop',
-      });
+      if (!isTower || stacked) laptop(k, lit, panes, lap);
     });
+    stick('computer', isTower ? onTower(lap.tower) : onLaptop(lap));
+  }
   for (const f of fans) slots.computer.add(f.g);
-  if (own.screen) slot('screen', (k, lit, panes) => SCREENS[own.screen](k, panes, { x, y }));
+  if (own.screen) {
+    const up = !isTower ? 0 : own.computer === 'proPc' ? 0.2 : 0.12;
+    slot('screen', (k, lit, panes) => SCREENS[own.screen](k, panes, { x, y, up }));
+  }
+  const color = paint('gear');
   if (own.keys)
     slot('keys', (k, lit) => {
       const normal = own.screen === 'bigScreen';
-      if (own.screen || isTower) keys(k, lit, { x, y, side, room: normal && w > 1.4 && isTower ? 0.46 : 0 });
-      headset(k, lit, { x: side * (w / 2 - 0.12) * (isTower ? 1 : -1), y });
+      if (stacked) mouse(k, lit, { x: side * 0.33, y, color });
+      else if (own.screen || isTower)
+        keys(k, lit, { x, y, side, color, room: normal && w > 1.4 && isTower && !own.tablet && !own.phone ? 0.46 : 0 });
+      // With a tablet at the end of the desk, the headset hangs on top of the tower or stands further back.
+      if (own.tablet && isTower)
+        headset(k, lit, { x: -side * (w / 2 - 0.13), y: y + (own.computer === 'proPc' ? 0.5 : 0.42), color });
+      else headset(k, lit, { x: free * (w / 2 - 0.12), y, z: own.tablet ? -0.14 : 0.03, color });
     });
   else if (own.screen)
-    slot('keys', k =>
-      k
-        .box(0.4, 0.014, 0.13, x, y, 0.15, INK2, FLAT)
-        .ball(0.058, 0.035, 0.09, x + side * 0.28, y + 0.014, 0.15, INK2, { seg: 8 }),
+    slot('keys', k => {
+      if (stacked) return mouse(k, k, { x: side * 0.33, y, color });
+      k.box(0.4, 0.014, 0.13, x, y, 0.15, color || INK2, FLAT).ball(
+        0.058,
+        0.035,
+        0.09,
+        x + side * 0.28,
+        y + 0.014,
+        0.15,
+        color || INK2,
+        { seg: 8 },
+      );
+    });
+  if (own.tablet)
+    slot('tablet', (k, lit, panes) =>
+      leaning(k, panes, {
+        x: free * (w / 2 - 0.13),
+        y,
+        z: isTower ? 0.02 : 0.1,
+        w: 0.21,
+        h: 0.155,
+        turn: -free * 0.4,
+        color: color || INK,
+        part: [0.3, 0.1, 0.95, 0.95],
+      }),
+    );
+  if (own.phone)
+    slot('phone', (k, lit, panes) =>
+      leaning(k, panes, {
+        x: isTower ? -side * (w / 2 - 0.3) : free * (w / 2 - 0.3),
+        y,
+        z: isTower ? 0.13 : 0.02,
+        w: 0.07,
+        h: 0.14,
+        turn: isTower ? side * 0.4 : -free * 0.3,
+        color: color || INK,
+        part: [0.34, 0, 0.58, 1],
+      }),
     );
   if (own.lights) slot('lights', (k, lit) => lamps(k, lit, { y, w, back, comb }));
   // Its light falls on the wall, the desk and the floor. The screens give a little of their own.
@@ -427,7 +540,7 @@ export function makeSetup(own, desk, { wall, side, comb, low }) {
     if (m.isMesh) m.userData.own = true; // world.js gives its memory back when the room changes
   });
 
-  const color = new THREE.Color(),
+  const glow = new THREE.Color(),
     white = new THREE.Color(1, 1, 1);
   let time = 0,
     next = 0,
@@ -442,13 +555,13 @@ export function makeSetup(own, desk, { wall, side, comb, low }) {
     },
     tick(dt, dark, data) {
       time += dt;
-      if (own.glow === 'all') color.setHSL((time * 0.05) % 1, 0.95, 0.55);
-      else color.setHex(GLOWS[own.glow] ?? GLOWS.blue).multiplyScalar(0.9 + 0.1 * Math.sin(time * 1.6));
-      led.color.copy(color).lerp(white, 0.08);
-      air.color.copy(color).multiplyScalar(0.16 + 0.34 * dark);
+      if (own.glow === 'all') glow.setHSL((time * 0.05) % 1, 0.95, 0.55);
+      else glow.setHex(GLOWS[own.glow] ?? GLOWS.blue).multiplyScalar(0.9 + 0.1 * Math.sin(time * 1.6));
+      led.color.copy(glow).lerp(white, 0.08);
+      air.color.copy(glow).multiplyScalar(0.16 + 0.34 * dark);
       shine.opacity = 0.2 + 0.5 * dark;
       if (bulb) {
-        bulb.color.copy(color);
+        bulb.color.copy(glow);
         bulb.intensity = 0.3 + 1.9 * dark;
       }
       for (const f of fans) f.blades.rotation.z -= dt * 7;

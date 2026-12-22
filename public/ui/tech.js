@@ -1,15 +1,16 @@
 // The "Tech setup" tab of the Homes window: your desk, live, and everything you can put on it.
 import { money } from '../sim.js';
-import { GLOWS } from '../setup.js';
-import { SHOWS } from '../setup-screens.js';
 import { g, balance } from './state.js';
-import { esc, focusOn, hex } from './parts.js';
+import { esc, focusOn } from './parts.js';
+import { customizePage } from './customize.js';
 
 // The groups on the page: name, line, and which slots of balance.json are in it.
 const GROUPS = [
   ['Computers', 'For bigger projects', ['computer']],
   ['Screens', 'One, or a wall of them', ['screen']],
-  ['Light and comfort', 'To make the corner yours', ['lights', 'keys', 'chair']],
+  ['Desks', 'In the colours you want', ['desk']],
+  ['Chairs', 'You get tired a little slower', ['chair']],
+  ['Light and small things', 'To make the corner yours', ['lights', 'keys', 'tablet', 'phone']],
 ];
 // One line for each thing. What it does to your work is added from balance.json.
 const TEXT = {
@@ -21,7 +22,18 @@ const TEXT = {
   tradeScreens: 'Six screens with live charts, like a trader.',
   colorLights: 'Honeycomb lamps, light bars and a glow on the wall. Choose your colour.',
   gamingKeys: 'Keys, mouse and headset that shine in your colour.',
-  gamingChair: 'A high back in red and black. You get tired a little slower.',
+  gamingChair: 'A high back with stripes, like a racing car.',
+  stackScreens: 'Your laptop below, a big screen above it, and one on each side.',
+  tablet: 'On a small stand at the corner. It shows what your screens show.',
+  phoneDock: 'Your phone stands next to you while it charges.',
+  oakDesk: 'Thick wood on four round legs.',
+  gamerDesk: 'Slanted legs, and a line of light all around.',
+  standDesk: 'Two strong legs with a motor, clean and flat.',
+  glassDesk: 'Coloured glass on a thin frame, with a shelf below.',
+  bossDesk: 'Heavy, with six drawers and gold handles.',
+  shellChair: 'A soft round seat on four legs.',
+  meshChair: 'Thin cloth that lets the air through, and a head rest.',
+  bossChair: 'Three thick cushions and soft arms.',
 };
 const LED = '#4fa3ff';
 // One drawing for each thing, 64 by 64.
@@ -34,6 +46,17 @@ const DRAW = {
   tradeScreens: `<g fill="#17191f"><path d="M3 9h18v18H3zM23 7h18v18H23zM43 9h18v18H43zM3 29h18v18H3zM23 27h18v18H23zM43 29h18v18H43z"/></g><path fill="none" stroke="#2fd18a" stroke-width="2.500" d="M5 22l5-5 4 3 5-7M25 41l5-8 4 3 5-6M45 22l5-3 4 1 5-7"/><path fill="none" stroke="#ff5a5f" stroke-width="2.500" d="M25 12l5 5 4-2 5 6M45 34l5 4 4-2 5 6"/><path fill="none" stroke="#ffc83d" stroke-width="2.500" d="M5 42l5-4 4 2 5-7"/><path fill="#2b2e38" d="M29 45h6v8h9v3H20v-3h9z"/>`,
   colorLights: `<path fill="#241a4d" d="M0 0h64v64H0z"/><g fill="#9a4bff" stroke="#e9dcff" stroke-width="2"><path d="M32 23l8 4.600v9.200l-8 4.600-8-4.600v-9.200z"/><path d="M15.500 13.500l8 4.600v9.200l-8 4.600-8-4.600v-9.200z"/><path d="M48.500 13.500l8 4.600v9.200l-8 4.600-8-4.600v-9.200z"/></g><path stroke="#ff3f8f" stroke-width="4" stroke-linecap="round" d="M10 54h44"/>`,
   gamingKeys: `<path fill="none" stroke="#17191f" stroke-width="4" d="M18 27v-4a14 14 0 0 1 28 0v4"/><rect fill="#17191f" x="13" y="22" width="8" height="13" rx="3"/><rect fill="#17191f" x="43" y="22" width="8" height="13" rx="3"/><path fill="${LED}" d="M15 25h3v7h-3zM46 25h3v7h-3z"/><rect fill="${LED}" x="5" y="40" width="54" height="17" rx="3"/><path stroke="#17191f" stroke-width="3.500" stroke-dasharray="4.500 2" d="M8 44.500h48M8 49h48M8 53.500h48"/>`,
+  stackScreens: `<path fill="#17191f" d="M3 13l14-3v21L3 34zM19 9h26v23H19zM47 10l14 3v21l-14-3z"/><path fill="${LED}" d="M22 13h12v3H22zM22 19h18v2.500H22z"/><path fill="#7ee0a1" d="M22 24h11v2.500H22zM6 17l8-1.500v3L6 20z"/><path fill="#ffc83d" d="M50 15.500l8 1.500v3l-8-1.500z"/><path fill="#2b2e38" d="M30 32h4v5h-4zM20 38h24v14H20z"/><path fill="${LED}" d="M23 41h18v8H23z"/><path fill="#8d95a3" d="M15 53h34l4 5H11z"/>`,
+  tablet: `<path fill="#8d95a3" d="M27 44h10l5 12H22z"/><rect x="8" y="10" width="48" height="36" rx="5" fill="#17191f"/><path fill="#5b2a86" d="M12 14h40v28H12z"/><circle cx="42" cy="22" r="4" fill="#ffe9b8"/><path fill="#ff7a66" d="M12 36l12-9 9 7 8-5 11 7v6H12z"/>`,
+  phoneDock: `<rect x="21" y="5" width="22" height="44" rx="5" fill="#17191f"/><path fill="#2f9c95" d="M24 10h16v32H24z"/><path fill="#fff" d="M27 14h10v3H27zM27 20h7v3h-7z"/><path fill="#8d95a3" d="M14 48h36l4 9H10z"/>`,
+  oakDesk: `<path fill="#c98d55" d="M4 20h56v9H4z"/><path fill="#5f3a24" d="M12 29h6l-6 27H7zM46 29h6l5 27h-5z"/><path fill="#a86f3c" d="M8 23h48v1.500H8z"/>`,
+  gamerDesk: `<path fill="#1b1d23" d="M3 20h58v7H3z"/><path fill="${LED}" d="M3 25h58v2.500H3z"/><path fill="#e0342b" d="M10 28h7l-6 24h8v5H5v-5zM54 28h-7l6 24h-8v5h14v-5z"/>`,
+  standDesk: `<path fill="#eef0f4" stroke="#b9c1cc" stroke-width="1.500" d="M4 18h56v6H4z"/><path fill="#8d95a3" d="M14 24h8v15h-8zM42 24h8v15h-8zM7 53h22v4H7zM35 53h22v4H35z"/><path fill="#c3c9d2" d="M15.500 39h5v14h-5zM43.500 39h5v14h-5z"/>`,
+  glassDesk: `<path fill="#7fd8be" fill-opacity=".75" d="M4 19h56v5H4zM10 44h44v4H10z"/><path fill="none" stroke="#1b1d23" stroke-width="3.500" d="M8 25v32M56 25v32M8 27h48M8 50h48"/>`,
+  bossDesk: `<path fill="#5f3a24" d="M3 18h58v8H3z"/><path fill="#1b1d23" d="M6 26h19v31H6zM39 26h19v31H39z"/><path fill="#7a4d31" d="M8 28h15v8H8zM8 38h15v8H8zM8 48h15v7H8zM41 28h15v8H41zM41 38h15v8H41zM41 48h15v7H41z"/><path fill="#f2b233" d="M12 31h7v2h-7zM12 41h7v2h-7zM12 51h7v2h-7zM45 31h7v2h-7zM45 41h7v2h-7zM45 51h7v2h-7z"/>`,
+  shellChair: `<path fill="#c98d55" d="M20 40h5l-6 18h-4zM39 40h5l5 18h-4z"/><path fill="#ff7fb0" d="M17 8q15-5 30 0l3 27q0 8-8 8H22q-8 0-8-8z"/><path fill="#ff9fc4" d="M18 32h28v7H18z"/>`,
+  meshChair: `<path fill="#1b1d23" d="M22 4h20v7H22zM18 13h28v26H18zM14 38h36v6H14zM30 44h4v8h-4z"/><path fill="#8d95a3" d="M21 16h22v20H21z"/><path stroke="#c3c9d2" d="M21 21h22M21 26h22M21 31h22M28 16v20M36 16v20"/><path stroke="#1b1d23" stroke-width="4" stroke-linecap="round" d="M18 57l14-5 14 5"/>`,
+  bossChair: `<path fill="#5f3a24" d="M17 4h30v36H17z"/><path fill="#7a4d31" d="M20 7h24v9H20zM20 18h24v9H20zM20 29h24v9H20zM12 38h40v8H12z"/><path fill="#5f3a24" d="M9 27h8v6H9zM47 27h8v6h-8z"/><path fill="#f2b233" d="M11 33h4v6h-4zM49 33h4v6h-4zM30 46h4v7h-4z"/><path stroke="#f2b233" stroke-width="4" stroke-linecap="round" d="M18 58l14-5 14 5"/>`,
   gamingChair: `<path fill="#17191f" d="M20 5h24l3 32H17z"/><path fill="#e5352b" d="M20 5h5l-2 32h-6zM39 5h5l3 32h-6zM26 9h12v6H26z"/><path fill="#17191f" d="M13 36h38v8H13z"/><path fill="#e5352b" d="M13 36h6v8h-6zM45 36h6v8h-6z"/><path stroke="#2b2e38" stroke-width="4" stroke-linecap="round" d="M32 44v9M18 57l14-5 14 5"/>`,
 };
 
@@ -41,10 +64,10 @@ let asking = ''; // what you want to buy while something else stands in its plac
 // The question before you replace a computer or a screen: the old one, the new one, and what happens to the old one.
 function swap(sim, id, t, old) {
   const was = balance.shop[old].name,
-    faster = t.work > Math.max(...sim.ownedTech(t.slot).map(o => balance.shop[o].work)),
+    faster = !t.work || t.work > Math.max(...sim.ownedTech(t.slot).map(o => balance.shop[o].work)),
     pic = o => `<svg viewBox="0 0 64 64" aria-hidden="true">${DRAW[o]}</svg>`;
   return `<div class="swap"><div class="swap-pics">${pic(old)}<span aria-hidden="true">→</span>${pic(id)}</div>
-    <p><b>You already have a ${t.slot} on your desk: ${esc(was)}.</b> Do you want to replace it with this one: ${esc(t.name)}?</p>
+    <p><b>You already have a ${t.slot}: ${esc(was)}.</b> Do you want to replace it with this one: ${esc(t.name)}?</p>
     <p>The old one goes into storage. It stays yours, and you can put it back.${faster ? '' : ` You will not work faster with the new one.`}</p>
     <div class="swap-do"><button class="go" data-do="buy:${id}">Replace it, ${money(t.cost)}</button><button class="quiet" data-do="keeptech:${id}">Keep the old one</button></div></div>`;
 }
@@ -54,6 +77,7 @@ function thing(sim, id, t) {
     why = sim.whyBuy(id),
     on = sim.deskSetup[t.slot],
     used = on === undefined || on === id,
+    inRoom = ['desk', 'chair'].includes(t.slot),
     taken = !mine && !why && on, // something else stands there
     opens = t.power && sim.bigProjects.find(p => p.power === t.power),
     facts = [t.work && `You work ${Math.round((t.work - 1) * 100)}% faster`, opens && `Opens: ${opens.name}`].filter(
@@ -62,39 +86,31 @@ function thing(sim, id, t) {
   const button = !mine
     ? `<button class="go" data-do="${taken ? 'swap' : 'buy'}:${id}" aria-label="${esc(`${why || 'Buy'}: ${t.name}`)}" ${why ? 'disabled' : ''}>${why || 'Buy'}</button>`
     : used
-      ? '<span class="chip yes">On your desk</span>'
-      : `<button class="quiet" data-do="usetech:${id}">Put it on my desk</button>`;
-  return `<section class="thing${mine ? ' own' : ''}" id="thing-${id}" tabindex="-1"><svg viewBox="0 0 64 64" aria-hidden="true">${DRAW[id]}</svg><div><h4>${esc(t.name)}</h4><p>${TEXT[id]}</p>${facts.length ? `<p class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</p>` : ''}</div>${taken && asking === id ? swap(sim, id, t, on) : `<div class="thing-buy">${mine ? `<span>${used ? '' : 'In storage'}</span>` : `<b>${money(t.cost)}</b>`}${button.replace('On your desk', t.slot === 'chair' ? 'Yours' : 'On your desk')}</div>`}</section>`;
+      ? `<span class="chip yes">${inRoom ? 'You use it' : 'On your desk'}</span>`
+      : `<button class="quiet" data-do="usetech:${id}">${inRoom ? 'Use this one' : 'Put it on my desk'}</button>`;
+  return `<section class="thing${mine ? ' own' : ''}" id="thing-${id}" tabindex="-1"><svg viewBox="0 0 64 64" aria-hidden="true">${DRAW[id]}</svg><div><h4>${esc(t.name)}</h4><p>${TEXT[id]}</p>${facts.length ? `<p class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</p>` : ''}</div>${taken && asking === id ? swap(sim, id, t, on) : `<div class="thing-buy">${mine ? `<span>${used ? '' : 'In storage'}</span>` : `<b>${money(t.cost)}</b>`}${button}</div>`}</section>`;
 }
-function choices(sim) {
-  const own = sim.deskSetup,
-    shines = own.lights || own.keys || ['gamingPc', 'proPc'].includes(own.computer);
-  const colors = Object.entries(GLOWS)
-    .map(
-      ([id, c]) =>
-        `<button data-do="glow:${id}" class="${id === 'all' ? 'all' : ''}" style="${id === 'all' ? '' : `background:${hex(c)}`}" aria-label="${id === 'all' ? 'Every colour' : id}" aria-pressed="${own.glow === id}"></button>`,
-    )
-    .join('');
-  const shows = Object.entries(SHOWS)
-    .map(
-      ([id, name]) =>
-        `<button data-do="onscreen:${id}" class="${own.show === id ? 'on' : ''}" aria-pressed="${own.show === id}">${name}</button>`,
-    )
-    .join('');
-  return `${shines ? `<div class="pick"><span>Light</span><div class="sw" role="group">${colors}</div></div>` : ''}${own.computer || own.screen ? `<div class="pick"><span>On your screens</span><div class="shows">${shows}</div></div>` : ''}`;
-}
+let part = 'buy'; // which of the two pages is open
+const PARTS = { buy: 'Get new things', own: 'Make it yours' };
 export function techPage(sim) {
   const away = g.world.inside;
-  return `<div class="setup">${away ? '<p class="none">Go home to see your desk. What you buy is brought there.</p>' : '<canvas id="setup-view" width="800" height="450" role="img" aria-label="Your desk, as it looks now"></canvas><button class="quiet" data-do="seedesk">Go to your desk</button>'}</div>${choices(sim)}
-    ${GROUPS.map(
-      ([name, line, slots]) =>
-        `<h3>${name}<small>${line}</small></h3><div class="things">${shop()
-          .filter(([, t]) => slots.includes(t.slot))
-          .map(([id, t]) => thing(sim, id, t))
-          .join('')}</div>`,
-    ).join('')}
-    <p>Your setup moves with you to every home.${sim.launched ? ' The big projects are on your dashboard.' : ' Big projects open once your product is live.'}</p>${sim.launched ? '<div class="foot"><button class="quiet" data-do="dash:big">See the big projects</button></div>' : ''}`;
+  return `<div class="setup">${away ? '<p class="none">Go home to see your desk. What you buy is brought there.</p>' : '<canvas id="setup-view" width="800" height="450" role="img" aria-label="Your desk, as it looks now"></canvas><button class="quiet" data-do="seedesk">Go to your desk</button>'}</div>
+    <div class="parts">${Object.entries(PARTS)
+      .map(
+        ([id, name]) =>
+          `<button data-do="techpart:${id}" class="${id === part ? 'on' : ''}" aria-pressed="${id === part}">${name}</button>`,
+      )
+      .join('')}</div>${part === 'own' ? customizePage(sim) : shopPage(sim)}`;
 }
+const shopPage = sim =>
+  `${GROUPS.map(
+    ([name, line, slots]) =>
+      `<h3>${name}<small>${line}</small></h3><div class="things">${shop()
+        .filter(([, t]) => slots.includes(t.slot))
+        .map(([id, t]) => thing(sim, id, t))
+        .join('')}</div>`,
+  ).join('')}
+    <p>Your setup moves with you to every home.${sim.launched ? ' The big projects are on your dashboard.' : ' Big projects open once your product is live.'}</p>${sim.launched ? '<div class="foot"><button class="quiet" data-do="dash:big">See the big projects</button></div>' : ''}`;
 
 // The picture is a copy of the middle of the 3D view, which goes close to your desk while this page is open.
 const middle = c => {
@@ -103,22 +119,19 @@ const middle = c => {
 };
 export function lookAtSetup() {
   const c = g.world.canvas;
-  g.world.showDesk({ wide: middle(c)[2] / c.width });
+  g.world.showDesk({ wide: (middle(c)[2] / c.width) * (part === 'own' ? 1.25 : 1) }); // closer while you choose colours
 }
 export function drawSetup() {
   const view = g.modalOpen === 'tech' && document.getElementById('setup-view');
   if (view) view.getContext('2d').drawImage(g.world.canvas, ...middle(g.world.canvas), 0, 0, view.width, view.height);
 }
 
-const change = (what, value) => {
-  g.sim.setUp(what, value);
-  if (g.world.setup) g.world.setup.own[what] = value;
-  g.samePlace('tech');
-  g.save();
-};
 export const techClicks = {
-  glow: id => change('glow', id),
-  onscreen: id => change('show', id),
+  techpart(id) {
+    part = id;
+    g.open('tech');
+    focusOn('.parts .on');
+  },
   swap(id) {
     asking = id;
     g.samePlace('tech');
