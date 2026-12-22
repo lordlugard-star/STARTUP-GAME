@@ -14,6 +14,10 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
 | Energy, Food, Fun and Company | 0.1.0 | Big | A happy founder works up to 1.25 times as fast, an unhappy one half as fast. If you collapse you lose 8 hours and 5,000 FCFA. |
+| Opening: the light goes, and the family chat | 0.18.0 | Big | The first thing a new player sees. Your answers set your name, look, character, university, course and startup name. What you tell Dad about your startup comes back when he calls. |
+| Torch in the dark room | 0.18.0 | Medium | Shows a new player the desk, the bed and the door, and what each is for. |
+| Small tips when you sit still | 0.18.0 | Medium | Tells you one useful thing at a time, and the clock waits. You can turn them off. |
+| Quiet screen at the start | 0.18.0 | Feel | Panels appear when there is something in them. |
 | Choose who you are: Builder, Hustler or Bright One | 0.5.0 | Medium | The Builder builds 50% faster but sells less well. The Hustler sells better and has 20,000 FCFA more, but class helps less. |
 | Story in five chapters | 0.10.0 | Big | People remember what you did. It decides who helps you on the last day and how the game ends. |
 | Surprises during the day | 0.5.0 | Medium | Real risks with money, people and time. Days are less alike. |
@@ -23,7 +27,7 @@ The numbers come from `public/balance.json`. When you change one there, change i
 
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
-| School fees | 0.3.0 | Big | 50,000 FCFA by the first Friday, or 10,000 more and no class. This is your first money problem. |
+| School fees | 0.3.0 | Big | Dad sends 50,000 FCFA on the first morning. Pay it by the first Friday, or it is 10,000 more and no class. This is your first money problem. |
 | Classes | 0.7.0 | Big | School takes hours away from your startup. Two bad semesters and you lose your place, and Dad stops paying your room. |
 | Choose your university | 0.17.0 | Medium | Six schools. Each changes something: more people to sell to, better points, a grant, or less trust and pocket money from Dad. |
 | One course with its subjects | 0.17.0 | Medium | Eight courses. It decides what you learn and which lecturers can help. You add one or two subjects that match. |

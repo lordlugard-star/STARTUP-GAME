@@ -11,6 +11,7 @@ const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', imp
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const fresh = () => {
   const sim = new Sim(structuredClone(balance), null, dice(9));
+  sim.feesCome();
   sim.s.cash = 100000;
   sim.s.needs = { energy: 90, food: 90, fun: 50, company: 50 };
   return sim;

@@ -635,33 +635,6 @@ p {
 body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
   visibility: hidden;
 }
-#veil.side {
-  place-items: center end;
-  padding: 0;
-  background: linear-gradient(90deg, rgba(16, 28, 38, 0.1) 30%, rgba(16, 28, 38, 0.5));
-}
-#veil.side #modal {
-  width: min(440px, 100%);
-  height: 100%;
-  max-height: none;
-  border-radius: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  justify-content: safe center;
-  padding: 32px;
-  box-shadow: none;
-}
-#veil.title {
-  place-items: center start;
-  background: linear-gradient(90deg, rgba(16, 28, 38, 0.72), rgba(16, 28, 38, 0.1) 75%);
-}
-#veil.title #modal {
-  background: none;
-  color: #fff;
-  width: min(560px, 100%);
-  padding: 32px 6vw;
-}
 .logo {
   font-size: clamp(64px, 11vw, 116px);
   line-height: 0.86;
@@ -1685,41 +1658,6 @@ body.pitching #top .stat {
   }
   .big b {
     font-size: 17px;
-  }
-  #veil.side {
-    place-items: end center;
-    background: linear-gradient(transparent 30%, rgba(16, 28, 38, 0.4));
-  }
-  #veil.side #modal {
-    width: 100%;
-    height: auto;
-    max-height: 66dvh;
-    border-radius: 24px 24px 0 0;
-    padding: 18px 18px 22px;
-    display: block;
-  }
-  #veil.start #modal {
-    max-height: 70dvh;
-  }
-  #veil.start #modal h3 {
-    margin: 8px 0 4px;
-  }
-  #veil.start .foot {
-    position: sticky;
-    bottom: -22px;
-    background: #fff;
-    padding: 10px 0 18px;
-    margin-bottom: -22px;
-  }
-  #veil.paths #modal {
-    max-height: 88dvh;
-  }
-  #veil.title {
-    background: linear-gradient(rgba(16, 28, 38, 0.15), rgba(16, 28, 38, 0.8) 75%);
-  }
-  #veil.title #modal {
-    padding: 20px 24px 36px;
-    max-height: none;
   }
   .foot.col {
     max-width: none;
@@ -3255,4 +3193,342 @@ body:is(.intro, .talking) #view-desk {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* The opening: the title in your room, the family chat, the photo and the torch. See ui/opening.js. */
+#veil.open {
+  padding: 0;
+  background: none;
+}
+#veil.title {
+  place-items: center start;
+  background: linear-gradient(90deg, rgba(10, 16, 26, 0.6), rgba(10, 16, 26, 0) 62%);
+}
+#veil.title #modal {
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  width: min(560px, 100%);
+  padding: 32px 6vw;
+}
+.after-dark {
+  animation: glow-in 1.4s 3.4s both;
+}
+@keyframes glow-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+#veil.family {
+  place-items: center end;
+  padding: 12px 11vw 12px 12px;
+}
+#veil.family #modal {
+  width: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  max-height: none;
+}
+.family.handset {
+  background: #eaf4f3;
+  box-shadow: 0 0 90px rgba(169, 204, 255, 0.4);
+}
+.handset.family:not(.still) {
+  animation: rise 0.4s 1s both;
+}
+.family header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 16px 10px;
+  background: var(--teal);
+  color: #fff;
+}
+.family .status {
+  background: var(--teal);
+  color: #fff;
+}
+.family header b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.family header small {
+  display: block;
+  color: #d9efed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.family .screen {
+  overflow-x: hidden;
+}
+.family .chat p:not(.me) {
+  background: #fff;
+}
+.family .chat b {
+  display: block;
+  font-size: 13px;
+}
+.by-bea {
+  color: #b02a5c;
+}
+.by-paul {
+  color: #2b55b5;
+}
+.by-mum {
+  color: #7a3b8f;
+}
+.by-dad {
+  color: #0f625e;
+}
+.by-grace {
+  color: #9a4a12;
+}
+.family .chat img {
+  display: block;
+  width: 170px;
+  height: 170px;
+  border-radius: 12px;
+  margin: 2px 0 6px;
+}
+.writes i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 4px 3px 2px 0;
+  border-radius: 50%;
+  background: #8fa3ab;
+  animation: hop-low 0.5s infinite alternate;
+}
+.writes i:nth-of-type(2) {
+  animation-delay: 0.15s;
+}
+.writes i:nth-of-type(3) {
+  animation-delay: 0.3s;
+}
+@keyframes hop-low {
+  to {
+    transform: translateY(-4px);
+  }
+}
+.family .answer {
+  background: #fff;
+  padding-bottom: 14px;
+  min-height: 70px;
+}
+.family .answer form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.family .answer label {
+  width: 100%;
+  font-weight: 700;
+  font-size: 14px;
+}
+.family .answer form input[type='text'] {
+  flex: 1;
+  width: auto;
+}
+.hurry {
+  width: 100%;
+  color: var(--soft);
+  font-weight: 500;
+  font-size: 14px;
+}
+#veil.selfie {
+  place-items: center end;
+  padding: 14px 6vw 14px 14px;
+}
+#veil.selfie #modal {
+  width: min(400px, 100%);
+}
+#veil.torch {
+  place-items: end center;
+  padding: 14px;
+}
+#veil.torch #modal {
+  width: min(480px, 100%);
+  overflow: visible;
+}
+#veil.torch h2 {
+  font-size: 22px;
+}
+#veil.torch .foot {
+  align-items: center;
+  margin-top: 4px;
+}
+.spot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  border: 4px solid var(--sun);
+}
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 4px solid var(--sun);
+  animation: ping 1.4s infinite;
+}
+.spot:hover:not(:disabled) {
+  background: rgba(255, 200, 61, 0.3);
+}
+@keyframes ping {
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+#veil.torch #modal:has(.cheers) {
+  background: none;
+  box-shadow: none;
+}
+.cheers b {
+  position: fixed;
+  color: #fff;
+  font-size: clamp(26px, 4.4vw, 50px);
+  font-weight: 900;
+  text-shadow: 0 3px 0 rgba(16, 28, 38, 0.6);
+  white-space: nowrap;
+  animation: shout 2.4s 0.6s both;
+}
+.cheers b:nth-child(1) {
+  left: 9vw;
+  top: 24vh;
+  color: var(--sun);
+}
+.cheers b:nth-child(2) {
+  right: 7vw;
+  top: 14vh;
+  animation-delay: 0.9s;
+}
+.cheers b:nth-child(3) {
+  left: 14vw;
+  bottom: 20vh;
+  animation-delay: 1.2s;
+}
+.cheers b:nth-child(4) {
+  right: 8vw;
+  bottom: 12vh;
+  color: var(--sun);
+  animation-delay: 1.4s;
+}
+@keyframes shout {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+/* The first minutes of a game have a quiet screen */
+body.first-hour :is(#biz, #usersCard, .speeds, #map),
+body.no-startup #usersCard,
+body.no-startup #biz > :not(#school, #runway),
+body.no-startup #school hr {
+  display: none;
+}
+/* One small tip when you sit still, see ui/tips.js */
+#hint {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: 134px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  max-width: min(620px, calc(100% - 16px));
+  border: 2px solid var(--sun);
+  animation: hint-in 0.3s;
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+  }
+}
+#hint p {
+  margin-right: 6px;
+}
+#hint button {
+  flex: none;
+}
+#classCall:not([hidden]) ~ #hint {
+  bottom: 214px;
+}
+.look {
+  outline: 4px solid var(--sun);
+  outline-offset: 3px;
+  animation: look 0.7s infinite alternate;
+}
+@keyframes look {
+  to {
+    outline-color: transparent;
+  }
+}
+@media (max-width: 760px) {
+  #veil.title {
+    place-items: end center;
+    background: linear-gradient(rgba(10, 16, 26, 0) 40%, rgba(10, 16, 26, 0.75) 75%);
+  }
+  #veil.title #modal {
+    padding: 20px 24px 36px;
+    max-height: none;
+  }
+  #veil.family {
+    place-items: center;
+    padding: 12px;
+  }
+  #veil.selfie {
+    place-items: end center;
+    padding: 0;
+  }
+  #veil.selfie #modal {
+    width: 100%;
+    max-height: 56dvh;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: 0;
+  }
+  #veil.selfie #modal h3 {
+    margin: 8px 0 4px;
+  }
+  #veil.selfie .foot {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    padding: 10px 0 16px;
+    margin-top: 6px;
+  }
+  #hint {
+    flex-wrap: wrap;
+    bottom: 166px;
+    width: calc(100% - 16px);
+  }
+  #hint p {
+    width: 100%;
+  }
+  #hint button {
+    flex: 1;
+  }
+  #classCall:not([hidden]) ~ #hint {
+    bottom: 256px;
+  }
 }

@@ -2,25 +2,6 @@
 // Only words and small settings live here, so it is safe to change. Prices and other numbers are in balance.json.
 // Lines marked PLACEHOLDER were written by Claude and wait for real ones from Lugard.
 
-// PLACEHOLDER: what Dad says when the game opens. Each answer changes how much he trusts you.
-export const OPENING = [
-  { who: 'Dad', text: 'Count it well. Fifty thousand. {school}', next: 'Go on' },
-  {
-    who: 'Dad',
-    text: 'I borrowed part of it. The school wants it by Friday. {path}',
-    choices: [
-      { label: 'Yes, Dad. I will pay it by Friday.', trust: 5, reply: 'Good. Finish school first. The rest can wait.' },
-      {
-        label: 'Dad, I also want to start a business.',
-        trust: -5,
-        reply: 'Business? With which money? Your mates are reading their books. Pass your exams, then we can talk.',
-      },
-    ],
-  },
-];
-export const AFTER_OPENING =
-  'Dad goes home. The fees are in your pocket, mixed with your own small money. Nobody is checking.';
-
 // Messages that come by themselves in the morning. {grade} and {money} are filled in by the game. PLACEHOLDER lines.
 export const NEWS = {
   notice: { title: 'The school wrote to your parents' },

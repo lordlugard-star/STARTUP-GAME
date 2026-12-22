@@ -230,6 +230,7 @@ test('a lie helps today and hurts when the school writes', () => {
 });
 test('Mum rings when you are silent', () => {
   const sim = fresh();
+  sim.s.feesDue = false;
   for (let i = 0; i < 6 * 24 && !sim.s.ringing; i++) {
     well(sim);
     sim.s.queue = [];
@@ -238,4 +239,43 @@ test('Mum rings when you are silent', () => {
   assert.equal(sim.s.ringing, 'mum');
   sim.declineCall();
   assert.equal(sim.s.ringing, null);
+});
+test('the first morning: Dad sends the fees, rings, and talks only about them', () => {
+  const sim = new Sim(structuredClone(balance), null, dice(4)),
+    { start, school } = balance;
+  sim.meetFamily({ me: 'Ada', path: 'builder', school: 'aurelia', course: 'cyber', startup: 'Sika', said: 'honest' });
+  assert.deepEqual([sim.s.name, sim.s.path, sim.toEnrol], ['Sika', 'builder', 'subjects']);
+  assert.equal(sim.term.course, 'cyber');
+  assert.equal(sim.chooseCourse('cyber', ['hacking']), undefined);
+  assert.equal(sim.toEnrol, '');
+  assert.equal(sim.s.cash, start.cash);
+  // He does not ring in the middle of a class.
+  sim.s.queue = [{ id: 'class', target: '', on: true, m: 0, k: 99 }];
+  sim.step(school.feesComeAfter + 5);
+  assert.equal(sim.s.cash, start.cash + school.fees);
+  assert.equal(sim.s.ringing, null);
+  sim.s.queue = [];
+  sim.step(65);
+  assert.equal(sim.s.ringing, 'dad');
+  // You do not answer, and call him back later.
+  sim.declineCall();
+  assert.equal(sim.s.log.at(-1).text, CALLS.dad.missed);
+  sim.startCall('dad');
+  assert.deepEqual(sim.s.call.picks, ['newFees']);
+  const said = sim.s.call.lines.map(l => l[1]).join(' ');
+  for (const words of ['Ada', 'Saint Aurelia', 'You told me you want to try']) assert.ok(said.includes(words), words);
+  assert.ok(!/[{}]|undefined/.test(said), said);
+  sim.answerCall(0);
+  assert.equal(sim.topic, undefined);
+  sim.hangUp();
+  sim.step(300);
+  assert.equal(sim.s.cash, start.cash + school.fees - balance.careActions.home.cost, 'the money comes once');
+});
+test('a save from when Dad brought the money goes on, and does not get it twice', () => {
+  const s = JSON.parse(JSON.stringify(new Sim(balance, null, dice(4)).s));
+  for (const k of ['me', 'said', 'tips', 'feesDue', 'feesCall', 'soon']) delete s[k];
+  Object.assign(s, { scene: 1, cash: 65000 });
+  const sim = new Sim(balance, s, dice(4));
+  sim.step(300);
+  assert.ok(!('scene' in sim.s) && sim.s.cash === 65000 && !sim.s.ringing);
 });

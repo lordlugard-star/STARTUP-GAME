@@ -138,7 +138,6 @@ test('a real save from before the student story loads and plays on', () => {
   assert.equal(s.users, before.users);
   assert.equal(s.level, before.level);
   assert.equal(s.school, null);
-  assert.equal(s.scene, null);
   assert.equal(new Sim(balance, JSON.parse(JSON.stringify(s))).s.cash, s.cash, 'money is converted once');
   s.queue = [];
   for (const id of ['class', 'study', 'fees']) assert.ok(sim.why(id));
@@ -153,6 +152,8 @@ const fresh = (seed = 9) => new Sim(structuredClone(balance), null, dice(seed));
 test('fees: paid on time, or Dad finds out', () => {
   const a = fresh(),
     t = a.s.school.trust;
+  assert.ok(a.why('fees'), 'Dad did not send it yet');
+  a.feesCome();
   a.enqueue('fees');
   a.begin();
   assert.ok(a.s.school.paid);

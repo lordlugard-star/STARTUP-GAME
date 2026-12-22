@@ -1,9 +1,13 @@
 // Phone calls with your parents. The game picks two things to talk about, then you may ask for one thing.
 // All lines are PLACEHOLDER lines by Claude, waiting for real ones from Lugard.
 // when: is this subject true today? f holds facts about your life, see facts() in rules/calls.js.
+// missed: what they write when you do not answer.
 // choices: what you say, what they answer, and what it changes. lie: you hid the truth, and it can come out later.
+import { FEES_CALL } from './opening.js';
+
 export const CALLS = {
   mum: {
+    missed: 'You are busy? Even one minute? All right.',
     hello: {
       low: 'So you remember that you have a mother.',
       mid: 'My child! Wait, let me go outside, the television is loud.',
@@ -282,12 +286,15 @@ export const CALLS = {
     bye: 'Greet your friends. Eat. And call me before you need something!',
   },
   dad: {
+    missed: 'You have my money and no time. Call me when you have paid the school.',
     hello: {
       low: 'Yes. Speak.',
       mid: 'Hello. Is something broken?',
       high: 'Ah. I was going to call you. How is the work?',
     },
     topics: [
+      // The first morning. only: they talk about nothing else. hello: how they start.
+      { id: 'newFees', when: f => f.newFees, only: 1, ...FEES_CALL },
       {
         id: 'caught',
         when: f => f.caught,

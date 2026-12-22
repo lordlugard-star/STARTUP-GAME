@@ -25,7 +25,7 @@
         <span id="time"></span>
       </div>
       <div class="card stat"><small>Cash, FCFA</small><b id="cash"></b></div>
-      <div class="card stat"><small>Users</small><b id="users"></b></div>
+      <div class="card stat" id="usersCard"><small>Users</small><b id="users"></b></div>
       <div class="card speeds" role="group" aria-label="Game speed">
         <button data-speed="0" aria-label="Pause">❚❚</button><button data-speed="1">1x</button
         ><button data-speed="3">3x</button><button data-speed="8">8x</button>
@@ -70,6 +70,12 @@
       <div><b id="classT"></b><small id="classH"></small></div>
       <button class="go" data-class="go">Go to class</button>
       <button class="quiet" data-class="skip">Not today</button>
+    </section>
+
+    <section id="hint" class="card" aria-live="polite" hidden>
+      <p id="hintT"></p>
+      <button class="go" data-hint="show">Show me</button>
+      <button class="quiet" data-hint="ok">Got it</button>
     </section>
 
     <button id="view-desk" hidden></button>

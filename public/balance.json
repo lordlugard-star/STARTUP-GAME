@@ -930,6 +930,7 @@
  "school": {
   "fees": 50000,
   "feesDueDay": 5,
+  "feesComeAfter": 90,
   "lateFine": 10000,
   "startGrade": 8.5,
   "passGrade": 10,

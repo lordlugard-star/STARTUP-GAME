@@ -140,6 +140,7 @@ test('old saves: with school the story starts, without school nothing changes', 
 });
 test('a save in the middle of a scene goes on', () => {
   const sim = fresh();
+  sim.feesCome();
   sim.startMoment();
   assert.equal(sim.s.moment.id, 'c1-loan');
   const next = new Sim(structuredClone(balance), JSON.parse(JSON.stringify(sim.s)), dice(2));

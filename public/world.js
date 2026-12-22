@@ -13,6 +13,15 @@ import { LAYOUT as villa } from './villa.js';
 
 // r = quarter turns. 0 faces the camera, 1 faces right.
 export const OFFICES = { garage: studentRoom, flat, studio, loft, villa };
+// When the light goes: until which second, and how much light is left. It comes back the other way round.
+const FLICKER = [
+  [0.08, 0.3],
+  [0.2, 1],
+  [0.28, 0.15],
+  [0.5, 0.8],
+  [0.58, 0.1],
+  [0.72, 0.45],
+];
 const PACE = 1.9,
   JOG = 3.6,
   RIDE = 7, // with your own motorbike
@@ -61,6 +70,7 @@ function bake(group) {
       mat.emissive?.getHex()
     ) {
       const c = new THREE.Mesh(m.geometry, mat);
+      c.name = m.name;
       c.applyMatrix4(M);
       keep.push(c);
       return;
@@ -119,6 +129,7 @@ export class World {
       this.sun.shadow.bias = -0.0008;
       this.sun.shadow.normalBias = 0.03;
     }
+    this.setPower(true, true);
     this.bulbs = [0, 1].map(() => new THREE.PointLight(0xffb45e, 0, 7.5, 1.4)); // the lamps of a home that has them
     for (const b of this.bulbs) b.visible = false;
     this.gold = new THREE.Color(0xffc080);
@@ -1049,15 +1060,7 @@ export class World {
       a = this.cam.aspect,
       f = this.people.get('founder')?.g.position,
       out = f && !this.indoors(f);
-    if (this.tour) {
-      const t = performance.now() / 9000;
-      this.yaw = 0.7 + Math.sin(t) * 0.2;
-      return this.glide(
-        new THREE.Vector3(3 + Math.sin(t * 0.8) * 15, 1, 12),
-        27 * Math.max(1, 1.1 / this.cam.aspect),
-        ease,
-      );
-    }
+    if (this.frame) return this.lookFrame(ease);
     if (this.back && !this.closeUp) {
       const { yaw, pitch } = this.back;
       this.yaw += (yaw - this.yaw) * ease;
@@ -1073,16 +1076,28 @@ export class World {
     const reach = (out ? 21 * Math.max(1, 1.35 / a) : view[3] * Math.max(1.36, 1.95 / a) + 2.4) * this.zoom;
     this.glide(want, reach, ease);
   }
+  // A fixed picture, for the opening. frame: { at, reach, yaw, pitch, side, up }. side and up move what you look at
+  // away from the middle, so that a window fits next to it: 1 is the edge of the screen.
+  setFrame(frame) {
+    if (!frame && this.frame) this.back = { yaw: 0.72, pitch: 0.62 };
+    this.frame = frame;
+  }
+  lookFrame(ease) {
+    const { at, reach, yaw, pitch, side = 0, up = 0 } = this.frame,
+      half = Math.tan((FOV * Math.PI) / 360) * reach,
+      x = side * half * this.cam.aspect;
+    this.yaw += (yaw + Math.sin(performance.now() / 6000) * 0.05 - this.yaw) * ease;
+    this.pitch += (pitch - this.pitch) * ease;
+    this.glide(
+      new THREE.Vector3(at.x - Math.cos(this.yaw) * x, at.y - up * half, at.z + Math.sin(this.yaw) * x),
+      reach,
+      ease,
+    );
+  }
   // Close view for a conversation, with the two people in the upper half so the words fit below.
   lookNear(ease) {
     const n = this.near,
       a = this.cam.aspect;
-    if (n.side && a > 1)
-      return this.glide(
-        new THREE.Vector3(n.x + Math.cos(this.yaw) * 1.5, 0.85, n.z - Math.sin(this.yaw) * 1.5),
-        7.5,
-        ease,
-      );
     this.glide(new THREE.Vector3(n.x, a < 1 ? -0.7 : -0.35, n.z), a < 1 ? 13 : 10.5, ease);
   }
   lookClose(ease) {
@@ -1226,15 +1241,63 @@ export class World {
     else for (const b of this.bulbs) b.visible = false;
     this.shell?.userData.light?.(this.sunDir, dark);
     // At your desk the room gets softer, so that the screens and the coloured light come out.
-    this.ring.visible = !this.closeUp?.live; // the mark that shows where you are
+    this.ring.visible = !this.closeUp?.live && !this.frame; // the mark that shows where you are
     this.mood = (this.mood || 0) + ((this.closeUp?.live ? 1 : 0) - (this.mood || 0)) * 0.05;
     if (this.mood > 0.001) {
       this.hemi.intensity *= 1 - 0.42 * this.mood;
       this.sun.intensity *= 1 - 0.5 * this.mood;
       for (const b of this.bulbs) b.intensity *= 1 - 0.55 * this.mood;
     }
+    const power = this.power;
+    if (power < 1 || this.dimmed) this.dim(power);
+    this.moveTorch();
     this.scene.fog.color.copy(this.scene.background);
-    this.town.night(h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0, this.scene.background);
+    this.town.night(
+      (h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0) * power,
+      this.scene.background,
+    );
+  }
+
+  /* ---- a power cut, and the torch of your phone ---- */
+  // The light goes or comes back, with a few flickers. now: without them.
+  setPower(on, now = false) {
+    this.powerOn = on;
+    this.powerAt = now ? -Infinity : performance.now();
+  }
+  // How much light there is now, from 0 to 1.
+  get power() {
+    const t = (performance.now() - this.powerAt) / 1000,
+      [, left] = FLICKER.find(([until]) => t < until) || [0, 0];
+    return this.powerOn ? 1 - left : left;
+  }
+  dim(power) {
+    this.dimmed = power < 1;
+    this.room.traverse(m => m.name === 'plugged' && (m.visible = power > 0.5)); // what shines only with electricity
+    const k = 0.13 + 0.87 * power;
+    this.scene.background.multiplyScalar(0.3 + 0.7 * power);
+    this.hemi.intensity *= k;
+    this.sun.intensity *= k;
+    for (const b of this.bulbs) b.intensity *= power;
+  }
+  // Light from your hand. at: { from, to, color, power, angle }, or null for none.
+  shine(at) {
+    if (at && !this.torch) {
+      this.torch = new THREE.SpotLight(0xffffff, 0, 14, 0.5, 0.75, 1.2);
+      this.scene.add(this.torch, this.torch.target);
+      this.torch.position.copy(at.from);
+      this.torch.target.position.copy(at.to);
+    }
+    this.torchTo = at;
+    if (this.torch) this.torch.visible = !!at;
+    if (at) this.torch.color.set(at.color);
+  }
+  moveTorch() {
+    const at = this.torchTo;
+    if (!at) return;
+    this.torch.position.lerp(at.from, 0.12);
+    this.torch.target.position.lerp(at.to, 0.12);
+    this.torch.angle += (at.angle - this.torch.angle) * 0.12;
+    this.torch.intensity += (at.power - this.torch.intensity) * 0.12;
   }
   // A room with its own light: strong sun through the window by day, a bulb in the evening.
   homeLight(dark) {

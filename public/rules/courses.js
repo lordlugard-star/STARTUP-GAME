@@ -7,7 +7,7 @@ import { WEEK, put, clamp } from './common.js';
 const plain = (course, n) => [...COURSES[course].core, ...COURSES[course].options.slice(0, n)];
 
 // n: which semester. from: its first day, always a Monday. course: what you study. subjects: one for each day from Monday.
-// chosen: you chose them. sheet: your marks in each subject, null until you have them. caDay: the last day on which a CA was given.
+// wish: you chose only the course. chosen: you chose them all. sheet: your marks in each subject, null until you have them. caDay: the last day on which a CA was given.
 export const newTerm = (n, from, course = 'business', subjects = plain(course, 2)) => ({
   n,
   from,
@@ -62,6 +62,11 @@ export const rules = {
     if (extra.some(id => !C.options.includes(id)) || new Set(extra).size !== extra.length)
       return `That does not match ${C.name}`;
     return left > 0 ? `Add ${left} more` : extra.length > extraMax ? `${extraMax} at the most` : '';
+  },
+  // The course you told your family about. You still choose the subjects that you add to it.
+  wishCourse(course) {
+    if (!COURSES[course] || this.term.chosen) return;
+    Object.assign(this.s.school, { term: { ...newTerm(this.term.n, this.term.from, course), wish: true } });
   },
   chooseCourse(course, extra) {
     if (this.whyCourse(course, extra)) return;

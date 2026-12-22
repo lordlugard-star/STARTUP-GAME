@@ -1,5 +1,5 @@
 // School and home: class, studying, homework, fees, and the trust of your parents. The marks are in rules/courses.js.
-import { OPENING, NEWS, NOTICES, NOTICE_REPLIES, TEACHER_LINES } from '../story.js';
+import { NEWS, NOTICES, NOTICE_REPLIES, TEACHER_LINES } from '../story.js';
 import { SCHOOL_SAYS as SAYS } from '../lessons.js';
 import { WEEK, money, clamp, put } from './common.js';
 import { newTerm, mondayAfter } from './courses.js';
@@ -24,7 +24,6 @@ export const fields = ({ school: S }) => ({
     past: [],
     skill: {},
   },
-  scene: 0,
   news: [],
 });
 
@@ -101,17 +100,6 @@ export const rules = {
       who: ['sunday', 'cutOff'].includes(n.id) ? 'dad' : 'school',
       text: NEWS[n.id].title + (n.grade ? `: ${n.grade} out of 20` : ''),
     });
-  },
-
-  // The opening scene with Dad. i is the chosen answer, if there was one.
-  sceneStep(i) {
-    const s = this.s,
-      o = OPENING[s.scene]?.choices?.[i];
-    if (o) {
-      this.addTrust(o.trust);
-      s.answer = i;
-    }
-    s.scene = s.scene >= OPENING.length ? null : s.scene + 1;
   },
 
   /* ---- class ---- */

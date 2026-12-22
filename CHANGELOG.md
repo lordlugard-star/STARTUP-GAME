@@ -2,6 +2,18 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.18.0, 23 December 2026: a new start, and small tips
+- The game opens in your own room at night. The light goes, only your laptop is still on, and the name of the game appears.
+- No more forms. Your family writes in the group chat, because you are at university, and your answers make the game: your name, your photo (skin, hair, shirt), who you were as a child (Builder, Hustler or Bright One), your university, your course and the name of your startup.
+- Dad asks if your startup is serious. No answer convinces him, because he wants proof. He remembers what you said when he calls.
+- Two private messages after that. Kevin gave your name to Ma Solange, so she is in your contacts from the first day. And Dad asks if you have eaten.
+- The torch of your phone shows your desk, your bed and the door, and what each is for. Then the light comes back, the whole quarter shouts, and Monday starts.
+- Dad does not bring the school fees to your room any more. You start with your own money. He sends the 50,000 FCFA on the first morning and calls you. If you do not answer, you can call him back.
+- The first minutes have a quiet screen. The map, the speed and the school panel come after Dad's call, and the startup panel comes when you have an idea.
+- Small tips, one at a time, and only when you sit still. The clock waits while you read. "Show me" opens the right thing. Each tip comes twice at the most. You can turn them off in Settings.
+- You choose your course in the family chat, so before your first class you only add the extra subjects.
+- Old saved games go on as before.
+
 ## 0.17.0, 22 December 2026: university, and your own way
 - You choose your university at the start: three public and three private ones, all invented. Each is good for something and hard in another way. If you cannot decide, the game picks one. With a private school Dad pays much more, so he trusts you less at first and sends less money.
 - You choose one course: Cybersecurity, Software engineering, Computer science, Data analysis, Business management, Marketing and communication, Accounting and finance, or Electronics. Each has three subjects of its own, and you add one or two that match it. Subjects that do not match are not offered. With one, you have a free weekday.

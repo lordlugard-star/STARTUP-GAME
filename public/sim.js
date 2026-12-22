@@ -3,6 +3,7 @@
 import { INVESTORS, CIRCLES, NEWS } from './story.js';
 import { DAY, WEEK, money, clamp, join } from './rules/common.js';
 import { adOf } from './rules/jobs.js';
+import * as opening from './rules/opening.js';
 import * as school from './rules/school.js';
 import * as courses from './rules/courses.js';
 import * as way from './rules/way.js';
@@ -28,6 +29,7 @@ export { DAY, WEEK, money };
 // The subject that work at the desk teaches you, see BY_DOING in lessons.js.
 const TEACHES = { build: 'software', fix: 'ai', promote: 'marketing', freelance: 'maths', project: 'computing' };
 export const SUBJECTS = [
+  opening,
   school,
   courses,
   campus,
@@ -111,7 +113,8 @@ export class Sim {
     }
     const older = !s.log,
       noChapters = !s.story,
-      out = Object.assign(s, { ...this.storyFields(), school: null, scene: null, ...s });
+      out = Object.assign(s, { ...this.storyFields(), school: null, ...s });
+    delete s.scene; // from when Dad brought the fees to your room
     if (older) {
       // from before the phone: their users came from strangers already, or fill the first circles
       s.spread = !s.school || s.users >= this.b.circles.spreadAt;
@@ -161,7 +164,9 @@ export class Sim {
       t: time.dayStartHour * 60,
       name: 'My startup',
       look: {},
-      cash: start.cash + this.b.school.fees,
+      cash: start.cash,
+      feesDue: true,
+      soon: [{ t: time.dayStartHour * 60 + this.b.school.feesComeAfter, rule: 'feesCome' }],
       needs: { ...start.needs },
       points: start.buildPoints,
       level: start.productLevel,

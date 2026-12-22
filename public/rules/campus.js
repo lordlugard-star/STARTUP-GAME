@@ -24,10 +24,10 @@ export const rules = {
     this.s.school.trust = clamp(this.s.school.trust + U.trust);
     if (U.warm) this.warmUp(U.warm);
   },
-  // The window that must come before your next class: choose a school, choose a course, or nothing.
+  // The window that must come before your next class: choose a school, a course, the subjects you add to it, or nothing.
   get toEnrol() {
     if (!this.atSchool) return '';
-    return !this.s.campus.place ? 'schools' : this.term.chosen ? '' : 'courses';
+    return !this.s.campus.place ? 'schools' : this.term.chosen ? '' : this.term.wish ? 'subjects' : 'courses';
   },
   // After this hour the room is full, and you listen from the corridor.
   get noSeat() {

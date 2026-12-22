@@ -35,7 +35,8 @@ const look = async () => {
   game.world.render = () => {}; // we look at the windows here, not at the 3D view
   const click = what => modal.querySelector(`[data-do="${what}"]`).click();
   const check = name => {
-    modal.getAnimations({ subtree: true }).forEach(a => a.finish());
+    for (const a of modal.getAnimations({ subtree: true }))
+      if (a.effect.getComputedTiming().endTime < Infinity) a.finish();
     const odd = modal.textContent.match(/.{0,30}(undefined|NaN|\[object).{0,20}/);
     if (odd) bad.push(`${name}: strange words "${odd[0]}"`);
     const page = modal.querySelector('.screen') || modal;
@@ -85,26 +86,69 @@ const look = async () => {
     if (!W.setup.group.getObjectByName(slot)?.children.length) bad.push(`tech: ${id} has no shape`);
   }
   W.build(s.office, s.shop, game.sim.deskSetup);
-  click('paths');
-  click('path:builder');
-  check('the six schools');
-  if (modal.querySelectorAll('.path').length !== 6) bad.push('school: there are not six');
-  click('enrolat:kolemba');
-  check('your name and look');
-  click('begin');
+  // The opening: the family chat, your photo, the torch, and Dad who rings on the first morning.
+  const until = async (ok, what) => {
+    for (let i = 0; i < 600; i++) {
+      if (ok()) return true;
+      modal.querySelector('.hurry')?.click();
+      await new Promise(done => setTimeout(done, 20));
+    }
+    bad.push(`the opening stops at: ${what}`);
+  };
+  const button = what => modal.querySelector(`[data-do="${what}"]`);
+  const say = async what => {
+    await new Promise(done => setTimeout(done, 30)); // the last answer must be off the screen
+    if (!(await until(() => button(`chatsay:${what}`), what))) return;
+    check(`the family chat, ${what}`);
+    click(`chatsay:${what}`);
+  };
+  const type = async text => {
+    await until(() => modal.querySelector('#nm'), text);
+    modal.querySelector('#nm').value = text;
+    click('sendtext');
+  };
+  click('newgame');
+  await type('<b>Ada</b>');
+  await say('1');
+  await until(() => button('sendphoto'), 'your photo');
+  check('your photo');
+  click('sendphoto');
+  await until(() => modal.querySelector('.chat img'), 'the photo in the chat');
+  for (const what of ['builder', 'public', 'kolemba', 'Business', 'finance']) await say(what);
+  await type('Sika');
+  for (const what of ['honest', '1', '1', '1']) await say(what);
+  await until(() => button('torchnext'), 'the torch');
+  for (const at of ['desk', 'bed', 'door']) {
+    check(`the torch, ${at}`);
+    click('torchnext');
+  }
+  check('the light comes back');
+  await until(() => !game.modalOpen, 'the first morning');
+  if (s.me !== '<b>Ada</b>' || s.name !== 'Sika' || s.path !== 'builder') bad.push('the opening is not kept');
+  const hint = document.getElementById('hint');
+  await until(() => !hint.hidden, 'the first tip');
+  const { t } = s;
   game.advance(0.1);
-  check('Dad and the money');
-  if (!modal.textContent.includes('Kolemba')) bad.push('school: Dad does not say where you study');
+  if (s.t !== t) bad.push('tips: time does not wait');
+  hint.querySelector('[data-hint=ok]').click();
+  if (!hint.hidden) bad.push('tips: "Got it" does not close it');
+  await until(() => game.modalOpen === 'phone', 'the call from Dad');
+  click('pickup');
+  check('Dad and the fees');
+  if (!modal.textContent.includes('Kolemba') || modal.querySelector('.chat b'))
+    bad.push('school: Dad does not say where you study, or your name is not safe');
+  click('callsay:0');
+  click('hangup');
   // School: a course and its subjects, then class, with the surprise CA of the lecturer.
-  Object.assign(s, { scene: null });
   game.close();
   if (s.campus.place !== 'kolemba') bad.push('school: the one you chose is not kept');
   document.getElementById('phone').click();
   click('app:school');
   click('enrol');
-  check('the courses');
-  click('course:finance');
+  check('the subjects of the course you told your family about');
+  if (!modal.textContent.includes('Accounting')) bad.push('school: the course from the family chat is not kept');
   click('courses');
+  check('the courses');
   click('course:marketing');
   if (!modal.querySelector('[data-do="signup"]').disabled) bad.push('school: no extra subject is enough');
   click('extra:economics');
@@ -168,7 +212,7 @@ const look = async () => {
   check('the results');
   s.news = [];
   game.close();
-  Object.assign(s, { scene: null, nextMoment: 0, idea: s.ideas[0], cash: 9e6, users: 400 });
+  Object.assign(s, { nextMoment: 0, idea: s.ideas[0], cash: 9e6, users: 400 });
   game.sim.addPoints(80);
   game.sim.addAccounts('class', 40);
   game.sim.hire(0, 'month');

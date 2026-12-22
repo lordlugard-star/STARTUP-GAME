@@ -12,7 +12,7 @@ const balance = read('../public/balance.json');
 const tech = Object.keys(balance.shop).filter(id => balance.shop[id].slot);
 const rich = () => {
   const s = new Sim(balance, null, () => 0.5);
-  Object.assign(s.s, { cash: 9e6, scene: null, idea: 'past', spread: true, users: 1000 });
+  Object.assign(s.s, { cash: 9e6, idea: 'past', spread: true, users: 1000 });
   s.addPoints(950);
   return s;
 };

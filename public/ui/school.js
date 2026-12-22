@@ -99,7 +99,7 @@ const PAGES = {
       open = !sim.whyHomework(),
       enrol = sim.toEnrol;
     return `<p class="none"><b>${place ? esc(place.name) : 'Your university'}</b>, ${sim.term.chosen ? `${esc(COURSES[sim.term.course].name)}, ` : ''}semester ${sim.term.n}</p>
-      ${enrol ? `<div class="acts one">${button('enrol', enrol === 'schools' ? 'Choose your university' : 'Choose what you study', 'Before your next class')}</div>` : ''}
+      ${enrol ? `<div class="acts one">${button('enrol', { schools: 'Choose your university', courses: 'Choose what you study', subjects: 'Choose your extra subjects' }[enrol], 'Before your next class')}</div>` : ''}
       <div class="ring" style="--p:${c.grade * 5}"><b>${c.grade.toFixed(1)}</b><small>out of 20</small></div>
       <p class="none">${c.grade >= S.passGrade ? 'You are passing.' : `You need ${S.passGrade} to pass.`}${c.fails ? ' You have one warning. One more bad semester and you lose your place.' : ''}</p>
       ${week(sim)}

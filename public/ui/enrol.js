@@ -19,9 +19,7 @@ const schools = () =>
           .map(schoolCard)
           .join('')}</div>`,
     )
-    .join(
-      '',
-    )}<div class="foot"><button class="quiet" data-do="${g.started ? 'close' : 'paths'}">${g.started ? 'Not now' : 'Back'}</button></div>`;
+    .join('')}<div class="foot"><button class="quiet" data-do="close">Not now</button></div>`;
 
 const names = ids => ids.map(id => SUBJECTS[id].name).join(', ');
 const courseCard = id => {
@@ -45,7 +43,6 @@ const subjectCard = (id, tap) => {
 };
 
 export const enrolWindows = {
-  uni: schools, // on the opening screens
   schools, // during the game, for saves from before you could choose
   courses: () =>
     `<h2>What do you study?</h2><p>One course. Each has its own subjects, and you add a few that match. ${g.sim.idea ? `Subjects that fit ${esc(g.sim.idea.short)} help twice as much.` : 'Later, the subjects that fit your startup help twice as much.'}</p>${[
@@ -78,19 +75,16 @@ export const enrolWindows = {
 // Opens the window that is still missing. then: go to class afterwards.
 export function enrol(then = false) {
   g.toClass = then;
-  g.open(g.sim.toEnrol);
+  const next = g.sim.toEnrol;
+  if (next === 'subjects') Object.assign(g, { course: g.sim.term.course, extra: [] });
+  g.open(next);
 }
 export const enrolClicks = {
   enrol: () => enrol(),
   courses: () => g.open('courses'),
-  uni: () => g.open('uni'),
   enrolat(id) {
     const all = Object.keys(SCHOOLS),
       pick = id === 'any' ? all[Math.floor(Math.random() * all.length)] : id;
-    if (!g.started) {
-      g.uniPick = pick;
-      return g.open('start');
-    }
     g.sim.chooseSchool(pick);
     g.save();
     if (g.sim.toEnrol) enrol(g.toClass);

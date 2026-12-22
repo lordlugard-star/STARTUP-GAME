@@ -1,5 +1,6 @@
 // Phone calls with your parents: what they talk about, what you answer, and the lies that come out later.
 import { CALLS } from '../calls.js';
+import { DAD_ASKS } from '../opening.js';
 import { money } from './common.js';
 
 // lies: how many you told. caught: your parents know. called: the last day you spoke with each of them.
@@ -22,6 +23,10 @@ export const rules = {
       job: this.job?.firm,
       users: Math.floor(s.users),
       cash: s.cash,
+      newFees: s.feesCall,
+      me: s.me || 'My child',
+      fees: this.dadPays,
+      remembers: DAD_ASKS[s.said]?.remembers || '',
     };
   },
   sayFacts(text) {
@@ -41,16 +46,17 @@ export const rules = {
       list = CALLS[who].topics,
       now = list.filter(t => t.when?.(f)),
       any = list.filter(t => !t.when && t.id !== s.lastTopic).sort(() => this.rnd() - 0.5),
-      picks = [...now, ...any].slice(0, 2).map(t => t.id);
+      picks = (now[0]?.only ? [now[0]] : [...now, ...any].slice(0, 2)).map(t => t.id);
     s.lastTopic = any[0]?.id;
     s.called[who] = this.day;
     s.ringing = null;
+    if (who === 'dad') s.feesCall = false;
     s.did.home = 1;
     this.unlock('home');
     // lines: what was said so far, [who, text]. at: which subject we are at; after the last one you may ask for something.
     s.call = { who, picks, at: 0, lines: [], fx: [] };
     const t = s.school ? s.school.trust : 60;
-    this.they(CALLS[who].hello[t < 35 ? 'low' : t < 70 ? 'mid' : 'high']);
+    this.they(this.topic.hello || CALLS[who].hello[t < 35 ? 'low' : t < 70 ? 'mid' : 'high']);
     this.they(this.topic.text);
   },
   they(text) {
@@ -110,20 +116,24 @@ export const rules = {
     if (this.day - (this.s.called.mum || 1) >= this.b.calls.mumCallsAfter)
       this.soon((17 + this.rnd() * 3 - 7) * 60, 'mumRings');
   },
+  // You are somewhere without your phone, or asleep.
+  get cannotAnswer() {
+    const a = this.s.queue[0];
+    return !!a?.on && ['class', 'shift', 'sleep', 'collapse'].includes(a.id);
+  },
   mumRings() {
-    const s = this.s,
-      a = s.queue[0];
+    const s = this.s;
     if (this.day - (s.called.mum || 1) < this.b.calls.mumCallsAfter) return;
-    if (a?.on && ['class', 'shift', 'sleep', 'collapse'].includes(a.id))
-      this.tell('mum', 'I called you. You did not answer. Call me.');
+    if (this.cannotAnswer) this.tell('mum', 'I called you. You did not answer. Call me.');
     else s.ringing = 'mum';
   },
   declineCall() {
-    const s = this.s;
+    const s = this.s,
+      who = s.ringing;
     s.ringing = null;
-    s.called.mum = this.day - 1;
+    s.called[who] = this.day - 1;
     this.addTrust(this.b.calls.declineTrust);
-    this.tell('mum', 'You are busy? Even one minute? All right.');
+    this.tell(who, CALLS[who].missed);
   },
   // The school talked to your parents, so what you hid is known now.
   liesComeOut() {
