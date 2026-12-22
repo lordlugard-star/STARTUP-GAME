@@ -13,6 +13,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - `public/pool.js`: the rules and physics of pool, without drawing. `public/play.js`: the people you play against.
 - `public/interiors.js`: the inside of each building, its furniture, and the people with a job there. `world.enter(id)` and `world.leave()` swap the room.
 - `public/world.js`: three.js scene, camera, clicking, path finding, people. `OFFICES` holds room layouts.
+- `public/student-room.js`: the first home. `LAYOUT` is its entry in `OFFICES`, `makeShell` builds its walls, floor and window, and `addItems` adds its things to the art set. In `world.js` a layout with `shell` skips `plainShell`, `sunAt` makes the sun come through the window, `bulb` is the light at night, `models` swaps furniture, and `desksWhenHired` waits with the desks of the team. Give the next home its own file in the same way.
 - `public/town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data meant to be swapped for another town.
 - `public/main.js`: connects the rules, the world and the windows; goals, saving, main loop. `CLICKS` holds what every `data-do` button does.
 - `public/props.js`, `public/props-basic.js`, `public/art/art.js`: furniture and people, built in code.

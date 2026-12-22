@@ -575,12 +575,15 @@ export function createArt(THREE) {
     if (shadows) { s.castShadow = true; s.shadow.mapSize.set(1024, 1024); Object.assign(s.shadow.camera, { left: -area, right: area, top: area, bottom: -area, near: 1, far: 24 }); s.shadow.bias = -0.0006; s.shadow.normalBias = 0.03; s.shadow.radius = 3; } return G;
   }
 
-  return { person: look => new Person(look), item, office, lights, spotWorld, looks: LOOKS, items: Object.fromEntries(Object.entries(ITEMS).map(([k, v]) => [k, { label: v.label, size: v.size }])), animations: ANIMATIONS, holdables: Object.keys(HOLD) };
+  return { person: look => new Person(look), item, office, lights, spotWorld, looks: LOOKS, items: Object.fromEntries(Object.entries(ITEMS).map(([k, v]) => [k, { label: v.label, size: v.size }])), animations: ANIMATIONS, holdables: Object.keys(HOLD),
+    // More things in the same style, from another file. f gets the tools and returns entries like those in ITEMS.
+    addItems: f => void Object.assign(ITEMS, f({ Kit, paint, glow, tint })) };
 }
 
 // ---------- simple functions for the game ----------
 let kit; const shared = () => (kit = kit || createArt(THREE_LIB));
 export const makeProp = (name, options) => shared().item(name, options);        // THREE.Group, base at y=0
+export const addItems = f => shared().addItems(f);
 export const makeOffice = options => shared().office(options);
 export const makeLights = options => shared().lights(options);
 export const spotWorld = (item, name) => shared().spotWorld(item, item.userData.spots[name || Object.keys(item.userData.spots)[0]]); // { at, from, turn }

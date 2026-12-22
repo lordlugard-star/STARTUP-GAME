@@ -34,6 +34,21 @@ const look = async () => {
     const page = modal.querySelector('.screen') || modal;
     if (page.scrollWidth > page.clientWidth + 2) bad.push(`${name}: wider than the screen`);
   };
+  // In every home, with everything from the shop and a full team, you must be able to walk to each thing.
+  const W = game.world,
+    shop = ['goodBed', 'goodDesk', 'coffeeMachine', 'bigArcade', 'sofa', 'art', 'bike'];
+  for (const [home, plan] of Object.entries(game.offices))
+    for (const bought of [[], shop]) {
+      W.build(home, bought);
+      plan.desks.forEach((d, i) => W.deskFor(i));
+      const things = { ...W.items, ...W.staffDesks.map(d => ({ ...d, type: 'desk of the team' })) };
+      for (const [id, it] of Object.entries(things)) {
+        const end = W.findPath({ x: 5, z: 11.8 }, it.spot)?.at(-1);
+        if (!end || Math.hypot(end.x - it.spot.x, end.z - it.spot.z) > 0.75)
+          bad.push(`${home}: you cannot walk to ${it.type || id}`);
+      }
+    }
+  W.build(s.office, s.shop);
   click('paths');
   click('path:builder');
   click('begin');

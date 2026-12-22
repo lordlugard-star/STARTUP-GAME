@@ -407,7 +407,7 @@ function syncStaff() {
       g.world.removePerson(id);
   s.staff.forEach((p, i) => {
     const e = g.world.people.get(p.id),
-      desk = g.world.staffDesks[i],
+      desk = g.world.deskFor(i),
       working = office && p.off !== g.sim.day;
     if (working && !e) {
       const n = g.world.addPerson(p.id, lookOf(p.seed), door);
@@ -1514,6 +1514,7 @@ window.game = {
   get modalOpen() {
     return g.modalOpen;
   },
+  offices: OFFICES,
   advance,
   drawPanels,
   open,
