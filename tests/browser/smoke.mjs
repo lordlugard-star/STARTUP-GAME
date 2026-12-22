@@ -103,6 +103,8 @@ const look = async () => {
   click('app:school');
   click('enrol');
   check('the courses');
+  click('course:finance');
+  click('courses');
   click('course:marketing');
   if (!modal.querySelector('[data-do="signup"]').disabled) bad.push('school: no extra subject is enough');
   click('extra:economics');

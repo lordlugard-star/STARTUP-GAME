@@ -71,7 +71,7 @@ export const enrolWindows = {
       .map(id => subjectCard(id, true))
       .join(
         '',
-      )}</div><div class="foot"><button class="quiet" data-do="enrol">Other courses</button><button class="go" data-do="signup" ${why ? 'disabled' : ''}>${why || 'Sign me up'}</button></div>`;
+      )}</div><div class="foot"><button class="quiet" data-do="courses">Other courses</button><button class="go" data-do="signup" ${why ? 'disabled' : ''}>${why || 'Sign me up'}</button></div>`;
   },
 };
 
@@ -81,7 +81,8 @@ export function enrol(then = false) {
   g.open(g.sim.toEnrol);
 }
 export const enrolClicks = {
-  enrol: () => enrol(g.toClass),
+  enrol: () => enrol(),
+  courses: () => g.open('courses'),
   uni: () => g.open('uni'),
   enrolat(id) {
     const all = Object.keys(SCHOOLS),
