@@ -2230,3 +2230,354 @@ article > div {
     animation: none;
   }
 }
+
+/* ---- the game house: pool, darts and the okada ride ---- */
+body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
+  visibility: hidden;
+}
+#veil.show {
+  background: none;
+  padding: 0;
+  display: block;
+}
+#veil.show #modal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.hud {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  color: #fff;
+}
+.hud-top {
+  position: absolute;
+  inset: 12px 12px auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: start;
+  pointer-events: none;
+}
+.hud-top > div {
+  background: rgba(18, 12, 34, 0.72);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 7px 12px;
+}
+.hud-top > div.on {
+  border-color: #ffc83d;
+}
+.hud-top b {
+  display: block;
+  font-size: 15px;
+}
+.hud-top span {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+.hud-top i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e5402a;
+}
+.hud-top i.y {
+  background: #ffc21f;
+}
+.hud-top i.k {
+  background: #000;
+  box-shadow: 0 0 0 1.5px #8a86a0;
+}
+.hud .call {
+  margin: 0;
+  justify-self: center;
+  text-align: center;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
+  text-shadow: 0 1px 5px #000;
+  text-wrap: balance;
+  padding-top: 8px;
+}
+.hud .leave {
+  position: absolute;
+  left: 12px;
+  bottom: 14px;
+  min-height: 44px;
+  padding: 0 14px;
+}
+.fine {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+}
+.mine .fine {
+  opacity: 1;
+  pointer-events: auto;
+}
+.fine button {
+  width: 48px;
+  height: 44px;
+  font-size: 26px;
+  line-height: 1;
+  background: rgba(18, 12, 34, 0.72);
+  color: #fff;
+}
+.puller {
+  --p: 0;
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  width: 54px;
+  height: min(46%, 300px);
+  border-radius: 27px;
+  background: rgba(18, 12, 34, 0.72);
+  opacity: 0.35;
+  cursor: grab;
+  overflow: hidden;
+}
+.mine .puller {
+  opacity: 1;
+}
+.puller i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#49c46b, #ffc83d 55%, #e8492f);
+  clip-path: inset(0 0 calc(100% - var(--p) * 100%) 0);
+}
+.puller b {
+  position: absolute;
+  left: 50%;
+  top: calc(6px + var(--p) * (100% - 62px));
+  width: 42px;
+  height: 50px;
+  margin-left: -21px;
+  border-radius: 21px;
+  background: repeating-linear-gradient(#f0d9a4 0 6px, #dcbf83 6px 8px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.puller small {
+  position: absolute;
+  inset: auto 0 14px;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+  pointer-events: none;
+}
+.fine small {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 4px #000;
+}
+@media (orientation: portrait) {
+  .fine {
+    left: 128px;
+    transform: none;
+  }
+  .fine small {
+    display: none;
+  }
+  .hud-top {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hud-top .side-them {
+    text-align: right;
+    justify-self: end;
+  }
+  .hud-top .side-you {
+    justify-self: start;
+  }
+  .hud-top .side-them span {
+    justify-content: flex-end;
+  }
+  .hud-top .call {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+}
+.ride-top {
+  position: absolute;
+  inset: 14px 14px auto;
+  pointer-events: none;
+}
+.ride-top p {
+  margin: 0;
+}
+.ride-top b {
+  display: block;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 800;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.ride-top small {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.ride .call {
+  font-size: 22px;
+}
+.lane {
+  position: absolute;
+  bottom: 22px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(18, 12, 34, 0.55);
+  pointer-events: none; /* the whole half of the screen is the button */
+  display: grid;
+  place-items: center;
+}
+.lane.l {
+  left: 20px;
+}
+.lane.r {
+  right: 20px;
+}
+.lane svg {
+  width: 40px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.darts {
+  display: block;
+  width: min(300px, 70vw, 46vh);
+  margin: 0 auto;
+  overflow: visible;
+  touch-action: none;
+  cursor: crosshair;
+}
+.score-line {
+  text-align: center;
+  font-weight: 700;
+  margin: 10px 0;
+}
+.pickers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.pickers button {
+  min-height: 44px;
+  background: #e8eef0;
+}
+.pickers button.on {
+  background: var(--teal);
+  color: #fff;
+}
+.rival {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.rival b,
+.rival small {
+  display: block;
+}
+.stakes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.stakes button {
+  background: #d9efed;
+  min-height: 44px;
+  padding: 0 14px;
+}
+.stakes button:disabled {
+  background: #e8eef0;
+}
+#modal details {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+#modal summary {
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+/* ---- homes ---- */
+.home {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 6px 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.home-pic {
+  width: 92px;
+}
+.home h4 {
+  margin: 0;
+  font-size: 17px;
+}
+.home h4 em {
+  display: inline-block;
+  font-style: normal;
+  font-size: 12px;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 9px;
+  background: var(--teal);
+  color: #fff;
+}
+.home p {
+  margin: 2px 0;
+}
+.home .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.facts span {
+  background: #eaf1f2;
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 13px;
+}
+.home .acts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.home .acts button {
+  min-height: 52px;
+}
+.home .acts .go:not(:disabled) {
+  background: var(--coral);
+}
+.home .acts small {
+  display: block;
+  color: inherit;
+}

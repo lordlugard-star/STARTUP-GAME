@@ -1,12 +1,15 @@
 // The 3D side: room, furniture, people, camera, clicking and walking.
 import * as THREE from 'three';
-import { makeProp, makePerson, spotWorld } from './props.js';
+import { makeProp, makePerson, makeSign, spotWorld } from './props.js';
 import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
 
 // r = quarter turns. 0 faces the camera, 1 faces right.
 export const OFFICES = {
   garage: {
+    area: 'quartier',
+    art: [[7.5, 1.6]],
+    sofa: [3.7, 5.9, 0],
     w: 9,
     d: 7,
     floor: 0xb9b3a7,
@@ -31,7 +34,43 @@ export const OFFICES = {
       [6.6, 5.5],
     ],
   },
+  flat: {
+    area: 'quartier',
+    art: [
+      [6.9, 1.6],
+      [4.9, 1.75],
+    ],
+    w: 10,
+    d: 7.6,
+    look: 'wood',
+    floor: 0xcf9a62,
+    tile: 0xc28d55,
+    wall: 0xf0c987,
+    band: 0x3f8f86,
+    trim: 0x2f6f68,
+    windows: 2,
+    items: [
+      ['bed', 1.25, 1.35, 0],
+      ['kitchen', 3.6, 0.45, 0],
+      ['fridge', 4.95, 0.5, 0],
+      ['coffee', 6, 0.45, 0],
+      ['arcade', 8.7, 0.6, 0],
+      ['phone', 0.4, 4, 1],
+      ['desk', 3.3, 3.5, 0],
+      ['rug', 3.4, 6, 0],
+      ['sofa', 3.4, 6.2, 0],
+      ['plant', 9.4, 6.9, 0],
+    ],
+    desks: [
+      [6.2, 3.4],
+      [8.7, 3.4],
+      [7.4, 5.8],
+    ],
+  },
   studio: {
+    area: 'centre',
+    art: [[3.4, 1.75]],
+    look: 'wood',
     w: 11,
     d: 8,
     floor: 0xd9a566,
@@ -60,6 +99,11 @@ export const OFFICES = {
     ],
   },
   loft: {
+    area: 'centre',
+    art: [
+      [4.6, 1.75],
+      [2.6, 1.75],
+    ],
     w: 14,
     d: 9,
     floor: 0xe6dccb,
@@ -92,9 +136,54 @@ export const OFFICES = {
       [12.4, 6.7],
     ],
   },
+  villa: {
+    area: 'gra',
+    art: [
+      [4.7, 1.75],
+      [6.4, 1.75],
+    ],
+    w: 14,
+    d: 9.6,
+    look: 'marble',
+    floor: 0xf3eee4,
+    tile: 0xe3dccd,
+    wall: 0xfbf7ee,
+    band: 0x2f6b4f,
+    trim: 0xc9a14a,
+    windows: 3,
+    items: [
+      ['bed', 1.3, 1.35, 0],
+      ['kitchen', 3.9, 0.45, 0],
+      ['fridge', 5.3, 0.5, 0],
+      ['coffee2', 6.5, 0.45, 0],
+      ['arcade', 8.2, 0.6, 0],
+      ['whiteboard', 10.4, 0.35, 0],
+      ['server', 12.3, 0.5, 0],
+      ['bookshelf', 13.4, 0.4, 0],
+      ['phone', 0.4, 4.6, 1],
+      ['desk', 3.4, 3.9, 0],
+      ['rug', 3.4, 7.3, 0],
+      ['sofa', 3.4, 7.5, 0],
+      ['plant', 13.4, 9, 0],
+      ['plant', 5.4, 9, 0],
+      ['plant', 0.6, 6.2, 0],
+      ['pillar', 5.6, 5.6, 0],
+    ],
+    desks: [
+      [6.8, 3.7],
+      [9.4, 3.7],
+      [12, 3.7],
+      [7.6, 6],
+      [10, 6],
+      [12.4, 6],
+      [8.6, 8.1],
+      [11.2, 8.1],
+    ],
+  },
 };
 const PACE = 1.9,
   JOG = 3.6,
+  RIDE = 7, // with your own motorbike
   CELL = 0.25,
   DOOR = 1.35,
   WALL = 2.7;
@@ -122,7 +211,14 @@ function bake(group) {
     if (!m.isMesh) return;
     const mat = m.material,
       M = inv.clone().multiply(m.matrixWorld);
-    if (Array.isArray(mat) || mat.transparent || mat.map || mat.vertexColors || mat.emissive?.getHex()) {
+    if (
+      Array.isArray(mat) ||
+      mat.transparent ||
+      mat.map ||
+      mat.isMeshBasicMaterial ||
+      mat.vertexColors ||
+      mat.emissive?.getHex()
+    ) {
       const c = new THREE.Mesh(m.geometry, mat);
       c.applyMatrix4(M);
       keep.push(c);
@@ -173,8 +269,7 @@ export class World {
     this.scene.background = new THREE.Color();
     this.scene.fog = new THREE.Fog(0xffffff, 48, 105);
     this.cam = new THREE.PerspectiveCamera(32, 1, 1, 170);
-    this.town = buildTown(low);
-    this.scene.add(this.town.group);
+    this.setArea('quartier');
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x9a8672, 1.5);
     this.sun = new THREE.DirectionalLight(0xfff1d6, 2);
     if (!low) {
@@ -217,8 +312,21 @@ export class World {
     addEventListener('resize', () => this.resize());
   }
 
+  // The streets around your home look different in each area.
+  setArea(area) {
+    if (area === this.area) return;
+    this.area = area;
+    if (this.town) {
+      this.scene.remove(this.town.group);
+      this.town.group.traverse(m => m.geometry?.dispose());
+    }
+    this.town = buildTown(this.low, area);
+    this.scene.add(this.town.group);
+  }
+
   /* ---- room ---- */
   build(officeId, upgrades) {
+    this.setArea(OFFICES[officeId].area);
     this.home = [officeId, upgrades];
     this.inside = null;
     this.town.group.visible = true;
@@ -247,37 +355,7 @@ export class World {
     };
     box(o.w + 0.4, 0.3, o.d + 0.4, o.trim, o.w / 2 - 0.05, -0.17, o.d / 2 - 0.05);
     box(o.w, 0.04, o.d, o.floor, o.w / 2, -0.02, o.d / 2);
-    // Checker tiles as one shape
-    const tiles = [];
-    for (let x = 0; x < o.w; x++)
-      for (let z = 0; z < o.d; z++)
-        if ((x + z) % 2)
-          tiles.push(
-            x,
-            0.003,
-            z,
-            x,
-            0.003,
-            z + 1,
-            x + 1,
-            0.003,
-            z,
-            x + 1,
-            0.003,
-            z,
-            x,
-            0.003,
-            z + 1,
-            x + 1,
-            0.003,
-            z + 1,
-          );
-    const tg = new THREE.BufferGeometry();
-    tg.setAttribute('position', new THREE.Float32BufferAttribute(tiles, 3));
-    tg.computeVertexNormals();
-    const tm = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: o.tile }));
-    tm.userData.own = tm.receiveShadow = true;
-    room.add(tm);
+    this.paintFloor(o);
     box(o.w + 0.2, WALL, 0.2, o.wall, o.w / 2 - 0.1, WALL / 2, -0.1);
     box(0.2, WALL, o.d, o.wall, -0.1, WALL / 2, o.d / 2);
     box(o.w, 0.14, 0.05, o.trim, o.w / 2, 0.07, 0.02);
@@ -297,10 +375,15 @@ export class World {
       box(0.07, 1, 0.05, 0xffffff, 0.035, 1.75, z);
     }
     if (o.windows > 1)
-      for (const x of [o.w - 1.6, o.w - 3.9, 2.2].slice(0, o.windows)) {
+      for (const x of o.back || [o.w - 1.6, o.w - 3.9, 2.2].slice(0, o.windows)) {
         box(1.5, 0.8, 0.05, 0xffffff, x, 2.05, 0.02);
         box(1.36, 0.66, 0.06, 0, x, 2.05, 0.03, this.winMat);
       }
+    if (o.band) {
+      box(o.w, 0.9, 0.04, o.band, o.w / 2, 0.45, 0.01);
+      box(0.04, 0.9, o.d, o.band, 0.01, 0.45, o.d / 2);
+    }
+    this.decorate(o, upgrades, id);
     // Walking map
     this.gw = Math.round((BOUNDS.x1 - BOUNDS.x0) / CELL);
     this.gd = Math.round((BOUNDS.z1 - BOUNDS.z0) / CELL);
@@ -309,8 +392,11 @@ export class World {
     this.fill(0.1, 0.1, o.w - 0.1, o.d - 0.15, 0);
     if (!id) this.fill(0.2, o.d + 0.2, o.w, FRONT, 0);
     else this.fill(BOUNDS.x0, FRONT, BOUNDS.x1, BOUNDS.z1, 1);
+    if (id) this.fill(o.w - 0.1, 0, BOUNDS.x1, FRONT, 1);
     if (!id) for (const b of this.town.blocks) this.fill(...b, 1);
     for (const [type, x, z, r, tap] of o.items) this.place(type, x, z, r, upgrades, tap && id);
+    if (o.sofa && upgrades.includes('sofa')) this.place('sofa', ...o.sofa);
+    if (!id && upgrades.includes('bike')) this.place('moto', 11.5, 9.85, 0);
     this.seats = {};
     if (id) {
       for (const [k, [x, z, r]] of Object.entries(o.chairs)) this.seats[k] = this.place('chair', x, z, r);
@@ -342,6 +428,68 @@ export class World {
     this.pan.set(0, 0, 0);
     this.focus = null;
     this.resize();
+  }
+  // The floor: checker tiles, planks of wood, big marble tiles or a carpet.
+  paintFloor(o) {
+    const at = [],
+      col = [],
+      a = new THREE.Color(o.tile),
+      quad = (x0, z0, x1, z1, c, y = 0.003) => {
+        at.push(x0, y, z0, x0, y, z1, x1, y, z0, x1, y, z0, x0, y, z1, x1, y, z1);
+        for (let i = 0; i < 6; i++) col.push(c.r, c.g, c.b);
+      };
+    if (o.look === 'wood') {
+      for (let j = 0, z = 0; z < o.d - 0.01; j++, z += 0.5)
+        for (let x = -((j * 1.3) % 2.6); x < o.w; x += 2.6)
+          if ((j + Math.round(x)) % 3)
+            quad(Math.max(0, x) + 0.02, z + 0.02, Math.min(o.w, x + 2.56), Math.min(o.d, z + 0.48), a);
+    } else if (o.look === 'marble') {
+      for (let x = 0; x < o.w; x += 2)
+        for (let z = 0; z < o.d; z += 2) quad(x + 0.03, z + 0.03, Math.min(o.w, x + 1.97), Math.min(o.d, z + 1.97), a);
+    } else if (o.look === 'carpet') {
+      quad(0.5, 0.5, o.w - 0.5, o.d - 0.5, a);
+      quad(0.7, 0.7, o.w - 0.7, o.d - 0.7, new THREE.Color(o.floor), 0.004);
+    } else
+      for (let x = 0; x < o.w; x++)
+        for (let z = 0; z < o.d; z++) if ((x + z) % 2) quad(x, z, Math.min(o.w, x + 1), Math.min(o.d, z + 1), a);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, plain);
+    m.userData.own = m.receiveShadow = true;
+    this.room.add(m);
+  }
+  // Things on the walls, lamps, signs and pools of coloured light. None of them is in the way when you walk.
+  // hang: [thing, how far along, height, 'left' for the left wall]. signs: [words, along, height, options].
+  decorate(o, upgrades = [], id = null) {
+    const hang = (m, along, y, side) => {
+      m.position.set(side === 'left' ? 0.06 : along, y, side === 'left' ? along : 0.06);
+      if (side === 'left') m.rotation.y = Math.PI / 2;
+      this.room.add(m);
+    };
+    for (const [type, along, y, side] of o.hang || []) hang(prop(type), along, y, side);
+    if (!id && upgrades.includes('art')) for (const [x, y] of o.art || []) hang(prop('frame'), x, y);
+    for (const [text, along, y, opts = {}] of o.signs || []) {
+      const m = makeSign(text === '{board}' ? this.board || 'Welcome' : text, opts);
+      m.userData.own = true;
+      hang(m, along, y, opts.side);
+    }
+    for (const [type, x, z, turn = 0] of o.lamps || []) {
+      const m = prop(type);
+      m.position.set(x, 0, z);
+      m.rotation.y = (turn * Math.PI) / 2;
+      this.room.add(m);
+    }
+    for (const [x, z, r, color, strength = 0.22] of o.light || []) {
+      const m = new THREE.Mesh(
+        new THREE.CircleGeometry(r, 26).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: strength, depthWrite: false }),
+      );
+      m.position.set(x, 0.012, z);
+      m.userData.own = true;
+      this.room.add(m);
+    }
   }
   fill(x0, z0, x1, z1, v) {
     const [a, b] = this.cell({ x: x0 + 0.01, z: z0 + 0.01 }),
@@ -411,8 +559,10 @@ export class World {
   }
 
   /* ---- inside the buildings ---- */
-  enter(id, hour = 12, weekend = false) {
+  // board: the words on the school blackboard.
+  enter(id, hour = 12, weekend = false, board = '') {
     const o = INTERIORS[id];
+    this.board = board;
     this.inside = id;
     this.town.group.visible = false;
     this.ground.visible = true;
@@ -646,7 +796,13 @@ export class World {
     for (const e of this.people.values()) {
       if (e.away) continue;
       const pos = e.g.position,
-        pace = e.npc ? 1.3 : e.id === 'founder' && !this.indoors(pos) ? JOG : PACE,
+        pace = e.npc
+          ? 1.3
+          : e.id === 'founder' && !this.indoors(pos)
+            ? this.home[1].includes('bike')
+              ? RIDE
+              : JOG
+            : PACE,
         sp = e.npc ? Math.min(speed, 1.5) : speed;
       if (e.npc || e.staff?.rounds) this.wander(e, dt * sp);
       if (e.path.length) {
@@ -968,14 +1124,21 @@ export class World {
     this.sun.intensity = a[3] + (b[3] - a[3]) * f;
     this.sun.color.set(a[4]).lerp(new THREE.Color(b[4]), f);
     if (this.inside) {
-      this.hemi.intensity = Math.max(1.35, this.hemi.intensity);
-      this.sun.intensity = Math.max(1.3, this.sun.intensity);
+      const dim = this.o.dim || 1; // under 1 for a darker room
+      this.hemi.intensity = Math.max(1.35, this.hemi.intensity) * dim;
+      this.sun.intensity = Math.max(1.3, this.sun.intensity) * dim;
       if (h < 6.5 || h > 19) this.sun.color.set(0xffdca8);
     } // lamps are on in the buildings
     this.scene.fog.color.copy(this.scene.background);
     this.town.night(h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0, this.scene.background);
   }
+  // Another scene fills the screen for a while, such as the pool table. It has { scene, cam, tick(dt), end() }.
+  setShow(show) {
+    this.show?.end?.();
+    this.show = show;
+  }
   render() {
-    this.renderer.render(this.scene, this.cam);
+    if (this.show) this.renderer.render(this.show.scene, this.show.cam);
+    else this.renderer.render(this.scene, this.cam);
   }
 }

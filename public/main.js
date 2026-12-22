@@ -16,7 +16,9 @@ import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
 import { dashboardClicks, dashboardNews } from './ui/dashboard.js';
 import { teamChatClicks, unreadTeam } from './ui/teamchat.js';
-import { beep as sfx, music, setCalm, wake } from './ui/audio.js';
+import { gameClicks, gameStarts } from './ui/gamehouse.js';
+import { homesClicks } from './ui/homes.js';
+import { beep as sfx, music, setCalm, setSilent, wake } from './ui/audio.js';
 
 const $ = id => document.getElementById(id);
 
@@ -61,6 +63,7 @@ const DAD = {
 };
 const INTRO = ['title', 'paths', 'start']; // the opening screens, with the town behind them
 const TALKS = ['scene', 'talk', 'interview', 'moment', 'game']; // windows that leave the people visible above them
+const SHOWS = ['table', 'ride']; // windows that lie over their own 3D scene, see setShow in world.js
 const labelOf = type => LABELS[type] || PLACES[type]?.label || '';
 
 let speed = 1,
@@ -70,6 +73,7 @@ let speed = 1,
 /* ---- sound ---- */
 const beep = (...n) => g.settings.sound && sfx(...n);
 const tune = () => {
+  setSilent(!g.settings.sound);
   setCalm(g.sim.isNight || g.world.inside === 'school');
   music(g.settings.music && !document.hidden);
 };
@@ -89,6 +93,7 @@ function makeWorld() {
     g.world.canvas.replaceWith(c);
   }
   g.world = new World($('view'), !!g.settings.low);
+  g.world.show = old?.show || null;
   g.world.onclick = clicked;
   g.world.onhover = tip;
   g.world.onmove = closeMenu;
@@ -122,7 +127,8 @@ function rebuild() {
   }
 }
 const goInside = id => {
-  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4);
+  const lesson = id === 'school' && g.sim.weekday < 5 && g.sim.lessonOf(g.sim.day);
+  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4, lesson ? `${lesson.subject}|${lesson.title}` : '');
   fade();
 };
 const fade = () => $('stage').animate([{ opacity: 0.15 }, { opacity: 1 }], 350);
@@ -617,6 +623,8 @@ $('phone').onclick = () => {
 };
 function open(v) {
   const again = v === 'phone' && g.modalOpen === 'phone';
+  g.play = null;
+  if (!SHOWS.includes(v)) g.world.setShow(null);
   g.modalOpen = v;
   if (v === 'phone') $('toasts').innerHTML = '';
   $('toasts')
@@ -627,7 +635,7 @@ function open(v) {
     const c = g.sim.s.candidates[g.sim.s.interview.i];
     visitor('cand', lookOf(c.seed));
   }
-  if (TALKS.includes(v)) $('toasts').innerHTML = '';
+  if (TALKS.includes(v) || SHOWS.includes(v)) $('toasts').innerHTML = '';
   if (v === 'moment') momentComes();
   if (v === 'game') faceMe();
   $('veil').className = TALKS.includes(v)
@@ -638,7 +646,9 @@ function open(v) {
         ? 'hand'
         : v === 'dash'
           ? 'desk'
-          : '';
+          : SHOWS.includes(v)
+            ? 'show'
+            : '';
   document.body.classList.toggle('intro', INTRO.includes(v));
   g.world.tour = v === 'title' || v === 'paths';
   if (v === 'start') {
@@ -646,6 +656,7 @@ function open(v) {
     g.world.near.side = true;
   } else if (INTRO.includes(v)) g.world.near = null;
   document.body.classList.toggle('talking', TALKS.includes(v));
+  document.body.classList.toggle('showing', SHOWS.includes(v));
   closeMenu();
   $('modal').innerHTML = WINDOWS[v]();
   if (again) $('modal').firstElementChild.classList.add('still');
@@ -655,6 +666,7 @@ function open(v) {
   const end = document.querySelector('#modal .screen[data-end]');
   if (end) end.scrollTop = end.scrollHeight;
   if (v === 'game' && g.mini.result === undefined) play(g.mini.kind, $('arena'), beep, endMini, g.mini);
+  gameStarts[v]?.();
 }
 // Redraw a window without jumping back to its top.
 function samePlace(v) {
@@ -689,10 +701,12 @@ function endMini(n) {
 }
 function close() {
   g.modalOpen = null;
+  g.play = null;
+  g.world.setShow(null);
   stopGame();
   g.world.tour = false;
   document.body.classList.remove('intro');
-  document.body.classList.remove('talking');
+  document.body.classList.remove('talking', 'showing');
   $('veil').hidden = true;
 }
 $('modal').onclick = e => {
@@ -884,11 +898,6 @@ const CLICKS = {
     g.sim.buy(arg);
     open('shop');
   },
-  move(arg) {
-    g.sim.move(arg);
-    close();
-    toast(`Welcome to the ${balance.offices[arg].name.toLowerCase()}`);
-  },
   hire(arg) {
     const [i, contract] = arg.split(','),
       p = g.sim.hire(+i, contract);
@@ -950,7 +959,16 @@ const CLICKS = {
 };
 
 // The apps bring their own buttons. Two buttons may not have the same name.
-for (const clicks of [dashboardClicks, teamChatClicks, socialClicks, schoolClicks, jobsClicks, callClicks])
+for (const clicks of [
+  dashboardClicks,
+  teamChatClicks,
+  socialClicks,
+  schoolClicks,
+  jobsClicks,
+  callClicks,
+  gameClicks,
+  homesClicks,
+])
   for (const name in clicks) {
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
     CLICKS[name] = clicks[name];
@@ -1020,9 +1038,14 @@ const GOALS = [
     s => s.users / 300,
   ],
   [
-    'Move to the studio',
-    `Open Office on your phone. It costs ${usd(balance.offices.studio.moveCost)}.`,
+    'Move to a better home',
+    `Open Homes on your phone. It costs ${usd(balance.offices.flat.moveCost)}.`,
     s => s.office !== 'garage',
+  ],
+  [
+    'Win a game of pool',
+    'The Game house is at the end of the street. Bobo is the easy one.',
+    s => !s.beaten || Object.keys(s.beaten).length || s.office !== 'garage',
   ],
   ['Reach level 3', 'Build up to 900 points.', s => s.level > 2, s => s.points / 900],
   [
@@ -1030,6 +1053,12 @@ const GOALS = [
     'And make a profit that day. That is the win.',
     s => s.won,
     s => s.users / balance.end.winUsers,
+  ],
+  [
+    'Move to the GRA',
+    'Open Homes on your phone. Rent the villa, or buy it.',
+    s => s.office === 'villa',
+    s => s.users / balance.offices.villa.minUsers,
   ],
   ['Keep growing', 'You already won. See how big it can get.', () => false],
 ];
@@ -1276,6 +1305,11 @@ function frame(now) {
   if (g.settings.low && now - last < 30) return; // about 30 pictures a second is enough on a small laptop
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  g.play?.(dt); // a small game in a window, such as darts
+  if (g.world.show) {
+    g.world.show?.tick(dt);
+    return g.world.render();
+  }
   advance(dt);
   if (keys.size && !g.modalOpen)
     g.world.slide(
@@ -1361,9 +1395,17 @@ function newGame(saved) {
 function resume() {
   g.started = true;
   close();
+  if (g.sim.s.match) {
+    g.sim.s.match = null;
+    toast('You left the pool table in the middle of a game. The money stayed there.', 6000);
+  }
   save();
 }
-Object.assign(g, { open, close, save, toast, samePlace }); // for the windows that have their own file
+const cheer = () => {
+  confetti();
+  beep(523, 659, 784, 1047);
+};
+Object.assign(g, { open, close, save, toast, samePlace, cheer }); // for the windows that have their own file
 function start() {
   newGame(load());
   $('loading').remove();
@@ -1376,6 +1418,9 @@ window.game = {
   },
   get world() {
     return g.world;
+  },
+  get modalOpen() {
+    return g.modalOpen;
   },
   advance,
   drawPanels,

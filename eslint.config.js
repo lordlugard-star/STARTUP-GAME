@@ -6,7 +6,7 @@ export default [
       globals: Object.fromEntries(
         (
           'window document navigator localStorage performance requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout ' +
-          'setInterval clearInterval addEventListener innerWidth innerHeight devicePixelRatio AudioContext fetch console process structuredClone URL'
+          'setInterval clearInterval addEventListener removeEventListener innerWidth innerHeight devicePixelRatio AudioContext fetch console process structuredClone URL'
         )
           .split(' ')
           .map(name => [name, 'readonly']),

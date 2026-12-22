@@ -45,7 +45,13 @@ function mine(sim) {
       ? `<div class="ad"><div class="row2">${face(k.firm)}<span><b>${esc(k.name)}</b><small>For ${esc(k.firm)}, by ${sim.dueText(s.gig.due)}</small></span><b class="pay">${money(k.pay)}</b></div><div class="bar"><i style="width:${(1 - s.gig.left / k.hours) * 100}%"></i></div>
         <div class="acts one"><button data-do="act:gig">Work on it now<small>${esc(sim.note('gig'))}</small></button></div></div>`
       : '<p class="none">No small job at the moment.</p>'
-  }`;
+  }${okada(sim)}`;
+}
+// Okada: no boss and no fixed hours. You ride it yourself, see ui/rush.js.
+function okada(sim) {
+  const why = sim.whyOkada();
+  return `<div class="ad"><div class="row2">${face('Okada')}<span><b>Ride okada</b><small>${sim.has('bike') ? 'With your own motorbike' : 'With a borrowed motorbike'}. Three hours, once a day</small></span><b class="pay">${money(balance.play.okadaMax * (sim.has('bike') ? balance.play.okadaOwnBike : 1))}<small>at most</small></b></div>
+    <p>The further you ride without falling, the more you earn. Fall early and you pay the repair.</p><button class="${why ? 'quiet' : 'go'}" data-do="okada" ${why ? 'disabled' : ''}>${why || 'Start riding'}</button></div>`;
 }
 export function jobsPage(sim, tab) {
   const s = sim.s,
@@ -58,7 +64,7 @@ export function jobsPage(sim, tab) {
     title: 'Jobs',
     body: `<nav class="tabs">${tabs.map(([id, l, m]) => `<button data-do="jobs:${id}" class="${id === tab ? 'on' : ''}" aria-pressed="${id === tab}">${l}${m ? `<em>${m}</em>` : ''}</button>`).join('')}</nav>
       <p class="none">Your name with clients: <b>${s.stars.toFixed(1)} out of 5</b>. ${s.jobsDone ? `${s.jobsDone} finished.` : 'Good work brings better jobs.'}</p>
-      ${tab === 'mine' ? mine(sim) : s.board.length ? s.board.map(x => advert(sim, x)).join('') : '<p class="none">No ads yet. New ones come in the morning.</p>'}`,
+      ${tab === 'mine' ? mine(sim) : s.board.length ? s.board.map(x => advert(sim, x)).join('') + okada(sim) : '<p class="none">No ads yet. New ones come in the morning.</p>' + okada(sim)}`,
   };
 }
 export const jobsClicks = {

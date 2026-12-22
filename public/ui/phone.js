@@ -38,11 +38,7 @@ const APPS = {
   shop: ['Shop', '#e89a12', '<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
-  office: [
-    'Office',
-    '#5b6b74',
-    '<path d="M4 21V5l9-2v18M13 9h7v12M2 21h20M7.500 8.500h2M7.500 12.500h2M7.500 16.500h2M16 13h1M16 17h1"/>',
-  ],
+  office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
   help: [
     'Settings',
     '#2a2f3a',

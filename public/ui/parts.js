@@ -69,6 +69,9 @@ export const SHOP_TEXT = {
   goodDesk: 'You work 15% faster',
   coffeeMachine: 'Coffee is free and stronger',
   bigArcade: 'Playing gives more Fun',
+  sofa: 'You stay in a good mood for longer',
+  art: 'Your home feels less lonely',
+  bike: 'You move twice as fast in town, and okada rides pay more',
 };
 export const swatches = (k, list) =>
   `<div class="sw" role="group">${list.map(c => `<button type="button" data-look="${k}:${c}" style="background:${hex(c)}" aria-label="${k} colour" aria-pressed="${g.sim.s.look[k] === c}"></button>`).join('')}</div>`;

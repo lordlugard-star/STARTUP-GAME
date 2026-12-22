@@ -39,10 +39,12 @@ Open this folder in OpenCode, VS Code or any editor. Good first changes:
 | Jobs, their hours and pay | `public/jobs.js` |
 | Posts, comments and private messages | `public/social.js` |
 | Calls with Mum and Dad | `public/calls.js` |
+| Homes and their prices, prices at the game house | `public/balance.json` |
+| The people you play pool against | `public/play.js` |
 | The phone, the dashboard and the other windows | `public/ui/` |
 | Inside the buildings: furniture, workers and what they say | `public/interiors.js` |
 | Town colours, building names, the people in the street | the top of `public/town.js` |
-| Office size and furniture places | the top of `public/world.js` |
+| Size of each home and furniture places | the top of `public/world.js` |
 | Goals and buttons | `public/main.js` |
 | Colours and layout of the panels | `public/style.css` |
 | The rules themselves | `public/sim.js` and `public/rules/` |
