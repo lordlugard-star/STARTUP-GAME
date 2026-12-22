@@ -47,6 +47,13 @@ export const rules = {
     s.people[circle] = have + k;
     s.users += k + extra;
     this.addAccounts(circle, k + extra);
+    this.milestones();
+    return k + extra;
+  },
+
+  // 50 people: strangers start to come. 100 people: your family hears about it. Call this whenever people join.
+  milestones() {
+    const s = this.s;
     if (!s.spread && s.users >= this.b.circles.spreadAt) {
       s.spread = true;
       this.tell('kevin', 'Fifty people! Strangers are asking me about it now.');
@@ -57,7 +64,6 @@ export const rules = {
       this.addTrust(10);
       this.on('hundred');
     }
-    return k + extra;
   },
 
   whyInvite(circle) {

@@ -2612,3 +2612,27 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
   font-size: 14px;
   margin: 0 0 10px;
 }
+/* ---- the story ---- */
+.remember {
+  font-weight: 700;
+  margin: 10px 0 0;
+}
+.ends {
+  margin: 0 0 10px;
+}
+.ends b {
+  display: block;
+}
+.chapter {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.chapter .chose {
+  margin: 6px 0;
+}
+.chapter .chose b {
+  display: block;
+}
+.chapter .hook {
+  font-weight: 700;
+}

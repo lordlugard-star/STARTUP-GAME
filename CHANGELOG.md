@@ -2,6 +2,17 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.10.0, 22 December 2026: a story with consequences
+- The game now has a story in five chapters: The fees, The first believers, The copy, What you owe, and The day you cannot split.
+- People remember what you do. When you see "Kevin will remember this", it comes back later: who stays with you, what Dad says, what Jordan can use against you.
+- On the last day three places need you at the same hour. The people you treated well stand in for you. How it ends depends on that.
+- New app on the phone: My story. It shows your chapter, what you chose, and what must happen before the next chapter.
+- A new chapter waits until your startup is ready for it, for example your first sale or 40 users.
+- At most one story scene a day. On the other days you still get the old surprises, and the same one waits 14 days before it comes back (before: 9).
+- Three old surprises (Dad visits, Kevin wants 10%, Jordan copies you) are now part of the story.
+- Fixed: if a surprise or a chat brought you past 50 users, strangers did not start to come. Now they do.
+- If you already have a game with school in it, the story starts at chapter 1 on your current day.
+
 ## 0.9.1, 22 December 2026: your team's work counts
 - Your team's work now goes into the startup little by little from 9:00 to 17:00, so you see the bars move. Before, it was all added at midnight, and nothing told you.
 - New people start right away. Before, they sat at the desk on their first day and were paid, but their work was not counted.

@@ -836,7 +836,7 @@
   "chancePerDay": 0.85,
   "fromHour": 9,
   "toHour": 20,
-  "noRepeatWithinDays": 9
+  "noRepeatWithinDays": 14
  },
  "games": {
   "siteCashPerPoint": 1000,

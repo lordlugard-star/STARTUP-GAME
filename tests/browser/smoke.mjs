@@ -48,6 +48,24 @@ const look = async () => {
     check(w);
     game.close();
   }
+  // The last day of the story, and how it ends.
+  Object.assign(s.story, {
+    chapter: 4,
+    begun: true,
+    day: 0,
+    marks: { kevin: 'partner', grace: 'repaid', kotto: 'yes' },
+  });
+  game.sim.startMoment('c5-day');
+  game.open('moment');
+  check('the last day');
+  click('moment:0');
+  check('the last day, answered');
+  click('endmoment');
+  if (!s.story.end) bad.push('the story does not end');
+  game.advance(0.1);
+  if (game.modalOpen !== 'epilogue') bad.push('the ending is not shown');
+  check('the ending');
+  game.close();
   // Pitch Night, from the first window to the last.
   s.t = (5 * 24 + 17) * 60;
   game.sim.startPitch();
@@ -71,7 +89,7 @@ const look = async () => {
   home();
   check('phone');
   const apps = [...modal.querySelectorAll('.app')];
-  if (apps.length < 14) bad.push(`phone: only ${apps.length} apps`);
+  if (apps.length < 15) bad.push(`phone: only ${apps.length} apps`);
   // Each app must be inside the phone and have its own place.
   const phone = modal.querySelector('.handset').getBoundingClientRect(),
     boxes = apps.map(a => a.getBoundingClientRect());

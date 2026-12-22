@@ -38,8 +38,10 @@ export const rules = {
       else if (k === 'points') {
         if (s.idea) this.addPoints(v);
       } else if (k === 'own') s.own = Math.max(1, s.own + v);
-      else if (k === 'people') s.users = Math.max(0, s.users + (this.launched ? v : 0));
-      else if (k === 'users') {
+      else if (k === 'people') {
+        s.users = Math.max(0, s.users + (this.launched ? v : 0));
+        this.milestones();
+      } else if (k === 'users') {
         if (this.launched && s.idea) this.join(v[0], v[1]);
       }
     }
@@ -50,10 +52,16 @@ export const rules = {
       d = this.day,
       B = this.b.moments;
     s.nextMoment = 0;
+    id ||= this.sceneNow?.id;
+    if (this.sceneOf(id)) {
+      s.moment = { id, result: null };
+      return;
+    }
     const ok = MOMENTS.filter(m =>
       id
         ? m.id === id
-        : (!m.school || s.school) &&
+        : !(m.old && s.school) &&
+          (!m.school || s.school) &&
           (!m.launched || this.launched) &&
           d >= (m.minDay || 1) &&
           !(d - s.seenMoments[m.id] < B.noRepeatWithinDays),
@@ -65,7 +73,8 @@ export const rules = {
   },
 
   get moment() {
-    return MOMENTS.find(m => m.id === this.s.moment?.id);
+    const id = this.s.moment?.id;
+    return MOMENTS.find(m => m.id === id) || this.sceneOf(id);
   },
 
   whyMoment(i) {
@@ -81,7 +90,8 @@ export const rules = {
     this.give(c.fx);
     let text = c.text || '',
       good = null,
-      fx = c.fx || {};
+      fx = c.fx || {},
+      end = null;
     if (c.risk) {
       const won = this.rnd() < c.risk.p,
         r = won ? c.risk.win : c.risk.lose;
@@ -95,15 +105,18 @@ export const rules = {
       else {
         text = r.text;
         good = won;
+        end = r;
         fx = { ...fx, ...r.fx };
         this.give(r.fx);
       }
     }
-    s.moment.result = { text, good, fx, later: !!c.risk?.later };
+    s.moment.result = { text, good, fx, later: !!c.risk?.later, remember: this.remember(m, c, end) };
   },
 
   endMoment() {
+    const id = this.s.moment?.id;
     this.s.moment = null;
+    this.sceneDone(id);
   },
 
   canPlay(kind) {

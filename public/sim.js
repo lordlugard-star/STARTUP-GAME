@@ -16,6 +16,7 @@ import * as soon from './rules/soon.js';
 import * as homes from './rules/homes.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
+import * as story from './rules/story.js';
 export { DAY, WEEK, money };
 
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
@@ -33,6 +34,7 @@ export const SUBJECTS = [
   homes,
   play,
   pitch,
+  story,
 ];
 
 export const ACTIONS = {
@@ -95,6 +97,7 @@ export class Sim {
       for (const h of s.history || []) h[0] *= 100;
     }
     const older = !s.log,
+      noChapters = !s.story,
       out = Object.assign(s, { ...this.storyFields(), school: null, scene: null, ...s });
     if (older) {
       // from before the phone: their users came from strangers already, or fill the first circles
@@ -112,6 +115,7 @@ export class Sim {
     this.upgradeTeam();
     this.upgradeSchool();
     this.upgradeSocial();
+    this.upgradeStory(noChapters);
     this.nameUsers();
     this.dropGone();
     return out;
@@ -521,6 +525,7 @@ export class Sim {
       if (c?.newUsers && this.launched && !this.needsSale) {
         const n = 1 + Math.floor(this.rnd() * c.newUsers);
         s.users += n;
+        this.milestones();
         this.on('toast', n > 1 ? `They signed up and told friends: +${n} users` : 'They signed up: +1 user');
       }
       this.finish();
@@ -622,7 +627,8 @@ export class Sim {
   }
   morning() {
     const M = this.b.moments;
-    if (this.s.path && !this.s.nextMoment && this.rnd() < M.chancePerDay)
+    this.storyMorning();
+    if (!this.s.nextMoment && (this.sceneNow || (this.s.path && this.rnd() < M.chancePerDay)))
       this.s.nextMoment = this.s.t + (M.fromHour - 7 + this.rnd() * (M.toHour - M.fromHour)) * 60;
     for (const l of this.s.later.filter(l => l.day <= this.day)) {
       this.give(l.fx);

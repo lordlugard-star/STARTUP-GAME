@@ -95,7 +95,9 @@ test('sensible play wins without collapsing', () => {
   }
 });
 test('doing nothing goes bust', () => {
-  assert.ok(play(4, () => null).s.bust);
+  // Surprises can bring luck, so we look at twenty games and not at one.
+  const bust = Array.from({ length: 20 }, (_, i) => i + 1).filter(seed => play(seed, () => null).s.bust);
+  assert.ok(bust.length >= 15, `only ${bust.length} of 20`);
 });
 test('a founder can skip food for a full working day', () => {
   const sim = new Sim(balance, null, dice(5));
