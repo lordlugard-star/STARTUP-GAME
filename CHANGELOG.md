@@ -2,6 +2,16 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.11.0, 22 December 2026: a student room with a life in it
+- Your first room is new. One wall is bare brick, one is deep blue oil paint that comes off in places, and the floor is old cement. It is a little smaller, so it feels like one room.
+- The sun comes in through the window with its iron bars and throws long shadows on the floor. The light moves through the day and turns gold in the evening. At night a bulb lights the room.
+- Your things: a mattress on pallets with a wax print cloth, a plastic chair, a gas cooker, an old fridge with a radio, a kettle on fruit crates, an old television with a console, a fan, jerrycans of water, clothes on a rail, school books, a woven mat, and a family photo.
+- Above your desk hang your school timetable and your plans for the startup.
+- Desks for your team only appear in this room when you hire somebody.
+- What you buy in the shop still takes the place of the old thing.
+- Low graphics shows the light of the window too.
+- The other homes are the same as before.
+
 ## 0.10.0, 22 December 2026: a story with consequences
 - The game now has a story in five chapters: The fees, The first believers, The copy, What you owe, and The day you cannot split.
 - People remember what you do. When you see "Kevin will remember this", it comes back later: who stays with you, what Dad says, what Jordan can use against you.
