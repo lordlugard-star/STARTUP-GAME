@@ -3,6 +3,7 @@
 // LAYOUT is an entry of OFFICES (world.js).
 import * as THREE from 'three';
 import { addItems, SEAT } from './art/art.js';
+import { onTop } from './setup.js';
 import { Surface, bricks, chance, glows, mix, soft } from './surface.js';
 
 const W = 13.6,
@@ -81,6 +82,7 @@ export const LAYOUT = {
       ['loftReading', 0.75, 2.3, 1],
     ],
   },
+  comb: [1], // the honeycomb lamps of your setup, see setup.js. On the left is the rack.
   sofa: [4, 4.5, 0],
   art: [
     [6.68, 2.45],
@@ -640,7 +642,9 @@ addItems(kit => {
     label: 'Your desk',
     size: [fine ? 2 : 1.8, 1.3, 0.8],
     build(o, G) {
-      const k = new Kit(),
+      const clutter = onTop(G),
+        top = new Kit(),
+        k = new Kit(),
         s = new Kit(),
         w = fine ? 2 : 1.8;
       k.box(w, 0.07, 0.8, 0, 0.63, 0, fine ? OAK2 : OAK, { r: 0.012 });
@@ -660,26 +664,29 @@ addItems(kit => {
             );
         }
         k.box(0.9, 0.006, 0.36, 0, 0.7, 0.17, LEATHER2, FLAT);
-        screen(k, s, 0, 0.84, -0.18, 0.66, 0.38);
-        screen(k, s, 0.66, 0.84, -0.14, 0.5, 0.34);
+        screen(top, s, 0, 0.84, -0.18, 0.66, 0.38);
+        screen(top, s, 0.66, 0.84, -0.14, 0.5, 0.34);
       } else {
         legs(k, w - 0.14, 0.64, 0.63, STEEL, 0.07);
         k.box(w - 0.14, 0.05, 0.05, 0, 0.16, -0.32, STEEL, FLAT);
-        screen(k, s, 0, 0.84, -0.18, 0.6, 0.36);
+        screen(top, s, 0, 0.84, -0.18, 0.6, 0.36);
         // a stack of paper from the last print
         for (let i = 0; i < 4; i++)
-          k.box(0.3, 0.035, 0.22, 0.6, 0.7 + i * 0.035, -0.05, i % 2 ? CREAM : '#d9c8a6', { r: 0, ry: i * 0.1 });
+          top.box(0.3, 0.035, 0.22, 0.6, 0.7 + i * 0.035, -0.05, i % 2 ? CREAM : '#d9c8a6', { r: 0, ry: i * 0.1 });
       }
-      k.box(0.44, 0.015, 0.14, 0, 0.707, 0.15, ZINC, FLAT).ball(0.06, 0.035, 0.09, 0.32, 0.72, 0.15, STEEL, { seg: 6 });
-      k.cyl(0.04, 0.034, 0.09, 0.42, 0.7, 0.2, RED, { seg: 8 });
+      top
+        .box(0.44, 0.015, 0.14, 0, 0.707, 0.15, ZINC, FLAT)
+        .ball(0.06, 0.035, 0.09, 0.32, 0.72, 0.15, STEEL, { seg: 6 });
+      top.cyl(0.04, 0.034, 0.09, 0.42, 0.7, 0.2, RED, { seg: 8 });
       // the green lamp of an old office
-      k.cyl(0.07, 0.09, 0.03, -0.68, 0.7, -0.1, GOLD, { seg: 10 }).cyl(0.012, 0.012, 0.3, -0.68, 0.72, -0.1, GOLD, {
-        seg: 5,
-      });
-      k.rod([-0.82, 1.05, -0.08], [-0.54, 1.05, -0.08], 0.065, '#1f7a55', 8);
+      top
+        .cyl(0.07, 0.09, 0.03, -0.68, 0.7, -0.1, GOLD, { seg: 10 })
+        .cyl(0.012, 0.012, 0.3, -0.68, 0.72, -0.1, GOLD, { seg: 5 });
+      top.rod([-0.82, 1.05, -0.08], [-0.54, 1.05, -0.08], 0.065, '#1f7a55', 8);
       s.box(0.24, 0.02, 0.08, -0.68, 0.975, -0.08, WARM, FLAT);
-      shine(G, s);
-      return put(G, k, { spots: work(0.7, [-0.8, 0, 1.05]) });
+      shine(clutter, s);
+      clutter.add(top.mesh());
+      return put(G, k, { desk: { w, d: 0.8, y: 0.7 }, spots: work(0.7, [-0.8, 0, 1.05]) });
     },
   });
 

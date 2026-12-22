@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { makeProp, makePerson, makeSign, spotWorld } from './props.js';
 import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
+import { makeSetup } from './setup.js';
 import { LAYOUT as studentRoom } from './student-room.js';
 import { LAYOUT as flat } from './flat.js';
 import { LAYOUT as studio } from './studio.js';
@@ -165,9 +166,10 @@ export class World {
   }
 
   /* ---- room ---- */
-  build(officeId, upgrades) {
+  // setup: what stands on your desk, see deskSetup in rules/tech.js.
+  build(officeId, upgrades, setup = null) {
     this.setArea(OFFICES[officeId].area);
-    this.home = [officeId, upgrades];
+    this.home = [officeId, upgrades, setup];
     this.inside = null;
     this.town.group.visible = true;
     this.ground.visible = false;
@@ -176,6 +178,7 @@ export class World {
   makeRoom(o, upgrades = [], id = null) {
     this.o = o;
     this.near = null;
+    this.setup = null;
     if (this.room) {
       this.scene.remove(this.room);
       this.room.traverse(m => {
@@ -387,7 +390,8 @@ export class World {
     const spots = body.userData.spots || {},
       spot = Object.keys(spots)[0];
     if (isDesk) {
-      const ch = prop((better ? own.chair2 : own.chair) || 'chair'),
+      const mine = type === 'desk' && up.includes('gamingChair') && 'gamingChair',
+        ch = prop(mine || (better ? own.chair2 : own.chair) || 'chair'),
         at = spots.work.at;
       ch.position.set(at[0], 0, at[2]);
       ch.rotation.y = Math.PI;
@@ -423,7 +427,32 @@ export class World {
       item.top = wb.max.y;
       this.items[tap || type] = item;
     }
+    if (type === 'desk' && !this.inside && this.home[2]) this.equip(g, body, x, z, r, this.home[2]);
     return item;
+  }
+  // Puts your computer, screens and lights on your desk. Its light reaches far, so this comes after the walking map.
+  equip(g, body, x, z, r, own) {
+    body.getObjectByName('onTop').visible = !(own.computer || own.screen || own.keys);
+    this.setup = makeSetup(own, body.userData.desk, {
+      wall: r === 1 ? x : z - (this.o.z0 ?? 0),
+      side: r === 1 ? -1 : 1,
+      comb: this.o.comb,
+      low: this.low,
+    });
+    g.add(this.setup.group);
+  }
+  // Goes close to your desk and stays there until you move. wide: how much of the picture you will see, from 0 to 1.
+  showDesk(wide = 1) {
+    const it = this.items.desk;
+    if (this.inside || !it) return;
+    this.closeUp ||= { yaw: this.yaw, pitch: this.pitch };
+    Object.assign(this.closeUp, { x: it.x, z: it.z, wide, turned: it.r === 1 });
+  }
+  endCloseUp() {
+    if (!this.closeUp) return;
+    this.yaw = this.closeUp.yaw;
+    this.pitch = this.closeUp.pitch;
+    this.closeUp = null;
   }
 
   /* ---- inside the buildings ---- */
@@ -657,7 +686,10 @@ export class World {
   walk(id, to, then) {
     const e = this.people.get(id);
     this.stand(e);
-    if (id === 'founder') this.pan.set(0, 0, 0);
+    if (id === 'founder') {
+      this.pan.set(0, 0, 0);
+      this.endCloseUp();
+    }
     e.path = this.climb(e.g.position, to) || [];
     e.then = then;
     e.pose = 'walk';
@@ -841,6 +873,7 @@ export class World {
       if (pts.size === 2) {
         const [a, b] = [...pts.values()],
           d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        this.closeUp = null;
         if (pinch) this.setZoom((this.zoom * pinch) / d);
         pinch = d;
         this.slide(dx / 2, dy / 2);
@@ -848,6 +881,7 @@ export class World {
       }
       if (moved < 6) return;
       this.onmove?.();
+      this.closeUp = null;
       if (e.buttons & 2 || e.shiftKey) this.slide(dx, dy);
       else {
         this.yaw = Math.max(0.12, Math.min(1.45, this.yaw - dx * 0.006));
@@ -868,6 +902,7 @@ export class World {
       'wheel',
       e => {
         e.preventDefault();
+        this.closeUp = null;
         this.setZoom(this.zoom * Math.exp(e.deltaY * 0.001));
         this.onmove?.();
       },
@@ -961,6 +996,7 @@ export class World {
       );
     }
     if (this.near) return this.lookNear(ease);
+    if (this.closeUp) return this.lookClose(ease);
     const view = this.o.view || [w / 2, 0.5, d / 2, Math.hypot(w, d)], // the middle of the home and its size
       want = (out ? new THREE.Vector3(f.x, 0.8, f.z) : new THREE.Vector3(...view)).add(this.pan);
     want.x = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, want.x));
@@ -979,6 +1015,14 @@ export class World {
         ease,
       );
     this.glide(new THREE.Vector3(n.x, a < 1 ? -0.7 : -0.35, n.z), a < 1 ? 13 : 10.5, ease);
+  }
+  lookClose(ease) {
+    const c = this.closeUp,
+      fit = 3 / (2 * Math.tan((this.cam.fov * Math.PI) / 360) * this.cam.aspect * c.wide), // 3 m from left to right
+      turn = (now, to) => now + (to - now) * ease;
+    this.yaw = turn(this.yaw, (c.turned ? 0.98 : 0.6) + Math.sin(performance.now() / 5000) * 0.07);
+    this.pitch = turn(this.pitch, 0.36);
+    this.glide(new THREE.Vector3(c.x, 0.92, c.z), Math.max(3.4, fit), ease);
   }
   glide(want, reach, ease) {
     if (!this.focus) {
@@ -1072,7 +1116,7 @@ export class World {
   // A room with its own light: strong sun through the window by day, a bulb in the evening.
   homeLight(h) {
     const { bulbs = [], sunAt } = this.o,
-      dark = h < 6 || h > 19.5 ? 1 : h < 7 ? 7 - h : h > 18 ? (h - 18) / 1.5 : 0;
+      dark = (this.dark = h < 6 || h > 19.5 ? 1 : h < 7 ? 7 - h : h > 18 ? (h - 18) / 1.5 : 0);
     // x, y, z, and then how strong and how far. Low graphics has one.
     this.bulbs.forEach((b, i) => {
       const at = bulbs[i];
@@ -1091,6 +1135,10 @@ export class World {
     // In low graphics nothing keeps the sun out of the room, so it is weak there and the light on the floor is painted.
     this.sun.intensity *= mix(1.45, this.low ? 0.42 : 2.1);
     this.hemi.intensity *= mix(1, 1.25 - 0.1 * dark);
+  }
+  // The moving parts of your setup. data: what the screens can show, see setup-screens.js.
+  live(dt, data) {
+    this.setup?.tick(dt, this.dark ?? 0, data);
   }
   // Another scene fills the screen for a while, such as the pool table. It has { scene, cam, tick(dt), end() }.
   setShow(show) {

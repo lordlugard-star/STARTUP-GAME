@@ -35,7 +35,16 @@ export const rules = {
       s.users = Math.floor(s.users / 2);
       s.sales = 0;
       s.sold = {};
-      Object.assign(s, { accounts: [], shipped: [], toShip: 0, inbox: [], seenAsks: [], strict: 0 });
+      Object.assign(s, {
+        accounts: [],
+        shipped: [],
+        toShip: 0,
+        inbox: [],
+        seenAsks: [],
+        strict: 0,
+        project: null,
+        projects: [],
+      });
       for (const k in s.people) s.people[k] = Math.floor(s.people[k] / 2);
     } // starting something else
     s.idea = id;

@@ -1,11 +1,12 @@
-// The Homes window. Two tabs: the houses you can rent or buy, and the things you can buy for your home.
-// The first tab is the window 'office', the second is the window 'shop', so the gear shop in town opens it too.
+// The Homes window. Three tabs: the houses you can rent or buy, the setup on your desk, and the things for your home.
+// Each tab is its own window: 'office', 'tech' (see tech.js) and 'shop', which the gear shop in town opens too.
 import { money } from '../sim.js';
 import { AREAS } from '../town.js';
 import { g, balance } from './state.js';
 import { esc, num, svg, SHOP_TEXT } from './parts.js';
+import { techPage } from './tech.js';
 
-const TABS = { office: 'Houses', shop: 'For your home' };
+const TABS = { office: 'Houses', tech: 'Tech setup', shop: 'For your home' };
 // The groups of the second tab. Which thing is in which group is written in balance.json, under "shop".
 const GROUPS = {
   equipment: ['Equipment', 'To rest, work and play better'],
@@ -114,7 +115,9 @@ export function homesWindow(tab) {
       ([id, name]) =>
         `<button data-do="homestab:${id}" class="${id === tab ? 'on' : ''}" aria-pressed="${id === tab}">${name}</button>`,
     )
-    .join('')}</div></div><div class="screen homes-list">${tab === 'shop' ? things(sim) : houses(sim)}</div>`;
+    .join(
+      '',
+    )}</div></div><div class="screen homes-list">${{ office: houses, tech: techPage, shop: things }[tab](sim)}</div>`;
 }
 const arrive = id => {
   g.close();
@@ -132,7 +135,7 @@ export const homesClicks = {
   },
   buy(id) {
     g.sim.buy(id);
-    g.samePlace('shop');
+    g.samePlace(g.modalOpen);
     focusOn(`#thing-${id}`);
   },
   move(id) {

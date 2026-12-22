@@ -228,6 +228,13 @@
    "perHour": {
     "gig": 1
    }
+  },
+  "project": {
+   "object": "desk",
+   "needsLaunch": true,
+   "perHour": {
+    "project": 1
+   }
   }
  },
  "product": {
@@ -457,6 +464,102 @@
    "group": "travel",
    "cost": 350000,
    "effect": "you move twice as fast in town, and earn more with okada rides"
+  },
+  "fastLaptop": {
+   "name": "Fast laptop",
+   "group": "tech",
+   "slot": "computer",
+   "cost": 60000,
+   "power": 2,
+   "work": 1.05,
+   "effect": "work x1.05, opens big projects of power 2"
+  },
+  "gamingPc": {
+   "name": "Gaming PC",
+   "group": "tech",
+   "slot": "computer",
+   "cost": 180000,
+   "power": 3,
+   "work": 1.1,
+   "effect": "work x1.1, opens big projects of power 3"
+  },
+  "proPc": {
+   "name": "Pro workstation",
+   "group": "tech",
+   "slot": "computer",
+   "cost": 480000,
+   "power": 4,
+   "work": 1.15,
+   "effect": "work x1.15, opens big projects of power 4"
+  },
+  "bigScreen": {
+   "name": "Big screen",
+   "group": "tech",
+   "slot": "screen",
+   "cost": 40000,
+   "work": 1.05,
+   "effect": "work x1.05"
+  },
+  "curvedScreen": {
+   "name": "Curved screen",
+   "group": "tech",
+   "slot": "screen",
+   "cost": 120000,
+   "work": 1.08,
+   "effect": "work x1.08"
+  },
+  "tradeScreens": {
+   "name": "Trading screens",
+   "group": "tech",
+   "slot": "screen",
+   "cost": 220000,
+   "work": 1.08,
+   "effect": "work x1.08. The setup for the trading courses that come later"
+  },
+  "colorLights": {
+   "name": "Colour lights",
+   "group": "tech",
+   "slot": "lights",
+   "cost": 30000,
+   "effect": "only for the look"
+  },
+  "gamingKeys": {
+   "name": "Lit keyboard and headset",
+   "group": "tech",
+   "slot": "keys",
+   "cost": 28000,
+   "effect": "only for the look"
+  },
+  "gamingChair": {
+   "name": "Gaming chair",
+   "group": "tech",
+   "slot": "chair",
+   "cost": 45000,
+   "effect": "you get tired 5% slower"
+  }
+ },
+ "projects": {
+  "note": "Big projects, by the power of the computer they need. hours: work at the desk. people: the part of your users that comes extra on the day it is ready, and at least minPeople.",
+  "2": {
+   "level": 1,
+   "hours": 8,
+   "people": 0.1,
+   "minPeople": 8,
+   "hype": 25
+  },
+  "3": {
+   "level": 2,
+   "hours": 18,
+   "people": 0.12,
+   "minPeople": 40,
+   "hype": 40
+  },
+  "4": {
+   "level": 3,
+   "hours": 32,
+   "people": 0.15,
+   "minPeople": 150,
+   "hype": 60
   }
  },
  "investors": {

@@ -118,6 +118,11 @@ export const WINDOWS = {
   },
   epilogue: () =>
     `${endingView(g.sim.s.story.end)}<div class="foot"><button class="go" data-do="close">Keep playing</button></div>`,
+  // A big project is finished: what people say about it.
+  ready: () => {
+    const p = g.ready;
+    return `<h2>Ready: ${esc(p.name)}</h2><p>${esc(p.what)}.</p><p class="says">${esc(p.done)}</p><p class="notes">${fxChips({ people: p.people, hype: balance.projects[p.power].hype })}</p><div class="foot"><button class="go" data-do="readyseen">Continue</button></div>`;
+  },
   phone: () => phoneView(g.sim, balance, g.ui),
   dash: dashboard,
   pitchnight: pitchNight,
@@ -224,6 +229,7 @@ export const WINDOWS = {
   // One window with two tabs: the gear shop in town opens the second one.
   office: () => homesWindow('office'),
   shop: () => homesWindow('shop'),
+  tech: () => homesWindow('tech'),
   team: () => {
     const s = g.sim.s,
       full = s.staff.length >= g.sim.officeInfo.maxStaff ? 'No free desk' : '';

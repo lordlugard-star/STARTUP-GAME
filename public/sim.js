@@ -17,6 +17,7 @@ import * as homes from './rules/homes.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
 import * as story from './rules/story.js';
+import * as tech from './rules/tech.js';
 export { DAY, WEEK, money };
 
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
@@ -35,6 +36,7 @@ export const SUBJECTS = [
   play,
   pitch,
   story,
+  tech,
 ];
 
 export const ACTIONS = {
@@ -44,6 +46,7 @@ export const ACTIONS = {
   promote: { label: 'Promote', verb: 'Promoting', at: 'desk', work: true },
   freelance: { label: 'Freelance for cash', verb: 'Freelancing', at: 'desk', work: true },
   gig: { label: 'Do the job for your client', verb: 'Working for a client', at: 'desk', work: true },
+  project: { label: 'Work on your big project', verb: 'Working on something big', at: 'desk', work: true },
   homework: { label: 'Do your homework', verb: 'Doing homework', at: 'desk' },
   shift: { label: 'Go to work', verb: 'On your shift', at: 'work' },
   dash: { label: 'Open your dashboard', verb: 'Looking at the numbers', at: 'desk', panel: 'dash' },
@@ -128,6 +131,7 @@ export class Sim {
     if (!this.idea) s.idea = s.talk = null;
     if (!this.job) s.job = null;
     if (!this.gig) s.gig = null;
+    if (!this.project) s.project = null;
     if (!this.moment) s.moment = null;
     if (!this.issueInfo) s.issue = null;
     if (!this.b.events.list.some(e => e.id === s.pendingEvent)) s.pendingEvent = null;
@@ -207,7 +211,7 @@ export class Sim {
       n = this.s.needs;
     let v = w.atMood0 + ((w.atMood100 - w.atMood0) * this.mood) / 100;
     if (Math.min(n.energy, n.food, n.fun, n.company) < this.b.needs.critical) v *= w.criticalNeedMultiplier;
-    return v * this.officeInfo.workMultiplier * (this.has('goodDesk') ? 1.15 : 1);
+    return v * this.officeInfo.workMultiplier * (this.has('goodDesk') ? 1.15 : 1) * this.techSpeed;
   }
   get dailyCosts() {
     const rent = this.rentNow,
@@ -235,6 +239,7 @@ export class Sim {
     if (id === 'homework') return this.whyHomework();
     if (id === 'shift') return this.whyShift();
     if (id === 'gig' && !s.gig) return 'No client is waiting for you';
+    if (id === 'project' && !this.project) return 'Choose a big project on your dashboard first';
     if (id === 'pool' || id === 'darts' || id === 'rush') return this.whyPlay(id);
     if (id === 'pitchnight') return this.whyPitchNight();
     if (id === 'home') return this.whyCall(target === 'dad' ? 'dad' : 'mum');
@@ -291,6 +296,7 @@ export class Sim {
     if (id === 'homework') return `1 hour. Grade +${S.homeworkGrade}`;
     if (id === 'gig')
       return `${Math.ceil(this.s.gig.left / this.workSpeed)} hours left, by ${this.dueText(this.s.gig.due)}`;
+    if (id === 'project') return `${this.project.name}, ${Math.floor(this.projectPart * 100)}% ready`;
     if (id === 'shift') return this.job ? `${this.job.name}, until ${this.job.to}:00` : '';
     if (id === 'fees') return money(this.feesNow);
     if (id === 'site') return `5 hours. +${money(c.pays)}, very tiring`;
@@ -478,6 +484,10 @@ export class Sim {
       if (p.gig) {
         this.gigWork(p.gig * v);
         if (!s.gig) return;
+      }
+      if (p.project) {
+        this.projectWork(p.project * v);
+        if (!s.project) return;
       }
       const low = ['energy', 'food'].find(k => n[k] < B.needs.critical);
       if (low && a.m > 60) {
@@ -667,6 +677,7 @@ export class Sim {
     this.s.cash -= this.b.shop[id].cost;
     this.s.shop.push(id);
     this.s.did.bought = 1;
+    this.placeTech(id);
     this.on('shop', id);
   }
   get score() {

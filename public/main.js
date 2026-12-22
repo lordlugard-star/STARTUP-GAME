@@ -18,6 +18,7 @@ import { dashboardClicks, dashboardNews } from './ui/dashboard.js';
 import { teamChatClicks, unreadTeam } from './ui/teamchat.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
 import { homesClicks } from './ui/homes.js';
+import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
 import { pitchClicks, pitchStarts } from './ui/pitch.js';
 import { beep as sfx, music, setCalm, setSilent, wake } from './ui/audio.js';
 
@@ -64,7 +65,7 @@ const DAD = {
 };
 const INTRO = ['title', 'paths', 'start']; // the opening screens, with the town behind them
 const TALKS = ['scene', 'talk', 'interview', 'moment', 'game', 'pitchnight']; // windows that leave the people visible above them
-const WINDOW_STARTS = { ...gameStarts, ...pitchStarts }; // what runs once a window is on the screen
+const WINDOW_STARTS = { ...gameStarts, ...pitchStarts, tech: lookAtSetup }; // what runs once a window is on the screen
 const SHOWS = ['table', 'ride']; // windows that lie over their own 3D scene, see setShow in world.js
 const labelOf = type => LABELS[type] || PLACES[type]?.label || '';
 
@@ -104,6 +105,7 @@ function makeWorld() {
     g.world.yaw = old.yaw;
     g.world.pitch = old.pitch;
     g.world.zoom = old.zoom;
+    g.world.closeUp = old.closeUp;
     if (at && !g.sim.s.queue[0]?.on) {
       const p = g.world.people.get('founder').g.position;
       p.x = at.x;
@@ -114,7 +116,7 @@ function makeWorld() {
 function rebuild() {
   for (const id of [...g.world.people.keys()]) g.world.removePerson(id);
   const s = g.sim.s;
-  g.world.build(s.office, s.shop);
+  g.world.build(s.office, s.shop, g.sim.deskSetup);
   const o = OFFICES[s.office];
   g.world.addPerson('founder', s.look, { x: o.w * 0.5, z: o.d * 0.72 });
   g.world.addNeighbours();
@@ -156,6 +158,7 @@ function placeOf(a) {
 }
 function walkOut(then) {
   g.world.walk('founder', g.world.exit, () => {
+    g.world.home[2] = g.sim.deskSetup; // you may have bought something in town
     g.world.leave();
     fade();
     then?.();
@@ -338,6 +341,12 @@ function wire() {
       beep(523, 659, 784);
       toast(`New in your product: ${v.name}`);
     }
+    if (k === 'project') {
+      partyUntil = performance.now() + 2500;
+      confetti();
+      beep(523, 659, 784, 1047, 1319);
+      g.ready = v;
+    }
     if (k === 'hello') {
       const e = g.world.people.get(v);
       if (e?.staff) toast(`${e.name}: ${e.staff.say[Math.floor(Math.random() * e.staff.say.length)]}`, 7000);
@@ -376,7 +385,13 @@ function wire() {
     if (k === 'staff') syncStaff(true);
     if (k === 'shop' || k === 'office') {
       if (k === 'office' || !g.world.inside) rebuild();
+      if (k === 'shop') g.world.setup?.pop(balance.shop[v].slot);
       beep(659, 880);
+    }
+    // Another computer or screen from the ones you own
+    if (k === 'setup' && !g.world.inside) {
+      rebuild();
+      g.world.setup.pop(v);
     }
     if (k === 'morning') morning = true;
     if (k === 'chapter') chapterNews = true;
@@ -472,6 +487,7 @@ function openMenu(hit, x, y) {
       fees: !sch || sch.paid,
       sell: !g.sim.customerOf(hit.npc),
       gig: !g.sim.s.gig,
+      project: !g.sim.project,
       homework: g.sim.whyHomework(),
     },
     ids = Object.keys(ACTIONS).filter(a => ACTIONS[a].at === hit.type && !hide[a]);
@@ -560,7 +576,7 @@ addEventListener('keydown', e => {
   if (e.target.matches?.('input')) return;
   if (e.key === 'Escape') {
     closeMenu();
-    if (['shop', 'team', 'office', 'help', 'town', 'ideas', 'phone', 'dash'].includes(g.modalOpen)) close();
+    if (['shop', 'tech', 'team', 'office', 'help', 'town', 'ideas', 'phone', 'dash'].includes(g.modalOpen)) close();
   }
   if (g.modalOpen || (e.target.matches?.('button') && e.key === ' ')) return;
   if (e.key === ' ') {
@@ -671,6 +687,7 @@ function open(v) {
   g.play = null;
   if (!SHOWS.includes(v)) g.world.setShow(null);
   g.modalOpen = v;
+  if (v !== 'tech') g.world.endCloseUp();
   if (v === 'phone') $('toasts').innerHTML = '';
   $('toasts')
     .querySelectorAll('.notif')
@@ -695,7 +712,7 @@ function open(v) {
         ? 'hand'
         : v === 'dash'
           ? 'desk'
-          : ['office', 'shop'].includes(v)
+          : ['office', 'tech', 'shop'].includes(v)
             ? 'homes'
             : SHOWS.includes(v)
               ? 'show'
@@ -752,6 +769,7 @@ function endMini(n) {
   open('game');
 }
 function close() {
+  if (g.modalOpen === 'tech') g.world.endCloseUp();
   g.modalOpen = null;
   g.play = null;
   g.world.setShow(null);
@@ -1026,6 +1044,7 @@ for (const clicks of [
   callClicks,
   gameClicks,
   homesClicks,
+  techClicks,
   pitchClicks,
 ])
   for (const name in clicks) {
@@ -1336,6 +1355,7 @@ function advance(dt) {
     }
     if (s.news.length) return open('news');
     if (s.pendingEvent && $('banner').hidden) return open('event');
+    if (g.ready) return open('ready');
     if (launchNews) {
       launchNews = false;
       return open('launch');
@@ -1393,7 +1413,9 @@ function frame(now) {
     );
   g.world.aim(Math.min(1, dt * 5));
   g.world.setHour(g.sim.minuteOfDay / 60);
+  g.world.live(dt, onScreens());
   g.world.render();
+  drawSetup();
   drawBubble();
   drawLabels();
   if ((panelT += dt) > 0.2) {
@@ -1419,6 +1441,17 @@ function frame(now) {
     }
   }
 }
+// What the screens on your desk can show.
+const onScreens = () => {
+  const s = g.sim.s,
+    p = s.queue[0]?.on && s.queue[0].id === 'project' && g.sim.project;
+  return {
+    name: s.name,
+    users: s.users,
+    days: s.history.slice(-14).map(h => h[1]),
+    project: p ? { name: p.on, part: g.sim.projectPart } : null,
+  };
+};
 function save() {
   if (!g.started || g.sim.s.bust) return;
   g.sim.s.savedAt = Date.now();
@@ -1461,6 +1494,7 @@ function newGame(saved) {
       top: 'hoodie',
     };
   morning = launchNews = false;
+  g.ready = null;
   ending = null;
   queueKey = 'x';
   wire();
