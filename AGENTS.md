@@ -6,6 +6,8 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - `public/sim.js`: all rules and state. No DOM or three.js here. State is plain JSON in `sim.s`, and the UI listens through `sim.on(kind, value)`.
 - `public/balance.json`: every number. Change numbers here, not in code.
 - `public/story.js`: every line people say, the ideas you can build, the customers and how they like to be talked to. Words and small settings only.
+- `public/moments.js`: who you can start as (`PATHS`), the surprise decisions (`MOMENTS`) and the class questions (`QUIZ`). Words and small settings only.
+- `public/games.js`: the three small games. `public/phone.js`: the phone's screens. `public/audio.js`: music and sounds, made in code.
 - `public/interiors.js`: the inside of each building, its furniture, and the people with a job there. `world.enter(id)` and `world.leave()` swap the room.
 - `public/world.js`: three.js scene, camera, clicking, path finding, people. `OFFICES` holds room layouts.
 - `public/town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data meant to be swapped for another town.
@@ -28,6 +30,9 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 
 - The phone reads `s.log` (messages, through `sim.tell`), `s.feed` (social app) and `s.people` (the first 100, in `CIRCLES`).
 - Users only grow by themselves after `circles.spreadAt` people; until then every user comes from a circle, through `sim.join`.
+
+- To add a surprise, add it to `MOMENTS`. A `risk` with `later` tells its result the next morning. The tests try every choice.
+- Small games give a bonus once a day and can always be skipped. Their rewards are under `games` in `balance.json`.
 
 ## Check
 `npm test` plays whole games without a screen. `npm start` serves the game locally.

@@ -32,6 +32,10 @@ Open this folder in OpenCode, VS Code or any editor. Good first changes:
 |---|---|
 | Hunger, tiredness, prices, pay, rent, school fees, the goal | `public/balance.json` |
 | What people say, the ideas, the customers | `public/story.js` |
+| Who you can start as, the surprises, the class questions | `public/moments.js` |
+| The phone | `public/phone.js` |
+| The small games | `public/games.js` |
+| The music | `public/audio.js` |
 | Inside the buildings: furniture, workers and what they say | `public/interiors.js` |
 | Town colours, building names, the people in the street | the top of `public/town.js` |
 | Office size and furniture places | the top of `public/world.js` |

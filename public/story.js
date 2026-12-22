@@ -5,7 +5,7 @@
 // PLACEHOLDER: what Dad says when the game opens. Each answer changes how much he trusts you.
 export const OPENING = [
   { who: 'Dad', text: 'Count it well. Fifty thousand. It is for your school fees and nothing else.', next: 'Go on' },
-  { who: 'Dad', text: 'I borrowed part of it. The school wants it by Friday. Last term your marks were not good, and we are all watching you.', choices: [
+  { who: 'Dad', text: 'I borrowed part of it. The school wants it by Friday. {path}', choices: [
     { label: 'Yes, Dad. I will pay it by Friday.', trust: 5, reply: 'Good. Finish school first. The rest can wait.' },
     { label: 'Dad, I also want to start a business.', trust: -5, reply: 'Business? With which money? Your mates are reading their books. Pass your exams, then we can talk.' },
   ] },
@@ -130,7 +130,7 @@ export const TEACHER_LINES = ['You are not lazy. You are absent. That is differe
 
 // The social app. You post once a day. Others post in the morning.
 export const SOCIAL = {
-  name: 'Quartier',
+  name: 'Social',
   kinds: { story: ['Tell a true story', ['Day {day}. Slept four hours, but it works. Somebody tell my father.', 'A customer said no to me today. Tomorrow I go back.']], joke: ['Post a joke', ['My startup has two employees: me, and me when I am tired.', 'My bank app opened and laughed before I could see the number.']], advert: ['Post an advert', ['Try {it}. Built right here, by one of us.', 'You asked, I built it: {it}. Message me.']] },
   others: [['Junior', 'Who has the notes from this morning? Asking for me.'], ['Tantine Rose', 'Light is gone again on our street. If you have a generator, we are neighbours.'], ['Kevin', 'Client said "I will pay tomorrow". It has been tomorrow for three weeks.'], ['Ma Solange', 'Fresh tomatoes. Come early, no credit.'], ['Grace', 'Proud of everyone building something this year.'], ['Chef Talla', 'Need two strong people on site tomorrow, six o\'clock sharp.'], ['Brice', 'Everybody is a CEO now. Who will fix my tap?'], ['Carine', 'Exams are close and I have read one page.']],
   fans: ['Junior', 'Kevin', 'Tantine Rose'], praise: ['I use {it} from {me}. It really helps, try it.', 'Did you see what {me} built? From our street!'],

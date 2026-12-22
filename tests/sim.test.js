@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Sim, ACTIONS } from '../public/sim.js';
+import { PATHS, MOMENTS, QUIZ } from '../public/moments.js';
 import { IDEAS, CUSTOMERS, CIRCLES, MOODS } from '../public/story.js';
 const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', import.meta.url)));
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -12,10 +13,11 @@ const talk = (sim, worst) => { while (!sim.s.talk.result) { const o = sim.s.talk
 const target = sim => Object.values(CUSTOMERS).map(c => c.npc).find(n => !sim.why('sell', n));
 
 function play(seed, choose, days = 60) {
-  const sim = new Sim(structuredClone(balance), null, dice(seed)), s = sim.s; let collapses = 0; sim.on = k => { if (k === 'collapse') collapses++; };
+  const sim = new Sim(structuredClone(balance), null, dice(seed)), s = sim.s; let collapses = 0; sim.choosePath(['builder', 'hustler', 'scholar'][seed % 3]); sim.on = k => { if (k === 'collapse') collapses++; };
   while (sim.day < days && !s.won && !s.bust) {
     if (s.pendingEvent) sim.choose(0);
     if (s.talk) talk(sim);
+    if (s.moment) { const m = sim.moment; sim.chooseMoment(m.choices.findIndex((c, i) => !sim.whyMoment(i))); sim.endMoment(); }
     for (const c of Object.keys(CIRCLES)) sim.invite(c);
     sim.post(sim.launched ? ['advert', 'story'][sim.day % 2] : 'joke');
     s.news = [];
@@ -83,3 +85,16 @@ test('interviews: two questions, and they show the truth', () => {
   const s = fresh(); s.s.candidates[0].fan = true; const c = s.s.candidates[0], pay = c.pay; s.startInterview(0); s.ask('why'); s.ask('trust'); s.ask('work'); assert.equal(c.asked.length, 2); assert.ok(c.pay < pay); assert.equal(s.answer(c, 'trust'), !c.flaky);
 });
 test('a save from round one loads', () => { const s = fresh(), o = JSON.parse(JSON.stringify(s.s)); for (const k of ['people', 'spread', 'log', 'feed', 'fans', 'interview', 'lastPost', 'hundred']) delete o[k]; o.users = 30; o.candidates.forEach(c => delete c.asked); const n = new Sim(balance, o); assert.equal(n.joined, 30); assert.ok(!n.s.spread); n.startInterview(0); n.ask('work'); n.step(1440); });
+test('each start is different, and only new games choose', () => {
+  const a = Object.keys(PATHS).map(p => { const s = fresh(); s.choosePath(p); s.choosePath('builder'); assert.equal(s.s.path, p); return [s.s.cash, s.s.points, s.s.school.grade, s.path.sell].join(); }); assert.equal(new Set(a).size, 3);
+});
+test('every surprise and every answer works, now or the next day', () => {
+  for (const m of MOMENTS) m.choices.forEach((c, i) => { for (const r of [0, .99]) {
+    const s = fresh(); s.chooseIdea('chat'); s.addPoints(60); s.s.cash = 1e5; s.startMoment(m.id); s.rnd = () => r; s.chooseMoment(i); assert.ok(s.s.moment.result.text, m.id + i);
+    const n = s.s.log.length; s.endMoment(); if (s.s.later.length) { s.rnd = dice(3); s.step(1440); assert.equal(s.s.later.length, 0); assert.ok(s.s.log.length > n); }
+    assert.ok([s.s.cash, s.s.users, s.s.own, s.s.points, s.s.school.trust, s.s.school.grade].every(Number.isFinite));
+  } });
+  for (const q of QUIZ) assert.equal(new Set(q).size, 4);
+});
+test('a surprise comes on the first day', () => { const s = fresh(); s.choosePath('builder'); s.step(8 * 60); assert.ok(s.s.moment); });
+test('small games pay once a day', () => { const s = fresh(), c = s.s.cash; s.playedGame('site', 5); s.playedGame('site', 5); assert.equal(s.s.cash, c + 5 * balance.games.siteCashPerPoint); });

@@ -1,6 +1,7 @@
 // The rules of the game. No drawing here, so it can be tested on its own.
 // All numbers come from balance.json.
 import { OPENING, HOME_CALLS, NEWS, IDEAS, CUSTOMERS, CIRCLES, FIRST_NAMES, CONTACTS, INVESTORS, NOTICES, NOTICE_REPLIES, TEACHER_LINES, SOCIAL, QUESTIONS, MOODS, WORDS, STEPS } from './story.js';
+import { PATHS, MOMENTS } from './moments.js';
 export const DAY = 1440;
 export const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; // day 1 is a Monday
 export const money = n => (Math.round(n) < 0 ? '-' : '') + Math.abs(Math.round(n)).toLocaleString('en') + ' FCFA';
@@ -64,7 +65,7 @@ export class Sim {
   }
   storyFields() {
     const S = this.b.school;
-    return { school: { grade: S.startGrade, trust: S.startTrust, paid: false, late: false, cut: false }, scene: 0, ideas: ['chat'], idea: null, sold: {}, sales: 0, talk: null, news: [], people: {}, spread: false, hundred: false, log: [], feed: [], fans: 0, lastPost: '', interview: null };
+    return { school: { grade: S.startGrade, trust: S.startTrust, paid: false, late: false, cut: false }, scene: 0, ideas: ['chat'], idea: null, sold: {}, sales: 0, talk: null, news: [], people: {}, spread: false, hundred: false, log: [], feed: [], fans: 0, lastPost: '', interview: null, path: null, moment: null, seenMoments: {}, later: [], nextMoment: 0 };
   }
   fresh() {
     const { start, time } = this.b;
@@ -76,6 +77,13 @@ export class Sim {
       eventDays: {}, pendingEvent: null, won: false, bust: false, did: {}, nid: 1, history: [],
     };
   }
+  // The choice on the opening screen. Only for a new game.
+  choosePath(id) {
+    const s = this.s, p = PATHS[id]; if (!p || s.path) return; const g = p.start; s.path = id;
+    s.points += g.points || 0; s.cash += g.cash || 0; if (g.grade) s.school.grade = g.grade; if (g.trust) s.school.trust = g.trust; for (const c of g.met || []) (s.met ||= {})[c] = 1;
+    s.nextMoment = s.t + 7 * 60; // the first surprise comes on the first afternoon
+  }
+  get path() { return PATHS[this.s.path] || { build: 1, sell: 0, study: 1 }; }
   get weekday() { return (this.day - 1) % 7; }
   get feesNow() { return this.b.school.fees + (this.s.school?.late ? this.b.school.lateFine : 0); }
   get dadPaysRent() { return !!this.s.school && !this.s.school.cut && this.s.office === 'garage'; }
@@ -170,7 +178,7 @@ export class Sim {
   }
   get pitchChance() { const c = this.b.investors.successChance; return Math.min(c.max, c.base + c.perMoodPoint * this.mood); }
   chanceOf(id) { const c = this.b.investors; return Math.min(.95, this.pitchChance + (id === 'meet' ? c.inPersonBonus : 0)); }
-  get ideaSpeed() { return this.idea ? this.b.selling.buildSpeedByDifficulty[this.idea.build] : 1; }
+  get ideaSpeed() { return (this.idea ? this.b.selling.buildSpeedByDifficulty[this.idea.build] : 1) * this.path.build; }
   rate(id) { return Math.abs(Object.values(this.b.workActions[id].perHour)[0]) * this.workSpeed; }
 
   // Adds an action to the founder's list. A running work session gives way to it.
@@ -215,6 +223,7 @@ export class Sim {
       n[k] = clamp(n[k] - h * (asleep ? B.needs.lossPerHourAsleep[k] : B.needs.lossPerHourAwake[k] + (working ? B.needs.extraLossPerHourWorking[k] : 0)));
     }
     if (doing) this.act(a, min, h);
+    if (s.nextMoment && s.t >= s.nextMoment && !s.moment && (!doing || working) && !this.isNight) this.startMoment();
     const before = Math.floor(s.t / DAY), m0 = this.minuteOfDay;
     s.t += min;
     if (Math.floor(s.t / DAY) > before) this.midnight();
@@ -279,9 +288,9 @@ export class Sim {
     }
     this.unlock(a.id);
   }
-  addGrade(v) { const c = this.s.school; if (c) c.grade = clamp(c.grade + v, 0, 20); }
+  addGrade(v) { const c = this.s.school; if (v > 0) v *= this.path.study; if (c) c.grade = clamp(c.grade + v, 0, 20); }
   addTrust(v) {
-    const c = this.s.school; if (!c) return; c.trust = clamp(c.trust + v);
+    const c = this.s.school; if (!c) return; if (v < 0 && this.s.path === 'scholar') v *= 2; c.trust = clamp(c.trust + v);
     if (c.trust <= 0 && !c.cut) { c.cut = true; this.news({ id: 'cutOff' }); }
     if (c.trust >= 20 && c.cut) { c.cut = false; this.tell('dad', 'All right. I will pay the room again. Do not make me regret it.'); }
   }
@@ -331,9 +340,47 @@ export class Sim {
     const text = this.pick(SOCIAL.kinds[kind][1]).replace('{day}', this.day).replace('{it}', this.idea?.short || 'what I built'), fans = Math.round((lo + this.rnd() * (hi - lo)) * f);
     s.today.post = 1; s.lastPost = kind; s.fans += fans; s.hype = clamp(s.hype + k.hype * f); if (k.fun) s.needs.fun = clamp(s.needs.fun + k.fun * f);
     this.feed({ who: 'me', text, likes: Math.round((s.fans * .4 + this.rnd() * 12) * f) });
-    if (this.launched && s.idea) { const n = Math.floor(this.rnd() * (k.join * f + 1)); if (n) this.tell('junior', `I saw your post on ${SOCIAL.name}. ${this.join('class', n) ? 'We are trying it.' : 'Nice one.'}`); }
+    if (this.launched && s.idea) { const n = Math.floor(this.rnd() * (k.join * f + 1)); if (n) this.tell('junior', `I saw your post. ${this.join('class', n) ? 'We are trying it.' : 'Nice one.'}`); }
   }
   feed(p) { const F = this.s.feed; F.push({ t: Math.floor(this.s.t), ...p }); if (F.length > 20) F.shift(); }
+
+  /* ---- surprises ---- */
+  // Things that can change in one go: money, needs, marks, trust, product, people.
+  give(f = {}) {
+    const s = this.s;
+    for (const [k, v] of Object.entries(f)) {
+      if (k in s.needs) s.needs[k] = clamp(s.needs[k] + v, 1);
+      else if (k === 'cash') s.cash += v; else if (k === 'trust') this.addTrust(v); else if (k === 'grade') this.addGrade(v);
+      else if (k === 'hype') s.hype = clamp(s.hype + v); else if (k === 'bugs') s.bugs = Math.max(0, s.bugs + v); else if (k === 'points') { if (s.idea) this.addPoints(v); }
+      else if (k === 'own') s.own = Math.max(1, s.own + v); else if (k === 'users') { if (this.launched && s.idea) this.join(v[0], v[1]); }
+    }
+  }
+  startMoment(id) {
+    const s = this.s, d = this.day, B = this.b.moments; s.nextMoment = 0;
+    const ok = MOMENTS.filter(m => id ? m.id === id : (!m.school || s.school) && (!m.launched || this.launched) && d >= (m.minDay || 1) && !(d - s.seenMoments[m.id] < B.noRepeatWithinDays));
+    if (!ok.length) return; const m = this.pick(ok); s.seenMoments[m.id] = d; s.moment = { id: m.id, result: null };
+  }
+  get moment() { return MOMENTS.find(m => m.id === this.s.moment?.id); }
+  whyMoment(i) { const c = this.moment.choices[i]; return c.need && this.s.cash < c.need ? `You need ${money(c.need)}` : ''; }
+  chooseMoment(i) {
+    const s = this.s, m = this.moment, c = m?.choices[i]; if (!c || s.moment.result || this.whyMoment(i)) return;
+    this.give(c.fx); let text = c.text || '', good = null, fx = c.fx || {};
+    if (c.risk) {
+      const won = this.rnd() < c.risk.p, r = won ? c.risk.win : c.risk.lose;
+      if (c.risk.later) s.later.push({ day: this.day + 1, who: m.customer || (m.look === 'dad' ? 'dad' : m.who), text: r.text, fx: r.fx });
+      else { text = r.text; good = won; fx = { ...fx, ...r.fx }; this.give(r.fx); }
+    }
+    s.moment.result = { text, good, fx, later: !!c.risk?.later };
+  }
+  endMoment() { this.s.moment = null; }
+
+  /* ---- small games: score is 0 to 5, once a day each ---- */
+  canPlay(kind) { return !this.s.today['game:' + kind]; }
+  playedGame(kind, score) {
+    const s = this.s, G = this.b.games; if (!this.canPlay(kind)) return 0; s.today['game:' + kind] = 1; score = Math.max(0, Math.min(5, score));
+    if (kind === 'site') s.cash += score * G.siteCashPerPoint; if (kind === 'class') this.addGrade(score * G.classGradePerPoint); if (kind === 'build') this.addPoints(score * G.buildPointsPerPoint);
+    return score;
+  }
 
   /* ---- interviews ---- */
   startInterview(i) { if (this.s.candidates[i]) this.s.interview = { i, last: null }; }
@@ -363,7 +410,7 @@ export class Sim {
   startTalk(who) {
     const s = this.s, B = this.b.selling, fit = this.idea.fit[who], moods = Object.keys(MOODS);
     (s.met ||= {})[who] = 1; s.today['sell:' + who] = 1; s.needs.energy = clamp(s.needs.energy + B.energy, 1);
-    s.talk = { who, fit, mood: moods[Math.floor(this.rnd() * moods.length)], step: 0, warm: clamp(B.startByFit[fit] + (s.level - 1) * B.perExtraLevel + (s.bugs > B.manyBugs ? B.manyBugsPenalty : 0)), felt: null, result: null };
+    s.talk = { who, fit, mood: moods[Math.floor(this.rnd() * moods.length)], step: 0, warm: clamp(B.startByFit[fit] + this.path.sell + (s.level - 1) * B.perExtraLevel + (s.bugs > B.manyBugs ? B.manyBugsPenalty : 0)), felt: null, result: null };
     this.offer();
   }
   worth(tag) { const t = this.s.talk; return Math.max(-20, Math.min(20, CUSTOMERS[t.who].taste[tag] + MOODS[t.mood][tag])); }
@@ -440,6 +487,9 @@ export class Sim {
     }
   }
   morning() {
+    const M = this.b.moments; if (this.s.path && !this.s.nextMoment && this.rnd() < M.chancePerDay) this.s.nextMoment = this.s.t + (M.fromHour - 7 + this.rnd() * (M.toHour - M.fromHour)) * 60;
+    for (const l of this.s.later.filter(l => l.day <= this.day)) { this.give(l.fx); this.tell(l.who, l.text); }
+    this.s.later = this.s.later.filter(l => l.day > this.day);
     for (const [who, text] of [this.pick(SOCIAL.others)]) this.feed({ who, text, likes: Math.floor(this.rnd() * 30) });
     if (this.s.sales && this.rnd() < .5) this.feed({ who: this.pick(SOCIAL.fans), text: this.pick(SOCIAL.praise).replace('{it}', this.idea?.short || 'the app').replace('{me}', this.s.name), likes: Math.floor(this.rnd() * 40) });
     const s = this.s, E = this.b.events, d = this.day;

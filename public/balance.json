@@ -11,7 +11,8 @@
   "forcedSleepHour": 25,
   "napHours": 1,
   "sleepAlwaysEndsAtHour": 7,
-  "sleepCountsAsNightFromHour": 20
+  "sleepCountsAsNightFromHour": 20,
+  "busySpeedUp": 2
  },
  "start": {
   "cash": 15000,
@@ -370,7 +371,7 @@
   "inPersonBonus": 0.2
  },
  "events": {
-  "chancePerMorning": 0.35,
+  "chancePerMorning": 0.2,
   "firstDay": 3,
   "noRepeatWithinDays": 5,
   "list": [
@@ -662,5 +663,17 @@
    4,
    14
   ]
+ },
+ "moments": {
+  "note": "A surprise during the day. Hours are the earliest and latest time it can happen.",
+  "chancePerDay": 0.85,
+  "fromHour": 9,
+  "toHour": 20,
+  "noRepeatWithinDays": 9
+ },
+ "games": {
+  "siteCashPerPoint": 1000,
+  "classGradePerPoint": 0.15,
+  "buildPointsPerPoint": 2
  }
 }

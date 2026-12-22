@@ -289,6 +289,7 @@ export class World {
   // Looks at the office while the founder is in, and follows along outside.
   aim(ease = 1) {
     if (!this.o) return; const { w, d } = this.o, a = this.cam.aspect, f = this.people.get('founder')?.g.position, out = f && !this.indoors(f);
+    if (this.tour) { const t = performance.now() / 9000; this.yaw = .7 + Math.sin(t) * .2; return this.glide(new THREE.Vector3(3 + Math.sin(t * .8) * 15, 1, 12), 27 * Math.max(1, 1.1 / this.cam.aspect), ease); }
     if (this.near) return this.lookNear(ease);
     const want = (out ? new THREE.Vector3(f.x, .8, f.z) : new THREE.Vector3(w / 2, .5, d / 2)).add(this.pan);
     want.x = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, want.x)); want.z = Math.max(-2, Math.min(BOUNDS.z1, want.z));
@@ -296,7 +297,9 @@ export class World {
     this.glide(want, reach, ease);
   }
   // Close view for a conversation, with the two people in the upper half so the words fit below.
-  lookNear(ease) { const n = this.near, a = this.cam.aspect; this.glide(new THREE.Vector3(n.x, a < 1 ? -.7 : -.35, n.z), a < 1 ? 13 : 10.5, ease); }
+  lookNear(ease) { const n = this.near, a = this.cam.aspect;
+    if (n.side && a > 1) return this.glide(new THREE.Vector3(n.x + Math.cos(this.yaw) * 1.5, .85, n.z - Math.sin(this.yaw) * 1.5), 7.5, ease);
+    this.glide(new THREE.Vector3(n.x, a < 1 ? -.7 : -.35, n.z), a < 1 ? 13 : 10.5, ease); }
   glide(want, reach, ease) {
     if (!this.focus) { this.focus = want; this.reach = reach; } else { this.focus.lerp(want, ease); this.reach += (reach - this.reach) * ease; }
     const t = this.focus, dist = this.reach;
