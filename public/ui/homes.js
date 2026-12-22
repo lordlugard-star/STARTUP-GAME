@@ -16,7 +16,7 @@ const DRAW = {
     '<path fill="#fbf7ee" d="M16 34h48v30H16z"/><path fill="#9c4a34" d="M10 35L40 15l30 20z"/><path fill="#5a3622" d="M35 47h10v17H35z"/><path fill="#8ec3e6" d="M21 42h9v9h-9zM50 42h9v9h-9z"/><path fill="#2f7d4f" d="M2 56h12v8H2zM66 56h12v8H66z"/>',
 };
 const picture = (id, area) =>
-  `<svg viewBox="0 0 80 70" class="home-pic" aria-hidden="true"><rect width="80" height="70" rx="10" fill="${SKY[area]}"/>${DRAW[id]}<path stroke="#22303a" stroke-opacity=".25" stroke-width="2" d="M4 64h72"/></svg>`;
+  `<svg viewBox="0 0 80 70" class="house-pic" aria-hidden="true"><rect width="80" height="70" rx="10" fill="${SKY[area]}"/>${DRAW[id]}<path stroke="#22303a" stroke-opacity=".25" stroke-width="2" d="M4 64h72"/></svg>`;
 const more = v => `${Math.round((v - 1) * 100)}%`;
 
 function home(sim, id) {
@@ -40,7 +40,7 @@ function home(sim, id) {
       `<button data-do="buyhome:${id}" ${noBuy ? 'disabled' : ''}>Buy for ${money(o.price)}<small>${noBuy || 'Then no more rent'}</small></button>`,
     mine && !here && `<button data-do="sellhome:${id}">Sell<small>For ${money(sim.sellPrice(id))}</small></button>`,
   ].filter(Boolean);
-  return `<section class="home${here ? ' here' : ''}">${picture(id, o.area)}<div><h4>${o.name}${here ? '<em>You live here</em>' : ''}${mine ? '<em>Yours</em>' : ''}</h4><p>${esc(o.about)}</p><p class="rent">${mine ? 'No rent' : free ? 'Dad pays the rent' : `<b>${money(o.rentPerDay)}</b> a day`}</p><p class="facts">${facts.map(f => `<span>${f}</span>`).join('')}</p></div>${buttons.length ? `<div class="acts">${buttons.join('')}</div>` : ''}</section>`;
+  return `<section class="house${here ? ' here' : ''}">${picture(id, o.area)}<div><h4>${o.name}${here ? '<em>You live here</em>' : ''}${mine ? '<em>Yours</em>' : ''}</h4><p>${esc(o.about)}</p><p class="rent">${mine ? 'No rent' : free ? 'Dad pays the rent' : `<b>${money(o.rentPerDay)}</b> a day`}</p><p class="facts">${facts.map(f => `<span>${f}</span>`).join('')}</p></div>${buttons.length ? `<div class="acts">${buttons.join('')}</div>` : ''}</section>`;
 }
 export function homesWindow() {
   const sim = g.sim,

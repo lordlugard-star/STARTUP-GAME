@@ -2,6 +2,9 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.8.1, 22 December 2026
+- Fixed the home screen of the phone, which 0.8.0 had broken.
+
 ## 0.8.0, 22 December 2026: better homes, and the game house
 - A game house at the end of the street. Play pool against Bobo, Mama Joe or Old Sam, for fun or for money. You turn the stick, pull it back and let go.
 - Darts, and Okada Rush: three lanes, potholes, goats and taxis.
