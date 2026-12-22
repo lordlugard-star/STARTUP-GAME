@@ -396,6 +396,7 @@ function wire() {
     }
     if (k === 'staff') syncStaff(true);
     if (k === 'shop' || k === 'office') {
+      if (k === 'office') g.world.endCloseUp(); // the desk of the old home
       if (k === 'office' || !g.world.inside) rebuild();
       if (k === 'shop') g.world.setup?.pop(balance.shop[v].slot);
       beep(659, 880);
