@@ -7,7 +7,7 @@ const mix = a =>
     .map(x => x[1]);
 const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 export const GAMES = {
-  test: {}, // the Friday test, see testWindow in windows.js
+  test: {}, // a CA or an exam, see testWindow in windows.js
   site: {
     title: 'Lift the blocks',
     how: 'Press when the marker is in the green. Five blocks.',
@@ -34,7 +34,7 @@ function ask(qs, el, beep, live, end) {
     const { quiz, known } = qs[i],
       [q, ...a] = quiz,
       opts = mix(a);
-    el.innerHTML = `<p class="step">Question ${i + 1} of ${qs.length}</p><p class="says plain">${esc(q)}</p>${known ? '' : '<p class="warn">You were not in class for this one. Guess.</p>'}${opts.map((o, n) => `<button class="choice" data-a="${o === a[0] ? 1 : 0}">${known ? esc(o) : `Answer ${'ABC'[n]}`}</button>`).join('')}`;
+    el.innerHTML = `<p class="step">Question ${i + 1} of ${qs.length}</p><p class="says plain">${esc(q)}</p>${known ? '' : '<p class="warn">You do not know this lesson. Guess.</p>'}${opts.map((o, n) => `<button class="choice" data-a="${o === a[0] ? 1 : 0}">${known ? esc(o) : `Answer ${'ABC'[n]}`}</button>`).join('')}`;
     el.querySelector('button').focus({ preventScroll: true });
     el.onclick = e => {
       const b = e.target.closest('[data-a]');
@@ -72,11 +72,20 @@ export function play(kind, el, beep, done, mini = {}) {
       done(n);
     }
   };
-  if (kind === 'test') return ask(mini.questions, el, beep, () => live, end);
+  // One screen with words and a button, before the questions.
+  const read = (head, says, label, then) => {
+    el.innerHTML = `${head ? `<p class="step">${esc(head)}</p>` : ''}<p class="says">${esc(says)}</p><button class="go big-btn">${label}</button>`;
+    el.querySelector('button').onclick = then;
+  };
+  const L = mini.lesson;
+  if (kind === 'test') {
+    const questions = () => ask(mini.questions, el, beep, () => live, end),
+      start = () => (mini.start ? read(mini.by, mini.start, 'Take a sheet of paper', questions) : questions());
+    return L ? read(L.title, L.teach, 'I understand', start) : start();
+  }
   if (kind === 'class') {
-    const L = mini.lesson,
-      more = mix(QUIZ).map(quiz => ({ quiz, known: true })),
-      qs = L ? [{ quiz: L.quiz, known: true }, ...more.slice(0, 2)] : more.slice(0, 3),
+    const more = mix(QUIZ).map(quiz => ({ quiz, known: true })),
+      qs = L ? [...L.quiz.map(quiz => ({ quiz, known: true })), more[0]] : more.slice(0, 3),
       go = () =>
         ask(
           qs,
@@ -85,10 +94,7 @@ export function play(kind, el, beep, done, mini = {}) {
           () => live,
           right => end([0, 2, 4, 5][right]),
         );
-    if (!L) return go();
-    el.innerHTML = `<p class="step">${esc(L.subject)}: ${esc(L.title)}</p><p class="says">${esc(L.teach)}</p><button class="go big-btn">I understand</button>`;
-    el.querySelector('button').onclick = go;
-    return;
+    return L ? read(`${mini.subject}: ${L.title}`, L.teach, 'I understand', go) : go();
   }
   if (kind === 'site') {
     let n = 0,

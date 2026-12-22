@@ -74,11 +74,13 @@ export const rules = {
   },
   whyHire(contract = 'day') {
     const C = this.b.staff.contracts[contract];
-    return this.s.staff.length >= this.officeInfo.maxStaff
-      ? 'No free desk. A bigger home has more.'
-      : this.s.cash < C.fee
-        ? `You need ${money(C.fee)}`
-        : '';
+    return this.s.way.id === 'solo'
+      ? 'You build alone'
+      : this.s.staff.length >= this.officeInfo.maxStaff
+        ? 'No free desk. A bigger home has more.'
+        : this.s.cash < C.fee
+          ? `You need ${money(C.fee)}`
+          : '';
   },
   hire(i, contract = 'week') {
     const s = this.s,
@@ -98,6 +100,7 @@ export const rules = {
       };
     s.cash -= C.fee;
     s.staff.push(p);
+    this.joinedBy();
     s.did.hired = 1;
     s.interview = null;
     this.write(p, this.pick(WELCOME));
@@ -121,6 +124,7 @@ export const rules = {
   fire(id) {
     const p = this.person(id);
     if (!p) return;
+    this.s.way.days = Math.max(0, this.s.way.days - this.b.ways.lostByFiring);
     this.s.cash -= this.endCost(p);
     this.write(null, GOODBYE.fired.replace('{a}', p.name));
     for (const x of this.s.staff) if (x !== p) x.mood = clamp(x.mood - 5);
@@ -167,10 +171,12 @@ export const rules = {
         part *
         this.outputOf(p) *
         this.officeInfo.workMultiplier *
+        (1 + this.boost('management')) *
+        (1 + this.wayBoost('team')) *
         (s.today['team:push'] ? this.b.staff.mood.pushOutput : 1);
     d.part += part;
     let points = this.nextLevel ? o.buildPoints * k || 0 : 0,
-      bugs = o.bugs * k || 0;
+      bugs = o.bugs * k * (o.bugs > 0 ? 1 - this.boost('hacking') : 1) || 0;
     if (o.buildPoints && !this.nextLevel) bugs = 0; // nothing left to build
     if (-bugs > s.bugs) {
       // no bugs left: a tester helps to build
@@ -204,6 +210,7 @@ export const rules = {
       worked = s.staff.filter(p => p.done);
     if (s.today['team:home'] || !worked.length) return;
     s.today['team:home'] = 1;
+    this.learnByDoing('management');
     this.write(null, 'Done today. ' + worked.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
     const sum = { points: 0, bugs: 0, hype: 0, users: 0 };
     for (const p of worked) for (const k in sum) sum[k] += p.done[k];

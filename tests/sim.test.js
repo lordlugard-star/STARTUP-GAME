@@ -60,6 +60,7 @@ function play(seed, choose, days = 60) {
   }
   return { sim, s, collapses };
 }
+// sim.goes = false: this player never goes to class.
 const sensible = sim => {
   const s = sim.s,
     n = s.needs,
@@ -70,8 +71,9 @@ const sensible = sim => {
   if (h >= 23 || h < 7) return 'sleep';
   if (n.fun < 25) return 'play';
   if (n.company < 25) return 'call';
-  if (!sim.why('class')) return 'class';
-  if (s.school?.grade < 11 && !sim.why('study')) return 'study';
+  if (sim.goes === false) sim.skipClass();
+  else if (!sim.why('class')) return 'class';
+  if (sim.goes !== false && s.school?.grade < 11 && !sim.why('study')) return 'study';
   if (s.cash < 15000) return !sim.why('site') ? 'site' : 'freelance';
   if (target(sim)) return 'sell';
   if (s.bugs > 10 && sim.launched) return 'fix';
@@ -93,6 +95,21 @@ test('sensible play wins without collapsing', () => {
     assert.ok(r.s.won);
     assert.equal(r.collapses, 0);
   }
+});
+// The other way to play: never in class, all day at work, alone or not.
+test('skipping every class and just building wins too, alone or with a team', () => {
+  for (const seed of [1, 2, 3, 4])
+    for (const way of ['solo', 'team']) {
+      const r = play(seed, sim => {
+        sim.goes = false;
+        if (way === 'solo') sim.chooseWay('solo');
+        else if (sim.launched && sim.s.cash > 40000 && !sim.s.staff.length) sim.hire(0);
+        return sensible(sim);
+      });
+      assert.ok(r.s.won, `${way} ${seed}`);
+      assert.equal(r.s.way.id, way);
+      assert.ok(Object.values(r.s.school.days).every(x => x !== 'here'));
+    }
 });
 test('doing nothing goes bust', () => {
   // Surprises can bring luck, so we look at twenty games and not at one.

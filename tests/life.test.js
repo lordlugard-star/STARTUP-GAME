@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Sim } from '../public/sim.js';
-import { LESSONS } from '../public/lessons.js';
+import { SUBJECTS } from '../public/lessons.js';
 import { SHIFTS, GIGS, SCAMS } from '../public/jobs.js';
 import { CALLS } from '../public/calls.js';
 import { COMMENTS, OPENERS, REMARKS } from '../public/social.js';
@@ -36,9 +36,14 @@ function live(sim, day, hour, school = () => true) {
 }
 const real = s => [s.cash, s.users, s.fans, s.stars, s.school.grade, s.school.trust].every(Number.isFinite);
 
-test('every lesson has a question with three different answers', () => {
-  assert.equal(LESSONS.length, 16);
-  for (const l of LESSONS) assert.equal(new Set(l.quiz).size, 4, l.title);
+test('every subject has four lessons, and every question has three different answers', () => {
+  for (const [id, c] of Object.entries(SUBJECTS)) {
+    assert.equal(c.lessons.length, 4, id);
+    for (const l of c.lessons) {
+      assert.equal(l.quiz.length, 2, l.title);
+      for (const q of l.quiz) assert.equal(new Set(q).size, 4, q[0]);
+    }
+  }
 });
 test('going to class teaches the lesson, missing it leaves a gap that notes and study close', () => {
   const sim = live(fresh(), 3, 12, d => d !== 1),
@@ -55,32 +60,22 @@ test('going to class teaches the lesson, missing it leaves a gap that notes and 
   sim.studyDone();
   assert.equal(sim.gaps.length, 0);
 });
-test('the Friday test moves the average, and staying away is a zero', () => {
-  const sim = live(fresh(), 5, 7.1);
-  assert.ok(sim.testToday);
-  assert.equal(sim.testDays.length, 4);
-  const before = sim.s.school.grade;
-  assert.equal(sim.markTest(4), 20);
-  assert.ok(sim.s.school.grade > before);
-  assert.equal(sim.markTest(0), undefined, 'one test a day');
-  const lazy = live(fresh(), 6, 8, d => d < 5);
-  assert.equal(lazy.s.school.results[0].mark, 0);
-});
-test('too many missed classes: no exam, a warning, then you lose your place, and you can come back', () => {
-  const sim = live(launched(), 12, 7.5, d => d > 7);
-  assert.ok(sim.isExam(12) && sim.barred);
-  assert.match(sim.why('class'), /too many/);
-  sim.join('class', 20);
-  live(sim, 13, 8, () => false);
+test('too many bad semesters: a warning, then you lose your place, and you can come back', () => {
+  const sim = live(launched(), 15, 7.5, () => false);
+  assert.match(sim.why('class'), /never/);
+  live(sim, 20, 8, () => false);
   assert.equal(sim.s.school.fails, 1);
-  assert.ok(sim.s.news.some(n => n.id === 'examBarred'));
-  live(sim, 27, 8, () => false);
+  assert.ok(sim.s.news.some(n => n.id === 'examBarred' && n.marks.length === 5));
+  live(sim, 40, 8, () => false);
+  sim.s.people.class = 20;
+  live(sim, 41, 8, () => false);
   assert.ok(sim.s.school.out);
   assert.equal(sim.s.people.class, 10, 'classmates leave');
   assert.ok(sim.dailyCosts.rent > 0 && sim.why('class') && sim.why('study') && sim.whyFees());
   sim.step(1440 * 7);
   sim.registerAgain();
   assert.ok(!sim.s.school.out && sim.atSchool);
+  assert.ok(sim.why('class') && sim.term.from > sim.day && sim.weekday !== 0, 'classes start on Monday');
   assert.ok(sim.gaps.length === 0 && real(sim.s));
 });
 test('homework, copying and a free day', () => {
@@ -98,6 +93,7 @@ test('homework, copying and a free day', () => {
   c.step(1440);
   assert.equal(c.s.school.days[1], 'leave');
   assert.equal(c.missedNow, 0);
+  assert.equal(c.markSheet[0].present, 5, 'the register is signed');
 });
 test('every fixed job: apply, work, get paid, or get sent away', () => {
   for (const [id, j] of Object.entries(SHIFTS)) {

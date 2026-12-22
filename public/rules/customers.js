@@ -33,7 +33,10 @@ export const rules = {
     if (!this.priceInfo.share) return 0;
     return Math.max(
       0.05,
-      this.priceInfo.share + C.featurePays * this.helps('pay') - Math.min(C.bugsHideMax, C.bugsHide * this.s.bugs),
+      this.priceInfo.share +
+        this.boost('design') +
+        C.featurePays * this.helps('pay') -
+        Math.min(C.bugsHideMax, C.bugsHide * this.s.bugs),
     );
   },
   get paying() {
@@ -41,14 +44,18 @@ export const rules = {
   },
   get payEach() {
     return this.launched
-      ? (this.levelInfo.incomePerUserPerDay / this.b.customers.prices.fair.share) * this.priceInfo.pays
+      ? (this.levelInfo.incomePerUserPerDay / this.b.customers.prices.fair.share) *
+          this.priceInfo.pays *
+          (1 + this.boost('economics'))
       : 0;
   },
   get growthBoost() {
-    return this.priceInfo.grow * (1 + this.b.customers.featureGrows * this.helps('grow'));
+    return this.priceInfo.grow * (1 + this.b.customers.featureGrows * this.helps('grow')) * (1 + this.boost('data'));
   },
   get lossBoost() {
-    return this.priceInfo.leave * (1 - this.b.customers.featureKeeps * this.helps('keep'));
+    return (
+      this.priceInfo.leave * (1 - this.b.customers.featureKeeps * this.helps('keep')) * (1 - this.boost('security'))
+    );
   },
 
   whyPrice(id) {
@@ -71,7 +78,11 @@ export const rules = {
 
   /* ---- customers with a name, who get a bill every week ---- */
   get weeklyFee() {
-    return this.idea ? Math.round((this.idea.pays * this.b.customers.feePart * this.priceInfo.pays) / 100) * 100 : 0;
+    return this.idea
+      ? Math.round(
+          (this.idea.pays * this.b.customers.feePart * this.priceInfo.pays * (1 + this.boost('economics'))) / 100,
+        ) * 100
+      : 0;
   },
   get owed() {
     return this.s.accounts.reduce((a, c) => a + c.owes, 0);
@@ -146,6 +157,7 @@ export const rules = {
     if (how === 'call') s.needs.energy = Math.max(1, s.needs.energy - C.callEnergy);
     if (this.rnd() < C.chase[a.kind] + (how === 'call' ? C.callBonus : 0) + s.strict) {
       const got = this.settleAccount(a);
+      this.learnByDoing('accounting');
       this.on('collected', { name: a.name, money: got });
       return (a.said = this.pick(PAYERS.paid));
     }
@@ -181,6 +193,7 @@ export const rules = {
       const p =
         C.pays[a.kind] +
         s.strict +
+        this.boost('accounting') +
         (a.trusted ? C.trusted : 0) +
         C.featureBills * this.helps('bills') -
         (s.price === 'high' ? C.highPrice : 0);

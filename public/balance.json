@@ -360,6 +360,13 @@
   },
   "issueChance": 0.6
  },
+ "ways": {
+  "note": "Alone or with a team, see ways.js. days: the nights after which you are one step further. work: how much more you do alone, or your team does together, on each step. sells: alone, a sale needs this many points less. lostByFiring: nights that your team loses when you send somebody away.",
+  "days": [4, 10, 20],
+  "work": [0, 0.12, 0.24, 0.36],
+  "sells": [0, 3, 6, 10],
+  "lostByFiring": 3
+ },
  "offices": {
   "garage": {
    "name": "Your room",
@@ -939,15 +946,11 @@
   "trustBadWeek": -20,
   "trustFeesPaid": 10,
   "trustFeesLate": -35,
-  "pocketMoney": 10000,
   "lessonGrade": 0.3,
   "noticeAfterMissed": 2,
   "noticeAfterNoStudy": 3,
   "noticeTrust": -12,
   "notesCost": 300,
-  "testPart": 0.2,
-  "examPart": 0.35,
-  "barredAfter": 4,
   "failsAllowed": 2,
   "trustExamPass": 8,
   "trustExamFail": -15,
@@ -955,6 +958,82 @@
   "trustBack": 15,
   "homeworkGrade": 0.4,
   "copyCaught": 0.35
+ },
+ "family": {
+  "note": "Money from Dad, for each level of his pride (trust, 0 to 100). from: where a level starts. weekly: every Sunday. extraChance: how often he sends more on another day, between extraFrom and extraUntil. extraPart: how much that is, as a part of the weekly money.",
+  "from": [0, 20, 40, 60, 80],
+  "weekly": [0, 4000, 9000, 15000, 24000],
+  "extraChance": [0, 0.05, 0.12, 0.22, 0.35],
+  "extraPart": [0.2, 0.6],
+  "extraFrom": 9,
+  "extraUntil": 19
+ },
+ "semester": {
+  "note": "Three weeks: two of classes, then exams from Monday to Friday. extraMin and extraMax: how many subjects you add to the fixed ones of your course. rawWork and rawLearning: on a working day without class you work this much faster, and learn by doing this many times as fast. A subject has 100 marks: presentMarks + caMarks (together the CA, 30) + examMarks. passMark is the average you need. caPart, examPart and resultPart: how much a CA, an exam and the end of the semester move your average out of 20.",
+  "classWeeks": 2,
+  "weeks": 3,
+  "extraMin": 1,
+  "extraMax": 2,
+  "rawWork": 0.25,
+  "rawLearning": 2,
+  "presentMarks": 10,
+  "caMarks": 20,
+  "examMarks": 70,
+  "passMark": 50,
+  "caEarly": 0.45,
+  "rumour": 0.5,
+  "falseRumour": 0.15,
+  "caPart": 0.1,
+  "examPart": 0.08,
+  "resultPart": 0.6
+ },
+ "schools": {
+  "note": "dad: what Dad pays at the bank, on top of the 50,000 you carry. trust: how his trust starts. pocket: the part of the money from Dad you get, see family. seatsUntil: the hour when the chairs are gone. points multiplies school points. caEarly: the chance of a CA in the first week. favour: what the school can do for you.",
+  "kolemba": { "kind": "public", "dad": 0, "trust": 0, "pocket": 1, "seatsUntil": 9, "favour": { "people": 14 } },
+  "poly": { "kind": "public", "dad": 0, "trust": 0, "pocket": 1, "caEarly": 0.8, "favour": { "points": 60 } },
+  "ndara": { "kind": "public", "dad": 0, "trust": 0, "pocket": 1, "points": 1.25, "classEnergy": -8, "favour": { "cash": 30000 } },
+  "aurelia": { "kind": "private", "dad": 300000, "trust": -12, "pocket": 0.4, "favour": { "cash": 70000 } },
+  "horizon": { "kind": "private", "dad": 250000, "trust": -12, "pocket": 0.4, "favour": { "hype": 35, "people": 8 } },
+  "brighthill": { "kind": "private", "dad": 150000, "trust": -6, "pocket": 0.7, "warm": 2, "noticeAfterMissed": 1, "favour": { "points": 30, "hype": 15 } }
+ },
+ "campus": {
+  "note": "skills: how much each subject helps at the most, see SKILLS in lessons.js. That is for the startups it fits, see subjects in IDEAS (story.js). Elsewhere it helps skillElsewhere of that. You are good at a subject from 0 to skillMax. skillGain: for a class, a passed CA and a passed exam. doing: without school, for an hour at the desk, a talk with a customer, a bill you collected, or a day with your team. School points come from class, a good CA and a passed course. You spend them on favours, each once a semester. mates: warm is how well you must know them, own the part of the company they ask for, gives what they do every evening.",
+  "points": { "here": 2, "ca": 3, "passed": 4 },
+  "favourCost": 10,
+  "schoolFavourCost": 15,
+  "favours": {
+   "marketing": { "hype": 25 },
+   "accounting": { "cash": 12000 },
+   "computing": { "points": 40, "bugs": -5 },
+   "management": { "energy": 25, "points": 10 },
+   "communication": { "trust": 8, "hype": 8 },
+   "economics": { "people": 8 },
+   "maths": { "cash": 10000 },
+   "physics": { "bugs": -12 },
+   "software": { "points": 45 },
+   "security": { "bugs": -8, "trust": 4 },
+   "data": { "people": 6, "hype": 8 },
+   "networks": { "cash": 11000 },
+   "ai": { "bugs": -10, "points": 10 },
+   "design": { "hype": 15, "points": 15 },
+   "crypto": { "cash": 10000, "trust": 3 },
+   "hacking": { "bugs": -14 },
+   "databases": { "points": 20, "bugs": -6 }
+  },
+  "skillMax": 10,
+  "skillGain": { "here": 1, "ca": 1, "exam": 2 },
+  "doing": { "software": 0.08, "ai": 0.2, "marketing": 0.2, "maths": 0.1, "computing": 0.12, "communication": 0.4, "accounting": 0.5, "management": 0.3 },
+  "skillElsewhere": 0.5,
+  "skills": { "computing": 30, "software": 30, "security": 30, "data": 25, "networks": 40, "ai": 40, "design": 6, "marketing": 30, "accounting": 15, "management": 15, "communication": 8, "economics": 12, "maths": 30, "physics": 35, "crypto": 20, "hacking": 30, "databases": 40 },
+  "maxMates": 3,
+  "matesFrom": 19,
+  "collectChance": 0.5,
+  "mates": {
+   "steve": { "warm": 4, "own": 3, "gives": { "hype": 7, "people": 1 } },
+   "eric": { "warm": 5, "own": 3, "gives": { "collects": 1, "points": 4 } },
+   "larissa": { "warm": 6, "own": 4, "gives": { "bugs": -4, "points": 6 } },
+   "nadine": { "warm": 8, "own": 5, "grade": 11, "gives": { "points": 16, "bugs": 0.5 } }
+  }
  },
  "selling": {
   "startByFit": [

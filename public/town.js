@@ -1,6 +1,7 @@
 // The town outside the office. To make it look like a different place, change
 // THEME (colours), PLACES (names, buildings) and PEOPLE. Nothing else needs to know.
 import * as THREE from 'three';
+import { buildCampus } from './campus.js';
 
 export const THEME = {
   grass: 0x8cc774,
@@ -27,7 +28,7 @@ export const AREAS = {
 export const PLACES = {
   bank: { label: 'Investor house', x: -26, w: 8, h: 6.4, color: 0xf1e7d3, trim: 0x2b4a7d, style: 'columns' },
   gear: { label: 'Gear shop', x: -36, w: 8, h: 4.2, color: 0x3f7fc4, trim: 0xffc83d, style: 'awning' },
-  school: { label: 'School', x: -16.5, w: 9, h: 5.4, color: 0xf4efe6, trim: 0x13807b, style: 'school' },
+  school: { label: 'School', x: -16.5, w: 9, h: 7.4, style: 'campus' },
   cafe: { label: 'Corner café', x: -6.8, w: 8, h: 3.6, color: 0xf4b860, trim: 0xe8492f, style: 'awning' },
   hub: { label: 'Founders hub', x: 21.5, w: 8, h: 3.8, color: 0x13807b, trim: 0xffc83d, style: 'glass' },
   chantier: { label: 'Chantier', x: 31, w: 8, h: 3.6, color: 0xb9b1a3, trim: 0xf2b134, style: 'site' },
@@ -227,7 +228,8 @@ function palm(k, x, z, s = 1) {
   }
 }
 
-export function buildTown(low, area = 'centre') {
+// campus: the name and the colours of your university.
+export function buildTown(low, area = 'centre', campus) {
   rnd = dice(77); // the same town every time
   const A = AREAS[area],
     T = { ...THEME, ...A },
@@ -235,7 +237,8 @@ export function buildTown(low, area = 'centre') {
     glass = new Kit(),
     ground = new Kit(),
     blocks = [],
-    places = {};
+    places = {},
+    signs = [];
   const block = (x0, z0, x1, z1) => blocks.push([x0, z0, x1, z1]);
   ground.flat(-110, -90, 120, 110, T.grass, -0.05);
   for (let i = 0; i < 26; i++) {
@@ -280,6 +283,10 @@ export function buildTown(low, area = 'centre') {
     places[id] = { id, label: p.label, x: p.x, z: z1, top: p.h, spot, foot };
     if (p.style === 'site') {
       buildSite(k, p, zc, z1);
+      continue;
+    }
+    if (p.style === 'campus') {
+      signs.push(...buildCampus(k, glass, p.x - p.w / 2, z1, campus));
       continue;
     }
     k.box(p.w, p.h, d, p.color, p.x, 0, zc)
@@ -329,15 +336,6 @@ export function buildTown(low, area = 'centre') {
       k.box(0.12, 1.8, 0.12, 0xffffff, p.x - 2, p.h + 0.2, zc).box(1.1, 0.6, 0.06, p.trim, p.x - 1.45, p.h + 1.4, zc);
     }
     if (p.h > 4) windows(p.x, f, p.w, p.h, 4 - (p.style === 'columns' ? -0.4 : 0.75));
-    if (p.style === 'school') {
-      // a flag on the roof and a bell over the door
-      const fx = p.x - p.w / 2 + 1;
-      k.cyl(0.05, 0.05, 2.6, 0xffffff, fx, p.h, z1 - 0.6, 6);
-      [0x13807b, 0xe8492f, 0xffc83d].forEach((c, i) =>
-        k.box(0.42, 0.8, 0.04, c, fx + 0.26 + i * 0.42, p.h + 1.7, z1 - 0.6),
-      );
-      k.box(2.2, 0.16, 1.2, p.trim, p.x, 2.6, z1 + 0.5).cyl(0.08, 0.22, 0.3, 0xf2b134, p.x, 2.95, z1 + 0.12);
-    }
   }
   // Café tables
   for (const x of [-9.4, -4.4]) {
@@ -437,7 +435,7 @@ export function buildTown(low, area = 'centre') {
     gl = glass.mesh(glassMat),
     la = lampKit.mesh(lampMat);
   solid.castShadow = solid.receiveShadow = gr.receiveShadow = true;
-  group.add(gr, solid, gl, la);
+  group.add(gr, solid, gl, la, ...signs);
   // Cars
   const cars = T.cars.slice(0, low ? 2 : 3).map((c, i) => {
     const q = new Kit();

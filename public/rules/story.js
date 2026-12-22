@@ -15,6 +15,8 @@ const NAMES = {
   grace: 'Grace',
   ndi: 'Mr Ndi',
   kotto: 'Madame Kotto',
+  group: 'Nadine',
+  class: 'Your classmates',
 };
 
 export const rules = {

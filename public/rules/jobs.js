@@ -1,11 +1,10 @@
 // Jobs: shifts at fixed hours, and small jobs for clients that you do at your desk.
 import { SHIFTS, GIGS, SCAMS, JOB_SAYS as SAYS } from '../jobs.js';
-import { DAY, WEEK, money, clamp } from './common.js';
+import { DAY, WEEK, money, clamp, put } from './common.js';
 
 // board: the ads you see. job: your fixed job. gig: the small job you are doing. stars: what clients think of you, 0 to 5.
 export const fields = () => ({ board: [], job: null, gig: null, stars: 3, jobsDone: 0 });
 
-const put = (text, words) => text.replace(/\{(\w+)\}/g, (_, k) => words[k]);
 export const adOf = id => SHIFTS[id] || GIGS[id] || SCAMS[id];
 export const daysText = days =>
   days.length > 2 && days.every((d, i) => !i || d === days[i - 1] + 1)

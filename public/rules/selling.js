@@ -14,7 +14,11 @@ export const rules = {
   },
 
   get ideaSpeed() {
-    return (this.idea ? this.b.selling.buildSpeedByDifficulty[this.idea.build] : 1) * this.path.build;
+    return (
+      (this.idea ? this.b.selling.buildSpeedByDifficulty[this.idea.build] : 1) *
+      this.path.build *
+      (1 + this.boost('software'))
+    );
   },
 
   unlock(action) {
@@ -61,7 +65,9 @@ export const rules = {
       B.needBase +
       B.needPerSellDifficulty * this.idea.sell +
       Math.min(B.needPerWinMax, B.needPerWin * (this.s.sold[t?.who] || 0)) +
-      (this.badMarks ? B.needBadMarks : 0)
+      (this.badMarks ? B.needBadMarks : 0) -
+      100 * this.boost('communication') -
+      this.prideSells
     );
   },
 
@@ -126,9 +132,10 @@ export const rules = {
     t.felt = v >= 12 ? 'good' : v >= 0 ? 'ok' : 'bad';
     t.said = t.options[i];
     if (++t.step < STEPS.length) return this.offer();
+    this.learnByDoing('communication');
     if (t.warm >= this.sellNeed) {
       t.result = 'yes';
-      t.cash = this.idea.pays;
+      t.cash = Math.round((this.idea.pays * (1 + this.boost('crypto'))) / 100) * 100;
       s.sales++;
       s.cash += t.cash;
       this.addBuyer(t.who);

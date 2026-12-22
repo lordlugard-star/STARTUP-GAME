@@ -691,6 +691,7 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
 .paths {
   display: grid;
   gap: 10px;
+  margin-bottom: 12px;
 }
 .path {
   display: grid;
@@ -731,6 +732,12 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
 .path.scholar {
   background: #0f625e;
 }
+.path.public {
+  background: #7a4320;
+}
+.path.private {
+  background: #3b3560;
+}
 .path:hover:not(:disabled) {
   filter: brightness(1.12);
   background-color: revert-layer;
@@ -743,6 +750,12 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
 }
 .path.scholar:hover {
   background: #137a75 !important;
+}
+.path.public:hover {
+  background: #8f5029 !important;
+}
+.path.private:hover {
+  background: #4a4378 !important;
 }
 /* the phone */
 #veil.hand #modal {
@@ -1149,7 +1162,7 @@ article p {
   padding: 9px 0;
   border-top: 1px solid var(--line);
 }
-.group > span {
+.group > span:not(.face) {
   flex: 1;
 }
 .group small {
@@ -1328,6 +1341,7 @@ article p {
 }
 .big-btn {
   width: 100%;
+  margin-top: 6px;
   min-height: 60px;
   font-size: 20px;
 }
@@ -2015,6 +2029,146 @@ body.pitching #top .stat {
   border-radius: 10px;
   padding: 1px 7px;
   margin-left: 6px;
+}
+.tabs.four {
+  gap: 4px;
+}
+.tabs.four button {
+  flex: auto;
+  padding: 0 6px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.tabs.four em {
+  margin-left: 4px;
+  padding: 1px 5px;
+}
+/* The marks of a semester, and the register under each course. */
+.marks {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 4px 0 10px;
+}
+.marks th {
+  text-align: left;
+  font-weight: 700;
+}
+.marks thead th {
+  color: var(--soft);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.marks td,
+.marks thead th:not(:first-child) {
+  text-align: right;
+}
+.marks td,
+.marks th {
+  padding: 6px 0 6px 6px;
+}
+.marks th:first-child {
+  padding-left: 0;
+}
+.marks tbody tr {
+  border-top: 1px solid var(--line);
+}
+.marks td small {
+  color: var(--soft);
+  font-size: 10.5px;
+}
+.marks td i {
+  font-style: normal;
+}
+.marks .yes b {
+  color: #14633a;
+}
+.marks .nope b {
+  color: #9c2317;
+}
+.register {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.register i {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 16px;
+  width: 18px;
+  text-align: center;
+  border-radius: 5px;
+  background: #eef2f3;
+}
+.register .yes {
+  background: #dcf3e4;
+  color: #14633a;
+}
+.register .nope {
+  background: #fbe0dc;
+  color: #9c2317;
+}
+/* Choosing a course and its subjects. */
+.courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.courses > * {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: #fff;
+  line-height: 1.3;
+}
+.courses > [aria-pressed='true'] {
+  border-color: var(--teal);
+  background: #eaf5f4;
+}
+.courses button:disabled {
+  opacity: 0.55;
+}
+.courses b {
+  font-size: 17px;
+}
+.courses span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.courses .fits,
+.skill .fits {
+  font-weight: 700;
+}
+.fits {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* One subject you are good at, with its bar. */
+.skill {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.3;
+}
+.skill > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.path.solo {
+  background: #7a2f4b;
+}
+.path.team {
+  background: #0f625e;
+}
+.path em {
+  font-style: normal;
+  font-weight: 800;
 }
 .acts.one {
   grid-template-columns: 1fr;
@@ -2931,6 +3085,64 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
 }
 
 /* At your desk: the screen is left to the setup. */
+/* Every school day: go to class, or not today. */
+#classCall {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: 134px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  border: 2px solid var(--teal);
+}
+#classCall[hidden] {
+  display: none;
+}
+#classCall div {
+  display: grid;
+  line-height: 1.25;
+  margin-right: 8px;
+}
+#classCall button {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+body:is(.intro, .talking) #classCall {
+  visibility: hidden;
+}
+@media (max-width: 760px) {
+  #classCall {
+    bottom: 164px;
+    width: calc(100% - 16px);
+  }
+  #classCall div {
+    flex: 1;
+  }
+  #classCall button {
+    padding: 0 12px;
+  }
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table :is(th, td) {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.table td small {
+  display: block;
+}
+.table .now {
+  background: #eaf5f4;
+}
 #view-desk {
   position: fixed;
   right: 12px;
@@ -2952,6 +3164,9 @@ body:is(.intro, .talking) #view-desk {
   #view-desk {
     right: 8px;
     bottom: 166px;
+  }
+  #classCall:not([hidden]) ~ #view-desk {
+    bottom: 264px;
   }
 }
 

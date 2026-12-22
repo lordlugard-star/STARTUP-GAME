@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { makeProp, makePerson, makeSign, spotWorld } from './props.js';
 import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
+import { makeHall } from './lecture-hall.js';
 import { makeSetup } from './setup.js';
 import { LAYOUT as studentRoom } from './student-room.js';
 import { LAYOUT as flat } from './flat.js';
@@ -162,15 +163,25 @@ export class World {
     this.renderer.forceContextLoss();
   }
 
+  // The university in the street has the name and the colours of yours.
+  setCampus(campus) {
+    this.campus = campus;
+    if (this.area) this.setArea(this.area);
+  }
   // The streets around your home look different in each area.
   setArea(area) {
-    if (area === this.area) return;
+    const key = `${area} ${this.campus?.name}`;
+    if (key === this.townKey) return;
+    this.townKey = key;
     this.area = area;
     if (this.town) {
       this.scene.remove(this.town.group);
-      this.town.group.traverse(m => m.geometry?.dispose());
+      this.town.group.traverse(m => {
+        m.geometry?.dispose();
+        m.material?.map?.dispose();
+      });
     }
-    this.town = buildTown(this.low, area);
+    this.town = buildTown(this.low, area, this.campus);
     this.scene.add(this.town.group);
   }
 
@@ -487,8 +498,10 @@ export class World {
 
   /* ---- inside the buildings ---- */
   // board: the words on the school blackboard or the screen of the hub. night: it is Pitch Night, see night in interiors.js.
-  enter(id, hour = 12, weekend = false, board = '', night = false) {
-    const o = INTERIORS[id];
+  // course: what is taught at school today, see lessons.js. Its lecturer stands at the board.
+  enter(id, hour = 12, weekend = false, board = '', night = false, course = null) {
+    // The hall of your university has its colours.
+    const o = id === 'school' ? { ...INTERIORS[id], shell: makeHall, ...this.campus } : INTERIORS[id];
     this.board = board;
     this.inside = id;
     this.night = night;
@@ -502,7 +515,15 @@ export class World {
       }
     o.staff.forEach((p, i) => {
       if (night ? p.night === false : p.night === 'only') return;
-      const d = night && p.night ? { ...p, ...(p.night === 'only' ? {} : p.night) } : p;
+      let d = night && p.night ? { ...p, ...(p.night === 'only' ? {} : p.night) } : p;
+      if (p.teaches && course)
+        d = {
+          ...p,
+          name: course.by,
+          job: `Lecturer, ${course.name}`,
+          say: [course.says],
+          look: { ...p.look, ...course.look },
+        };
       if (
         (d.open && (hour < d.open[0] || hour >= d.open[1] || (id === 'school' && weekend))) ||
         (!d.keep && (hour < 6 || hour >= 23))
@@ -1200,8 +1221,10 @@ export class World {
       this.sun.intensity = Math.max(1.3, this.sun.intensity) * dim;
       if (h < 6.5 || h > 19) this.sun.color.set(0xffdca8);
     } // lamps are on in the buildings
-    if (!this.inside) this.homeLight(h);
+    const dark = (this.dark = h < 6 || h > 19.5 ? 1 : h < 7 ? 7 - h : h > 18 ? (h - 18) / 1.5 : 0);
+    if (!this.inside) this.homeLight(dark);
     else for (const b of this.bulbs) b.visible = false;
+    this.shell?.userData.light?.(this.sunDir, dark);
     // At your desk the room gets softer, so that the screens and the coloured light come out.
     this.ring.visible = !this.closeUp?.live; // the mark that shows where you are
     this.mood = (this.mood || 0) + ((this.closeUp?.live ? 1 : 0) - (this.mood || 0)) * 0.05;
@@ -1214,9 +1237,8 @@ export class World {
     this.town.night(h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0, this.scene.background);
   }
   // A room with its own light: strong sun through the window by day, a bulb in the evening.
-  homeLight(h) {
-    const { bulbs = [], sunAt } = this.o,
-      dark = (this.dark = h < 6 || h > 19.5 ? 1 : h < 7 ? 7 - h : h > 18 ? (h - 18) / 1.5 : 0);
+  homeLight(dark) {
+    const { bulbs = [], sunAt } = this.o;
     // x, y, z, and then how strong and how far. Low graphics has one.
     this.bulbs.forEach((b, i) => {
       const at = bulbs[i];
@@ -1226,7 +1248,6 @@ export class World {
       b.intensity = dark * (at[3] || 9);
       b.distance = at[4] || 7.5;
     });
-    this.shell?.userData.light?.(this.sunDir, dark);
     if (!sunAt) return;
     // Softly from the light of the street to the light of the room, and back.
     this.cosy = (this.cosy ?? 1) + ((this.athome ? 1 : 0) - (this.cosy ?? 1)) * 0.08;
