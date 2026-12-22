@@ -2,6 +2,13 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.8.2, 22 December 2026: safer and lighter
+- Walking in and out of buildings no longer fills up the graphics memory. Before, a long game could become slow on a small laptop.
+- If your saved game cannot be opened, the game still starts, tells you, and keeps a copy. Before, it could stay on "Opening your room" or let a new game write over it.
+- If something breaks while you play, a message tells you to reload. Before, the game just stood still.
+- Changing the graphics and then turning the phone no longer causes a hidden error.
+- For whoever reads the code: GitHub now also opens the real game in laptop and phone size and looks at every app. This check finds the mistake that broke the phone in 0.8.0.
+
 ## 0.8.1, 22 December 2026
 - Fixed the home screen of the phone, which 0.8.0 had broken.
 
@@ -41,7 +48,7 @@ The newest version is at the top. Each version is on the public site once it is 
 
 ## 0.5.0, 22 December 2026: online
 - An opening screen, then a choice: The Builder, The Hustler or The Bright One.
-- 12 surprises with real risk, like Fabrice and his 25,000 FCFA.
+- 11 surprises with real risk, like Fabrice and his 25,000 FCFA.
 - Three small games: lifting blocks at the chantier, questions in class, and bugs while you build.
 - A real phone with a home screen and apps. The social app is called Social.
 - Music, numbers that pop up, a big title for each new day, and only two main buttons: Map and Phone.

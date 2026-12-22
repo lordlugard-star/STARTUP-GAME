@@ -23,7 +23,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - Write every change in `CHANGELOG.md`, in plain words, for the owner.
 - To add an action: add it to `ACTIONS` in `sim.js`, its numbers to `careActions` in `balance.json`, and a pose in `POSE` in `main.js`.
 - 1 unit = 1 metre. The office lot is x 0 to 14, z 0 to 9. The street is in front, at larger z.
-- Saves live in localStorage under `garage-to-glory-save` (the old game name, kept on purpose: renaming it would lose players' saves). Old saves must keep loading: give new fields a default in `storyFields` or `upgrade` in `sim.js`. `tests/old-save.json` is a real save from before the student story; those players have `school: null`.
+- Saves live in localStorage under `garage-to-glory-save` (the old game name, kept on purpose: renaming it would lose players' saves). Old saves must keep loading: give new fields a default in `storyFields` or `upgrade` in `sim.js`. `tests/old-save.json` is a real save from before the student story; those players have `school: null`. If you take something out of a words file, `dropGone` in `sim.js` takes it out of old saves; add new kinds of things there. A save that cannot be opened is moved to `garage-to-glory-save-broken`.
 - Target machine: 8 GB RAM and 128 MB graphics memory. Join static shapes into one mesh, and avoid large textures.
 - Escape anything the player typed before putting it in HTML (`esc`).
 - Multiplayer comes later. Keep rules in `sim.js` free of screen code so that a server can run them.
@@ -40,4 +40,4 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - Small games give a bonus once a day and can always be skipped. Their rewards are under `games` in `balance.json`.
 
 ## Check
-`npm test` plays whole games without a screen. `npm run lint` finds misspelt names. `npm run format` tidies the layout of the code. `npm start` serves the game locally. GitHub runs the test and the lint on every change.
+`npm test` plays whole games without a screen. `npm run test:browser` opens the real game in laptop and phone size and looks at every window (it needs Playwright, see the top of `tests/browser/smoke.mjs`). `npm run lint` finds misspelt names. `npm run format` tidies the layout of the code. `npm start` serves the game locally. GitHub runs both tests and the lint on every change.

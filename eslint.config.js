@@ -6,7 +6,7 @@ export default [
       globals: Object.fromEntries(
         (
           'window document navigator localStorage performance requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout ' +
-          'setInterval clearInterval addEventListener removeEventListener innerWidth innerHeight devicePixelRatio AudioContext fetch console process structuredClone URL'
+          'setInterval clearInterval addEventListener removeEventListener innerWidth innerHeight devicePixelRatio AudioContext fetch console process structuredClone URL location'
         )
           .split(' ')
           .map(name => [name, 'readonly']),
@@ -22,4 +22,6 @@ export default [
       eqeqeq: ['error', 'always', { null: 'ignore' }],
     },
   },
+  // This one also runs inside the page, where the game puts itself under this name.
+  { files: ['tests/browser/**'], languageOptions: { globals: { game: 'readonly' } } },
 ];

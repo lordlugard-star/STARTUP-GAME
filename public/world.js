@@ -309,7 +309,14 @@ export class World {
     this.scene.add(this.ground);
     this.controls();
     this.resize();
-    addEventListener('resize', () => this.resize());
+    this.onresize = () => this.resize();
+    addEventListener('resize', this.onresize);
+  }
+  // Gives the memory of the graphics chip back. Call it before you make a new World.
+  dispose() {
+    removeEventListener('resize', this.onresize);
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
   }
 
   // The streets around your home look different in each area.
@@ -338,7 +345,11 @@ export class World {
     this.near = null;
     if (this.room) {
       this.scene.remove(this.room);
-      this.room.traverse(m => m.userData.own && m.geometry.dispose());
+      this.room.traverse(m => {
+        if (!m.userData.own) return;
+        m.geometry.dispose();
+        m.material.map?.dispose(); // the pictures of the signs
+      });
     }
     const room = (this.room = new THREE.Group());
     this.scene.add(room);
