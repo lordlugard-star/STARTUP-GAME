@@ -110,3 +110,4 @@ body.talking :is(#dock,#goal,#biz,#me,#labels){visibility:hidden}
 #biz.new .later,#biz.new .hype{display:none}
 @media(max-height:640px) and (min-width:761px){#modal{padding:16px}.logo{font-size:72px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bit{display:none}}
+.foot.set{display:grid;grid-template-columns:1fr 1fr;margin:8px 0 4px}
