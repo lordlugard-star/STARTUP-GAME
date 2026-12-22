@@ -10,6 +10,7 @@ The newest version is at the top. Each version is on the public site once it is 
 - A new chapter waits until your startup is ready for it, for example your first sale or 40 users.
 - At most one story scene a day. On the other days you still get the old surprises, and the same one waits 14 days before it comes back (before: 9).
 - Three old surprises (Dad visits, Kevin wants 10%, Jordan copies you) are now part of the story.
+- Fixed: if a surprise or a chat brought you past 50 users, strangers did not start to come. Now they do.
 - If you already have a game with school in it, the story starts at chapter 1 on your current day.
 
 ## 0.9.1, 22 December 2026: your team's work counts

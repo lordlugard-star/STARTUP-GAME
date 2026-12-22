@@ -148,3 +148,12 @@ test('a save in the middle of a scene goes on', () => {
   next.endMoment();
   assert.equal(next.s.story.marks.kevin, 'helped');
 });
+test('people who come through the story also count for the 50 and the 100', () => {
+  const sim = fresh();
+  sim.addPoints(60);
+  sim.s.users = 45;
+  sim.give({ people: 12 });
+  assert.ok(sim.s.spread && !sim.s.hundred);
+  sim.give({ people: 45 });
+  assert.ok(sim.s.hundred);
+});

@@ -525,6 +525,7 @@ export class Sim {
       if (c?.newUsers && this.launched && !this.needsSale) {
         const n = 1 + Math.floor(this.rnd() * c.newUsers);
         s.users += n;
+        this.milestones();
         this.on('toast', n > 1 ? `They signed up and told friends: +${n} users` : 'They signed up: +1 user');
       }
       this.finish();
