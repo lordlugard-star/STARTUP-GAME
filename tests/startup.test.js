@@ -156,3 +156,122 @@ test('a team and users from an older save get contracts and names', () => {
   sim.step(3 * 1440);
   assert.ok(real(sim.s));
 });
+
+/* ---- the work of the team ---- */
+// One person with one job, on a normal day at 7:00.
+const oneOf = (role, sim = running()) => {
+  sim.s.candidates = [
+    { name: 'Ada', role, skill: 1, pay: balance.staff.roles[role].payPerDay, seed: 1, flaky: false, asked: [] },
+  ];
+  return [sim, sim.hire(0, 'month')];
+};
+test('work shows during the day, from the first day', () => {
+  const [sim] = oneOf('builder'),
+    p = sim.s.points;
+  sim.step(2 * 60); // 9:00
+  assert.equal(sim.s.points, p);
+  sim.step(4 * 60);
+  const noon = sim.s.points - p;
+  assert.ok(noon > 15, 'half a day of work');
+  sim.step(4 * 60);
+  const day = sim.s.points - p;
+  assert.ok(Math.abs(day - 2 * noon) < 0.01);
+  assert.ok(Math.abs(day - balance.staff.roles.builder.perDay.buildPoints * sim.outputOf(sim.s.staff[0])) < 0.01);
+  sim.step(3 * 60);
+  assert.equal(sim.s.points - p, day, 'nobody works in the evening');
+});
+test('you pay the hours they worked, and the report says what they did', () => {
+  const midnight = sim => sim.step(1440 - sim.minuteOfDay);
+  let [sim, p] = oneOf('builder');
+  midnight(sim);
+  assert.equal(sim.s.report.pay, p.pay);
+  assert.match(sim.s.report.team[0].did, /building points/);
+  assert.equal(p.done, undefined, 'a new day starts from zero');
+
+  sim = running();
+  sim.step(6 * 60); // 13:00, half a day is left
+  [sim, p] = oneOf('builder', sim);
+  midnight(sim);
+  assert.equal(sim.s.report.pay, Math.round(p.pay / 2));
+  p.off = sim.day;
+  sim.step(1440);
+  assert.equal(sim.s.report.pay, 0);
+  assert.equal(sim.s.report.team[0].did, 'did not work');
+
+  sim = running();
+  sim.step(11 * 60); // 18:00
+  [sim, p] = oneOf('builder', sim);
+  midnight(sim);
+  assert.equal(sim.s.report.pay, 0);
+});
+test('sending somebody away at five does not make their day free', () => {
+  const [sim, p] = oneOf('builder'),
+    free = sim.endCost(p);
+  sim.step(10 * 60);
+  assert.equal(sim.endCost(p), free + p.pay);
+});
+test('a one day contract is one day of work', () => {
+  for (const hour of [7, 18]) {
+    const sim = running();
+    sim.step((hour - 7) * 60);
+    let paid = 0;
+    const p = sim.hire(0, 'day');
+    for (let d = 0; d < 3; d++) {
+      sim.step(1440);
+      paid += sim.s.report.pay;
+    }
+    assert.equal(paid, p.pay, `hired at ${hour}:00`);
+    assert.equal(sim.person(p.id), undefined);
+  }
+});
+test('a promoter brings people before strangers come, then hype does it', () => {
+  const [sim, p] = oneOf('promoter');
+  sim.s.sales = 1;
+  sim.rnd = () => 0.5;
+  const users = sim.s.users;
+  sim.step(10 * 60);
+  assert.ok(sim.s.users > users);
+  assert.equal(p.done.users, sim.s.users - users);
+  sim.s.spread = true;
+  const now = sim.s.users;
+  sim.workOf(p, 1);
+  assert.equal(sim.s.users, now);
+  assert.ok(sim.s.hype > 0);
+});
+test('a promoter cannot make the first sale for you', () => {
+  const [sim, p] = oneOf('promoter');
+  sim.s.sales = 0;
+  sim.workOf(p, 1);
+  assert.equal(p.done.users, 0);
+  assert.match(sim.workNote(p), /first sale/);
+});
+test('a tester without bugs helps to build', () => {
+  const [sim, p] = oneOf('tester'),
+    points = sim.s.points;
+  sim.s.bugs = 0;
+  sim.workOf(p, 1);
+  assert.equal(sim.s.bugs, 0);
+  assert.ok(sim.s.points > points);
+  sim.s.bugs = 50;
+  const now = sim.s.points;
+  sim.workOf(p, 1);
+  assert.ok(sim.s.bugs < 50 && sim.s.points === now);
+});
+test('the team says once a day what it did', () => {
+  const [sim] = oneOf('builder'),
+    heard = [];
+  sim.on = (k, v) => k === 'teamday' && heard.push(v);
+  sim.step(2 * 1440);
+  assert.equal(heard.length, 2);
+  assert.match(heard[0], /building points/);
+});
+test('a team in a save from the middle of the day goes on working', () => {
+  const [sim] = oneOf('builder');
+  sim.step(6 * 60);
+  const s = JSON.parse(JSON.stringify(sim.s));
+  delete s.staff[0].done; // saved by the version before this one
+  s.report = { day: 0, income: 0, rent: 0, pay: 0, servers: 0, total: 0, profit: 0, users: 0, gained: 0, cash: 0 };
+  const next = new Sim(structuredClone(balance), s, dice(3));
+  next.step(1440);
+  assert.ok(real(next.s) && next.s.report.team.length === 1);
+});

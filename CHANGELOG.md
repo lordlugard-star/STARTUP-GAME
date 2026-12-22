@@ -2,6 +2,16 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.9.1, 22 December 2026: your team's work counts
+- Your team's work now goes into the startup little by little from 9:00 to 17:00, so you see the bars move. Before, it was all added at midnight, and nothing told you.
+- New people start right away. Before, they sat at the desk on their first day and were paid, but their work was not counted.
+- You only pay the hours somebody worked. A day off is not paid. If you let somebody go, you pay what they worked that day.
+- A one day contract is now one day of work. Before, you paid two days.
+- At 17:00 a message says what the team did. The Team app shows it for each person, with the reason when somebody is slow. The morning report has it too.
+- A promoter now brings about two people a day before you have 50 users, once you made your first sale. Before, their work did nothing until 50 users.
+- A tester with no bugs left helps to build.
+- "Push hard today" helps from the moment you say it, so say it in the morning.
+
 ## 0.9.0, 22 December 2026: Pitch Night
 - Every Saturday from 16:00 to 19:00 you can go on stage at the Founders hub and pitch to three investors: Madame Eyenga, Mr Oumarou and his accountant Chantal. You need a product and 10 users.
 - They ask five questions that you do not know before, and you have 30 seconds for each. The questions fit your real life in the game: your users, who pays, your debts, your bugs, your team, your marks, even the game house.

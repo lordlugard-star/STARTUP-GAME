@@ -41,13 +41,31 @@ const FEELS = [
   [30, 'Not happy', 'nope'],
   [0, 'About to leave', 'nope'],
 ];
+// What somebody did so far today, and why it is not more.
+function today(p) {
+  const sim = g.sim,
+    { fromHour, toHour } = balance.staff,
+    hour = sim.minuteOfDay / 60,
+    note = sim.workNote(p),
+    did = p.done
+      ? `Today: <b>${sim.doneText(p.done)}</b>`
+      : p.off === sim.day
+        ? ''
+        : `Starts ${hour < toHour ? 'today' : 'tomorrow'} at ${fromHour}:00.`;
+  return `<p class="did">${did}${did && note ? '<br>' : ''}${note}</p>`;
+}
 // One person in the Team window.
 function member(p) {
   const left = p.until - g.sim.day,
     [, feels, tone] = FEELS.find(f => p.mood >= f[0]),
     cost = g.sim.endCost(p);
-  return `<div class="item"><div><b>${p.name}, ${ROLE[p.role][0].toLowerCase()}</b><small>${usd(p.pay)} a day. ${left < 1 ? 'Last day today' : `${left} day${left > 1 ? 's' : ''} left`}.</small></div><span class="chip ${tone}">${feels}</span><button class="quiet" data-do="fire:${p.id}">Let go${cost ? `<small>Costs ${usd(cost)}</small>` : ''}</button></div>${left < 2 ? `<p>Keep ${p.name} for longer?</p>${contracts(p, `renew:${p.id}`)}` : ''}`;
+  return `<div class="item"><div><b>${p.name}, ${ROLE[p.role][0].toLowerCase()}</b><small>${usd(p.pay)} a day. ${left < 1 ? 'Last day today' : `${left} day${left > 1 ? 's' : ''} left`}.</small></div><span class="chip ${tone}">${feels}</span><button class="quiet" data-do="fire:${p.id}">Let go${cost ? `<small>Costs ${usd(cost)}</small>` : ''}</button></div>${today(p)}${left < 2 ? `<p>Keep ${p.name} for longer?</p>${contracts(p, `renew:${p.id}`)}` : ''}`;
 }
+
+const teamLines = (team = []) =>
+  team.length
+    ? `<h3>Your team did</h3>${team.map(p => `<p class="did"><b>${p.name}</b>, ${ROLE[p.role][0].toLowerCase()}: ${p.did}. Paid ${usd(p.pay)}.</p>`).join('')}`
+    : '';
 
 const testWindow = t =>
   t.result === undefined
@@ -195,7 +213,7 @@ export const WINDOWS = {
       .join('')}<h3>People you can sell to</h3>${Object.entries(CUSTOMERS)
       .map(([id, c]) => row(c.name, `${c.job}. ${c.about}`, 'find:' + id, 'Find'))
       .join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
-  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday. Every Friday there is a test, and every second Friday an exam. If you missed a lesson, you can only guess.</li><li>The School app shows what you missed. Get the notes, then study. Two bad exams and you lose your place.</li><li>The Jobs app has work with fixed hours and small jobs for your desk. Check if they fit with class.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, ride okada from the Jobs app, or freelance at your desk.</li><li>Every Saturday from 16:00 you can pitch to three investors at the Founders hub. Look at My startup first: they ask for your real numbers.</li><li>The game house has pool, darts and Okada Rush. Sleep well first, or your hand shakes.</li><li>In Homes you rent or buy a better place: the quartier, the centre, or the GRA.</li></ul>
+  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday. Every Friday there is a test, and every second Friday an exam. If you missed a lesson, you can only guess.</li><li>The School app shows what you missed. Get the notes, then study. Two bad exams and you lose your place.</li><li>The Jobs app has work with fixed hours and small jobs for your desk. Check if they fit with class.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Your team works from 9:00 to 17:00. The Team app shows what each person did today.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, ride okada from the Jobs app, or freelance at your desk.</li><li>Every Saturday from 16:00 you can pitch to three investors at the Founders hub. Look at My startup first: they ask for your real numbers.</li><li>The game house has pool, darts and Okada Rush. Sleep well first, or your hand shakes.</li><li>In Homes you rent or buy a better place: the quartier, the centre, or the GRA.</li></ul>
     <h3>Looking around</h3><ul><li>Drag to turn. Scroll, or pinch with two fingers, to zoom. Two fingers, right-drag or W, A, S, D slides the view.</li><li>Tap the front door or tap Map to go out. Click people to say hello.</li><li>Space pauses. Keys 1, 2 and 3 change the speed.</li></ul>
     <h3>Your progress</h3><p>${g.saveOk ? 'The game saves by itself every few seconds, on this device and in this browser. Clearing your browsing data erases it, and private windows do not keep it.' : 'This browser is not letting the game save. Try a normal window instead of a private one.'}</p>
     <div class="foot"><button class="go" data-do="close">Back to the game</button></div>`,
@@ -211,8 +229,8 @@ export const WINDOWS = {
   team: () => {
     const s = g.sim.s,
       full = s.staff.length >= g.sim.officeInfo.maxStaff ? 'No free desk' : '';
-    return `<h2>Team</h2><p>${s.staff.length} of ${g.sim.officeInfo.maxStaff} desks taken. New people start tomorrow.</p>
-    ${s.staff.map(member).join('')}${s.staff.length ? '<div class="foot"><button class="quiet" data-do="app:work">Open the team chat</button></div>' : ''}
+    return `<h2>Team</h2><p>${s.staff.length} of ${g.sim.officeInfo.maxStaff} desks taken. They work from ${balance.staff.fromHour}:00 to ${balance.staff.toHour}:00, and you only pay the hours they work.</p>
+    ${s.staff.map(member).join('')}${s.staff.length ? '<div class="foot"><button class="quiet" data-do="app:work">Open the team chat</button></div>' : ''}${teamLines(s.report?.team).replace('Your team did', 'Yesterday')}
     <h3>Looking for work today</h3>${s.candidates.map((c, i) => row(`${c.name}, ${ROLE[c.role][0].toLowerCase()}`, `${ROLE[c.role][1]}, about ${usd(c.pay)} a day`, 'interview:' + i, 'Interview', full)).join('') || '<p>Nobody left. Three new people tomorrow.</p>'}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
   },
   report: () => {
@@ -220,7 +238,7 @@ export const WINDOWS = {
       up = r.profit >= 0;
     return `<h2>Morning, day ${g.sim.day}</h2><p>${g.sim.s.debt ? `You owe money. ${balance.end.bustAfterDaysInDebt - g.sim.s.debt} more midnight${balance.end.bustAfterDaysInDebt - g.sim.s.debt > 1 ? 's' : ''} like this and it is over. Work at the chantier or freelance to get back above zero.` : g.sim.launched && g.sim.needsSale ? 'Your product is ready, but nobody is using it. Go out and sell it to someone.' : g.sim.launched ? (up ? 'The startup made money yesterday.' : 'The startup lost money yesterday. More users will fix that.') : 'No product yet, so no income yet.'}</p>
     <div class="big"><div><small>Cash, FCFA</small><b class="${r.cash < 0 ? 'neg' : ''}">${num(r.cash)}</b></div><div><small>Users</small><b>${num(r.users)}</b><small>${r.gained >= 0 ? '+' : ''}${num(r.gained)}</small></div><div><small>${up ? 'Profit' : 'Loss'}, FCFA</small><b class="${up ? '' : 'neg'}">${num(Math.abs(r.profit))}</b></div></div>
-    <p><small>Income ${usd(r.income)}. Rent ${usd(r.rent)}, pay ${usd(r.pay)}, servers ${usd(r.servers)}.</small></p><div class="foot"><button class="go" data-do="close">Start the day</button></div>`;
+    <p><small>Income ${usd(r.income)}. Rent ${usd(r.rent)}, pay ${usd(r.pay)}, servers ${usd(r.servers)}.</small></p>${teamLines(r.team)}<div class="foot"><button class="go" data-do="close">Start the day</button></div>`;
   },
   event: () => {
     const e = balance.events.list.find(e => e.id === g.sim.s.pendingEvent);

@@ -423,6 +423,7 @@ export class Sim {
     if (doing) this.act(a, min, h);
     if (s.nextMoment && s.t >= s.nextMoment && !s.moment && (!doing || working) && !this.isNight) this.startMoment();
     this.teamHour();
+    this.teamWork(min);
     this.jobsTick();
     this.runSoon();
     const before = Math.floor(s.t / DAY),
@@ -574,7 +575,6 @@ export class Sim {
       P = this.b.product,
       before = Math.floor(s.users),
       today = this.day - 1;
-    this.teamWork(today);
     if (s.spread)
       s.users -=
         s.users * Math.min(P.maxLostPerDay, (P.baseUsersLostPerDay + P.extraLostPerBug * s.bugs) * this.lossBoost);
@@ -589,6 +589,9 @@ export class Sim {
           s.hype * s.level * P.newUsersPerHypePerLevel);
     const income = this.dailyIncome,
       costs = this.dailyCosts;
+    costs.total += this.teamPay - costs.pay; // people who came late or had a day off cost less
+    costs.pay = this.teamPay;
+    const team = this.closeDay();
     s.cash += income - costs.total;
     this.customersNight();
     this.teamNight(today);
@@ -601,7 +604,7 @@ export class Sim {
     s.candidates = this.newCandidates();
     const users = Math.floor(s.users),
       profit = income - costs.total;
-    s.report = { day: today, income, ...costs, profit, users, gained: users - before, cash: s.cash };
+    s.report = { day: today, income, ...costs, profit, users, gained: users - before, cash: s.cash, team };
     s.reportSeen = false;
     s.history.push([Math.round(s.cash), users]);
     if (s.history.length > 60) s.history.shift();
