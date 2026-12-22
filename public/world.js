@@ -245,9 +245,15 @@ export class World {
   // Looks at the office while the founder is in, and follows along outside.
   aim(ease = 1) {
     if (!this.o) return; const { w, d } = this.o, a = this.cam.aspect, f = this.people.get('founder')?.g.position, out = f && !this.indoors(f);
+    if (this.near) return this.lookNear(ease);
     const want = (out ? new THREE.Vector3(f.x, .8, f.z) : new THREE.Vector3(w / 2, .5, d / 2)).add(this.pan);
     want.x = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, want.x)); want.z = Math.max(-2, Math.min(BOUNDS.z1, want.z));
     const reach = (out ? 21 * Math.max(1, 1.35 / a) : Math.hypot(w, d) * Math.max(1.36, 1.95 / a) + 2.4) * this.zoom;
+    this.glide(want, reach, ease);
+  }
+  // Close view for a conversation, with the two people in the upper half so the words fit below.
+  lookNear(ease) { const n = this.near, a = this.cam.aspect; this.glide(new THREE.Vector3(n.x, a < 1 ? -.7 : -.35, n.z), a < 1 ? 13 : 10.5, ease); }
+  glide(want, reach, ease) {
     if (!this.focus) { this.focus = want; this.reach = reach; } else { this.focus.lerp(want, ease); this.reach += (reach - this.reach) * ease; }
     const t = this.focus, dist = this.reach;
     this.cam.position.set(t.x + Math.sin(this.yaw) * Math.cos(this.pitch) * dist, t.y + Math.sin(this.pitch) * dist, t.z + Math.cos(this.yaw) * Math.cos(this.pitch) * dist);

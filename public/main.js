@@ -1,19 +1,22 @@
 // Joins the rules (sim.js) to the 3D world (world.js), and runs the panels and buttons.
 import * as THREE from 'three';
-import { Sim, ACTIONS } from './sim.js';
+import { Sim, ACTIONS, WEEK, money as usd } from './sim.js';
+import { OPENING, AFTER_OPENING, NEWS, IDEAS, CUSTOMERS, WORDS, STEPS } from './story.js';
 import { World, OFFICES, LABELS } from './world.js';
 import { PLACES } from './town.js';
 
 const $ = id => document.getElementById(id), KEY = 'garage-to-glory-save', SET = 'garage-to-glory-settings-2';
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const num = n => Math.floor(n).toLocaleString('en'), usd = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en');
+const num = n => Math.floor(n).toLocaleString('en');
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch { } } };
 const SHIRTS = [0xe8492f, 0x13807b, 0xffc83d, 0x3b62c4, 0x8a4fbf, 0x2a2f3a], SKINS = [0x5c3a24, 0x8a5a34, 0xb97f50, 0xdba877, 0xf3cfab], HAIRS = [0x1d1512, 0x4a2c1a, 0xa8642a, 0xe0b95a, 0x9a9a9a];
 const HAIRSTYLES = ['short', 'afro', 'locs', 'bun', 'bob', 'fade', 'hijab', 'none'];
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 const NEEDS = { energy: ['Energy', 'bed'], food: ['Food', 'kitchen'], fun: ['Fun', 'arcade'], company: ['Company', 'phone'] };
 const ROLE = { builder: ['Builder', 'builds the product'], tester: ['Tester', 'removes bugs'], promoter: ['Promoter', 'adds hype'] };
-const POSE = { meal: 'eat', snack: 'eat', coffee: 'drink', play: 'game', call: 'talk', pitch: 'talk', sleep: 'sleep', lunch: 'eat', latte: 'drink', relax: 'sit', network: 'talk', meet: 'talk', chat: 'talk' };
+const POSE = { meal: 'eat', snack: 'eat', coffee: 'drink', play: 'game', call: 'talk', pitch: 'talk', sleep: 'sleep', lunch: 'eat', latte: 'drink', relax: 'sit', network: 'talk', meet: 'talk', chat: 'talk', study: 'type', home: 'talk', class: 'idle', site: 'game' };
+const DAD = { shirt: 0x2f8f6b, trousers: 0x2a2f3a, skin: 0x5c3a24, hair: 0x9a9a9a, hairStyle: 'fade', beard: true, top: 'shirt', build: 'broad' };
+const TALKS = ['scene', 'talk']; // windows that leave the people visible above them
 const nameOf = type => LABELS[type] || PLACES[type]?.label || '';
 
 const balance = await (await fetch('balance.json')).json();
@@ -36,18 +39,36 @@ function rebuild() {
   for (const id of [...world.people.keys()]) world.removePerson(id);
   const s = sim.s; world.build(s.office, s.shop);
   const o = OFFICES[s.office]; world.addPerson('founder', s.look, { x: o.w * .5, z: o.d * .72 }); world.addNeighbours(); world.focus = null;
+  world.near = null; if (s.scene != null && started) dadComes();
   const a = s.queue[0]; if (a?.on && a.id !== 'collapse') settle(a);
 }
-const itemOf = a => a.id === 'chat' ? world.besideOf(a.target) : world.items[ACTIONS[a.id].at];
-function settle(a) { const it = itemOf(a); if (!it) return; if (a.id === 'chat') { world.hold(a.target); world.faceEach(a.target); } world.use('founder', it, ACTIONS[a.id].work ? 'type' : POSE[a.id] || 'idle'); }
+const block = new THREE.Mesh(new THREE.BoxGeometry(.42, .22, .24), new THREE.MeshLambertMaterial({ color: 0xa9a294 })); block.position.set(0, .82, .4); // carried at the chantier
+const face = (a, b) => { a.turn = Math.atan2(b.g.position.x - a.g.position.x, b.g.position.z - a.g.position.z); };
+function dadComes() {
+  if (world.people.has('dad')) return;
+  const f = world.people.get('founder'), p = f.g.position, d = world.addPerson('dad', DAD, { x: p.x - 1.25, z: p.z + .5 });
+  d.pose = 'talk'; face(d, f); face(f, d); world.near = { x: p.x - .6, z: p.z + .2 };
+}
+function dadLeaves() { world.near = null; if (world.people.has('dad')) world.walk('dad', { x: 5, z: 11.7 }, () => world.removePerson('dad')); }
+// Founder and customer stand face to face while you choose your words.
+function faceCustomer() {
+  const id = CUSTOMERS[sim.s.talk.who].npc, it = world.besideOf(id); if (!it) return;
+  world.hold(id); world.use('founder', it, 'talk'); world.faceEach(id); world.near = { x: (it.x + it.spot.x) / 2, z: (it.z + it.spot.z) / 2 };
+}
+const toPerson = a => ACTIONS[a.id]?.at === 'npc';
+const itemOf = a => toPerson(a) ? world.besideOf(a.target) : world.items[ACTIONS[a.id].at];
+function settle(a) { const it = itemOf(a); if (!it) return; if (a.id === 'chat') { world.hold(a.target); world.faceEach(a.target); } world.use('founder', it, ACTIONS[a.id].work ? 'type' : POSE[a.id] || 'idle'); world.people.get('founder').g.visible = a.id !== 'class'; if (a.id === 'site') world.people.get('founder').g.add(block); }
 function wire() {
   sim.on = (k, v) => {
     const f = world.people.get('founder');
-    if (k === 'stop') { world.stand(f); f.path = []; f.then = null; f.pose = 'idle'; world.hold(null); }
+    if (k === 'stop') { f.g.visible = true; block.removeFromParent(); world.stand(f); f.path = []; f.then = null; f.pose = 'idle'; world.hold(null); }
     if (k === 'toast') toast(v);
-    if (k === 'panel' && v !== 'none') open(v);
+    if (k === 'voice') toast(v, 7000);
+    if (k === 'idea') { beep(587, 784, 988); toast(`You noticed a problem. New idea: ${v.name}`, 6000); }
+    if (k === 'paid') beep(659, 880);
+    if (k === 'panel' && !['none', 'talk'].includes(v)) open(v);
     if (k === 'level') { partyUntil = performance.now() + 2500; confetti(); beep(523, 659, 784, 1047); toast(sim.s.level === 1 ? 'Your product is live!' : `Product level ${v.level}: ${v.name}`); if (sim.s.level === 1) launchNews = true; }
-    if (k === 'collapse') { world.stand(f); f.path = []; f.pose = 'sleep'; f.g.position.y = .05; beep(220, 165); toast(`You collapsed. 8 hours and $${balance.needs.collapse.cost} lost.`, 5000); }
+    if (k === 'collapse') { world.stand(f); f.path = []; f.pose = 'sleep'; f.g.position.y = .05; beep(220, 165); toast(`You collapsed. 8 hours and ${usd(balance.needs.collapse.cost)} lost.`, 5000); }
     if (k === 'deal') { confetti(); beep(523, 784, 1047); toast(`${v.name} said yes: ${usd(v.cash)} for ${v.ownershipGiven}% of the company`, 6000); }
     if (k === 'staff') syncStaff(true);
     if (k === 'shop' || k === 'office') { rebuild(); beep(659, 880); }
@@ -60,7 +81,7 @@ let morning = false, launchNews = false, ending = null;
 
 function syncStaff() {
   const s = sim.s, h = sim.minuteOfDay / 60, working = h >= 9 && h < 17, door = { x: -5, z: 11.8 };
-  for (const id of [...world.people.keys()]) if (id !== 'founder' && !world.people.get(id).npc && !s.staff.some(p => p.id === id)) world.removePerson(id);
+  for (const id of [...world.people.keys()]) if (id !== 'founder' && id !== 'dad' && !world.people.get(id).npc && !s.staff.some(p => p.id === id)) world.removePerson(id);
   s.staff.forEach((p, i) => {
     const e = world.people.get(p.id), desk = world.staffDesks[i];
     if (working && !e) { const n = world.addPerson(p.id, lookOf(p.seed), door); world.walk(p.id, desk.spot, () => world.use(p.id, desk, 'type')); n.leaving = false; }
@@ -78,13 +99,13 @@ function clicked(hit, x, y) {
   if (hit.type) return openMenu(hit, x, y);
   if (hit.floor && !sim.s.queue.length) { world.walk('founder', hit.floor); beep(440); }
 }
-function closeMenu() { $('menu').hidden = true; if (!sim.s.queue.some(a => a.id === 'chat')) world.hold(null); }
+function closeMenu() { $('menu').hidden = true; if (!sim.s.talk && !sim.s.queue.some(toPerson)) world.hold(null); }
 function openMenu(hit, x, y) {
-  const m = $('menu'), ids = Object.keys(ACTIONS).filter(a => ACTIONS[a].at === hit.type); $('tip').hidden = true;
-  m.innerHTML = `<h3>${hit.npc ? world.people.get(hit.npc).name : nameOf(hit.type)}</h3>` + ids.map(id => { const w = sim.why(id); return `<button data-act="${id}" data-target="${hit.npc || ''}" ${w ? 'disabled' : ''}>${ACTIONS[id].label}<small>${w || sim.note(id)}</small></button>`; }).join('');
+  const m = $('menu'), sch = sim.s.school, hide = { study: !sch, fees: !sch || sch.paid, sell: !sim.customerOf(hit.npc) }, ids = Object.keys(ACTIONS).filter(a => ACTIONS[a].at === hit.type && !hide[a]); $('tip').hidden = true;
+  m.innerHTML = `<h3>${hit.npc ? world.people.get(hit.npc).name : nameOf(hit.type)}</h3>` + ids.map(id => { const w = sim.why(id, hit.npc); return `<button data-act="${id}" data-target="${hit.npc || ''}" ${w ? 'disabled' : ''}>${ACTIONS[id].label}<small>${w || sim.note(id)}</small></button>`; }).join('');
   m.hidden = false; const r = m.getBoundingClientRect();
   m.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 10)) + 'px'; m.style.top = Math.max(8, Math.min(innerHeight - r.height - 8, y - 20)) + 'px';
-  world.showGlow(hit.foot || world.targets.find(t => t.userData.type === hit.type).userData.foot); if (hit.npc && !sim.s.queue.length) world.hold(hit.npc); beep(587);
+  const foot = hit.foot || world.targets.find(t => t.userData.type === hit.type)?.userData.foot; if (foot) world.showGlow(foot); if (hit.npc && !sim.s.queue.length) world.hold(hit.npc); beep(587);
 }
 $('menu').onclick = e => { const b = e.target.closest('[data-act]'); if (!b) return; doAct(b.dataset.act, b.dataset.target); };
 function doAct(id, target) { closeMenu(); const w = sim.enqueue(id, target); if (w) toast(w); else { beep(523, 659); if (!speed) setSpeed(lastSpeed || 1); } drawQueue(); }
@@ -98,7 +119,7 @@ document.querySelector('.speeds').onclick = e => { const b = e.target.closest('[
 document.querySelector('.menu').onclick = e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); };
 addEventListener('keydown', e => {
   if (e.target.matches?.('input')) return;
-  if (e.key === 'Escape') { closeMenu(); if (['shop', 'team', 'office', 'help', 'town'].includes(modalOpen)) close(); }
+  if (e.key === 'Escape') { closeMenu(); if (['shop', 'team', 'office', 'help', 'town', 'ideas'].includes(modalOpen)) close(); }
   if (modalOpen || e.target.matches?.('button') && e.key === ' ') return;
   if (e.key === ' ') { e.preventDefault(); setSpeed(speed ? 0 : lastSpeed); }
   if (e.key === '1') setSpeed(1); if (e.key === '2') setSpeed(3); if (e.key === '3') setSpeed(8);
@@ -116,39 +137,63 @@ const swatches = (k, list) => `<div class="sw" role="group">${list.map(c => `<bu
 const ago = t => { const m = Math.floor((Date.now() - t) / 60000), say = (n, w) => `${n} ${w}${n > 1 ? 's' : ''} ago`; return !t ? 'earlier' : m < 1 ? 'just now' : m < 60 ? say(m, 'minute') : m < 1440 ? say(Math.floor(m / 60), 'hour') : say(Math.floor(m / 1440), 'day'); };
 const VIEWS = {
   welcome: () => { const s = sim.s; return `<h2>Welcome back!</h2><p>${esc(s.name)} is waiting for you. Last saved ${ago(s.savedAt)}.</p>
-    <div class="big"><div><small>Day</small><b>${sim.day}</b></div><div><small>Cash</small><b class="${s.cash < 0 ? 'neg' : ''}">${usd(s.cash)}</b></div><div><small>Users</small><b>${num(s.users)}</b></div></div><div class="foot"><button class="quiet" data-do="restart">New game</button><button class="go" data-do="continue">Continue</button></div>`; },
+    <div class="big"><div><small>Day</small><b>${sim.day}</b></div><div><small>Cash, FCFA</small><b class="${s.cash < 0 ? 'neg' : ''}">${num(s.cash)}</b></div><div><small>Users</small><b>${num(s.users)}</b></div></div><div class="foot"><button class="quiet" data-do="restart">New game</button><button class="go" data-do="continue">Continue</button></div>`; },
   elsewhere: () => `<h2>Playing in another tab</h2><p>This game is open somewhere else in this browser, so this one stopped to protect your progress.</p><div class="foot"><button class="go" data-do="here">Play here instead</button></div>`,
-  start: () => `<h2>Issa Startup</h2><p>You have a garage, ${usd(sim.s.cash)} and an idea. Reach ${num(balance.end.winUsers)} users before the money runs out.</p>
+  start: () => `<h2>Issa Startup</h2><p>You are a student. Your marks are low, your parents are worried, and you want to build a startup from your small room. Building is easy. Sales is hard.</p>
     <h3><label for="nm">Name your startup</label></h3><input type="text" id="nm" maxlength="24" autocomplete="off" placeholder="My startup" value="${esc(sim.s.name === 'My startup' ? '' : sim.s.name)}">
     <h3>Shirt</h3>${swatches('shirt', SHIRTS)}<h3>Skin</h3>${swatches('skin', SKINS)}<h3>Hair</h3>${swatches('hair', HAIRS)}
     <div class="styles">${HAIRSTYLES.map(h => `<button type="button" data-look="hairStyle:${h}" aria-pressed="${sim.s.look.hairStyle === h}">${h === 'none' ? 'Bald' : h[0].toUpperCase() + h.slice(1)}</button>`).join('')}</div>
     <div class="foot">${load() ? '<button class="quiet" data-do="back">Back to my saved game</button>' : ''}<button class="go" data-do="begin">Start playing</button></div>`,
-  town: () => `<h2>Around town</h2><p>Your founder walks there by themselves. The clock keeps running, so plan your trips.</p>${[['cafe', 'Lunch, and company while you eat'], ['park', 'Free fun and a rest'], ['hub', 'Meet founders, build hype'], ['bank', 'Pitch in person for better odds'], ['gear', 'Upgrades for your office'], ['agent', 'Move to a bigger office']].map(([id, t]) => row(PLACES[id].label, t, 'goto:' + id, 'Choose')).join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
-  help: () => `<h2>How to play</h2><ul><li>Click an object in the room, then pick what to do. You can line up four things.</li><li>Your desk is where you build, fix bugs, promote and freelance.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below $0 and the startup is over.</li><li>Short of cash? Freelance at your desk.</li></ul>
-    <h3>Looking around</h3><ul><li>Drag to turn, scroll to zoom. Right-drag or W, A, S, D slides the view.</li><li>Click the front door or open Town to go out. Click people to say hello.</li><li>Space pauses. Keys 1, 2 and 3 change the speed.</li></ul>
+  scene: () => { const s = sim.s, o = OPENING[s.scene];
+    if (!o) return `<h2>Dad</h2><p class="says">${esc(OPENING.at(-1).choices[s.answer || 0].reply)}</p><p>${esc(AFTER_OPENING)}</p><div class="foot"><button class="go" data-do="scene">Start my day</button></div>`;
+    return `<h2>${esc(o.who)}</h2><p class="says">${esc(o.text)}</p>${o.choices ? o.choices.map((c, i) => `<button class="choice" data-do="scene:${i}">${esc(c.label)}</button>`).join('') : `<div class="foot"><button class="go" data-do="scene">${esc(o.next)}</button></div>`}`; },
+  news: () => { const n = sim.s.news[0], x = NEWS[n.id], S = balance.school, fill = { grade: n.grade, pass: S.passGrade, money: usd(n.money || 0), fine: usd(S.lateFine), rent: usd(balance.offices.garage.rentPerDay) };
+    return `<h2>${esc(x.title)}</h2><p>${esc(x.text.replace(/\{(\w+)\}/g, (_, k) => fill[k]))}</p><div class="foot"><button class="go" data-do="news">Okay</button></div>`; },
+  ideas: () => { const s = sim.s, hard = ['', 'easy', 'medium', 'hard'];
+    return `<h2>What will you build?</h2><p>Good ideas come from problems you have seen yourself.</p>${s.ideas.map(id => { const x = IDEAS[id]; return row(x.name, `${esc(x.problem)}<br>Pays: ${esc(x.buyers)}. ${usd(x.pays)} a sale. Build: ${hard[x.build]}. Sell: ${hard[x.sell]}.`, (s.idea && s.points > 0 ? 'pivot:' : 'pick:') + id, 'Build this', s.idea === id ? 'Building' : ''); }).join('')}
+    ${Object.entries(IDEAS).filter(([id]) => !s.ideas.includes(id)).map(([, x]) => `<div class="item locked"><div><b>Not found yet</b><small>${esc(x.how)}</small></div></div>`).join('')}<div class="foot"><button class="quiet" data-do="close">Not now</button></div>`; },
+  pivot: () => `<h2>Change your idea?</h2><p>You start building again from zero, lose your customers, and keep half of your users.</p><div class="foot"><button class="quiet" data-do="ideas">Keep ${esc(sim.idea.short)}</button><button class="go" data-do="pick:${pivotTo}">Yes, change to ${esc(IDEAS[pivotTo].short)}</button></div>`,
+  talk: () => { const s = sim.s, t = s.talk, c = CUSTOMERS[t.who], say = ([tag, n], step) => esc(WORDS[STEPS[step]][tag][n].replace('{it}', sim.idea.short));
+    const lines = [t.step ? `${pickBy(c[t.felt], t.step)}` : c.hello, t.result ? c[t.result] : t.step === 1 ? c.doubt[t.fit] : ''].filter(Boolean).join(' ');
+    return `<div class="who"><h2>${esc(c.name)}</h2><small>${esc(c.job)}. ${esc(c.about)}</small></div><div class="row"><small>Interest</small><small>${t.result ? '' : 'Needs to reach the mark'}</small></div><div class="bar warm"><i style="width:${t.warm}%"></i><u style="left:${sim.sellNeed}%"></u></div>
+    ${t.said ? `<p class="mine">You: ${say(t.said, t.step - 1)}</p>` : `<p class="cue">${esc(c.cue[t.mood])}</p>`}<p class="says">${esc(lines)}</p>
+    ${t.result ? `<p>${t.result === 'yes' ? `<b>Sold!</b> +${usd(t.cash)}, and ${t.users} people start using it.` : t.fit ? 'No sale today. Look at how they stand before you speak, and try again tomorrow.' : 'No sale. This person does not have the problem you are solving. Who does?'}</p><div class="foot"><button class="go" data-do="endtalk">${t.result === 'yes' ? 'Yes!' : 'Okay'}</button></div>`
+      : t.options.map((o, i) => `<button class="choice" data-do="say:${i}">${say(o, t.step)}</button>`).join('')}`; },
+  town: () => `<h2>Around town</h2><p>Your founder walks there by themselves. The clock keeps running, so plan your trips.</p>${[['school', 'Class, and where you pay the fees'], ['chantier', 'Hard work, cash the same day'], ['cafe', 'Lunch, and company while you eat'], ['park', 'Free fun and a rest'], ['hub', 'Meet founders, build hype'], ['bank', 'Pitch in person for better odds'], ['gear', 'Upgrades for your office'], ['agent', 'Move to a bigger office']].map(([id, t]) => row(PLACES[id].label, t, 'goto:' + id, 'Choose')).join('')}<h3>People you can sell to</h3>${Object.entries(CUSTOMERS).map(([id, c]) => row(c.name, `${c.job}. ${c.about}`, 'find:' + id, 'Find')).join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
+  help: () => `<h2>How to play</h2><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday, or your grade drops. You need 10 out of 20.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, or freelance at your desk.</li></ul>
+    <h3>Looking around</h3><ul><li>Drag to turn. Scroll, or pinch with two fingers, to zoom. Two fingers, right-drag or W, A, S, D slides the view.</li><li>Tap the front door or open Town to go out. Click people to say hello.</li><li>Space pauses. Keys 1, 2 and 3 change the speed.</li></ul>
     <h3>Your progress</h3><p>${saveOk ? 'The game saves by itself every few seconds, on this device and in this browser. Clearing your browsing data erases it, and private windows do not keep it.' : 'This browser is not letting the game save. Try a normal window instead of a private one.'}</p>
     <h3>Settings</h3><div class="foot"><button class="quiet" data-do="low">Graphics: ${settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="sound">Sound: ${settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><div class="foot"><button class="go" data-do="close">Back to the game</button></div>`,
   restart: () => `<h2>Start over?</h2><p>Starting a new startup replaces ${esc(sim.s.name)} for good.</p><div class="foot"><button class="quiet" data-do="${started ? 'close' : 'back'}">Keep ${esc(sim.s.name)}</button><button class="go" data-do="new">Yes, start over</button></div>`,
   shop: () => `<h2>Shop</h2><p>You have ${usd(sim.s.cash)}.</p>${Object.entries(balance.shop).map(([id, i]) => row(i.name, SHOP_TEXT[id] || esc(i.effect), 'buy:' + id, 'Buy for ' + usd(i.cost), sim.whyBuy(id))).join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
   office: () => `<h2>Office</h2><p>A bigger place fits more people and speeds up work. Check the rent first.</p>${Object.entries(balance.offices).map(([id, o]) => row(o.name, `${usd(o.rentPerDay)} rent a day, ${o.maxStaff} staff desk${o.maxStaff > 1 ? 's' : ''}, work speed ${o.workMultiplier}x`, 'move:' + id, 'Move for ' + usd(o.moveCost), sim.whyMove(id))).join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
-  team: () => { const s = sim.s, w = sim.whyHire(); return `<h2>Team</h2><p>${s.staff.length} of ${sim.officeInfo.maxStaff} desks taken. Hiring costs $${balance.staff.hireFee}, then daily pay. New people start work tomorrow.</p>
+  team: () => { const s = sim.s, w = sim.whyHire(); return `<h2>Team</h2><p>${s.staff.length} of ${sim.officeInfo.maxStaff} desks taken. Hiring costs ${usd(balance.staff.hireFee)}, then daily pay. New people start work tomorrow.</p>
     ${s.staff.length ? '<h3>Your people</h3>' + s.staff.map(p => row(`${p.name}, ${ROLE[p.role][0].toLowerCase()}`, `${usd(p.pay)} a day, skill ${p.skill}`, 'fire:' + p.id, 'Let go', '', 'quiet')).join('') : ''}
     <h3>Looking for work today</h3>${s.candidates.map((c, i) => row(`${c.name}, ${ROLE[c.role][0].toLowerCase()}`, `${ROLE[c.role][1]}, ${usd(c.pay)} a day, skill ${c.skill}`, 'hire:' + i, 'Hire', w)).join('') || '<p>Nobody left. Three new people tomorrow.</p>'}<div class="foot"><button class="go" data-do="close">Done</button></div>`; },
-  report: () => { const r = sim.s.report, up = r.profit >= 0; return `<h2>Morning, day ${sim.day}</h2><p>${sim.s.debt ? `You owe money. ${balance.end.bustAfterDaysInDebt - sim.s.debt} more midnight${balance.end.bustAfterDaysInDebt - sim.s.debt > 1 ? 's' : ''} like this and it is over. Freelance to get back above $0.` : sim.launched ? (up ? 'The startup made money yesterday.' : 'The startup lost money yesterday. More users will fix that.') : 'No product yet, so no income yet.'}</p>
-    <div class="big"><div><small>Cash</small><b class="${r.cash < 0 ? 'neg' : ''}">${usd(r.cash)}</b></div><div><small>Users</small><b>${num(r.users)}</b><small>${r.gained >= 0 ? '+' : ''}${num(r.gained)}</small></div><div><small>${up ? 'Profit' : 'Loss'}</small><b class="${up ? '' : 'neg'}">${usd(Math.abs(r.profit))}</b></div></div>
+  report: () => { const r = sim.s.report, up = r.profit >= 0; return `<h2>Morning, day ${sim.day}</h2><p>${sim.s.debt ? `You owe money. ${balance.end.bustAfterDaysInDebt - sim.s.debt} more midnight${balance.end.bustAfterDaysInDebt - sim.s.debt > 1 ? 's' : ''} like this and it is over. Work at the chantier or freelance to get back above zero.` : sim.launched && sim.needsSale ? 'Your product is ready, but nobody is using it. Go out and sell it to someone.' : sim.launched ? (up ? 'The startup made money yesterday.' : 'The startup lost money yesterday. More users will fix that.') : 'No product yet, so no income yet.'}</p>
+    <div class="big"><div><small>Cash, FCFA</small><b class="${r.cash < 0 ? 'neg' : ''}">${num(r.cash)}</b></div><div><small>Users</small><b>${num(r.users)}</b><small>${r.gained >= 0 ? '+' : ''}${num(r.gained)}</small></div><div><small>${up ? 'Profit' : 'Loss'}, FCFA</small><b class="${up ? '' : 'neg'}">${num(Math.abs(r.profit))}</b></div></div>
     <p><small>Income ${usd(r.income)}. Rent ${usd(r.rent)}, pay ${usd(r.pay)}, servers ${usd(r.servers)}.</small></p><div class="foot"><button class="go" data-do="close">Start the day</button></div>`; },
   event: () => { const e = balance.events.list.find(e => e.id === sim.s.pendingEvent); return `<h2>${esc(e.text)}</h2><p>What do you do?</p>${e.choices.map((c, i) => `<button class="choice" data-do="choose:${i}">${esc(c.label)}<small>${effectText(c.effect)}</small></button>`).join('')}`; },
-  launch: () => `<h2>${esc(sim.s.name)} is live!</h2><p>New users now arrive every midnight, and each one pays a little every day.</p><ul><li>Promote at your desk to build hype. Hype brings users.</li><li>Fix bugs, because bugs drive users away.</li><li>Keep building. Better levels earn more from every user.</li></ul><div class="foot"><button class="go" data-do="close">Let's grow</button></div>`,
-  win: () => { const s = sim.s; return `<h2>You made it, ${esc(s.name)}!</h2><p>From a garage to ${num(s.users)} users in ${s.winDay} days, and making money.</p><div class="big"><div><small>Score</small><b>${num(sim.score)}</b></div><div><small>Cash</small><b>${usd(s.cash)}</b></div><div><small>You own</small><b>${s.own}%</b></div></div><div class="foot"><button class="quiet" data-do="new">New startup</button><button class="go" data-do="close">Keep going</button></div>`; },
-  bust: () => { const s = sim.s; return `<h2>Out of money</h2><p>${esc(s.name)} lasted ${sim.day - 1} days. Most first startups end here, so take another run at it.</p><div class="big"><div><small>Users</small><b>${num(s.users)}</b></div><div><small>Cash</small><b class="neg">${usd(s.cash)}</b></div><div><small>Product level</small><b>${s.level}</b></div></div><p>Tip: freelance early if cash dips under ${usd(300)}, and move office only when income covers the rent.</p><div class="foot"><button class="go" data-do="new">Try again</button></div>`; },
+  launch: () => sim.needsSale ? `<h2>It works!</h2><p>You built ${esc(sim.idea?.short || 'it')}. That was the easy part. Right now, nobody knows it exists.</p><ul><li>Go out and find someone who has this problem.</li><li>Look at how they feel, then choose your words.</li><li>After your first sale, people start telling each other.</li></ul><div class="foot"><button class="go" data-do="town">Who can I sell to?</button></div>` : `<h2>${esc(sim.s.name)} is live!</h2><p>New users now arrive every midnight, and each one pays a little every day.</p><ul><li>Promote at your desk to build hype. Hype brings users.</li><li>Fix bugs, because bugs drive users away.</li><li>Keep building. Better levels earn more from every user.</li></ul><div class="foot"><button class="go" data-do="close">Let's grow</button></div>`,
+  win: () => { const s = sim.s; return `<h2>You made it, ${esc(s.name)}!</h2><p>From a small room to ${num(s.users)} users in ${s.winDay} days, and making money.</p><div class="big"><div><small>Score</small><b>${num(sim.score)}</b></div><div><small>Cash, FCFA</small><b>${num(s.cash)}</b></div><div><small>You own</small><b>${s.own}%</b></div></div><div class="foot"><button class="quiet" data-do="new">New startup</button><button class="go" data-do="close">Keep going</button></div>`; },
+  bust: () => { const s = sim.s; return `<h2>Out of money</h2><p>${esc(s.name)} lasted ${sim.day - 1} days. Most first startups end here, so take another run at it.</p><div class="big"><div><small>Users</small><b>${num(s.users)}</b></div><div><small>Cash, FCFA</small><b class="neg">${num(s.cash)}</b></div><div><small>Product level</small><b>${s.level}</b></div></div><p>Tip: freelance early if cash dips under ${usd(10000)}, and move office only when income covers the rent.</p><div class="foot"><button class="go" data-do="new">Try again</button></div>`; },
 };
-function open(v) { modalOpen = v; closeMenu(); $('modal').innerHTML = VIEWS[v](); $('veil').hidden = false; $('modal').scrollTop = 0; $('modal').focus({ preventScroll: true }); }
-function close() { modalOpen = null; $('veil').hidden = true; }
+let pivotTo = '';
+function open(v) { modalOpen = v; if (v === 'scene') dadComes(); if (TALKS.includes(v)) $('toasts').innerHTML = ''; $('veil').className = TALKS.includes(v) ? 'low' : ''; document.body.classList.toggle('talking', TALKS.includes(v)); closeMenu(); $('modal').innerHTML = VIEWS[v](); $('veil').hidden = false; $('modal').scrollTop = 0; $('modal').focus({ preventScroll: true }); }
+function close() { modalOpen = null; document.body.classList.remove('talking'); $('veil').hidden = true; }
 $('modal').onclick = e => {
   const L = e.target.closest('[data-look]');
   if (L) { const [k, c] = L.dataset.look.split(':'); sim.s.name = $('nm').value.trim() || 'My startup'; sim.s.look[k] = isNaN(c) ? c : +c; const y = $('modal').scrollTop; rebuild(); open('start'); $('modal').scrollTop = y; return; }
   const b = e.target.closest('[data-do]'); if (!b) return; const [d, arg] = b.dataset.do.split(':'); beep(523);
   if (d === 'close') close();
+  if (d === 'town' || d === 'ideas') open(d);
+  if (d === 'scene') { sim.sceneStep(arg); if (sim.s.scene == null) { dadLeaves(); close(); save(); } else open('scene'); }
+  if (d === 'news') { sim.s.news.shift(); close(); }
+  if (d === 'pivot') { pivotTo = arg; open('pivot'); }
+  if (d === 'pick') { sim.chooseIdea(arg); close(); toast(`Next: build ${IDEAS[arg].short}`); }
+  if (d === 'say') { sim.say(+arg); const t = sim.s.talk; if (t.result === 'yes') { confetti(); beep(523, 659, 784, 1047); } else if (t.felt === 'bad' || t.result) beep(294, 220); open('talk'); save(); }
+  if (d === 'endtalk') { sim.endTalk(); world.near = null; world.hold(null); world.stand(world.people.get('founder')); close(); save(); }
+  if (d === 'find') { close(); openMenu({ type: 'npc', npc: CUSTOMERS[arg].npc }, innerWidth / 2 - 125, innerHeight / 3); }
   if (d === 'begin') { sim.s.name = $('nm').value.trim() || 'My startup'; resume(); }
   if (d === 'continue' || d === 'here') { const s = load(); if (d === 'here' || s && s.savedAt !== sim.s.savedAt) newGame(s); if (modalOpen !== 'start') resume(); }
   if (d === 'back') newGame(load());
@@ -166,13 +211,19 @@ $('modal').onclick = e => {
 
 /* ---- goals ---- */
 const GOALS = [
-  ['Start your product', 'Click your desk, then Build the product.', s => s.did.build],
-  ['Eat something', 'Click the kitchen and cook a meal.', s => s.did.meal || s.did.snack],
-  ['Explore the town', 'Click the front door, or a place outside.', s => ['outside', 'lunch', 'latte', 'relax', 'network', 'chat', 'gear', 'move'].some(k => s.did[k])],
-  ['Get a night of sleep', 'Click the bed once it is past 20:00.', s => s.did.sleep],
-  ['Launch your product', 'Keep building until you reach 150 points.', s => s.level > 0, s => s.points / 150],
-  ['Tell the world', 'Click your desk, then Promote.', s => s.did.promote || s.level < 1],
-  ['Squash some bugs', 'Click your desk, then Fix bugs.', s => s.did.fix || s.level > 1],
+  ['Pay the late school fees', 'You are out of class until you do. The chantier pays the same day.', s => !s.school?.late, s => s.cash / (balance.school.fees + balance.school.lateFine)],
+  ['Go to class', 'Tap School. Class is Monday to Friday, before 14:00.', s => !s.school || s.did.class],
+  ['Choose what to build', 'Tap your desk. Do more in town to notice better ideas.', s => !s.school || s.idea],
+  ['Start your product', 'Tap your desk, then Build the product.', s => s.did.build || s.level > 0],
+  ['Eat something', 'Tap the kitchen and cook a meal.', s => s.did.meal || s.did.snack],
+  ['Explore the town', 'Tap the front door, or a place outside.', s => ['outside', 'class', 'site', 'sell', 'lunch', 'latte', 'relax', 'network', 'chat', 'gear', 'move'].some(k => s.did[k])],
+  ['Get a night of sleep', 'Tap the bed once it is past 20:00.', s => s.did.sleep],
+  ['Launch your product', 'Keep building until you reach 60 points.', s => s.level > 0, s => s.points / 60],
+  ['Make your first sale', 'Open Town and find someone who has the problem.', s => !s.school || s.sales],
+  ['Pay the school fees', `${usd(balance.school.fees)}, by Friday at midnight. Tap School.`, s => !s.school || s.school.paid, s => s.cash / balance.school.fees],
+  ['Reach 10 out of 20', 'Go to class every day and study at your desk.', s => !s.school || s.school.grade >= balance.school.passGrade, s => s.school.grade / 10],
+  ['Tell the world', 'Tap your desk, then Promote.', s => s.did.promote || s.level < 1],
+  ['Squash some bugs', 'Tap your desk, then Fix bugs.', s => s.did.fix || s.level > 1],
   ['Reach level 2', 'Build up to 400 points.', s => s.level > 1, s => s.points / 400],
   ['Get 200 users', 'Hype brings them in. Bugs send them away.', s => s.users >= 200 || s.office !== 'garage', s => s.users / 200],
   ['Hire your first person', 'Open Team. Make sure you can afford the pay.', s => s.did.hired],
@@ -187,21 +238,24 @@ const GOALS = [
 let queueKey = '';
 function drawQueue() {
   const q = sim.s.queue, key = q.map(a => a.k + '' + a.on).join(); if (key === queueKey && key) return; queueKey = key;
-  $('queue').innerHTML = q.length ? q.map(a => a.id === 'collapse' ? '<span>Recovering…</span>' : `<button data-k="${a.k}" class="${a.on ? 'on' : ''}" title="Cancel">${ACTIONS[a.id][a.on ? 'verb' : 'label']}</button>`).join('') : 'Nothing to do. Click an object, or a place in town.';
+  $('queue').innerHTML = q.length ? q.map(a => a.id === 'collapse' ? '<span>Recovering…</span>' : `<button data-k="${a.k}" class="${a.on ? 'on' : ''}" title="Cancel">${ACTIONS[a.id][a.on ? 'verb' : 'label']}</button>`).join('') : 'Nothing to do. Tap an object, or a place in town.';
 }
 const MOUTH = v => `M12 ${27 - (v - 50) * .03} Q20 ${27 + (v - 50) * .16} 28 ${27 - (v - 50) * .03}`;
 function drawPanels() {
   const s = sim.s, m = sim.minuteOfDay, set = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
-  set('company', s.name); set('time', `Day ${sim.day}, ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60 / 10) * 10).padStart(2, '0')}`);
-  set('cash', usd(s.cash)); $('cash').classList.toggle('neg', s.cash < 0); set('users', num(s.users));
+  set('company', s.name); set('time', `Day ${sim.day}, ${WEEK[sim.weekday].slice(0, 3)} ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60 / 10) * 10).padStart(2, '0')}`);
+  set('cash', num(Math.round(s.cash))); $('cash').classList.toggle('neg', s.cash < 0); set('users', num(s.users));
   for (const k in s.needs) { const v = s.needs[k], e = $('n-' + k); e.className = 'need' + (v < 15 ? ' crit' : v < 25 ? ' low' : ''); e.querySelector('i').style.width = v + '%'; }
   $('mouth').setAttribute('d', MOUTH(sim.mood));
   const nx = sim.nextLevel, base = sim.launched ? sim.levelInfo.pointsToReach : 0;
   set('level', sim.launched ? `Level ${s.level}` : 'Not launched'); set('pts', nx ? `${num(s.points)}/${num(nx.pointsToReach)}` : 'Max');
   $('ptsBar').style.width = (nx ? Math.max(0, (s.points - base) / (nx.pointsToReach - base) * 100) : 100) + '%';
   set('hype', num(s.hype)); $('hypeBar').style.width = s.hype + '%'; set('bugs', num(s.bugs)); $('bugs').classList.toggle('neg', s.bugs > 15);
-  const inc = sim.dailyIncome, c = sim.dailyCosts.total; set('income', usd(inc)); set('costs', usd(c));
-  set('runway', inc >= c ? 'Making money' : s.cash < 0 ? 'In debt. Freelance for quick cash.' : `Cash lasts about ${Math.floor(s.cash / (c - inc))} more days`);
+  const inc = sim.dailyIncome, c = sim.dailyCosts.total; set('income', num(inc)); set('costs', num(c));
+  $('biz').classList.toggle('new', !sim.launched);
+  const sc = s.school; $('school').hidden = !sc;
+  if (sc) { set('grade', `${sc.grade.toFixed(1)}/20`); $('grade').classList.toggle('neg', sc.grade < balance.school.passGrade); set('trust', `${Math.round(sc.trust)}%`); $('trust').classList.toggle('neg', sc.trust < 25); $('feesRow').hidden = sc.paid; set('fees', sc.late ? 'late!' : 'by Friday'); }
+  set('runway', !inc && !c ? 'No costs. Dad pays for your room.' : inc >= c ? 'Making money' : s.cash < 0 ? 'In debt. Find quick cash.' : `Cash lasts about ${Math.floor(s.cash / (c - inc))} more days`);
   const g = GOALS.find(g => !g[2](s)); set('goalT', g[0]); set('goalH', g[1]); $('goalBar').hidden = !g[3]; if (g[3]) $('goalBar').firstChild.style.width = Math.min(1, g[3](s)) * 100 + '%';
   drawQueue();
 }
@@ -215,12 +269,12 @@ function drawBubble() {
 }
 
 // Name tags over the places in town. Clicking one opens its menu.
-$('labels').innerHTML = Object.entries(PLACES).map(([id, p]) => `<button data-place="${id}" hidden>${p.label}</button>`).join('');
-$('labels').onclick = e => { const b = e.target.closest('[data-place]'); if (b) goto(b.dataset.place); };
+$('labels').innerHTML = Object.entries(PLACES).map(([id, p]) => `<button data-place="${id}" hidden>${p.label}</button>`).join('') + Object.values(CUSTOMERS).map(c => `<button class="person" data-npc="${c.npc}" hidden>${c.name}</button>`).join('');
+$('labels').onclick = e => { const b = e.target.closest('button'), r = b?.getBoundingClientRect(); if (b?.dataset.npc) openMenu({ type: 'npc', npc: b.dataset.npc }, r.right, r.top); else if (b) goto(b.dataset.place); };
 function goto(id) { const b = document.querySelector(`#labels [data-place="${id}"]`).getBoundingClientRect(), on = b.width && b.left > 0 && b.right < innerWidth; openMenu({ type: id }, on ? b.right : innerWidth / 2 - 125, on ? b.top : innerHeight / 3); }
 function drawLabels() {
   const v = new THREE.Vector3();
-  for (const b of $('labels').children) { const p = world.items[b.dataset.place]; v.set(p.x, p.top + .5, p.z); const [x, y] = world.screen(v); const off = modalOpen || x < 20 || y < 60 || x > innerWidth - 20 || y > innerHeight - 20; b.hidden = !!off; if (!off) b.style.transform = `translate(calc(${x}px - 50%),calc(${y}px - 100%))`; }
+  for (const b of $('labels').children) { const n = b.dataset.npc, p = n ? world.people.get(n)?.g.position : world.items[b.dataset.place]; if (!p) { b.hidden = true; continue; } v.set(p.x, n ? 2 : p.top + .5, p.z); const [x, y] = world.screen(v); const off = modalOpen || x < 20 || y < 60 || x > innerWidth - 20 || y > innerHeight - 20; b.hidden = !!off; if (!off) b.style.transform = `translate(calc(${x}px - 50%),calc(${y}px - 100%))`; }
 }
 const keys = new Set(), MOVE = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (MOVE.includes(k) && !e.target.matches?.('input') && !e.ctrlKey && !e.metaKey) { keys.add(k); closeMenu(); } });
@@ -233,11 +287,14 @@ function advance(dt) {
   const s = sim.s, running = started && !modalOpen && speed > 0 && !s.bust;
   if (running) {
     if (morning) { morning = false; if (s.report && !s.reportSeen) { s.reportSeen = true; drawPanels(); open('report'); return; } }
+    if (s.scene != null) return open('scene');
+    if (s.talk) { faceCustomer(); return open('talk'); }
+    if (s.news.length) return open('news');
     if (s.pendingEvent) return open('event');
     if (launchNews) { launchNews = false; return open('launch'); }
     const a = s.queue[0], e = world.people.get('founder');
     if (a && !a.on && !e.then) {
-      const it = itemOf(a); if (!it) return sim.finish(); if (a.id === 'chat') world.hold(a.target);
+      const it = itemOf(a); if (!it) return sim.finish(); if (toPerson(a)) world.hold(a.target);
       world.walk('founder', it.spot, () => { const q = s.queue[0]; if (!q) return; sim.begin(); if (s.queue[0]?.on) settle(s.queue[0]); });
     }
     const fast = a?.on && (a.id === 'sleep' || a.id === 'collapse');
@@ -246,7 +303,7 @@ function advance(dt) {
     e.p && world.ring.material.color.set(sim.mood > 55 ? 0x49c46b : sim.mood > 30 ? 0xffc83d : 0xe5533d);
     syncStaff();
   }
-  world.moveAll(dt, running ? Math.min(speed, 4) : modalOpen === 'start' ? 1 : 0);
+  world.moveAll(dt, running ? Math.min(speed, 4) : modalOpen === 'start' || TALKS.includes(modalOpen) ? 1 : 0);
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -276,7 +333,7 @@ function newGame(saved) {
   started = false; $('saved').textContent = ''; open(saved ? 'welcome' : 'start');
 }
 function resume() { started = true; close(); save(); }
-const good = s => s?.v === 1 && s.needs && Array.isArray(s.queue) && balance.offices[s.office];
+const good = s => (s?.v === 1 || s?.v === 2) && s.needs && Array.isArray(s.queue) && balance.offices[s.office];
 function load() { const s = store.get(KEY); return good(s) ? s : null; }
 function start() { newGame(load()); $('loading').remove(); requestAnimationFrame(frame); }
 start();

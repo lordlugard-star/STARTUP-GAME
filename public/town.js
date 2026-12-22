@@ -10,21 +10,24 @@ export const THEME = {
 // x is the middle of the building. Fronts face the street. sells = what you can do there (see ACTIONS in sim.js).
 export const PLACES = {
   bank: { label: 'Investor house', x: -26, w: 8, h: 6.4, color: 0xf1e7d3, trim: 0x2b4a7d, style: 'columns' },
-  gear: { label: 'Gear shop', x: -16.5, w: 8, h: 4.2, color: 0x3f7fc4, trim: 0xffc83d, style: 'awning' },
+  gear: { label: 'Gear shop', x: -36, w: 8, h: 4.2, color: 0x3f7fc4, trim: 0xffc83d, style: 'awning' },
+  school: { label: 'School', x: -16.5, w: 9, h: 5.4, color: 0xf4efe6, trim: 0x13807b, style: 'school' },
   cafe: { label: 'Corner café', x: -6.8, w: 8, h: 3.6, color: 0xf4b860, trim: 0xe8492f, style: 'awning' },
   hub: { label: 'Founders hub', x: 21.5, w: 8, h: 3.8, color: 0x13807b, trim: 0xffc83d, style: 'glass' },
-  agent: { label: 'Office agent', x: 31, w: 7.5, h: 5, color: 0xe58a74, trim: 0xffffff, style: 'awning' },
+  chantier: { label: 'Chantier', x: 31, w: 8, h: 3.6, color: 0xb9b1a3, trim: 0xf2b134, style: 'site' },
+  agent: { label: 'Office agent', x: 41, w: 7.5, h: 5, color: 0xe58a74, trim: 0xffffff, style: 'awning' },
   park: { label: 'Park', bench: [7, 23.2] },
 };
 export const PEOPLE = [
-  { name: 'Bola', shirt: 0xffc83d, skin: 0x5c3a24, hair: 0x1d1512, hairStyle: 'afro' },
-  { name: 'Marc', shirt: 0x3b62c4, skin: 0xdba877, hair: 0x4a2c1a, hairStyle: 'quiff', beard: true },
+  // The first three are the people you sell to. Their words are in story.js.
+  { name: 'Ma Solange', shirt: 0xe8492f, trousers: 0x8a4fbf, skin: 0x5c3a24, hair: 0x1d1512, hairStyle: 'bun', top: 'jumper', build: 'broad' },
+  { name: 'Chef Talla', shirt: 0xffc83d, trousers: 0x4b3b32, skin: 0x5c3a24, hair: 0x1d1512, hairStyle: 'fade', beard: true, top: 'shirt' },
+  { name: 'Junior', shirt: 0x3b62c4, skin: 0x8a5a34, hair: 0x1d1512, hairStyle: 'afro', top: 'tee', build: 'slim' },
   { name: 'Aisha', shirt: 0x8a4fbf, skin: 0xb97f50, hair: 0x13807b, hairStyle: 'hijab' },
   { name: 'Lin', shirt: 0x13807b, skin: 0xf3cfab, hair: 0x1d1512, hairStyle: 'bob', glasses: 0x22303a },
   { name: 'Kwame', shirt: 0xe8492f, skin: 0x8a5a34, hair: 0x1d1512, hairStyle: 'locs' },
-  { name: 'Eva', shirt: 0xf4efe6, skin: 0xdba877, hair: 0xa8642a, hairStyle: 'bun' },
 ];
-export const BOUNDS = { x0: -31, x1: 40, z0: 0, z1: 35 };
+export const BOUNDS = { x0: -42, x1: 47, z0: 0, z1: 35 };
 export const LOT = 14, FRONT = 10.2, STREET = { walk1: [10.4, 13], road: [13, 18.4], walk2: [18.4, 21] };
 const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77);
 
@@ -47,6 +50,18 @@ class Kit {
   }
 }
 
+// The chantier: a house half finished, with sand, blocks and a wheelbarrow in front.
+function buildSite(k, p, zc, z1) {
+  const G = p.color, x0 = p.x - p.w / 2, wood = 0xc98a4b;
+  k.box(p.w, .2, 6.6, 0xcfc8b8, p.x, 0, zc);
+  for (const cx of [.3, 2.8, 5.2, 7.7]) for (const z of [zc - 3, zc + 2.6]) { k.box(.32, 2.6, .32, G, x0 + cx, .2, z); for (const s of [-.08, .08]) k.box(.04, .7, .04, 0x8f3b2c, x0 + cx + s, 2.8, z); }
+  k.box(p.w - .3, 2.2, .25, G, p.x, .2, zc - 3).box(.25, 1.5, 5.6, G, x0 + .3, .2, zc - .2).box(2.3, 1.1, .25, G, x0 + 1.55, .2, zc + 2.6).box(1.2, .6, .25, G, x0 + 6.6, .2, zc + 2.6);
+  k.box(p.w, .1, .5, wood, p.x, 1.9, zc - 2.5); for (const s of [-3, 0, 3]) k.box(.08, 1.9, .08, wood, p.x + s, .2, zc - 2.3); // scaffold
+  for (let i = 0; i < 12; i++) k.box(.5, .24, .28, i % 3 ? 0xa9a294 : 0xb9b1a3, x0 + 5 + (i % 4) * .54, .2 + Math.floor(i / 4) * .25, zc + 1.4); // blocks
+  k.cyl(.05, 1, .8, 0xe6c98a, x0 + 1.5, .2, zc + 1.2, 9); // sand
+  k.box(.7, .3, .5, p.trim, x0 + 3.3, .5, z1 - .8).cyl(.16, .16, .1, 0x22272f, x0 + 2.8, .2, z1 - .8).box(.7, .05, .05, wood, x0 + 3.9, .65, z1 - 1).box(.7, .05, .05, wood, x0 + 3.9, .65, z1 - .6); // wheelbarrow
+}
+
 export function buildTown(low) {
   const T = THEME, k = new Kit(), glass = new Kit(), ground = new Kit(), blocks = [], places = {}, B = BOUNDS;
   const block = (x0, z0, x1, z1) => blocks.push([x0, z0, x1, z1]);
@@ -62,6 +77,9 @@ export function buildTown(low) {
   for (const [id, p] of Object.entries(PLACES)) {
     if (!p.w) continue;
     const z1 = 9.4, d = 7.4, zc = z1 - d / 2, f = z1 + .02;
+    const spot = new THREE.Vector3(p.x, 0, 10.9), foot = new THREE.Box3(new THREE.Vector3(p.x - p.w / 2, 0, z1 - d), new THREE.Vector3(p.x + p.w / 2, p.h, z1 + .6));
+    places[id] = { id, label: p.label, x: p.x, z: z1, top: p.h, spot, foot };
+    if (p.style === 'site') { buildSite(k, p, zc, z1); continue; }
     k.box(p.w, p.h, d, p.color, p.x, 0, zc).box(p.w + .3, .25, d + .3, p.trim, p.x, p.h, zc).box(p.w + .1, .3, d + .1, p.trim, p.x, 0, zc);
     k.box(1.4, .5, 1, 0xb9c4cc, p.x + p.w * .25, p.h + .25, zc - 1); // roof box
     k.box(1.3, 2.3, .12, 0xffffff, p.x, 0, f).box(1.06, 2.14, .16, p.trim === 0xffffff ? 0x13807b : p.trim, p.x, 0, f); glass.box(.7, 1, .2, 0xffffff, p.x, .95, f);
@@ -70,13 +88,16 @@ export function buildTown(low) {
     if (p.style === 'columns') { for (const c of [-3, -1.2, 1.2, 3]) k.cyl(.2, .24, 3.6, 0xffffff, p.x + c, .1, z1 + .65); k.box(p.w, .5, 1.3, p.trim, p.x, 3.7, z1 + .5); }
     if (p.style === 'glass') { glass.box(p.w - .8, .8, .1, 0xffffff, p.x, 2.7, f); k.box(.12, 1.8, .12, 0xffffff, p.x - 2, p.h + .2, zc).box(1.1, .6, .06, p.trim, p.x - 1.45, p.h + 1.4, zc); }
     if (p.h > 4) windows(p.x, f, p.w, p.h, 4 - (p.style === 'columns' ? -.4 : .75));
-    places[id] = { id, label: p.label, x: p.x, z: z1, top: p.h, spot: new THREE.Vector3(p.x, 0, 10.9), foot: new THREE.Box3(new THREE.Vector3(p.x - p.w / 2, 0, z1 - d), new THREE.Vector3(p.x + p.w / 2, p.h, z1 + .6)) };
+    if (p.style === 'school') { // a flag on the roof and a bell over the door
+      const fx = p.x - p.w / 2 + 1; k.cyl(.05, .05, 2.6, 0xffffff, fx, p.h, z1 - .6, 6); [0x13807b, 0xe8492f, 0xffc83d].forEach((c, i) => k.box(.42, .8, .04, c, fx + .26 + i * .42, p.h + 1.7, z1 - .6));
+      k.box(2.2, .16, 1.2, p.trim, p.x, 2.6, z1 + .5).cyl(.08, .22, .3, 0xf2b134, p.x, 2.95, z1 + .12);
+    }
   }
   // Café tables
   for (const x of [-9.4, -4.4]) { k.cyl(.4, .4, .05, 0xffffff, x, .7, 11.1).cyl(.04, .04, .7, T.lamp, x, 0, 11.1).cyl(1, .05, .35, 0xe8492f, x, 2, 11.1).cyl(.03, .03, 1.4, 0xffffff, x, .7, 11.1); block(x - .5, 10.6, x + .5, 11.6); }
   // More town behind and to the sides, just for the view
   let bx = -52; while (bx < 66) { const w = 6 + rnd() * 5, h = 5 + rnd() * 9, z = -9 - rnd() * 4; k.box(w, h, 8, T.skyline[Math.floor(rnd() * 6)], bx + w / 2, 0, z - 4).box(w + .3, .3, 8.3, 0xf4efe6, bx + w / 2, h, z - 4); windows(bx + w / 2, z + .02, w, h, 1); bx += w + 1 + rnd() * 3; }
-  for (const [x, w, h] of [[-37, 9, 9], [-48, 9, 6], [41, 8, 8], [51, 9, 6], [62, 9, 10]]) { k.box(w, h, 8, T.skyline[Math.floor(rnd() * 6)], x, 0, 5).box(w + .3, .3, 8.3, 0xffffff, x, h, 5); windows(x, 9.02, w, h, 1); }
+  for (const [x, w, h] of [[-48, 9, 6], [51, 9, 6], [62, 9, 10]]) { k.box(w, h, 8, T.skyline[Math.floor(rnd() * 6)], x, 0, 5).box(w + .3, .3, 8.3, 0xffffff, x, h, 5); windows(x, 9.02, w, h, 1); }
   // Trees
   const tree = (x, z, s = 1, solid = true) => { const c = T.leaves[Math.floor(rnd() * 4)]; k.cyl(.12 * s, .18 * s, 1.2 * s, T.trunk, x, 0, z, 6).blob(.85 * s, c, x, 1.75 * s, z).blob(.6 * s, c, x + .45 * s, 1.45 * s, z + .2 * s).blob(.55 * s, c, x - .35 * s, 2.25 * s, z - .1 * s); if (solid) block(x - .35, z - .35, x + .35, z + .35); };
   for (let i = 0; i < 24; i++) { const x = -30 + rnd() * 69, z = 25 + rnd() * 10; if (Math.hypot(x + 14, z - 28.5) < 6 || Math.hypot(x - 22, z - 27) < 4.5 || x > -3 && x < 18 && z < 31) continue; tree(x, z, .8 + rnd() * .7); }
@@ -91,7 +112,7 @@ export function buildTown(low) {
   const [px, pz] = PLACES.park.bench; bench(px, pz); bench(px + 6, pz); bench(px - 7, pz); bench(18.4, 23.2);
   places.park = { id: 'park', label: PLACES.park.label, x: px, z: pz, top: 2.4, spot: new THREE.Vector3(px, 0, pz + .75), rest: new THREE.Vector3(px + .3, 0, pz + .02), turn: 0, foot: new THREE.Box3(new THREE.Vector3(px - .9, 0, pz - .4), new THREE.Vector3(px + .9, 1, pz + .4)) };
   // Street lamps, post box, bins
-  const bulbs = []; for (let x = -29.5; x < 40; x += 8.5) for (const z of [12.6, 18.8]) { k.cyl(.05, .08, 3, T.lamp, x, 0, z, 6).box(.5, .08, .18, T.lamp, x, 3, z); bulbs.push([x, z]); block(x - .12, z - .12, x + .12, z + .12); }
+  const bulbs = []; for (let x = -38; x < 47; x += 8.5) for (const z of [12.6, 18.8]) { k.cyl(.05, .08, 3, T.lamp, x, 0, z, 6).box(.5, .08, .18, T.lamp, x, 3, z); bulbs.push([x, z]); block(x - .12, z - .12, x + .12, z + .12); }
   const lampKit = new Kit(); bulbs.forEach(([x, z]) => lampKit.blob(.17, 0xffffff, x, 2.9, z));
   k.box(.45, 1, .4, 0xe8492f, 16, 0, 11.2).box(.3, .06, .02, T.lamp, 16, .75, 11.41); block(15.7, 10.9, 16.3, 11.5);
 

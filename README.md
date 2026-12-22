@@ -30,7 +30,8 @@ Open this folder in OpenCode, VS Code or any editor. Good first changes:
 
 | I want to change | Open |
 |---|---|
-| Hunger, tiredness, prices, pay, rent, the goal | `public/balance.json` |
+| Hunger, tiredness, prices, pay, rent, school fees, the goal | `public/balance.json` |
+| What people say, the ideas, the customers | `public/story.js` |
 | Town colours, building names, the people in the street | the top of `public/town.js` |
 | Office size and furniture places | the top of `public/world.js` |
 | Words, windows and goals | `public/main.js` |

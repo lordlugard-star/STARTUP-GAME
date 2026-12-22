@@ -5,6 +5,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 ## Layout
 - `public/sim.js`: all rules and state. No DOM or three.js here. State is plain JSON in `sim.s`, and the UI listens through `sim.on(kind, value)`.
 - `public/balance.json`: every number. Change numbers here, not in code.
+- `public/story.js`: every line people say, the ideas you can build, the customers and how they like to be talked to. Words and small settings only.
 - `public/world.js`: three.js scene, camera, clicking, path finding, people. `OFFICES` holds room layouts.
 - `public/town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data meant to be swapped for another town.
 - `public/main.js`: connects the two; panels, goals, saving, main loop.
@@ -14,10 +15,15 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 ## Rules
 - To add an action: add it to `ACTIONS` in `sim.js`, its numbers to `careActions` in `balance.json`, and a pose in `POSE` in `main.js`.
 - 1 unit = 1 metre. The office lot is x 0 to 14, z 0 to 9. The street is in front, at larger z.
-- Saves live in localStorage under `garage-to-glory-save` (the old game name, kept on purpose: renaming it would lose players' saves). Old saves must keep loading: give new fields a default in the `Sim` constructor.
+- Saves live in localStorage under `garage-to-glory-save` (the old game name, kept on purpose: renaming it would lose players' saves). Old saves must keep loading: give new fields a default in `storyFields` or `upgrade` in `sim.js`. `tests/old-save.json` is a real save from before the student story; those players have `school: null`.
 - Target machine: 8 GB RAM and 128 MB graphics memory. Join static shapes into one mesh, and avoid large textures.
 - Escape anything the player typed before putting it in HTML (`esc`).
 - Multiplayer comes later. Keep rules in `sim.js` free of screen code so that a server can run them.
+
+## Story rules
+- Money is in FCFA. Day 1 is a Monday.
+- Lines marked PLACEHOLDER in `story.js` wait for real ones from the owner.
+- To add an idea, add it to `IDEAS` with an `unlock` action and at least one customer with `fit: 2`. The tests check that it can be sold.
 
 ## Check
 `npm test` plays whole games without a screen. `npm start` serves the game locally.

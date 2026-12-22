@@ -3,15 +3,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Sim, ACTIONS } from '../public/sim.js';
+import { IDEAS, CUSTOMERS, MOODS } from '../public/story.js';
 const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', import.meta.url)));
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// Always gives the best answer, or the worst one.
+const talk = (sim, worst) => { while (!sim.s.talk.result) { const o = sim.s.talk.options.map(([tag], i) => [sim.worth(tag), i]).sort((a, b) => b[0] - a[0]); sim.say(o[worst ? 2 : 0][1]); } const r = sim.s.talk.result; sim.endTalk(); return r; };
+const target = sim => Object.values(CUSTOMERS).map(c => c.npc).find(n => !sim.why('sell', n));
 
 function play(seed, choose, days = 60) {
   const sim = new Sim(structuredClone(balance), null, dice(seed)), s = sim.s; let collapses = 0; sim.on = k => { if (k === 'collapse') collapses++; };
   while (sim.day < days && !s.won && !s.bust) {
     if (s.pendingEvent) sim.choose(0);
+    if (s.talk) talk(sim);
+    s.news = [];
     const now = s.queue[0];
-    if (!now || (now.on && ACTIONS[now.id]?.work && now.m >= 60)) { const want = choose(sim); if (want && want !== now?.id) { if (now) sim.cancel(now.k); if (sim.enqueue(want)) sim.enqueue('build'); } }
+    if (!now || (now.on && ACTIONS[now.id]?.work && now.m >= 60)) { const want = choose(sim), npc = want === 'sell' ? target(sim) : undefined; if (want && want !== now?.id) { if (now) sim.cancel(now.k); if (sim.enqueue(want, npc)) sim.enqueue('build'); } }
     sim.step(5); if (s.queue[0] && !s.queue[0].on) { sim.step(15); sim.begin(); }
     assert.ok([s.cash, s.users, s.points, ...Object.values(s.needs)].every(Number.isFinite), 'numbers stay real');
   }
@@ -19,15 +26,45 @@ function play(seed, choose, days = 60) {
 }
 const sensible = sim => {
   const s = sim.s, n = s.needs, h = sim.minuteOfDay / 60;
+  if (s.school && !s.idea && s.ideas.length > 1) sim.chooseIdea(s.ideas[1]);
+  if (s.school && s.cash > sim.feesNow && !sim.why('fees')) return 'fees';
   if (n.food < 35) return 'meal'; if (h >= 23 || h < 7) return 'sleep'; if (n.fun < 25) return 'play'; if (n.company < 25) return 'call';
-  if (s.cash < 150) return 'freelance'; if (s.bugs > 10 && sim.launched) return 'fix'; if (!sim.why('meet')) return 'meet';
+  if (!s.did.class || s.school?.grade < 11) { if (!sim.why('class')) return 'class'; if (!sim.why('study')) return 'study'; }
+  if (s.cash < 15000) return !sim.why('site') ? 'site' : 'freelance'; if (target(sim)) return 'sell'; if (s.bugs > 10 && sim.launched) return 'fix'; if (!sim.why('meet')) return 'meet';
   return sim.launched && s.hype < 40 ? 'promote' : 'build';
 };
-test('sensible play wins without collapsing', () => { for (const seed of [1, 2, 3]) { const r = play(seed, sensible); assert.ok(r.s.won); assert.equal(r.collapses, 0); } });
+test('sensible play wins without collapsing', () => { for (const seed of [1, 2, 3]) { const r = play(seed, sensible); if (process.env.SHOW) console.log(r.sim.day, r.s.idea, Math.round(r.s.cash), r.s.school); assert.ok(r.s.won); assert.equal(r.collapses, 0); } });
 test('doing nothing goes bust', () => { assert.ok(play(4, () => null).s.bust); });
 test('a founder can skip food for a full working day', () => { const sim = new Sim(balance, null, dice(5)); sim.step(16 * 60); assert.ok(sim.s.needs.food > 0 && sim.s.needs.energy > 25); });
 test('every action has numbers, and saves survive a round trip', () => {
   for (const [id, a] of Object.entries(ACTIONS)) assert.ok(a.panel || a.work || balance.careActions[id] || ['pitch', 'meet'].includes(id), id);
   const { s } = play(6, sensible, 6), again = new Sim(balance, JSON.parse(JSON.stringify(s))); again.step(600); assert.ok(Number.isFinite(again.s.cash));
 });
-test('a version 1 save still loads', () => { const old = new Sim(balance).fresh(); delete old.today; old.staff = [{ id: 1, name: 'Ada', role: 'builder', skill: 1, pay: 120, day: 1 }]; assert.equal(new Sim(balance, old).s.staff[0].pay, balance.staff.roles.builder.payPerDay); });
+const oldSave = () => JSON.parse(fs.readFileSync(new URL('./old-save.json', import.meta.url)));
+test('a real save from before the student story loads and plays on', () => {
+  const before = oldSave(), sim = new Sim(balance, oldSave(), dice(7)), s = sim.s;
+  assert.equal(s.cash, before.cash * 100); assert.equal(s.users, before.users); assert.equal(s.level, before.level); assert.equal(s.school, null); assert.equal(s.scene, null);
+  assert.equal(new Sim(balance, JSON.parse(JSON.stringify(s))).s.cash, s.cash, 'money is converted once');
+  s.queue = []; for (const id of ['class', 'study', 'fees']) assert.ok(sim.why(id)); assert.ok(sim.why('sell', 'npc0'));
+  sim.chooseIdea('chat'); assert.equal(s.level, before.level, 'the first choice costs nothing'); assert.equal(sim.why('sell', 'npc0'), '');
+  sim.step(8 * 1440); assert.ok(Number.isFinite(s.cash));
+});
+const fresh = (seed = 9) => new Sim(structuredClone(balance), null, dice(seed));
+test('fees: paid on time, or Dad finds out', () => {
+  const a = fresh(), t = a.s.school.trust; a.enqueue('fees'); a.begin(); assert.ok(a.s.school.paid); assert.equal(a.s.cash, balance.start.cash); assert.ok(a.s.school.trust > t);
+  const b = fresh(); b.s.needs.food = 100; for (let d = 0; d < 5; d++) { b.s.needs = { energy: 90, food: 90, fun: 90, company: 90 }; b.step(1440); }
+  assert.ok(b.s.school.late); assert.ok(b.s.news.some(n => n.id === 'feesLate')); assert.equal(b.feesNow, balance.school.fees + balance.school.lateFine); assert.ok(b.why('class'));
+});
+test('skipping school drops the grade, and Dad stops paying the room', () => {
+  const s = fresh(); s.payFees(); for (let d = 0; d < 35; d++) { s.s.cash = 1e5; s.s.needs = { energy: 90, food: 90, fun: 90, company: 90 }; s.step(1440); }
+  assert.ok(s.s.school.grade < balance.school.startGrade); assert.ok(s.s.school.cut); assert.ok(s.dailyCosts.rent > 0);
+});
+test('selling: right person and right words win, wrong words lose', () => {
+  for (const [id, idea] of Object.entries(IDEAS)) for (const [who, c] of Object.entries(CUSTOMERS)) for (const mood of Object.keys(MOODS)) for (const worst of [false, true]) {
+    const sim = fresh(3); sim.s.ideas = [id]; sim.chooseIdea(id); sim.addPoints(60); sim.startTalk(who); sim.s.talk.mood = mood; sim.offer();
+    const r = talk(sim, worst); if (idea.fit[who] === 2) assert.equal(r, worst ? 'no' : 'yes', `${id} ${who} ${mood}`); if (id === 'chat') assert.equal(r, 'no');
+  }
+  for (const [id, x] of Object.entries(IDEAS)) if (id !== 'chat') { assert.ok(Object.values(x.fit).includes(2), id); assert.ok(x.unlock.every(a => ACTIONS[a])); }
+});
+test('changing idea starts the product again', () => { const s = fresh(); s.chooseIdea('chat'); s.addPoints(60); s.s.users = 40; s.unlock('class'); s.chooseIdea('past'); assert.equal(s.s.level, 0); assert.equal(s.s.users, 20); });
+test('clicking something while collapsed does not break', () => { const s = fresh(); s.collapse(); s.enqueue('meal'); assert.equal(s.s.queue.length, 2); });
