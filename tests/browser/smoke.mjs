@@ -48,6 +48,22 @@ const look = async () => {
     check(w);
     game.close();
   }
+  // Pitch Night, from the first window to the last.
+  s.t = (5 * 24 + 17) * 60;
+  game.sim.startPitch();
+  game.advance(0.1);
+  if (game.modalOpen !== 'pitchnight') bad.push('Pitch Night does not open');
+  for (let i = 0; s.pitch && i < 30; i++) {
+    const p = s.pitch;
+    check(`Pitch Night, ${p.step}`);
+    const best = p.step === 'ask' && p.questions[p.at].answers.findIndex(a => a.worth === 2);
+    click(
+      { start: 'pitchstart:0', ask: `pitchsay:${best}`, heard: 'pitchnext', offer: 'pitchtake', end: 'pitchend' }[
+        p.step
+      ],
+    );
+  }
+  if (!s.raised.length) bad.push('Pitch Night ends without money');
   const home = () => {
     game.close();
     document.getElementById('phone').click();

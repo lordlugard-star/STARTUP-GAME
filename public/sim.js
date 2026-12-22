@@ -15,10 +15,25 @@ import * as jobs from './rules/jobs.js';
 import * as soon from './rules/soon.js';
 import * as homes from './rules/homes.js';
 import * as play from './rules/play.js';
+import * as pitch from './rules/pitch.js';
 export { DAY, WEEK, money };
 
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
-export const SUBJECTS = [school, people, selling, surprises, team, customers, social, calls, jobs, soon, homes, play];
+export const SUBJECTS = [
+  school,
+  people,
+  selling,
+  surprises,
+  team,
+  customers,
+  social,
+  calls,
+  jobs,
+  soon,
+  homes,
+  play,
+  pitch,
+];
 
 export const ACTIONS = {
   idea: { label: 'Choose what to build', verb: 'Thinking', at: 'desk', panel: 'ideas' },
@@ -44,6 +59,7 @@ export const ACTIONS = {
   relax: { label: 'Sit on the bench', verb: 'Relaxing', at: 'park' },
   network: { label: 'Go to the meetup', verb: 'Networking', at: 'hub' },
   meet: { label: 'Pitch in person', verb: 'Pitching', at: 'bank' },
+  pitchnight: { label: 'Go on stage: Pitch Night', verb: 'Pitching', at: 'hub', panel: 'pitchnight' },
   gear: { label: 'Look around', verb: 'Shopping', at: 'gear', panel: 'shop' },
   chat: { label: 'Say hello', verb: 'Chatting', at: 'npc' },
   sell: { label: 'Sell to them', verb: 'Selling', at: 'npc', panel: 'talk' },
@@ -216,6 +232,7 @@ export class Sim {
     if (id === 'shift') return this.whyShift();
     if (id === 'gig' && !s.gig) return 'No client is waiting for you';
     if (id === 'pool' || id === 'darts' || id === 'rush') return this.whyPlay(id);
+    if (id === 'pitchnight') return this.whyPitchNight();
     if (id === 'home') return this.whyCall(target === 'dad' ? 'dad' : 'mum');
     if (id === 'study' && !this.atSchool)
       return s.school ? 'You lost your place' : 'This save is from before school was added';
@@ -286,6 +303,7 @@ export class Sim {
     if (id === 'meal' || id === 'snack') return `Food +${c.food}, ${money(c.cost)}`;
     if (id === 'play') return `Fun +${this.has('bigArcade') ? 65 : c.fun}`;
     if (id === 'call') return `Company +${c.company}`;
+    if (id === 'pitchnight') return 'Three investors, and questions you do not know';
     if (id === 'outside') return 'Walk around town';
     if (id === 'meet') return `${Math.round(this.chanceOf('meet') * 100)}% chance, better than by phone`;
     if (['lunch', 'latte', 'relax', 'network', 'chat'].includes(id))
@@ -348,6 +366,7 @@ export class Sim {
       if (a.id === 'darts' || a.id === 'rush') this.payGame(a.id);
       if (a.id === 'home') this.startCall(a.target === 'dad' ? 'dad' : 'mum');
       if (a.id === 'sell') this.startTalk(this.customerOf(a.target));
+      if (a.id === 'pitchnight') this.startPitch();
       this.unlock(a.id);
       this.on('panel', ACTIONS[a.id].panel);
       return this.finish();
@@ -626,6 +645,7 @@ export class Sim {
     }
     this.customersMorning();
     this.teamMorning();
+    this.pitchMorning();
     this.on('morning');
   }
 

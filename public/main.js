@@ -18,6 +18,7 @@ import { dashboardClicks, dashboardNews } from './ui/dashboard.js';
 import { teamChatClicks, unreadTeam } from './ui/teamchat.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
 import { homesClicks } from './ui/homes.js';
+import { pitchClicks, pitchStarts } from './ui/pitch.js';
 import { beep as sfx, music, setCalm, setSilent, wake } from './ui/audio.js';
 
 const $ = id => document.getElementById(id);
@@ -62,7 +63,8 @@ const DAD = {
   build: 'broad',
 };
 const INTRO = ['title', 'paths', 'start']; // the opening screens, with the town behind them
-const TALKS = ['scene', 'talk', 'interview', 'moment', 'game']; // windows that leave the people visible above them
+const TALKS = ['scene', 'talk', 'interview', 'moment', 'game', 'pitchnight']; // windows that leave the people visible above them
+const WINDOW_STARTS = { ...gameStarts, ...pitchStarts }; // what runs once a window is on the screen
 const SHOWS = ['table', 'ride']; // windows that lie over their own 3D scene, see setShow in world.js
 const labelOf = type => LABELS[type] || PLACES[type]?.label || '';
 
@@ -119,6 +121,7 @@ function rebuild() {
   g.world.focus = null;
   g.world.near = null;
   if (s.scene != null && g.started) dadComes();
+  if (s.pitch && g.started) onStage(); // the graphics can change in the middle of a pitch
   const a = s.queue[0];
   if (a?.on && a.id !== 'collapse') {
     const p = placeOf(a);
@@ -128,7 +131,16 @@ function rebuild() {
 }
 const goInside = id => {
   const lesson = id === 'school' && g.sim.weekday < 5 && g.sim.lessonOf(g.sim.day);
-  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4, lesson ? `${lesson.subject}|${lesson.title}` : '');
+  const night = g.sim.isPitchNight || !!g.sim.s.pitch,
+    board =
+      id === 'hub'
+        ? night
+          ? 'PITCH NIGHT|3 investors|1 stage'
+          : 'WEEK 6|users 41|sales 3'
+        : lesson
+          ? `${lesson.subject}|${lesson.title}`
+          : '';
+  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4, board, night);
   fade();
 };
 const fade = () => $('stage').animate([{ opacity: 0.15 }, { opacity: 1 }], 350);
@@ -220,6 +232,31 @@ function faceCustomer() {
   g.world.faceEach(id);
   g.world.near = { x: (it.x + it.spot.x) / 2, z: (it.z + it.spot.z) / 2 };
 }
+// You on the stage, the three investors in front of you.
+function onStage() {
+  if (g.world.inside !== 'hub' || !g.world.night) goInside('hub');
+  const f = g.world.people.get('founder'),
+    { x, z } = g.world.items['hub:pitchnight'];
+  g.world.stand(f);
+  f.path = [];
+  f.then = null;
+  f.pose = 'talk';
+  f.g.position.set(x, 0.2, 1.3); // the stage is 20 cm high
+  f.turn = 0;
+  g.world.near = { x, z: (z + 1.3) / 2 };
+}
+function offStage() {
+  const f = g.world.people.get('founder');
+  f.g.position.set(g.world.items['hub:pitchnight'].spot.x, 0, g.world.items['hub:pitchnight'].spot.z);
+  f.pose = 'idle';
+  g.world.near = null;
+}
+// The investor who speaks moves, the others listen.
+function investorSpeaks() {
+  const by = g.sim.pitchSpeaker;
+  for (const e of g.world.people.values())
+    if (e.staff?.night === 'only') g.world.seatedPose(e, e.name === by ? 'talk' : 'sit');
+}
 const toPerson = a => ACTIONS[a.id]?.at === 'npc';
 function itemOf(a) {
   const p = g.world.people.get('founder').g.position;
@@ -310,7 +347,7 @@ function wire() {
       toast(`You noticed a problem. New idea: ${v.name}`, 6000);
     }
     if (k === 'paid') beep(659, 880);
-    if (k === 'panel' && !['none', 'talk'].includes(v)) open(v);
+    if (k === 'panel' && !['none', 'talk', 'pitchnight'].includes(v)) open(v);
     if (k === 'level') {
       partyUntil = performance.now() + 2500;
       confetti();
@@ -638,6 +675,10 @@ function open(v) {
   if (TALKS.includes(v) || SHOWS.includes(v)) $('toasts').innerHTML = '';
   if (v === 'moment') momentComes();
   if (v === 'game') faceMe();
+  if (v === 'pitchnight') {
+    onStage();
+    investorSpeaks();
+  }
   $('veil').className = TALKS.includes(v)
     ? 'low'
     : INTRO.includes(v)
@@ -657,6 +698,7 @@ function open(v) {
   } else if (INTRO.includes(v)) g.world.near = null;
   document.body.classList.toggle('talking', TALKS.includes(v));
   document.body.classList.toggle('showing', SHOWS.includes(v));
+  document.body.classList.toggle('pitching', v === 'pitchnight');
   closeMenu();
   $('modal').innerHTML = WINDOWS[v]();
   if (again) $('modal').firstElementChild.classList.add('still');
@@ -666,7 +708,7 @@ function open(v) {
   const end = document.querySelector('#modal .screen[data-end]');
   if (end) end.scrollTop = end.scrollHeight;
   if (v === 'game' && g.mini.result === undefined) play(g.mini.kind, $('arena'), beep, endMini, g.mini);
-  gameStarts[v]?.();
+  WINDOW_STARTS[v]?.();
 }
 // Redraw a window without jumping back to its top.
 function samePlace(v) {
@@ -706,7 +748,7 @@ function close() {
   stopGame();
   g.world.tour = false;
   document.body.classList.remove('intro');
-  document.body.classList.remove('talking', 'showing');
+  document.body.classList.remove('talking', 'showing', 'pitching');
   $('veil').hidden = true;
 }
 $('modal').onclick = e => {
@@ -968,6 +1010,7 @@ for (const clicks of [
   callClicks,
   gameClicks,
   homesClicks,
+  pitchClicks,
 ])
   for (const name in clicks) {
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
@@ -1033,9 +1076,8 @@ const GOALS = [
   ['Hire your first person', 'Open Team on your phone. Make sure you can afford the pay.', s => s.did.hired],
   [
     'Win over an investor',
-    'From 300 users, pitch by phone or at Investor house.',
-    s => s.deals.length,
-    s => s.users / 300,
+    'Pitch Night is every Saturday from 16:00 at the Founders hub. Know your numbers.',
+    s => s.deals.length || s.raised.length,
   ],
   [
     'Move to a better home',
@@ -1254,6 +1296,7 @@ function advance(dt) {
       if (!s.call) beep(880, 0, 880);
       return open('phone');
     }
+    if (s.pitch) return open('pitchnight');
     if (s.interview) return open('interview');
     if (s.talk) {
       faceCustomer();
@@ -1412,7 +1455,7 @@ const cheer = () => {
   confetti();
   beep(523, 659, 784, 1047);
 };
-Object.assign(g, { open, close, save, toast, samePlace, cheer }); // for the windows that have their own file
+Object.assign(g, { open, close, save, toast, samePlace, cheer, beep, offStage }); // for the windows that have their own file
 // If something breaks while you play, say so. Without this the game would just stand still.
 let told = false;
 addEventListener('error', e => {

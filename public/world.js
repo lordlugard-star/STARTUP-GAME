@@ -485,6 +485,7 @@ export class World {
       const m = makeSign(text === '{board}' ? this.board || 'Welcome' : text, opts);
       m.userData.own = true;
       hang(m, along, y, opts.side);
+      if (opts.out) m.position.z += opts.out; // in front of something that hangs there
     }
     for (const [type, x, z, turn = 0] of o.lamps || []) {
       const m = prop(type);
@@ -570,11 +571,12 @@ export class World {
   }
 
   /* ---- inside the buildings ---- */
-  // board: the words on the school blackboard.
-  enter(id, hour = 12, weekend = false, board = '') {
+  // board: the words on the school blackboard or the screen of the hub. night: it is Pitch Night, see night in interiors.js.
+  enter(id, hour = 12, weekend = false, board = '', night = false) {
     const o = INTERIORS[id];
     this.board = board;
     this.inside = id;
+    this.night = night;
     this.town.group.visible = false;
     this.ground.visible = true;
     this.makeRoom(o, [], id);
@@ -583,7 +585,9 @@ export class World {
         e.g.visible = false;
         e.away = true;
       }
-    o.staff.forEach((d, i) => {
+    o.staff.forEach((p, i) => {
+      if (night ? p.night === false : p.night === 'only') return;
+      const d = night && p.night ? { ...p, ...(p.night === 'only' ? {} : p.night) } : p;
       if (
         (d.open && (hour < d.open[0] || hour >= d.open[1] || (id === 'school' && weekend))) ||
         (!d.keep && (hour < 6 || hour >= 23))
