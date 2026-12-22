@@ -2,6 +2,15 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.12.0, 22 December 2026: a villa worth working for
+- The villa in the GRA is a new house with two floors, a garden and a drive. Before, it was one big hall with rows of desks.
+- Upstairs: your bedroom with a king size bed, a bathroom with a glass shower, and a terrace with two armchairs behind a glass rail. You walk up the stairs to sleep.
+- Downstairs: a television wall with a corner sofa, a dining table for six, a dark kitchen with an island and a steel fridge, a coffee bar, and your own desk with two screens.
+- Outside: a lawn with stepping stones, a garden table under an umbrella, hedges with flowers, a water tank, and your own car on the drive. The car is only to look at for now.
+- In the evening the lamps come on in the house and the garden.
+- Your team has its own wing, with eight desks ready for the people you hire.
+- Rent, price and rules are the same as before. The other homes are not changed.
+
 ## 0.11.0, 22 December 2026: a student room with a life in it
 - Your first room is new. One wall is bare brick, one is deep blue oil paint that comes off in places, and the floor is old cement. It is a little smaller, so it feels like one room.
 - The sun comes in through the window with its iron bars and throws long shadows on the floor. The light moves through the day and turns gold in the evening. At night a bulb lights the room.
