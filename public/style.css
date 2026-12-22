@@ -163,6 +163,7 @@ p {
   font-size: 21px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  transform-origin: left;
 }
 .neg {
   color: var(--bad) !important;
@@ -834,6 +835,7 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
   gap: 16px 4px;
 }
 .grid {
+  gap: 12px 4px;
   margin-bottom: 22px;
 }
 .dock {
@@ -1392,9 +1394,6 @@ article p {
     transform: scale(1.18);
   }
 }
-.stat b {
-  transform-origin: left;
-}
 #banner {
   position: fixed;
   left: 0;
@@ -1904,9 +1903,6 @@ body.talking :is(#dock, #goal, #biz, #me, #labels) {
 }
 .item .quiet small {
   display: block;
-}
-.grid {
-  gap: 12px 4px;
 }
 @media (max-width: 760px) {
   #veil.desk {
@@ -2525,21 +2521,21 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
 }
 
 /* ---- homes ---- */
-.home {
+.house {
   display: grid;
   grid-template-columns: 92px 1fr;
   gap: 6px 14px;
   padding: 14px 0;
   border-top: 1px solid var(--line);
 }
-.home-pic {
+.house-pic {
   width: 92px;
 }
-.home h4 {
+.house h4 {
   margin: 0;
   font-size: 17px;
 }
-.home h4 em {
+.house h4 em {
   display: inline-block;
   font-style: normal;
   font-size: 12px;
@@ -2549,10 +2545,10 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
   background: var(--teal);
   color: #fff;
 }
-.home p {
+.house p {
   margin: 2px 0;
 }
-.home .facts {
+.house .facts {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -2564,20 +2560,20 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
   padding: 3px 9px;
   font-size: 13px;
 }
-.home .acts {
+.house .acts {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
   margin: 4px 0 0;
 }
-.home .acts button {
+.house .acts button {
   min-height: 52px;
 }
-.home .acts .go:not(:disabled) {
+.house .acts .go:not(:disabled) {
   background: var(--coral);
 }
-.home .acts small {
+.house .acts small {
   display: block;
   color: inherit;
 }
