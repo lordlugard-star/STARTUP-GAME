@@ -4,7 +4,6 @@ import { CIRCLES } from '../story.js';
 
 // Of these you use one at a time. The others are in storage.
 const ONE_OF = ['computer', 'screen', 'desk', 'chair'];
-export const PAINTED = ['desk', 'legs', 'chair', 'trim', 'gear'];
 // How many stickers fit on each thing
 export const STICKER_ROOM = { desk: 6, chair: 4, computer: 4 };
 
