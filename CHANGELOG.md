@@ -2,6 +2,17 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.6.0, 22 December 2026: your startup is a real business
+- A dashboard for your product, on your desk and on your phone. It is different for each of the six ideas.
+- You see your customers by name, who paid and who owes you. You can remind them, call them, give them time or stop their access.
+- Customers write to you with a problem, and your answer has a result.
+- You choose the price: free, low, fair or high. Only a part of your users pay, so the price matters.
+- Each product level lets you add one feature.
+- You hire for a day, a week or a month. Longer is cheaper, but costs money to end early.
+- A team chat. People complain about each other, ask for more pay or a free day, and you decide. If you ignore them, they leave.
+- Your first room now has space for two people.
+- For whoever reads the code: it is split into small files, and GitHub tests every change.
+
 ## 0.5.0, 22 December 2026: online
 - An opening screen, then a choice: The Builder, The Hustler or The Bright One.
 - 12 surprises with real risk, like Fabrice and his 25,000 FCFA.

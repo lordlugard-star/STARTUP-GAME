@@ -1,12 +1,10 @@
 // The phone in the founder's pocket: a home screen with apps. This file only makes the pictures; main.js handles the taps.
 import { WEEK, money } from '../sim.js';
 import { CUSTOMERS, CIRCLES, INVESTORS, SOCIAL } from '../story.js';
-const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
-  num = n => Math.floor(n).toLocaleString('en');
-const two = n => String(Math.floor(n)).padStart(2, '0'),
-  clock = m => `${two(m / 60)}:${two(m % 60)}`;
-const svg = d =>
-  `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+import { esc, num, svg, face, clock, line, when } from './parts.js';
+import { teamChat, unreadTeam } from './teamchat.js';
+import { dashboardNews } from './dashboard.js';
+
 const APPS = {
   first: [
     'First 100',
@@ -30,6 +28,7 @@ const APPS = {
   ],
   shop: ['Shop', '#e89a12', '<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
+  work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
   office: [
     'Office',
     '#5b6b74',
@@ -57,23 +56,20 @@ const APPS = {
   ],
   town: ['Map', '#13807b', '<path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/>'],
 };
-const GRID = ['first', 'startup', 'bank', 'school', 'shop', 'team', 'office', 'help'],
+const GRID = ['first', 'startup', 'work', 'team', 'bank', 'school', 'shop', 'office', 'help'],
   DOCK = ['contacts', 'messages', 'social', 'town'];
-export const OUTSIDE = ['shop', 'team', 'office', 'help', 'town']; // these open as their own window
-const FACES = ['#e8492f', '#13807b', '#3b62c4', '#8a4fbf', '#e89a12', '#1f9d55', '#d6336c'];
-const face = name =>
-  `<span class="face" style="background:${FACES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 7]}">${esc(name.replace(/^(Ma|Mr|Madame|Tantine|Chef) /, '')[0])}</span>`;
-const ago = (sim, t) => {
-  const d = sim.day - 1 - Math.floor(t / 1440);
-  return d < 1 ? clock(t % 1440) : d === 1 ? 'Yesterday' : WEEK[Math.floor(t / 1440) % 7];
-};
-const line = (l, v, bad) => `<div class="line"><span>${l}</span><b class="${bad ? 'neg' : ''}">${v}</b></div>`;
-
+// These apps open as their own window: app name, then window name.
+export const OUTSIDE = { startup: 'dash', shop: 'shop', team: 'team', office: 'office', help: 'help', town: 'town' };
 export const newSocial = s => s.feed.filter(p => !p.seen && p.who !== 'me').length;
 export function phoneView(sim, balance, ui) {
   const s = sim.s,
     unread = s.log.filter(m => !m.read).length,
-    badge = { messages: unread, social: newSocial(s) };
+    badge = {
+      messages: unread,
+      social: newSocial(s),
+      startup: dashboardNews(sim),
+      work: unreadTeam(s) || (s.issue ? 1 : 0),
+    };
   const icon = id => {
     const [l, c, d] = APPS[id];
     return `<button class="app" data-do="app:${id}"><span style="background:${c}">${svg(d)}${badge[id] ? `<em>${badge[id]}</em>` : ''}</span>${DOCK.includes(id) ? `<i class="sr">${l}</i>` : l}</button>`;
@@ -87,7 +83,7 @@ export function phoneView(sim, balance, ui) {
         log.forEach(m => (m.read = 1));
         return [
           sim.nameOf(ui.person),
-          `<div class="chat">${log.map(m => `<p>${esc(m.text)}<small>${ago(sim, m.t)}</small></p>`).join('')}</div>`,
+          `<div class="chat">${log.map(m => `<p>${esc(m.text)}<small>${when(sim, m.t)}</small></p>`).join('')}</div>`,
           'app:messages',
         ];
       }
@@ -103,7 +99,7 @@ export function phoneView(sim, balance, ui) {
           .map(m => {
             const n = s.log.filter(x => x.who === m.who && !x.read).length,
               name = sim.nameOf(m.who);
-            return `<button class="thread${n ? ' new' : ''}" data-do="chat:${esc(m.who)}">${face(name)}<span><b>${esc(name)}</b><small>${esc(m.text)}</small></span><span class="when">${ago(sim, m.t)}${n ? `<em>${n}</em>` : ''}</span></button>`;
+            return `<button class="thread${n ? ' new' : ''}" data-do="chat:${esc(m.who)}">${face(name)}<span><b>${esc(name)}</b><small>${esc(m.text)}</small></span><span class="when">${when(sim, m.t)}${n ? `<em>${n}</em>` : ''}</span></button>`;
           })
           .join('') || '<p class="none">No messages yet. They come from home, school and the people you sell to.</p>',
       ];
@@ -157,7 +153,7 @@ export function phoneView(sim, balance, ui) {
         ${s.feed
           .map((p, i) => {
             const name = p.who === 'me' ? s.name : p.who;
-            return `<article>${face(name)}<div><b>${esc(name)}</b> <small>${ago(sim, p.t)}</small><p>${esc(p.text)}</p><button class="like${p.liked ? ' on' : ''}" data-do="like:${i}" aria-pressed="${!!p.liked}" aria-label="Like">${svg(APPS.social[2])}${num(p.likes + (p.liked ? 1 : 0))}</button></div></article>`;
+            return `<article>${face(name)}<div><b>${esc(name)}</b> <small>${when(sim, p.t)}</small><p>${esc(p.text)}</p><button class="like${p.liked ? ' on' : ''}" data-do="like:${i}" aria-pressed="${!!p.liked}" aria-label="Like">${svg(APPS.social[2])}${num(p.likes + (p.liked ? 1 : 0))}</button></div></article>`;
           })
           .reverse()
           .join('')}`,
@@ -174,10 +170,7 @@ export function phoneView(sim, balance, ui) {
         })
         .join('')}`,
     ],
-    startup: () => [
-      s.name,
-      `<p class="none">${sim.idea ? esc(sim.idea.name) : 'No idea chosen yet. Do more in town, then sit at your desk.'}</p>${line('Product', sim.launched ? `Level ${s.level}, ${sim.levelInfo.name}` : 'Not ready')}${line('Building points', num(s.points) + (sim.nextLevel ? ` of ${num(sim.nextLevel.pointsToReach)}` : ''))}${line('Users', num(s.users))}${line('Sales', num(s.sales))}${line('Hype', num(s.hype))}${line('Bugs', num(s.bugs), s.bugs > 10)}${line('You own', Math.round(s.own) + '%')}${line('Team', s.staff.length ? s.staff.map(p => esc(p.name)).join(', ') : 'Only you')}`,
-    ],
+    work: () => teamChat(sim),
     bank: () => {
       const c = sim.dailyCosts,
         inc = sim.dailyIncome,
@@ -185,7 +178,7 @@ export function phoneView(sim, balance, ui) {
         top = Math.max(1, ...h);
       return [
         'Money',
-        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}${line('Income a day', money(inc))}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
+        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}${line(`${num(sim.paying)} people pay you, a day`, money(inc))}${sim.owed ? line('Customers owe you', money(sim.owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
       ];
     },
     school: () => {
@@ -202,8 +195,9 @@ export function phoneView(sim, balance, ui) {
   if (!ui.app)
     inner = `<div class="home"><div class="bigclock"><b>${clock(sim.minuteOfDay)}</b><small>${WEEK[sim.weekday]}, day ${sim.day}</small></div><div class="grid">${GRID.map(icon).join('')}</div><div class="dock">${DOCK.map(icon).join('')}</div></div>`;
   else {
-    const [title, body, back] = APP[ui.app]();
-    inner = `<div class="inapp"><header><button data-do="${back || 'home'}" aria-label="Back">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><h2>${esc(title)}</h2></header><div class="screen">${body}</div></div>`;
+    const page = APP[ui.app](),
+      [title, body, back] = Array.isArray(page) ? page : [page.title, page.body];
+    inner = `<div class="inapp app-${ui.app}"><header><button data-do="${back || 'home'}" aria-label="Back">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><h2>${esc(title)}</h2></header><div class="screen"${page.end ? ' data-end' : ''}>${body}</div>${page.foot || ''}</div>`;
   }
   return `<div class="handset${ui.app ? '' : ' at-home'}">${status}${inner}<button class="homebar" data-do="${ui.app ? 'home' : 'close'}" aria-label="${ui.app ? 'Home screen' : 'Put the phone away'}"><i></i></button></div>`;
 }

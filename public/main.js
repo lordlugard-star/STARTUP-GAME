@@ -10,6 +10,8 @@ import { esc, num, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES } from './ui/pa
 import { WINDOWS } from './ui/windows.js';
 import { GAMES, play, stopGame } from './ui/games.js';
 import { newSocial, OUTSIDE } from './ui/phone.js';
+import { dashboardClicks, dashboardNews } from './ui/dashboard.js';
+import { teamChatClicks, unreadTeam } from './ui/teamchat.js';
 import { beep as sfx, music, setCalm, wake } from './ui/audio.js';
 
 const $ = id => document.getElementById(id);
@@ -244,7 +246,24 @@ function wire() {
     if (k === 'toast') toast(v);
     if (k === 'message') {
       beep(880, 1175);
-      notify(v);
+      notify(g.sim.nameOf(v.who), v.text, () => CLICKS.chat(v.who));
+    }
+    if (k === 'teamchat') {
+      beep(660, 880);
+      notify(`${v.name}, in the team chat`, v.text, () => CLICKS.app('work'));
+    }
+    if (k === 'ask') {
+      beep(880, 1175);
+      notify(`${v.who}, a customer`, g.sim.app.asks[v.n].text, () => CLICKS.dash('inbox'));
+    }
+    if (k === 'collected') {
+      beep(659, 880, 1047);
+      toast(`${v.name} paid ${usd(v.money)}`);
+    }
+    if (k === 'ship') {
+      confetti();
+      beep(523, 659, 784);
+      toast(`New in your product: ${v.name}`);
     }
     if (k === 'hello') {
       const e = g.world.people.get(v);
@@ -456,7 +475,7 @@ addEventListener('keydown', e => {
   if (e.target.matches?.('input')) return;
   if (e.key === 'Escape') {
     closeMenu();
-    if (['shop', 'team', 'office', 'help', 'town', 'ideas', 'phone'].includes(g.modalOpen)) close();
+    if (['shop', 'team', 'office', 'help', 'town', 'ideas', 'phone', 'dash'].includes(g.modalOpen)) close();
   }
   if (g.modalOpen || (e.target.matches?.('button') && e.key === ' ')) return;
   if (e.key === ' ') {
@@ -477,25 +496,22 @@ function toast(t, ms = 3200) {
   setTimeout(() => d.remove(), ms);
 }
 // A message slides in like on a real phone. Tapping it opens the chat.
-function notify(m) {
-  if (g.modalOpen) return; // it waits in Messages, and must not cover the buttons
-  const d = document.createElement('button'),
-    n = document.createElement('b'),
-    t = document.createElement('span');
-  d.className = 'notif';
-  n.textContent = g.sim.nameOf(m.who);
-  t.textContent = m.text;
-  d.append(n, t);
-  d.onclick = () => {
-    d.remove();
-    if (!g.modalOpen && g.started) {
-      g.ui = { app: 'messages', person: m.who };
-      open('phone');
-    }
+function notify(title, text, go) {
+  if (g.modalOpen) return; // it waits on the phone, and must not cover the buttons
+  const box = document.createElement('button'),
+    head = document.createElement('b'),
+    body = document.createElement('span');
+  box.className = 'notif';
+  head.textContent = title;
+  body.textContent = text;
+  box.append(head, body);
+  box.onclick = () => {
+    box.remove();
+    if (!g.modalOpen && g.started) go();
   };
-  $('toasts').append(d);
+  $('toasts').append(box);
   while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
-  setTimeout(() => d.remove(), 7000);
+  setTimeout(() => box.remove(), 7000);
 }
 // Big words for a new day.
 function banner(big, small) {
@@ -556,7 +572,10 @@ function confetti() {
 
 /* ---- windows ---- */
 
-const unread = () => g.sim.s.log.filter(m => !m.read).length + newSocial(g.sim.s);
+const unread = () => {
+  const s = g.sim.s;
+  return s.log.filter(m => !m.read).length + newSocial(s) + unreadTeam(s) + dashboardNews(g.sim);
+};
 $('phone').onclick = () => {
   if (g.modalOpen || !g.started) return;
   g.ui = { app: '', person: '' };
@@ -577,7 +596,15 @@ function open(v) {
   if (TALKS.includes(v)) $('toasts').innerHTML = '';
   if (v === 'moment') momentComes();
   if (v === 'game') faceMe();
-  $('veil').className = TALKS.includes(v) ? 'low' : INTRO.includes(v) ? 'side ' + v : v === 'phone' ? 'hand' : '';
+  $('veil').className = TALKS.includes(v)
+    ? 'low'
+    : INTRO.includes(v)
+      ? 'side ' + v
+      : v === 'phone'
+        ? 'hand'
+        : v === 'dash'
+          ? 'desk'
+          : '';
   document.body.classList.toggle('intro', INTRO.includes(v));
   g.world.tour = v === 'title' || v === 'paths';
   if (v === 'start') {
@@ -591,6 +618,8 @@ function open(v) {
   $('veil').hidden = false;
   $('modal').scrollTop = 0;
   $('modal').focus({ preventScroll: true });
+  const end = document.querySelector('#modal .screen[data-end]');
+  if (end) end.scrollTop = end.scrollHeight;
   if (v === 'game' && g.mini.result === undefined) play(g.mini.kind, $('arena'), beep, endMini);
 }
 // Redraw a window without jumping back to its top.
@@ -662,7 +691,7 @@ const CLICKS = {
     open('start');
   },
   app(arg) {
-    if (OUTSIDE.includes(arg)) return open(arg);
+    if (OUTSIDE[arg]) return open(OUTSIDE[arg]);
     g.ui = { app: arg, person: '' };
     open('phone');
   },
@@ -824,11 +853,16 @@ const CLICKS = {
     toast(`Welcome to the ${balance.offices[arg].name.toLowerCase()}`);
   },
   hire(arg) {
-    const n = g.sim.s.candidates[arg].name;
-    g.sim.hire(+arg);
+    const [i, contract] = arg.split(','),
+      p = g.sim.hire(+i, contract);
     candidateLeaves();
     open('team');
-    toast(`${n} starts tomorrow`);
+    if (p) toast(`${p.name} starts tomorrow`);
+  },
+  renew(arg) {
+    const [id, contract] = arg.split(',');
+    g.sim.renew(+id, contract);
+    open('team');
   },
   fire(arg) {
     g.sim.fire(+arg);
@@ -864,6 +898,8 @@ const CLICKS = {
     fresh = true;
     open('paths');
   },
+  ...dashboardClicks,
+  ...teamChatClicks,
   town: () => open('town'),
   ideas: () => open('ideas'),
   here() {
@@ -1277,6 +1313,7 @@ function resume() {
   close();
   save();
 }
+Object.assign(g, { open, close, save, toast, samePlace }); // for the windows that have their own file
 function start() {
   newGame(load());
   $('loading').remove();

@@ -35,6 +35,7 @@ export const rules = {
       s.users = Math.floor(s.users / 2);
       s.sales = 0;
       s.sold = {};
+      Object.assign(s, { accounts: [], shipped: [], toShip: 0, inbox: [], seenAsks: [], strict: 0 });
       for (const k in s.people) s.people[k] = Math.floor(s.people[k] / 2);
     } // starting something else
     s.idea = id;
@@ -114,6 +115,7 @@ export const rules = {
       t.cash = this.idea.pays;
       s.sales++;
       s.cash += t.cash;
+      this.addBuyer(t.who);
       t.users = this.join(
         CUSTOMERS[t.who].circle,
         B.peopleBase + B.peoplePerFit * t.fit + B.peoplePerLevel * (s.level - 1),

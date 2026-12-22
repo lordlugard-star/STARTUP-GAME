@@ -36,6 +36,7 @@ export const rules = {
   },
 
   nameOf(id) {
+    if (id === 'app') return `${this.s.name}, bills`;
     return (CONTACTS[id] || CUSTOMERS[id] || INVESTORS[id])?.name || id;
   },
 
@@ -51,6 +52,7 @@ export const rules = {
       extra = s.spread ? n - k : 0;
     s.people[circle] = have + k;
     s.users += k + extra;
+    this.addAccounts(circle, k + extra);
     if (!s.spread && s.users >= this.b.circles.spreadAt) {
       s.spread = true;
       this.tell('kevin', 'Fifty people! Strangers are asking me about it now.');

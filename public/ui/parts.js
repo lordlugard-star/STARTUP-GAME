@@ -1,5 +1,5 @@
 // Small pieces of the windows: text helpers, chips, rows and the choices for your look.
-import { money as usd } from '../sim.js';
+import { money as usd, WEEK } from '../sim.js';
 import { g } from './state.js';
 
 export const SHIRTS = [0xe8492f, 0x13807b, 0xffc83d, 0x3b62c4, 0x8a4fbf, 0x2a2f3a],
@@ -38,8 +38,8 @@ export const effectText = f => {
   );
 };
 export const fxChips = f =>
-  Object.entries(f)
-    .filter(([k]) => (k !== 'users' && k !== 'points') || g.sim.s.idea)
+  Object.entries(f || {})
+    .filter(([k]) => !['users', 'people', 'points'].includes(k) || g.sim.s.idea)
     .map(([k, v]) => {
       const n = k === 'users' ? v[1] : v,
         up = k === 'bugs' ? n < 0 : n > 0,
@@ -50,6 +50,7 @@ export const fxChips = f =>
           points: 'Building points',
           own: '% of the company',
           users: 'People',
+          people: 'People',
           hype: 'Hype',
           bugs: 'Bugs',
           energy: 'Energy',
@@ -85,3 +86,17 @@ export const ago = t => {
 };
 export const HAIRSTYLES = ['short', 'afro', 'locs', 'bun', 'bob', 'fade', 'hijab', 'none'];
 export const pickBy = (a, n) => a[n % a.length];
+
+const two = n => String(Math.floor(n)).padStart(2, '0');
+export const clock = m => `${two(m / 60)}:${two(m % 60)}`;
+export const svg = d =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const FACES = ['#e8492f', '#13807b', '#3b62c4', '#8a4fbf', '#e89a12', '#1f9d55', '#d6336c'];
+export const face = name =>
+  `<span class="face" style="background:${FACES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 7]}">${esc(name.replace(/^(Ma|Mr|Madame|Tantine|Chef) /, '')[0])}</span>`;
+// When something happened in the game: an hour, Yesterday or a weekday.
+export const when = (sim, t) => {
+  const d = sim.day - 1 - Math.floor(t / 1440);
+  return d < 1 ? clock(t % 1440) : d === 1 ? 'Yesterday' : WEEK[Math.floor(t / 1440) % 7];
+};
+export const line = (l, v, bad) => `<div class="line"><span>${l}</span><b class="${bad ? 'neg' : ''}">${v}</b></div>`;

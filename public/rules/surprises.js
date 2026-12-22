@@ -37,6 +37,7 @@ export const rules = {
       else if (k === 'points') {
         if (s.idea) this.addPoints(v);
       } else if (k === 'own') s.own = Math.max(1, s.own + v);
+      else if (k === 'people') s.users = Math.max(0, s.users + (this.launched ? v : 0));
       else if (k === 'users') {
         if (this.launched && s.idea) this.join(v[0], v[1]);
       }

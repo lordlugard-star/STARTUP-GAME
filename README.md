@@ -33,15 +33,15 @@ Open this folder in OpenCode, VS Code or any editor. Good first changes:
 | Hunger, tiredness, prices, pay, rent, school fees, the goal | `public/balance.json` |
 | What people say, the ideas, the customers | `public/story.js` |
 | Who you can start as, the surprises, the class questions | `public/moments.js` |
-| The phone | `public/phone.js` |
-| The small games | `public/games.js` |
-| The music | `public/audio.js` |
+| Your dashboard: customers' messages, features | `public/apps.js` |
+| What your team writes in the chat | `public/teamwork.js` |
+| The phone, the dashboard and the other windows | `public/ui/` |
 | Inside the buildings: furniture, workers and what they say | `public/interiors.js` |
 | Town colours, building names, the people in the street | the top of `public/town.js` |
 | Office size and furniture places | the top of `public/world.js` |
-| Words, windows and goals | `public/main.js` |
+| Goals and buttons | `public/main.js` |
 | Colours and layout of the panels | `public/style.css` |
-| The rules themselves | `public/sim.js` |
+| The rules themselves | `public/sim.js` and `public/rules/` |
 | How people and furniture look | `public/art/art.js` |
 
 Save the file and reload the page. Run `npm test` to check that the rules still work.

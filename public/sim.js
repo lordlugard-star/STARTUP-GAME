@@ -7,10 +7,11 @@ import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
 import * as surprises from './rules/surprises.js';
 import * as team from './rules/team.js';
+import * as customers from './rules/customers.js';
 export { DAY, WEEK, money };
 
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
-const SUBJECTS = [school, people, selling, surprises, team];
+const SUBJECTS = [school, people, selling, surprises, team, customers];
 
 export const ACTIONS = {
   idea: { label: 'Choose what to build', verb: 'Thinking', at: 'desk', panel: 'ideas' },
@@ -18,6 +19,7 @@ export const ACTIONS = {
   fix: { label: 'Fix bugs', verb: 'Fixing bugs', at: 'desk', work: true },
   promote: { label: 'Promote', verb: 'Promoting', at: 'desk', work: true },
   freelance: { label: 'Freelance for cash', verb: 'Freelancing', at: 'desk', work: true },
+  dash: { label: 'Open your dashboard', verb: 'Looking at the numbers', at: 'desk', panel: 'dash' },
   study: { label: 'Study', verb: 'Studying', at: 'desk' },
   sleep: { label: 'Sleep', verb: 'Sleeping', at: 'bed' },
   meal: { label: 'Cook a meal', verb: 'Cooking and eating', at: 'kitchen' },
@@ -53,8 +55,6 @@ export class Sim {
     this.on = () => {};
     this.s = saved ? this.upgrade(saved) : this.fresh();
     this.s.today ||= {};
-    for (const p of [...this.s.staff, ...this.s.candidates])
-      p.pay = Math.round(balance.staff.roles[p.role].payPerDay * p.skill); // old saves get today's prices
   }
   // Saves from before the student story: money was in dollars, and there was no school. They keep playing, without school.
   upgrade(s) {
@@ -78,6 +78,9 @@ export class Sim {
         }
     }
     for (const c of s.candidates) c.asked ||= [];
+    this.s = out;
+    this.upgradeTeam();
+    this.nameUsers();
     return out;
   }
   // What every subject saves, for a new game. Old saves get these for anything they do not have yet.
@@ -164,7 +167,7 @@ export class Sim {
     return { rent, pay, servers, total: rent + pay + servers };
   }
   get dailyIncome() {
-    return this.launched ? Math.floor(this.s.users) * this.levelInfo.incomePerUserPerDay : 0;
+    return Math.round(this.paying * this.payEach);
   }
 
   /* ---- what the founder can do ---- */
@@ -218,6 +221,8 @@ export class Sim {
   note(id) {
     const c = this.b.careActions[id];
     const S = this.b.school;
+    if (id === 'dash')
+      return this.launched ? `${this.paying} pay, ${money(this.owed)} owed` : 'Customers, price and features';
     if (id === 'idea') return this.idea ? 'Now: ' + this.idea.name : `${s0(this.s.ideas.length)} so far`;
     if (id === 'sell') return 'Read them, then choose your words';
     if (id === 'class')
@@ -352,6 +357,7 @@ export class Sim {
       }
     if (doing) this.act(a, min, h);
     if (s.nextMoment && s.t >= s.nextMoment && !s.moment && (!doing || working) && !this.isNight) this.startMoment();
+    this.teamHour();
     const before = Math.floor(s.t / DAY),
       m0 = this.minuteOfDay;
     s.t += min;
@@ -485,6 +491,7 @@ export class Sim {
     s.points = Math.max(0, s.points + p);
     while (this.nextLevel && s.points >= this.nextLevel.pointsToReach) {
       s.level++;
+      s.toShip++;
       this.on('level', this.levelInfo);
     }
   }
@@ -499,26 +506,24 @@ export class Sim {
       P = this.b.product,
       before = Math.floor(s.users),
       today = this.day - 1;
-    for (const p of s.staff)
-      if (p.day < today) {
-        const o = this.b.staff.roles[p.role].perDay,
-          k = p.skill * this.officeInfo.workMultiplier * (p.flaky ? this.b.staff.flakyOutput : 1);
-        if (o.buildPoints) this.addPoints(o.buildPoints * k);
-        if (o.bugs) s.bugs = Math.max(0, s.bugs + o.bugs * k);
-        if (o.hype) s.hype = clamp(s.hype + o.hype * k);
-      }
-    if (s.spread) s.users -= s.users * Math.min(P.maxLostPerDay, P.baseUsersLostPerDay + P.extraLostPerBug * s.bugs);
+    this.teamWork(today);
+    if (s.spread)
+      s.users -=
+        s.users * Math.min(P.maxLostPerDay, (P.baseUsersLostPerDay + P.extraLostPerBug * s.bugs) * this.lossBoost);
     // Growth slows as you run out of people to reach (only matters long after the win).
     if (this.launched && s.spread)
       s.users +=
         Math.max(0, 1 - s.users / 2e6) *
         (this.idea?.growth ?? 1) *
+        this.growthBoost *
         (this.levelInfo.baseNewUsers +
           s.users * this.levelInfo.wordOfMouth +
           s.hype * s.level * P.newUsersPerHypePerLevel);
     const income = this.dailyIncome,
       costs = this.dailyCosts;
     s.cash += income - costs.total;
+    this.customersNight();
+    this.teamNight(today);
     s.hype *= P.hypeKeptOvernight;
     this.schoolNight();
     s.interview = null;
@@ -575,6 +580,8 @@ export class Sim {
         s.pendingEvent = e.id;
       }
     }
+    this.customersMorning();
+    this.teamMorning();
     this.on('morning');
   }
 

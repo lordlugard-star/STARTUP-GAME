@@ -264,7 +264,6 @@
   "serverCostPerUserPerDay": 1
  },
  "staff": {
-  "hireFee": 10000,
   "skillRange": [
    0.8,
    1.2
@@ -294,14 +293,50 @@
   "flakyChance": 0.35,
   "flakyOutput": 0.6,
   "fanDiscount": 0.85,
-  "questionsPerInterview": 2
+  "questionsPerInterview": 2,
+  "contracts": {
+   "day": {
+    "name": "One day",
+    "days": 1,
+    "pay": 1.3,
+    "fee": 0,
+    "endDays": 0
+   },
+   "week": {
+    "name": "One week",
+    "days": 7,
+    "pay": 1.1,
+    "fee": 5000,
+    "endDays": 1
+   },
+   "month": {
+    "name": "One month",
+    "days": 30,
+    "pay": 0.9,
+    "fee": 10000,
+    "endDays": 5
+   }
+  },
+  "contractsNote": "pay multiplies the daily pay. endDays is how many days of pay you owe if you send them away early.",
+  "mood": {
+   "start": 70,
+   "perDay": -2,
+   "ignored": -7,
+   "unpaid": -20,
+   "leavesAt": 12,
+   "worst": 0.55,
+   "best": 1.2,
+   "pushOutput": 1.35,
+   "foodEach": 2000
+  },
+  "issueChance": 0.6
  },
  "offices": {
   "garage": {
    "name": "Your room",
    "moveCost": 0,
    "rentPerDay": 1000,
-   "maxStaff": 1,
+   "maxStaff": 2,
    "workMultiplier": 1,
    "minUsers": 0
   },
@@ -675,5 +710,67 @@
   "siteCashPerPoint": 1000,
   "classGradePerPoint": 0.15,
   "buildPointsPerPoint": 2
+ },
+ "customers": {
+  "note": "price: share is the part of users who pay, pays multiplies what they pay, grow and leave change how fast people come and go.",
+  "prices": {
+   "free": {
+    "name": "Free",
+    "share": 0,
+    "pays": 0,
+    "grow": 1.4,
+    "leave": 0.8
+   },
+   "low": {
+    "name": "Low price",
+    "share": 0.55,
+    "pays": 0.6,
+    "grow": 1.15,
+    "leave": 0.9
+   },
+   "fair": {
+    "name": "Fair price",
+    "share": 0.4,
+    "pays": 1,
+    "grow": 1,
+    "leave": 1
+   },
+   "high": {
+    "name": "High price",
+    "share": 0.24,
+    "pays": 1.8,
+    "grow": 0.8,
+    "leave": 1.25
+   }
+  },
+  "featurePays": 0.04,
+  "featureKeeps": 0.25,
+  "featureGrows": 0.15,
+  "featureBills": 0.15,
+  "bugsHide": 0.004,
+  "bugsHideMax": 0.15,
+  "max": 16,
+  "namedPart": 0.5,
+  "feePart": 0.5,
+  "pays": {
+   "good": 0.85,
+   "slow": 0.5,
+   "bad": 0.25
+  },
+  "highPrice": 0.15,
+  "trusted": 0.3,
+  "leaveAfter": 3,
+  "chase": {
+   "good": 0.8,
+   "slow": 0.5,
+   "bad": 0.18
+  },
+  "callBonus": 0.2,
+  "callEnergy": 3,
+  "strictStep": 0.03,
+  "strictMax": 0.12,
+  "askChance": 0.65,
+  "askWaits": 3,
+  "askLost": 3
  }
 }

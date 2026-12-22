@@ -22,6 +22,29 @@ import {
 } from './parts.js';
 import { GAMES } from './games.js';
 import { phoneView } from './phone.js';
+import { dashboard } from './dashboard.js';
+
+// The three ways to hire somebody, or to keep them. act is the button's name; the contract is added to it.
+const contracts = (c, act) =>
+  `<div class="prices three">${Object.entries(balance.staff.contracts)
+    .map(([id, C]) => {
+      const poor = g.sim.s.cash < C.fee;
+      return `<button data-do="${act},${id}" ${poor ? 'disabled' : ''}><b>${C.name}</b><small>${usd(g.sim.payFor(c, id))} a day</small><small>${poor ? 'You need ' + usd(C.fee) : C.fee ? usd(C.fee) + ' to sign' : 'Nothing to sign'}</small></button>`;
+    })
+    .join('')}</div>`;
+const FEELS = [
+  [80, 'Happy', 'yes'],
+  [50, 'Fine', ''],
+  [30, 'Not happy', 'nope'],
+  [0, 'About to leave', 'nope'],
+];
+// One person in the Team window.
+function member(p) {
+  const left = p.until - g.sim.day,
+    [, feels, tone] = FEELS.find(f => p.mood >= f[0]),
+    cost = g.sim.endCost(p);
+  return `<div class="item"><div><b>${p.name}, ${ROLE[p.role][0].toLowerCase()}</b><small>${usd(p.pay)} a day. ${left < 1 ? 'Last day today' : `${left} day${left > 1 ? 's' : ''} left`}.</small></div><span class="chip ${tone}">${feels}</span><button class="quiet" data-do="fire:${p.id}">Let go${cost ? `<small>Costs ${usd(cost)}</small>` : ''}</button></div>${left < 2 ? `<p>Keep ${p.name} for longer?</p>${contracts(p, `renew:${p.id}`)}` : ''}`;
+}
 
 export const WINDOWS = {
   title: () => {
@@ -66,13 +89,14 @@ export const WINDOWS = {
     return `<h2>${esc(o.who)}</h2><p class="says">${esc(o.text.replace('{path}', g.sim.path.dad || 'Last term your marks were not good, and we are all watching you.'))}</p>${o.choices ? o.choices.map((c, i) => `<button class="choice" data-do="scene:${i}">${esc(c.label)}</button>`).join('') : `<div class="foot"><button class="go" data-do="scene">${esc(o.next)}</button></div>`}`;
   },
   phone: () => phoneView(g.sim, balance, g.ui),
+  dash: dashboard,
   interview: () => {
     const v = g.sim.s.interview,
       c = g.sim.s.candidates[v.i],
       left = balance.staff.questionsPerInterview - c.asked.length,
       last = v.last && QUESTIONS[v.last],
       ok = last && g.sim.answer(c, v.last),
-      full = g.sim.whyHire();
+      full = g.sim.s.staff.length >= g.sim.officeInfo.maxStaff;
     return `<div class="who"><h2>${esc(c.name)}</h2><small>Wants to be your ${ROLE[c.role][0].toLowerCase()}. ${usd(c.pay)} a day.</small></div>
     ${last ? `<p class="mine">You: ${esc(last.ask)}</p><p class="says">${esc(ok ? last.good : last.bad)}</p>` : '<p class="says">Good day. Thank you for seeing me.</p>'}
     ${c.asked.length ? `<p class="notes">${c.asked.map(q => `<b class="${g.sim.answer(c, q) ? 'yes' : 'nope'}">${esc(QUESTIONS[q].learn[g.sim.answer(c, q) ? 0 : 1])}</b>`).join('')}</p>` : ''}
@@ -85,7 +109,7 @@ export const WINDOWS = {
             .join('')
         : ''
     }
-    <div class="foot"><button class="quiet" data-do="endinterview">Say no</button><button class="go" data-do="hire:${v.i}" ${full ? 'disabled' : ''}>${full || 'Hire for ' + usd(c.pay) + ' a day'}</button></div>`;
+    ${full ? '<p>No free desk. A bigger office has more.</p>' : `<h3>Hire for how long?</h3>${contracts(c, `hire:${v.i}`)}`}<div class="foot"><button class="quiet" data-do="endinterview">Say no</button></div>`;
   },
   news: () => {
     const n = g.sim.s.news[0],
@@ -158,7 +182,7 @@ export const WINDOWS = {
       .join('')}<h3>People you can sell to</h3>${Object.entries(CUSTOMERS)
       .map(([id, c]) => row(c.name, `${c.job}. ${c.about}`, 'find:' + id, 'Find'))
       .join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
-  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday, or your grade drops. You need 10 out of 20.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, or freelance at your desk.</li></ul>
+  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday, or your grade drops. You need 10 out of 20.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, or freelance at your desk.</li></ul>
     <h3>Looking around</h3><ul><li>Drag to turn. Scroll, or pinch with two fingers, to zoom. Two fingers, right-drag or W, A, S, D slides the view.</li><li>Tap the front door or tap Map to go out. Click people to say hello.</li><li>Space pauses. Keys 1, 2 and 3 change the speed.</li></ul>
     <h3>Your progress</h3><p>${g.saveOk ? 'The game saves by itself every few seconds, on this device and in this browser. Clearing your browsing data erases it, and private windows do not keep it.' : 'This browser is not letting the game save. Try a normal window instead of a private one.'}</p>
     <div class="foot"><button class="go" data-do="close">Back to the game</button></div>`,
@@ -186,10 +210,10 @@ export const WINDOWS = {
       .join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
   team: () => {
     const s = g.sim.s,
-      w = g.sim.whyHire();
-    return `<h2>Team</h2><p>${s.staff.length} of ${g.sim.officeInfo.maxStaff} desks taken. Hiring costs ${usd(balance.staff.hireFee)}, then daily pay. New people start work tomorrow.</p>
-    ${s.staff.length ? '<h3>Your people</h3>' + s.staff.map(p => row(`${p.name}, ${ROLE[p.role][0].toLowerCase()}`, `${usd(p.pay)} a day, skill ${p.skill}`, 'fire:' + p.id, 'Let go', '', 'quiet')).join('') : ''}
-    <h3>Looking for work today</h3>${s.candidates.map((c, i) => row(`${c.name}, ${ROLE[c.role][0].toLowerCase()}`, `${ROLE[c.role][1]}, ${usd(c.pay)} a day`, 'interview:' + i, 'Interview', w)).join('') || '<p>Nobody left. Three new people tomorrow.</p>'}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
+      full = s.staff.length >= g.sim.officeInfo.maxStaff ? 'No free desk' : '';
+    return `<h2>Team</h2><p>${s.staff.length} of ${g.sim.officeInfo.maxStaff} desks taken. New people start tomorrow.</p>
+    ${s.staff.map(member).join('')}${s.staff.length ? '<div class="foot"><button class="quiet" data-do="app:work">Open the team chat</button></div>' : ''}
+    <h3>Looking for work today</h3>${s.candidates.map((c, i) => row(`${c.name}, ${ROLE[c.role][0].toLowerCase()}`, `${ROLE[c.role][1]}, about ${usd(c.pay)} a day`, 'interview:' + i, 'Interview', full)).join('') || '<p>Nobody left. Three new people tomorrow.</p>'}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
   },
   report: () => {
     const r = g.sim.s.report,
@@ -205,7 +229,7 @@ export const WINDOWS = {
   launch: () =>
     g.sim.needsSale
       ? `<h2>It works!</h2><p>You built ${esc(g.sim.idea?.short || 'it')}. That was the easy part. Right now, nobody knows it exists.</p><ul><li>Go out and find someone who has this problem.</li><li>Look at how they feel, then choose your words.</li><li>After your first sale, people start telling each other.</li></ul><div class="foot"><button class="go" data-do="town">Who can I sell to?</button></div>`
-      : `<h2>${esc(g.sim.s.name)} is live!</h2><p>New users now arrive every midnight, and each one pays a little every day.</p><ul><li>Promote at your desk to build hype. Hype brings users.</li><li>Fix bugs, because bugs drive users away.</li><li>Keep building. Better levels earn more from every user.</li></ul><div class="foot"><button class="go" data-do="close">Let's grow</button></div>`,
+      : `<h2>${esc(g.sim.s.name)} is live!</h2><p>New users now arrive every midnight, and some of them pay. Open your dashboard to see who.</p><ul><li>Promote at your desk to build hype. Hype brings users.</li><li>Fix bugs, because bugs drive users away.</li><li>Keep building. Better levels earn more from every user.</li></ul><div class="foot"><button class="go" data-do="close">Let's grow</button></div>`,
   win: () => {
     const s = g.sim.s;
     return `<h2>You made it, ${esc(s.name)}!</h2><p>From a small room to ${num(s.users)} users in ${s.winDay} days, and making money.</p><div class="big"><div><small>Score</small><b>${num(g.sim.score)}</b></div><div><small>Cash, FCFA</small><b>${num(s.cash)}</b></div><div><small>You own</small><b>${s.own}%</b></div></div><div class="foot"><button class="quiet" data-do="new">New startup</button><button class="go" data-do="close">Keep going</button></div>`;

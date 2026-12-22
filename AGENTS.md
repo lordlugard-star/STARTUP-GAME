@@ -3,19 +3,23 @@
 Browser game, plain JavaScript modules, no build step, no framework. `public/` is served as is. The owner is a beginner: explain changes in plain words and give exact steps.
 
 ## Layout
-- `public/sim.js`: all rules and state. No DOM or three.js here. State is plain JSON in `sim.s`, and the UI listens through `sim.on(kind, value)`.
+- `public/sim.js`: the core rules: time, needs, actions, night and morning. No DOM or three.js here. State is plain JSON in `sim.s`, and the UI listens through `sim.on(kind, value)`.
+- `public/rules/`: one file per subject (school, people, selling, surprises, team, customers). Each exports `fields` (what it saves) and `rules` (methods and getters). `SUBJECTS` in `sim.js` joins them into `Sim`; two rules may not share a name.
 - `public/balance.json`: every number. Change numbers here, not in code.
 - `public/story.js`: every line people say, the ideas you can build, the customers and how they like to be talked to. Words and small settings only.
 - `public/moments.js`: who you can start as (`PATHS`), the surprise decisions (`MOMENTS`) and the class questions (`QUIZ`). Words and small settings only.
-- `public/games.js`: the three small games. `public/phone.js`: the phone's screens. `public/audio.js`: music and sounds, made in code.
+- `public/apps.js`: what each product shows on your dashboard: features, customer messages, activity. `public/teamwork.js`: the team chat.
+- `public/ui/`: the windows. `state.js` holds what they share (`g`), `windows.js` is the list of windows, `parts.js` has the small pieces, and `dashboard.js`, `teamchat.js` and `phone.js` have their own files with their own buttons. `games.js` is the small games, `audio.js` the music, made in code.
 - `public/interiors.js`: the inside of each building, its furniture, and the people with a job there. `world.enter(id)` and `world.leave()` swap the room.
 - `public/world.js`: three.js scene, camera, clicking, path finding, people. `OFFICES` holds room layouts.
 - `public/town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data meant to be swapped for another town.
-- `public/main.js`: connects the two; panels, goals, saving, main loop.
+- `public/main.js`: connects the rules, the world and the windows; goals, saving, main loop. `CLICKS` holds what every `data-do` button does.
 - `public/props.js`, `public/props-basic.js`, `public/art/art.js`: furniture and people, built in code.
 - `public/vendor/`: three.js 0.180.0 and the font. Do not edit.
 
 ## Rules
+- To add a subject: a new file in `rules/`, a line in `SUBJECTS`, its numbers in `balance.json`, its words in a words file, a test. To add a window: an entry in `WINDOWS` and its buttons in `CLICKS`.
+- Write every change in `CHANGELOG.md`, in plain words, for the owner.
 - To add an action: add it to `ACTIONS` in `sim.js`, its numbers to `careActions` in `balance.json`, and a pose in `POSE` in `main.js`.
 - 1 unit = 1 metre. The office lot is x 0 to 14, z 0 to 9. The street is in front, at larger z.
 - Saves live in localStorage under `garage-to-glory-save` (the old game name, kept on purpose: renaming it would lose players' saves). Old saves must keep loading: give new fields a default in `storyFields` or `upgrade` in `sim.js`. `tests/old-save.json` is a real save from before the student story; those players have `school: null`.
@@ -35,4 +39,4 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - Small games give a bonus once a day and can always be skipped. Their rewards are under `games` in `balance.json`.
 
 ## Check
-`npm test` plays whole games without a screen. `npm start` serves the game locally.
+`npm test` plays whole games without a screen. `npm run lint` finds misspelt names. `npm run format` tidies the layout of the code. `npm start` serves the game locally. GitHub runs the test and the lint on every change.

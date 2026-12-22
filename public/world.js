@@ -26,7 +26,10 @@ export const OFFICES = {
       ['plant', 8.5, 6.4, 0],
       ['boxes', 8.35, 2.0, 0],
     ],
-    desks: [[3.4, 3.3]],
+    desks: [
+      [3.4, 3.3],
+      [6.6, 5.5],
+    ],
   },
   studio: {
     w: 11,
