@@ -2607,3 +2607,8 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
   display: block;
   color: inherit;
 }
+/* ---- what the team did ---- */
+.did {
+  font-size: 14px;
+  margin: 0 0 10px;
+}

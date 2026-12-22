@@ -1,5 +1,6 @@
 // Hiring, contracts, and the people who work for you: their mood, their work and the group chat.
 import { SMALL_TALK, WELCOME, GOODBYE, ISSUES, SAY } from '../teamwork.js';
+import { CIRCLES } from '../story.js';
 import { money, clamp } from './common.js';
 
 const NAMES = [
@@ -81,7 +82,8 @@ export const rules = {
   },
   hire(i, contract = 'week') {
     const s = this.s,
-      C = this.b.staff.contracts[contract];
+      C = this.b.staff.contracts[contract],
+      fullDay = this.minuteOfDay <= this.b.staff.fromHour * 60; // then today is the first day of the contract
     if (!C || this.whyHire(contract) || !s.candidates[i]) return;
     const [c] = s.candidates.splice(i, 1),
       p = {
@@ -91,7 +93,7 @@ export const rules = {
         base: c.pay,
         pay: this.payFor(c, contract),
         contract,
-        until: this.day + C.days,
+        until: this.day + C.days - (fullDay ? 1 : 0),
         mood: this.b.staff.mood.start,
       };
     s.cash -= C.fee;
@@ -111,9 +113,10 @@ export const rules = {
     Object.assign(p, { contract, pay: this.payFor(p, contract), until: this.day + C.days, mood: clamp(p.mood + 8) });
     this.write(p, 'I am staying! Thank you.');
   },
-  // What it costs to send somebody away before the contract ends.
+  // What it costs to send somebody away before the contract ends, with today's work.
   endCost(p) {
-    return p.pay * Math.min(this.b.staff.contracts[p.contract].endDays, Math.max(0, p.until - this.day));
+    const days = Math.min(this.b.staff.contracts[p.contract].endDays, Math.max(0, p.until - this.day));
+    return p.pay * days + this.payToday(p);
   },
   fire(id) {
     const p = this.person(id);
@@ -139,22 +142,129 @@ export const rules = {
         Object.assign(p, { base: p.pay, contract: 'month', until: this.day + 30, mood: this.b.staff.mood.start });
   },
 
-  /* ---- their work, every night ---- */
+  /* ---- their work, from 9:00 to 17:00 ---- */
   outputOf(p) {
     const M = this.b.staff.mood;
     return p.skill * (p.flaky ? this.b.staff.flakyOutput : 1) * (M.worst + ((M.best - M.worst) * p.mood) / 100);
   },
-  teamWork(today) {
+  // A little of the day's work, many times between 9:00 and 17:00. min is how many minutes pass now.
+  teamWork(min) {
+    const B = this.b.staff,
+      from = B.fromHour * 60,
+      to = B.toHour * 60,
+      m = this.minuteOfDay,
+      part = (Math.min(m + min, to) - Math.max(m, from)) / (to - from);
+    if (part <= 0) return;
+    for (const p of this.atWork) this.workOf(p, part);
+    if (m + min >= to - 1e-6) this.teamEvening();
+  },
+  // part is the part of a full working day. What really changed is kept in p.done, so that you can see it.
+  workOf(p, part) {
     const s = this.s,
-      push = s.today['team:push'] ? this.b.staff.mood.pushOutput : 1;
-    for (const p of s.staff) {
-      if (p.day >= today || p.off === today) continue;
-      const o = this.b.staff.roles[p.role].perDay,
-        k = this.outputOf(p) * this.officeInfo.workMultiplier * push;
-      if (o.buildPoints) this.addPoints(o.buildPoints * k);
-      if (o.bugs) s.bugs = Math.max(0, s.bugs + o.bugs * k);
-      if (o.hype) s.hype = clamp(s.hype + o.hype * k);
+      o = this.b.staff.roles[p.role].perDay,
+      d = (p.done ||= { part: 0, points: 0, bugs: 0, hype: 0, users: 0 }),
+      k =
+        part *
+        this.outputOf(p) *
+        this.officeInfo.workMultiplier *
+        (s.today['team:push'] ? this.b.staff.mood.pushOutput : 1);
+    d.part += part;
+    let points = this.nextLevel ? o.buildPoints * k || 0 : 0,
+      bugs = o.bugs * k || 0;
+    if (o.buildPoints && !this.nextLevel) bugs = 0; // nothing left to build
+    if (-bugs > s.bugs) {
+      // no bugs left: a tester helps to build
+      if (this.nextLevel) points += o.spareBuildPoints * k * (1 + s.bugs / bugs);
+      bugs = -s.bugs;
     }
+    if (points) this.addPoints(points);
+    d.points += points;
+    s.bugs += bugs;
+    d.bugs += bugs;
+    if (o.hype) {
+      const was = s.hype;
+      s.hype = clamp(s.hype + o.hype * k);
+      d.hype += s.hype - was;
+    }
+    if (o.peopleBeforeSpread && this.canBring) {
+      p.reach = (p.reach || 0) + o.peopleBeforeSpread * k;
+      for (; p.reach >= 1; p.reach--) d.users += this.join(this.pick(this.openCircles), 1);
+    }
+  },
+  // Before strangers come, hype does nothing. A promoter then brings people from the groups you know.
+  get canBring() {
+    return this.launched && !!this.idea && !this.needsSale && !this.s.spread && this.openCircles.length > 0;
+  },
+  get openCircles() {
+    return Object.keys(CIRCLES).filter(c => (this.s.people[c] || 0) < CIRCLES[c].size);
+  },
+  // Five o'clock: they go home, and you hear what they did.
+  teamEvening() {
+    const s = this.s,
+      worked = s.staff.filter(p => p.done);
+    if (s.today['team:home'] || !worked.length) return;
+    s.today['team:home'] = 1;
+    this.write(null, 'Done today. ' + worked.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
+    const sum = { points: 0, bugs: 0, hype: 0, users: 0 };
+    for (const p of worked) for (const k in sum) sum[k] += p.done[k];
+    this.on('teamday', this.doneText(sum));
+  },
+  doneText(d) {
+    const say = (n, one, many = one) => {
+      const r = Math.round(n);
+      return r ? `${r > 0 ? '+' : ''}${r} ${Math.abs(r) === 1 ? one : many}` : '';
+    };
+    return (
+      [
+        say(d.points, 'building point', 'building points'),
+        say(d.bugs, 'bug', 'bugs'),
+        say(d.hype, 'hype'),
+        say(d.users, 'person', 'people'),
+      ]
+        .filter(Boolean)
+        .join(', ') || 'nothing you can count yet'
+    );
+  },
+  // Why somebody's work is slow or does not help now, in plain words. '' when all is well.
+  workNote(p) {
+    const speed = Math.round(this.outputOf(p) * 100),
+      why = [
+        p.mood < 50 && 'not happy',
+        p.flaky && (p.done || p.day < this.day) && 'often does not finish',
+        p.skill < 0.9 && 'still learning',
+      ].filter(Boolean),
+      slow = speed < 85 && why.length ? `Works at ${speed}% speed: ${why.join(', ')}.` : '';
+    let now = '';
+    if (p.off === this.day) now = 'Has the day off, without pay.';
+    else if (p.role === 'builder' && !this.nextLevel)
+      now = 'Your product is at the top level, so there is nothing left to build.';
+    else if (p.role === 'tester' && this.s.bugs < 0.5)
+      now = this.nextLevel ? 'No bugs now, so they help to build.' : 'No bugs now, so there is nothing to do.';
+    else if (p.role === 'promoter' && !this.launched) now = 'Cannot help much until your product is ready.';
+    else if (p.role === 'promoter' && this.needsSale) now = 'Make your first sale. Then they can bring people.';
+    else if (p.role === 'promoter' && this.canBring)
+      now = `Brings people you know. After ${this.b.circles.spreadAt} users, hype brings strangers every night.`;
+    return [now, slow].filter(Boolean).join(' ');
+  },
+  // They are paid for the part of the day they worked.
+  payToday(p) {
+    return Math.round(p.pay * Math.min(1, p.done?.part || 0));
+  },
+  get teamPay() {
+    return this.s.staff.reduce((a, p) => a + this.payToday(p), 0);
+  },
+  // At midnight: what everybody did goes into the report, and a new day starts.
+  closeDay() {
+    return this.s.staff.map(p => {
+      const x = {
+        name: p.name,
+        role: p.role,
+        pay: this.payToday(p),
+        did: p.done ? this.doneText(p.done) : 'did not work',
+      };
+      delete p.done;
+      return x;
+    });
   },
   teamNight(today) {
     const s = this.s,
@@ -197,7 +307,7 @@ export const rules = {
       .replaceAll('{b}', this.person(issue.b)?.name || 'somebody');
   },
   get atWork() {
-    return this.s.staff.filter(p => p.day < this.day && p.off !== this.day);
+    return this.s.staff.filter(p => p.off !== this.day);
   },
   // Plans what will be written today.
   teamMorning() {
@@ -271,6 +381,7 @@ export const rules = {
   whySay(kind) {
     const n = this.atWork.length;
     if (!n) return 'Nobody is here';
+    if (kind === 'push' && this.minuteOfDay >= this.b.staff.toHour * 60) return 'They went home';
     if (kind === 'food' && this.s.cash < n * this.b.staff.mood.foodEach) return 'Not enough cash';
     return this.s.today['team:' + kind] ? 'Done today' : '';
   },
@@ -290,13 +401,7 @@ export const rules = {
   },
   // The true answer to "what did you do today?"
   reportOf(p) {
-    const o = this.b.staff.roles[p.role].perDay,
-      k = this.outputOf(p) * this.officeInfo.workMultiplier,
-      done = {
-        builder: `About ${Math.round(o.buildPoints * k)} building points by tonight.`,
-        tester: `I will close about ${Math.round(-o.bugs * k)} bugs by tonight.`,
-        promoter: `About ${Math.round(o.hype * k)} hype by tonight.`,
-      }[p.role];
-    return done + (p.mood < 40 ? ' It could be more. Ask me why.' : p.mood > 80 ? ' And I am enjoying it.' : '');
+    if (!p.done) return `Nothing yet. We start at ${this.b.staff.fromHour}:00.`;
+    return `So far today: ${this.doneText(p.done)}.${p.mood < 40 ? ' It could be more. Ask me why.' : p.mood > 80 ? ' And I am enjoying it.' : ''}`;
   },
 };

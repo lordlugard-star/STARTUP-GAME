@@ -316,6 +316,10 @@ function wire() {
       beep(660, 880);
       notify(`${v.name}, in the team chat`, v.text, () => CLICKS.app('work'));
     }
+    if (k === 'teamday') {
+      beep(659, 880);
+      notify('Your team finished for today', v, () => open('team'));
+    }
     if (k === 'comment') {
       beep(784, 988);
       notify(`${v.who} on Social`, v.text, () => CLICKS.social(String(v.id)));
@@ -389,7 +393,7 @@ function syncStaff() {
   if (g.world.inside) return;
   const s = g.sim.s,
     h = g.sim.minuteOfDay / 60,
-    working = h >= 9 && h < 17,
+    office = h >= balance.staff.fromHour && h < balance.staff.toHour,
     door = { x: -5, z: 11.8 };
   for (const id of [...g.world.people.keys()])
     if (
@@ -401,7 +405,8 @@ function syncStaff() {
       g.world.removePerson(id);
   s.staff.forEach((p, i) => {
     const e = g.world.people.get(p.id),
-      desk = g.world.staffDesks[i];
+      desk = g.world.staffDesks[i],
+      working = office && p.off !== g.sim.day;
     if (working && !e) {
       const n = g.world.addPerson(p.id, lookOf(p.seed), door);
       g.world.walk(p.id, desk.spot, () => g.world.use(p.id, desk, 'type'));
@@ -945,7 +950,16 @@ const CLICKS = {
       p = g.sim.hire(+i, contract);
     candidateLeaves();
     open('team');
-    if (p) toast(`${p.name} starts tomorrow`);
+    const { fromHour, toHour } = balance.staff,
+      hour = g.sim.minuteOfDay / 60;
+    if (p)
+      toast(
+        hour >= toHour
+          ? `${p.name} starts tomorrow at ${fromHour}:00`
+          : hour < fromHour
+            ? `${p.name} starts today at ${fromHour}:00`
+            : `${p.name} starts right now`,
+      );
   },
   renew(arg) {
     const [id, contract] = arg.split(',');
@@ -1158,6 +1172,10 @@ function drawPanels() {
   set('bugs', num(s.bugs));
   $('bugs').classList.toggle('neg', s.bugs > 15);
   $('biz').classList.toggle('new', !g.sim.launched);
+  const busy = g.sim.atWork.filter(p => p.done).length,
+    home = m < balance.staff.fromHour * 60 || m >= balance.staff.toHour * 60;
+  $('teamRow').hidden = !s.staff.length;
+  set('teamNow', home ? 'at home' : `${busy} working`);
   floats();
   const sc = s.school;
   $('school').hidden = !sc;

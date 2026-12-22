@@ -38,6 +38,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 
 - To add a surprise, add it to `MOMENTS`. A `risk` with `later` tells its result the next morning. The tests try every choice.
 - To add a Pitch Night question, add it to `PITCH_QUESTIONS` in `pitch.js`, with one answer worth 2. `when` decides who gets it, from the facts in `pitchFacts`. The points are under `pitchNight` in `balance.json`.
+- The team works in `teamWork` (`rules/team.js`), a little on every tick between `staff.fromHour` and `staff.toHour`. `p.done` holds what a person really changed today; pay, the 17:00 message and the report all read it.
 - Small games give a bonus once a day and can always be skipped. Their rewards are under `games` in `balance.json`.
 
 ## Check
