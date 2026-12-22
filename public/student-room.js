@@ -2,6 +2,7 @@
 // LAYOUT is an entry of OFFICES (world.js), makeShell builds the room itself, and the things are added to the art set.
 import * as THREE from 'three';
 import { addItems, SEAT } from './art/art.js';
+import { Surface, chance, mix, soft } from './surface.js';
 
 const WALL = 2.7;
 // The window in the left wall: from z0 to z1, from y0 to y1. The sun comes in here.
@@ -9,7 +10,7 @@ const WINDOW = { z0: 2.45, z1: 3.95, y0: 1.05, y1: 2.42 };
 
 export const LAYOUT = {
   area: 'quartier',
-  shell: true, // built by makeShell, not by makeRoom
+  shell: makeShell, // builds the room, in place of plainShell in world.js
   w: 7.2,
   d: 5.5,
   wall: 0xb98a66,
@@ -66,73 +67,11 @@ export const LAYOUT = {
     [12.5, -0.62, 0.56, 0.46],
     [18.5, -0.78, 0.27, 0.46],
   ],
-  bulb: [3.9, 2.25, 2.5],
+  bulbs: [[3.9, 2.25, 2.5]],
 };
 
 let tools; // what art.js gives to addItems
-const paint = new THREE.MeshLambertMaterial({ vertexColors: true });
 const unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
-// Always the same "random" number for the same place.
-const chance = (a, b = 0) => {
-  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5;
-  return v - Math.floor(v);
-};
-
-// Collects flat pieces on one wall or the floor. at(u, v, lift) turns a place on the surface into a place in the room.
-class Surface {
-  constructor(at, shade) {
-    Object.assign(this, { at, shade, pos: [], col: [] });
-  }
-  corner(u, v, lift, color) {
-    const s = this.shade(u, v);
-    this.pos.push(...this.at(u, v, lift));
-    this.col.push(color.r * s, color.g * s, color.b * s);
-  }
-  quad(u0, v0, u1, v1, color, lift = 0) {
-    const c = new THREE.Color(color);
-    for (const [u, v] of [
-      [u0, v0],
-      [u1, v0],
-      [u1, v1],
-      [u0, v0],
-      [u1, v1],
-      [u0, v1],
-    ])
-      this.corner(u, v, lift, c);
-  }
-  // Small squares, so that the soft shadow in the corners shows.
-  sheet(u0, v0, u1, v1, pick, lift = 0, step = 0.4) {
-    const nu = Math.ceil((u1 - u0) / step),
-      nv = Math.ceil((v1 - v0) / step),
-      U = i => u0 + ((u1 - u0) * i) / nu,
-      V = i => v0 + ((v1 - v0) * i) / nv;
-    for (let i = 0; i < nu; i++)
-      for (let j = 0; j < nv; j++) this.quad(U(i), V(j), U(i + 1), V(j + 1), pick(i, j), lift);
-  }
-  // An uneven patch, where the paint came off.
-  patch(u, v, r, color, seed, lift) {
-    const c = new THREE.Color(color),
-      p = i => {
-        const a = (i / 11) * Math.PI * 2,
-          q = r * (0.6 + chance(seed, i % 11) * 0.6);
-        return [u + Math.cos(a) * q * 1.35, v + Math.sin(a) * q * 0.8];
-      };
-    for (let i = 0; i < 11; i++) for (const q of [[u, v], p(i), p(i + 1)]) this.corner(...q, lift, c);
-  }
-  mesh() {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
-    g.computeVertexNormals();
-    const m = new THREE.Mesh(g, paint);
-    m.receiveShadow = true;
-    return m;
-  }
-}
-
-const soft = (x, reach) => 1 - 0.36 * Math.max(0, 1 - x / reach) ** 2;
-
 function floor(o) {
   const s = new Surface(
     (u, v, lift) => [u, lift, o.d - v],
@@ -272,7 +211,7 @@ function paintedLight() {
 }
 
 // The room without its furniture. glass is the material of the window, which changes with the sky.
-export function makeShell(o, low, glass) {
+function makeShell(o, low, glass) {
   const g = new THREE.Group();
   g.add(floor(o), brickWall(o), blueWall(o), windowFrame(glass));
   const box = (w, h, d, x, y, z, mat) => {
@@ -290,7 +229,9 @@ export function makeShell(o, low, glass) {
       box(0.19, y0, z1 - z0, -0.1, y0 / 2, (z0 + z1) / 2, outside),
       box(0.19, WALL - y1, z1 - z0, -0.1, (WALL + y1) / 2, (z0 + z1) / 2, outside),
     ];
-  g.add((g.userData.light = paintedLight()));
+  const patch = paintedLight();
+  g.add(patch);
+  g.userData.light = (sun, dark) => patch.userData.follow(sun, (1 - dark) * (low ? 0.5 : 0.3));
   if (!low) {
     // You do not see the roof and the front, but they keep the sun out. So it only comes through the window.
     solid.push(

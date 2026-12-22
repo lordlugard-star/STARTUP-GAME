@@ -78,7 +78,7 @@ export const PEOPLE = [
   },
   { name: 'Grace', shirt: 0xf4efe6, skin: 0x8a5a34, hair: 0x1d1512, hairStyle: 'bob', top: 'blazer', under: 0x13807b },
 ];
-export const BOUNDS = { x0: -42, x1: 57, z0: 0, z1: 35 };
+export const BOUNDS = { x0: -42, x1: 57, z0: -4, z1: 35 };
 export const LOT = 14,
   FRONT = 10.2,
   STREET = { walk1: [10.4, 13], road: [13, 18.4], walk2: [18.4, 21] };
@@ -368,7 +368,7 @@ export function buildTown(low, area = 'centre') {
   if (A.back === 'villas') {
     // hedges and flowers around your garden
     for (const x of [-0.6, 14.5]) k.box(0.5, 0.8, 9, 0x2f7d4f, x, 0, 5);
-    for (let i = 0; i < 9; i++) k.blob(0.16, [0xe8492f, 0xffc83d, 0xf08fb0][i % 3], 3.4 + i * 1.15, 0.14, 9.95);
+    for (let i = 0; i < 7; i++) k.blob(0.16, [0xe8492f, 0xffc83d, 0xf08fb0][i % 3], 3.4 + i * 1.15, 0.14, 9.95);
     for (let x = -36; x < 56; x += 11) palm(k, x, 22.4, 1.1);
   }
   // Pond, fountain, paths

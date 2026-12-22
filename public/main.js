@@ -204,6 +204,7 @@ function visitor(id, look) {
   if (g.world.people.has(id)) return;
   const f = g.world.people.get('founder');
   g.world.stand(f);
+  g.world.comeDown(f);
   f.path = [];
   f.then = null;
   const p = f.g.position,
@@ -363,7 +364,7 @@ function wire() {
       g.world.stand(f);
       f.path = [];
       f.pose = 'sleep';
-      f.g.position.y = 0.05;
+      f.g.position.y += 0.05;
       beep(220, 165);
       toast(`You collapsed. 8 hours and ${usd(balance.needs.collapse.cost)} lost.`, 5000);
     }

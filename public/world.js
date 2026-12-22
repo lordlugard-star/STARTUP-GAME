@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { makeProp, makePerson, makeSign, spotWorld } from './props.js';
 import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
-import { LAYOUT as studentRoom, makeShell } from './student-room.js';
+import { LAYOUT as studentRoom } from './student-room.js';
+import { LAYOUT as villa } from './villa.js';
 
 // r = quarter turns. 0 faces the camera, 1 faces right.
 export const OFFICES = {
@@ -110,50 +111,7 @@ export const OFFICES = {
       [12.4, 6.7],
     ],
   },
-  villa: {
-    area: 'gra',
-    art: [
-      [4.7, 1.75],
-      [6.4, 1.75],
-    ],
-    w: 14,
-    d: 9.6,
-    look: 'marble',
-    floor: 0xf3eee4,
-    tile: 0xe3dccd,
-    wall: 0xfbf7ee,
-    band: 0x2f6b4f,
-    trim: 0xc9a14a,
-    windows: 3,
-    items: [
-      ['bed', 1.3, 1.35, 0],
-      ['kitchen', 3.9, 0.45, 0],
-      ['fridge', 5.3, 0.5, 0],
-      ['coffee2', 6.5, 0.45, 0],
-      ['arcade', 8.2, 0.6, 0],
-      ['whiteboard', 10.4, 0.35, 0],
-      ['server', 12.3, 0.5, 0],
-      ['bookshelf', 13.4, 0.4, 0],
-      ['phone', 0.4, 4.6, 1],
-      ['desk', 3.4, 3.9, 0],
-      ['rug', 3.4, 7.3, 0],
-      ['sofa', 3.4, 7.5, 0],
-      ['plant', 13.4, 9, 0],
-      ['plant', 5.4, 9, 0],
-      ['plant', 0.6, 6.2, 0],
-      ['pillar', 5.6, 5.6, 0],
-    ],
-    desks: [
-      [6.8, 3.7],
-      [9.4, 3.7],
-      [12, 3.7],
-      [7.6, 6],
-      [10, 6],
-      [12.4, 6],
-      [8.6, 8.1],
-      [11.2, 8.1],
-    ],
-  },
+  villa,
 };
 const PACE = 1.9,
   JOG = 3.6,
@@ -252,10 +210,10 @@ export class World {
       this.sun.shadow.bias = -0.0008;
       this.sun.shadow.normalBias = 0.03;
     }
-    this.bulb = new THREE.PointLight(0xffb45e, 0, 7.5, 1.4); // the lamp of a room that has one
-    this.bulb.visible = false;
+    this.bulbs = [0, 1].map(() => new THREE.PointLight(0xffb45e, 0, 7.5, 1.4)); // the lamps of a home that has them
+    for (const b of this.bulbs) b.visible = false;
     this.gold = new THREE.Color(0xffc080);
-    this.scene.add(this.hemi, this.sun, this.sun.target, this.bulb);
+    this.scene.add(this.hemi, this.sun, this.sun.target, ...this.bulbs);
     this.yaw = 0.72;
     this.pitch = 0.62;
     this.zoom = 1;
@@ -341,39 +299,35 @@ export class World {
       room.add(m);
       return m;
     };
-    box(o.w + 0.4, 0.3, o.d + 0.4, o.trim, o.w / 2 - 0.05, -0.17, o.d / 2 - 0.05);
-    this.shell = o.shell ? makeShell(o, this.low, this.winMat) : null;
+    this.shell = o.shell ? o.shell(o, this.low, this.winMat) : null;
     if (this.shell) room.add(this.shell);
     else this.plainShell(o, box);
-    box(o.w + 0.3, 0.1, 0.3, o.trim, o.w / 2 - 0.1, WALL + 0.05, -0.1);
-    box(0.3, 0.1, o.d + 0.2, o.trim, -0.1, WALL + 0.05, o.d / 2);
-    // Low wall at the front and right, with a gap for the door
-    box(DOOR - 0.55, 0.45, 0.14, o.wall, (DOOR - 0.55) / 2, 0.22, o.d - 0.02);
-    box(o.w - DOOR - 0.55, 0.45, 0.14, o.wall, (o.w + DOOR + 0.55) / 2, 0.22, o.d - 0.02);
-    box(0.14, 0.45, o.d, o.wall, o.w - 0.02, 0.22, o.d / 2);
-    if (!id) box(1.3, 0.02, FRONT + 0.3 - o.d, 0xe6d3ae, DOOR, -0.02, (FRONT + 0.3 + o.d) / 2);
+    if (!o.estate) this.lowWalls(o, box);
+    const doorX = o.doorX ?? DOOR;
+    if (!id) box(1.3, 0.02, FRONT + 0.3 - o.d, 0xe6d3ae, doorX, -0.02, (FRONT + 0.3 + o.d) / 2);
     this.decorate(o, upgrades, id);
     // Walking map
     this.gw = Math.round((BOUNDS.x1 - BOUNDS.x0) / CELL);
     this.gd = Math.round((BOUNDS.z1 - BOUNDS.z0) / CELL);
     this.grid = new Uint8Array(this.gw * this.gd);
-    this.fill(BOUNDS.x0, 0, BOUNDS.x1, FRONT, 1);
-    this.fill(0.1, 0.1, o.w - 0.1, o.d - 0.15, 0);
+    this.fill(BOUNDS.x0, BOUNDS.z0, BOUNDS.x1, FRONT, 1);
+    this.fill(0.1, (o.z0 ?? 0) + 0.1, o.w - 0.1, o.d - 0.15, 0);
     if (!id) this.fill(0.2, o.d + 0.2, o.w, FRONT, 0);
     else this.fill(BOUNDS.x0, FRONT, BOUNDS.x1, BOUNDS.z1, 1);
     if (id) this.fill(o.w - 0.1, 0, BOUNDS.x1, FRONT, 1);
-    if (!id) for (const b of this.town.blocks) this.fill(...b, 1);
+    if (!id) for (const b of [...this.town.blocks, ...(o.blocks || [])]) this.fill(...b, 1);
     for (const [type, x, z, r, tap] of o.items) this.place(type, x, z, r, upgrades, tap && id);
+    for (const [type, x, z, r] of o.up?.items || []) this.place(type, x, z, r, upgrades, null, o.up.y);
     if (o.sofa && upgrades.includes('sofa')) this.place('sofa', ...o.sofa);
-    if (!id && upgrades.includes('bike')) this.place('moto', 11.5, 9.85, 0);
+    if (!id && upgrades.includes('bike')) this.place('moto', ...(o.bike || [11.5, 9.85, 0]));
     this.seats = {};
     if (id) {
       for (const [k, [x, z, r]] of Object.entries(o.chairs)) this.seats[k] = this.place('chair', x, z, r);
       for (const [k, [x, z, r, tap]] of Object.entries(o.desks))
         this.seats[k] = this.place('staffdesk', x, z, r, [], tap && id);
     } else if (!o.desksWhenHired) o.desks.forEach((d, i) => this.deskFor(i));
-    this.place('door', DOOR, o.d - 0.02, 0, upgrades);
-    this.fill(DOOR - 0.4, o.d - 1, DOOR + 0.4, id ? o.d : FRONT + 0.2, 0);
+    this.place('door', doorX, o.d - (o.estate ? 0.08 : 0.02), 0, upgrades);
+    this.fill(doorX - 0.4, o.d - 1, doorX + 0.4, id ? o.d : FRONT + 0.2, 0);
     if (id)
       for (const [act, m] of Object.entries(o.me))
         this.items[id + ':' + act] =
@@ -397,6 +351,15 @@ export class World {
     this.pan.set(0, 0, 0);
     this.focus = null;
     this.resize();
+  }
+  // What every simple room has: a base, a cap on the high walls, and low walls at the front and right with a gap for the door.
+  lowWalls(o, box) {
+    box(o.w + 0.4, 0.3, o.d + 0.4, o.trim, o.w / 2 - 0.05, -0.17, o.d / 2 - 0.05);
+    box(o.w + 0.3, 0.1, 0.3, o.trim, o.w / 2 - 0.1, WALL + 0.05, -0.1);
+    box(0.3, 0.1, o.d + 0.2, o.trim, -0.1, WALL + 0.05, o.d / 2);
+    box(DOOR - 0.55, 0.45, 0.14, o.wall, (DOOR - 0.55) / 2, 0.22, o.d - 0.02);
+    box(o.w - DOOR - 0.55, 0.45, 0.14, o.wall, (o.w + DOOR + 0.55) / 2, 0.22, o.d - 0.02);
+    box(0.14, 0.45, o.d, o.wall, o.w - 0.02, 0.22, o.d / 2);
   }
   // Walls in one colour, with windows. Used by every room without its own shell.
   plainShell(o, box) {
@@ -458,7 +421,7 @@ export class World {
   // hang: [thing, how far along, height, 'left' for the left wall]. signs: [words, along, height, options].
   decorate(o, upgrades = [], id = null) {
     const hang = (m, along, y, side) => {
-      m.position.set(side === 'left' ? 0.06 : along, y, side === 'left' ? along : 0.06);
+      m.position.set(side === 'left' ? 0.06 : along, y, side === 'left' ? along : (o.z0 ?? 0) + 0.06);
       if (side === 'left') m.rotation.y = Math.PI / 2;
       this.room.add(m);
     };
@@ -488,8 +451,8 @@ export class World {
   }
   // The desk of the i-th person in the team. In a small room it only appears once somebody needs it.
   deskFor(i) {
-    const [x, z] = this.o.desks[i];
-    return (this.staffDesks[i] ||= this.place('staffdesk', x, z, 0, this.home[1]));
+    const [x, z, r = 0] = this.o.desks[i];
+    return (this.staffDesks[i] ||= this.place('staffdesk', x, z, r, this.home[1]));
   }
   fill(x0, z0, x1, z1, v) {
     const [a, b] = this.cell({ x: x0 + 0.01, z: z0 + 0.01 }),
@@ -499,7 +462,8 @@ export class World {
   indoors(p) {
     return p.x > -0.2 && p.z < this.o.d && p.x < this.o.w;
   }
-  place(type, x, z, r, up = [], tap) {
+  // y: how high the floor is. Upstairs nothing goes on the walking map, see climb.
+  place(type, x, z, r, up = [], tap, y = 0) {
     const isDesk = type === 'desk' || type === 'staffdesk',
       own = this.o.models || {}, // what this room has instead of the usual things
       better = type === 'desk' && up.includes('goodDesk');
@@ -511,11 +475,12 @@ export class World {
           coffee: up.includes('coffeeMachine') ? 'coffee2' : 'coffee',
           arcade: up.includes('bigArcade') ? 'arcade2' : 'arcade',
         }[type] || type,
-      model = usual.endsWith('2') ? usual : own[type] || usual;
+      model =
+        (type === 'staffdesk' && own.staffdesk) || own[usual] || (usual.endsWith('2') ? usual : own[type] || usual);
     const g = new THREE.Group(),
       body = prop(model);
     g.add(body);
-    g.position.set(x, 0, z);
+    g.position.set(x, y, z);
     g.rotation.y = (r * Math.PI) / 2;
     const b = new THREE.Box3().setFromObject(body),
       size = b.getSize(new THREE.Vector3());
@@ -536,14 +501,14 @@ export class World {
     this.room.add(g);
     g.updateMatrixWorld(true);
     const local = (lx, lz) => new THREE.Vector3(lx, 0, lz).applyMatrix4(g.matrixWorld);
-    const item = { type, chair: type === 'chair', g, x, z, r, size, front: b.max.z };
+    const item = { type, chair: type === 'chair', g, x, z, r, size, front: b.max.z, y };
     if (type === 'door') item.leaf = body;
     if (spot) {
       item.art = body;
       item.artSpot = spot;
       item.spot = spotWorld(body, spot).from;
     } else item.spot = local(0, b.max.z + (type === 'door' ? 0.5 : 0.42));
-    if (type !== 'rug') {
+    if (type !== 'rug' && !y) {
       const fb = new THREE.Box3().setFromObject(g).expandByScalar(type === 'door' ? -0.02 : 0.08);
       this.fill(fb.min.x, fb.min.z, fb.max.x, fb.max.z, 1);
     }
@@ -702,6 +667,23 @@ export class World {
         }
     return best;
   }
+  // The way from one place to another when one of them may be upstairs. o.up.route goes from the foot of the stairs to the top.
+  climb(from, to) {
+    const up = this.o.up;
+    if (!up || !((from.y || 0) > 0.3 || to.y > 0.3)) return this.findPath(from, to);
+    const route = up.route.map(([x, y, z]) => ({ x, y, z })),
+      foot = route[0],
+      high = from.y > up.y - 0.1,
+      half = from.y > 0.3 && !high; // on the stairs
+    if (to.y > 0.3) {
+      const end = { x: to.x, y: up.y, z: to.z };
+      if (high) return [end];
+      const start = half ? [] : this.findPath(from, foot);
+      return start && [...start, ...route.slice(half ? 1 : 0), end];
+    }
+    const rest = this.findPath(foot, to);
+    return rest && [...(high ? route.slice(1).reverse() : []), foot, ...rest];
+  }
   findPath(from, to) {
     const W = this.gw,
       a = this.freeNear(this.cell(from)),
@@ -762,17 +744,21 @@ export class World {
   stand(e) {
     if (e.seat) {
       e.p.person.leave();
-      e.g.position.y = 0;
+      e.g.position.y = e.seat.y || 0;
       e.turn = null;
       e.seat = null;
       e.key = '';
     }
   }
+  // Down to the ground at once, for when somebody comes to see you.
+  comeDown(e) {
+    if (e.g.position.y > 0.3) e.g.position.set(...this.o.up.route[0]);
+  }
   walk(id, to, then) {
     const e = this.people.get(id);
     this.stand(e);
     if (id === 'founder') this.pan.set(0, 0, 0);
-    e.path = this.findPath(e.g.position, to) || [];
+    e.path = this.climb(e.g.position, to) || [];
     e.then = then;
     e.pose = 'walk';
   }
@@ -791,7 +777,7 @@ export class World {
       e.g.position.set(item.rest.x, 0, item.rest.z);
       e.turn = item.turn;
     } else {
-      e.g.position.set(item.spot.x, 0, item.spot.z);
+      e.g.position.set(item.spot.x, item.y || 0, item.spot.z);
       e.turn = Math.atan2(item.x - item.spot.x, item.z - item.spot.z);
     }
   }
@@ -822,9 +808,11 @@ export class World {
           if (d <= left) {
             pos.x = t.x;
             pos.z = t.z;
+            pos.y = t.y || 0;
             e.path.shift();
             left -= d;
           } else {
+            pos.y += (((t.y || 0) - pos.y) * left) / d;
             pos.x += (dx / d) * left;
             pos.z += (dz / d) * left;
             left = 0;
@@ -1012,13 +1000,21 @@ export class World {
       new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2),
       this.cam,
     );
-    const hit = this.ray.intersectObjects(this.targets)[0],
+    let hit = this.ray.intersectObjects(this.targets)[0],
       p = this.ray.ray.intersectPlane(this.plane, new THREE.Vector3());
-    return {
-      type: hit?.object.userData.type,
-      foot: hit?.object.userData.foot,
-      floor: p && p.x > BOUNDS.x0 && p.z > 0 && p.x < BOUNDS.x1 && p.z < BOUNDS.z1 ? p : null,
-    };
+    if (p && !(p.x > BOUNDS.x0 && p.z > (this.o.z0 ?? 0) && p.x < BOUNDS.x1 && p.z < BOUNDS.z1)) p = null;
+    const up = this.o.up;
+    if (up) {
+      // The upper floor hides what is under it.
+      const [x0, z0, x1, z1] = up.area,
+        flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), -up.y),
+        u = this.ray.ray.intersectPlane(flat, new THREE.Vector3());
+      if (u && u.x > x0 && u.x < x1 && u.z > z0 && u.z < z1) {
+        p = u;
+        if (hit && hit.point.y < up.y - 0.1) hit = null;
+      }
+    }
+    return { type: hit?.object.userData.type, foot: hit?.object.userData.foot, floor: p };
   }
   hover(x, y) {
     const h = this.pick(x, y);
@@ -1029,7 +1025,7 @@ export class World {
   }
   showGlow(f) {
     this.glow.scale.set(f.max.x - f.min.x + 0.3, 1, f.max.z - f.min.z + 0.3);
-    this.glow.position.set((f.max.x + f.min.x) / 2, 0.02, (f.max.z + f.min.z) / 2);
+    this.glow.position.set((f.max.x + f.min.x) / 2, Math.max(0, f.min.y) + 0.02, (f.max.z + f.min.z) / 2);
   }
   click(x, y) {
     const h = this.pick(x, y);
@@ -1065,10 +1061,11 @@ export class World {
       );
     }
     if (this.near) return this.lookNear(ease);
-    const want = (out ? new THREE.Vector3(f.x, 0.8, f.z) : new THREE.Vector3(w / 2, 0.5, d / 2)).add(this.pan);
+    const view = this.o.view || [w / 2, 0.5, d / 2, Math.hypot(w, d)], // the middle of the home and its size
+      want = (out ? new THREE.Vector3(f.x, 0.8, f.z) : new THREE.Vector3(...view)).add(this.pan);
     want.x = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, want.x));
     want.z = Math.max(-2, Math.min(BOUNDS.z1, want.z));
-    const reach = (out ? 21 * Math.max(1, 1.35 / a) : Math.hypot(w, d) * Math.max(1.36, 1.95 / a) + 2.4) * this.zoom;
+    const reach = (out ? 21 * Math.max(1, 1.35 / a) : view[3] * Math.max(1.36, 1.95 / a) + 2.4) * this.zoom;
     this.glide(want, reach, ease);
   }
   // Close view for a conversation, with the two people in the upper half so the words fit below.
@@ -1168,19 +1165,24 @@ export class World {
       if (h < 6.5 || h > 19) this.sun.color.set(0xffdca8);
     } // lamps are on in the buildings
     if (!this.inside) this.homeLight(h);
-    else this.bulb.visible = false;
+    else for (const b of this.bulbs) b.visible = false;
     this.scene.fog.color.copy(this.scene.background);
     this.town.night(h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0, this.scene.background);
   }
   // A room with its own light: strong sun through the window by day, a bulb in the evening.
   homeLight(h) {
-    const { bulb, sunAt } = this.o,
+    const { bulbs = [], sunAt } = this.o,
       dark = h < 6 || h > 19.5 ? 1 : h < 7 ? 7 - h : h > 18 ? (h - 18) / 1.5 : 0;
-    this.bulb.visible = !!bulb;
-    if (bulb) {
-      this.bulb.position.set(...bulb);
-      this.bulb.intensity = dark * 9;
-    }
+    // x, y, z, and then how strong and how far. Low graphics has one.
+    this.bulbs.forEach((b, i) => {
+      const at = bulbs[i];
+      b.visible = !!at && !(this.low && i);
+      if (!b.visible) return;
+      b.position.set(at[0], at[1], at[2]);
+      b.intensity = dark * (at[3] || 9);
+      b.distance = at[4] || 7.5;
+    });
+    this.shell?.userData.light?.(this.sunDir, dark);
     if (!sunAt) return;
     // Softly from the light of the street to the light of the room, and back.
     this.cosy = (this.cosy ?? 1) + ((this.athome ? 1 : 0) - (this.cosy ?? 1)) * 0.08;
@@ -1189,7 +1191,6 @@ export class World {
     // In low graphics nothing keeps the sun out of the room, so it is weak there and the light on the floor is painted.
     this.sun.intensity *= mix(1.45, this.low ? 0.42 : 2.1);
     this.hemi.intensity *= mix(1, 1.25 - 0.1 * dark);
-    this.shell.userData.light.userData.follow(this.sunDir, (1 - dark) * (this.low ? 0.5 : 0.3));
   }
   // Another scene fills the screen for a while, such as the pool table. It has { scene, cam, tick(dt), end() }.
   setShow(show) {

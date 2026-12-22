@@ -6,6 +6,8 @@ const PICK = {
   desk2: ['desk'],
   bed: ['bed', { color: '#2f9c95' }],
   bed2: ['bed', { color: '#e8492f' }],
+  woodDoor: ['door', { color: '#8a5230' }],
+  darkChair: ['chair', { color: '#2f323d' }],
   coffee2: ['coffee'],
   arcade2: ['arcade'],
 };

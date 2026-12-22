@@ -43,7 +43,7 @@ const look = async () => {
       plan.desks.forEach((d, i) => W.deskFor(i));
       const things = { ...W.items, ...W.staffDesks.map(d => ({ ...d, type: 'desk of the team' })) };
       for (const [id, it] of Object.entries(things)) {
-        const end = W.findPath({ x: 5, z: 11.8 }, it.spot)?.at(-1);
+        const end = W.climb({ x: 5, y: 0, z: 11.8 }, it.spot)?.at(-1);
         if (!end || Math.hypot(end.x - it.spot.x, end.z - it.spot.z) > 0.75)
           bad.push(`${home}: you cannot walk to ${it.type || id}`);
       }
