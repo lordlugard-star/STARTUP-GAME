@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Sim, ACTIONS } from '../public/sim.js';
-import { IDEAS, CUSTOMERS, MOODS } from '../public/story.js';
+import { IDEAS, CUSTOMERS, CIRCLES, MOODS } from '../public/story.js';
 const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', import.meta.url)));
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -16,6 +16,8 @@ function play(seed, choose, days = 60) {
   while (sim.day < days && !s.won && !s.bust) {
     if (s.pendingEvent) sim.choose(0);
     if (s.talk) talk(sim);
+    for (const c of Object.keys(CIRCLES)) sim.invite(c);
+    sim.post(sim.launched ? ['advert', 'story'][sim.day % 2] : 'joke');
     s.news = [];
     const now = s.queue[0];
     if (!now || (now.on && ACTIONS[now.id]?.work && now.m >= 60)) { const want = choose(sim), npc = want === 'sell' ? target(sim) : undefined; if (want && want !== now?.id) { if (now) sim.cancel(now.k); if (sim.enqueue(want, npc)) sim.enqueue('build'); } }
@@ -66,5 +68,18 @@ test('selling: right person and right words win, wrong words lose', () => {
   }
   for (const [id, x] of Object.entries(IDEAS)) if (id !== 'chat') { assert.ok(Object.values(x.fit).includes(2), id); assert.ok(x.unlock.every(a => ACTIONS[a])); }
 });
-test('changing idea starts the product again', () => { const s = fresh(); s.chooseIdea('chat'); s.addPoints(60); s.s.users = 40; s.unlock('class'); s.chooseIdea('past'); assert.equal(s.s.level, 0); assert.equal(s.s.users, 20); });
+test('changing idea starts the product again', () => { const s = fresh(); s.chooseIdea('chat'); s.addPoints(60); s.s.users = 40; s.s.people = { class: 20 }; s.unlock('class'); s.chooseIdea('past'); assert.equal(s.s.level, 0); assert.equal(s.s.users, 20); });
 test('clicking something while collapsed does not break', () => { const s = fresh(); s.collapse(); s.enqueue('meal'); assert.equal(s.s.queue.length, 2); });
+test('needs are gentle: one meal and one night carry a normal day', () => { const s = fresh(); s.step(16 * 60); assert.ok(s.s.needs.energy > 70 && s.s.needs.food > 35); });
+test('bad marks: the school writes to the parents, and it is on the phone', () => {
+  const s = fresh(), t = s.s.school.trust; s.step(2 * 1440); assert.ok(s.s.news.some(n => n.id === 'notice')); assert.ok(s.s.school.trust < t); assert.ok(s.s.log.some(m => m.who === 'school')); assert.ok(s.s.log.some(m => ['mum', 'dad'].includes(m.who)));
+});
+test('the first people come from circles, and strangers only after that', () => {
+  assert.equal(Object.values(CIRCLES).reduce((a, c) => a + c.size, 0), 100);
+  const s = fresh(); s.chooseIdea('chat'); s.addPoints(60); s.s.idea = 'past'; s.join('class', 40); assert.equal(s.s.users, 25); assert.ok(!s.s.spread);
+  s.midnight(); assert.equal(s.s.users, 25); s.join('neighbours', 20); s.join('friends', 9); assert.ok(s.s.spread); const u = s.s.users; s.midnight(); assert.ok(s.s.users > u);
+});
+test('interviews: two questions, and they show the truth', () => {
+  const s = fresh(); s.s.candidates[0].fan = true; const c = s.s.candidates[0], pay = c.pay; s.startInterview(0); s.ask('why'); s.ask('trust'); s.ask('work'); assert.equal(c.asked.length, 2); assert.ok(c.pay < pay); assert.equal(s.answer(c, 'trust'), !c.flaky);
+});
+test('a save from round one loads', () => { const s = fresh(), o = JSON.parse(JSON.stringify(s.s)); for (const k of ['people', 'spread', 'log', 'feed', 'fans', 'interview', 'lastPost', 'hundred']) delete o[k]; o.users = 30; o.candidates.forEach(c => delete c.asked); const n = new Sim(balance, o); assert.equal(n.joined, 30); assert.ok(!n.s.spread); n.startInterview(0); n.ask('work'); n.step(1440); });

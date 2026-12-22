@@ -1,5 +1,5 @@
 {
- "status": "version 3, student story round 1. Money is in FCFA (every old price times 100, then food, rent and freelancing made cheaper).",
+ "status": "version 4: calmer needs, phone, circles of people, interviews. Money is in FCFA.",
  "time": {
   "gameMinutesPerRealSecond": 7,
   "speeds": [
@@ -31,20 +31,20 @@
  },
  "needs": {
   "lossPerHourAwake": {
-   "energy": 2.6,
-   "food": 3.2,
-   "fun": 2,
-   "company": 2
+   "energy": 1.5,
+   "food": 1.7,
+   "fun": 1.2,
+   "company": 1.2
   },
   "extraLossPerHourWorking": {
-   "energy": 0.6,
+   "energy": 0.4,
    "food": 0,
-   "fun": 1,
+   "fun": 0.5,
    "company": 0
   },
   "lossPerHourAsleep": {
    "energy": 0,
-   "food": 1,
+   "food": 0.4,
    "fun": 0,
    "company": 0
   },
@@ -143,7 +143,7 @@
    "object": "school",
    "minutes": 180,
    "cost": 0,
-   "energy": -8,
+   "energy": -5,
    "company": 15,
    "perDay": 1
   },
@@ -151,8 +151,8 @@
    "object": "desk",
    "minutes": 90,
    "cost": 0,
-   "energy": -5,
-   "fun": -8,
+   "energy": -3,
+   "fun": -5,
    "perDay": 2
   },
   "home": {
@@ -166,12 +166,20 @@
    "object": "chantier",
    "minutes": 300,
    "cost": 0,
-   "energy": -30,
-   "food": -12,
-   "fun": -8,
+   "energy": -18,
+   "food": -8,
+   "fun": -4,
    "company": 10,
    "perDay": 1,
    "pays": 8000
+  },
+  "lesson": {
+   "object": "school",
+   "minutes": 45,
+   "cost": 0,
+   "energy": -3,
+   "company": 8,
+   "perDay": 1
   }
  },
  "workActions": {
@@ -281,7 +289,11 @@
      "hype": 20
     }
    }
-  }
+  },
+  "flakyChance": 0.35,
+  "flakyOutput": 0.6,
+  "fanDiscount": 0.85,
+  "questionsPerInterview": 2
  },
  "offices": {
   "garage": {
@@ -589,7 +601,11 @@
   "trustFeesPaid": 10,
   "trustFeesLate": -35,
   "trustCallHome": 2,
-  "pocketMoney": 10000
+  "pocketMoney": 10000,
+  "lessonGrade": 0.3,
+  "noticeAfterMissed": 2,
+  "noticeAfterNoStudy": 3,
+  "noticeTrust": -12
  },
  "selling": {
   "startByFit": [
@@ -606,14 +622,45 @@
   "needPerWinMax": 12,
   "energy": -4,
   "failFun": -5,
-  "usersBase": 8,
-  "usersPerFit": 6,
-  "usersPerLevel": 4,
   "buildSpeedByDifficulty": [
    1,
    1.4,
    1,
    0.75
+  ],
+  "peopleBase": 4,
+  "peoplePerFit": 3,
+  "peoplePerLevel": 2
+ },
+ "circles": {
+  "note": "The first 100 people. Strangers only start coming once spreadAt people use the product.",
+  "spreadAt": 50,
+  "inviteMax": [
+   1,
+   2,
+   4
+  ]
+ },
+ "social": {
+  "kinds": {
+   "story": {
+    "hype": 10,
+    "join": 2
+   },
+   "joke": {
+    "hype": 6,
+    "fun": 10,
+    "join": 1
+   },
+   "advert": {
+    "hype": 12,
+    "join": 2
+   }
+  },
+  "sameAgain": 0.4,
+  "fansPerPost": [
+   4,
+   14
   ]
  }
 }

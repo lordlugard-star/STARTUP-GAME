@@ -6,6 +6,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - `public/sim.js`: all rules and state. No DOM or three.js here. State is plain JSON in `sim.s`, and the UI listens through `sim.on(kind, value)`.
 - `public/balance.json`: every number. Change numbers here, not in code.
 - `public/story.js`: every line people say, the ideas you can build, the customers and how they like to be talked to. Words and small settings only.
+- `public/interiors.js`: the inside of each building, its furniture, and the people with a job there. `world.enter(id)` and `world.leave()` swap the room.
 - `public/world.js`: three.js scene, camera, clicking, path finding, people. `OFFICES` holds room layouts.
 - `public/town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data meant to be swapped for another town.
 - `public/main.js`: connects the two; panels, goals, saving, main loop.
@@ -24,6 +25,9 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - Money is in FCFA. Day 1 is a Monday.
 - Lines marked PLACEHOLDER in `story.js` wait for real ones from the owner.
 - To add an idea, add it to `IDEAS` with an `unlock` action and at least one customer with `fit: 2`. The tests check that it can be sold.
+
+- The phone reads `s.log` (messages, through `sim.tell`), `s.feed` (social app) and `s.people` (the first 100, in `CIRCLES`).
+- Users only grow by themselves after `circles.spreadAt` people; until then every user comes from a circle, through `sim.join`.
 
 ## Check
 `npm test` plays whole games without a screen. `npm start` serves the game locally.

@@ -19,13 +19,13 @@ export const PLACES = {
   park: { label: 'Park', bench: [7, 23.2] },
 };
 export const PEOPLE = [
-  // The first three are the people you sell to. Their words are in story.js.
+  // These are the people you sell to. Their words are in story.js.
   { name: 'Ma Solange', shirt: 0xe8492f, trousers: 0x8a4fbf, skin: 0x5c3a24, hair: 0x1d1512, hairStyle: 'bun', top: 'jumper', build: 'broad' },
   { name: 'Chef Talla', shirt: 0xffc83d, trousers: 0x4b3b32, skin: 0x5c3a24, hair: 0x1d1512, hairStyle: 'fade', beard: true, top: 'shirt' },
   { name: 'Junior', shirt: 0x3b62c4, skin: 0x8a5a34, hair: 0x1d1512, hairStyle: 'afro', top: 'tee', build: 'slim' },
-  { name: 'Aisha', shirt: 0x8a4fbf, skin: 0xb97f50, hair: 0x13807b, hairStyle: 'hijab' },
-  { name: 'Lin', shirt: 0x13807b, skin: 0xf3cfab, hair: 0x1d1512, hairStyle: 'bob', glasses: 0x22303a },
-  { name: 'Kwame', shirt: 0xe8492f, skin: 0x8a5a34, hair: 0x1d1512, hairStyle: 'locs' },
+  { name: 'Kevin', shirt: 0x13807b, skin: 0x5c3a24, hair: 0x1d1512, hairStyle: 'locs', top: 'hoodie', glasses: 0x22303a },
+  { name: 'Tantine Rose', shirt: 0xf08fb0, trousers: 0xe8492f, skin: 0x4a2c1a, hair: 0x1d1512, hairStyle: 'hijab', build: 'broad' },
+  { name: 'Grace', shirt: 0xf4efe6, skin: 0x8a5a34, hair: 0x1d1512, hairStyle: 'bob', top: 'blazer', under: 0x13807b },
 ];
 export const BOUNDS = { x0: -42, x1: 47, z0: 0, z1: 35 };
 export const LOT = 14, FRONT = 10.2, STREET = { walk1: [10.4, 13], road: [13, 18.4], walk2: [18.4, 21] };
