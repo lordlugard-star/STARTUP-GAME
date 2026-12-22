@@ -33,6 +33,7 @@ Open this folder in OpenCode, VS Code or any editor. Good first changes:
 | Hunger, tiredness, prices, pay, rent, school fees, the goal | `public/balance.json` |
 | What people say, the ideas, the customers | `public/story.js` |
 | Who you can start as, the surprises, the class questions | `public/moments.js` |
+| The five chapters of the story and how it ends | `public/chapters.js` |
 | Your dashboard: customers' messages, features | `public/apps.js` |
 | What your team writes in the chat | `public/teamwork.js` |
 | Lessons and test questions | `public/lessons.js` |

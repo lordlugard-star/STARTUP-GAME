@@ -378,6 +378,7 @@ function wire() {
       beep(659, 880);
     }
     if (k === 'morning') morning = true;
+    if (k === 'chapter') chapterNews = true;
     if (k === 'win') ending = 'win';
     if (k === 'bust') {
       store.del(KEY);
@@ -386,6 +387,7 @@ function wire() {
   };
 }
 let morning = false,
+  chapterNews = false,
   launchNews = false,
   ending = null;
 
@@ -931,6 +933,7 @@ const CLICKS = {
     g.sim.choosePath(g.pathPick || 'builder');
     fresh = false;
     seen = null;
+    chapterNews = true;
     resume();
     g.world.near = null;
   },
@@ -1193,6 +1196,8 @@ function drawPanels() {
   $('runway').hidden = s.cash >= 0;
   if (s.cash < 0) set('runway', 'You are in debt. Find quick cash.');
   const goal = GOALS.find(x => !x[2](s));
+  const C = s.story.begun && g.sim.chapter;
+  set('goalOf', C ? `Chapter ${s.story.chapter + 1}: ${C.title}` : 'Next goal');
   set('goalT', goal[0]);
   set('goalH', goal[1]);
   $('goalBar').hidden = !goal[3];
@@ -1307,6 +1312,16 @@ function advance(dt) {
       }
     }
     if (s.scene != null) return open('scene');
+    if (s.story.show) {
+      s.story.show = false;
+      confetti();
+      return open('epilogue');
+    }
+    if (chapterNews && $('banner').hidden && g.sim.chapter) {
+      chapterNews = false;
+      beep(392, 523, 659);
+      banner(`Chapter ${s.story.chapter + 1}: ${g.sim.chapter.title}`, g.sim.chapter.line);
+    }
     if (s.moment) return open('moment');
     if (g.mini) return open('game');
     if (s.call || s.ringing) {

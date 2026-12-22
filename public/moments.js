@@ -38,7 +38,7 @@ export const PATHS = {
   },
 };
 
-const L = (shirt, hairStyle, extra) => ({
+export const L = (shirt, hairStyle, extra) => ({
   shirt,
   skin: 0x5c3a24,
   hair: 0x1d1512,
@@ -48,6 +48,7 @@ const L = (shirt, hairStyle, extra) => ({
 });
 // Somebody walks up to you and you must choose. risk.p is the chance that it goes well.
 // later: the result only arrives the next morning, on your phone.
+// old: only for saves from before school was added. In the other games the chapters tell this part, see chapters.js.
 export const MOMENTS = [
   {
     id: 'double',
@@ -113,6 +114,7 @@ export const MOMENTS = [
   },
   {
     id: 'dadvisit',
+    old: 1,
     school: 1,
     minDay: 3,
     who: 'Dad',
@@ -176,6 +178,7 @@ export const MOMENTS = [
   },
   {
     id: 'cofounder',
+    old: 1,
     launched: 1,
     who: 'Kevin',
     job: 'Your best friend',
@@ -205,6 +208,7 @@ export const MOMENTS = [
   },
   {
     id: 'copy',
+    old: 1,
     launched: 1,
     who: 'Jordan',
     job: 'Another founder',

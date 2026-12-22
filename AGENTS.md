@@ -4,7 +4,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 
 ## Layout
 - `public/sim.js`: the core rules: time, needs, actions, night and morning. No DOM or three.js here. State is plain JSON in `sim.s`, and the UI listens through `sim.on(kind, value)`.
-- `public/rules/`: one file per subject (school, people, selling, surprises, team, customers, social, calls, jobs, homes, play, pitch). Each exports `fields` (what it saves) and `rules` (methods and getters). `SUBJECTS` in `sim.js` joins them into `Sim`; two rules may not share a name. `soon.js` runs a rule later: `this.soon(minutes, 'ruleName', data)`.
+- `public/rules/`: one file per subject (school, people, selling, surprises, team, customers, social, calls, jobs, homes, play, pitch, story). Each exports `fields` (what it saves) and `rules` (methods and getters). `SUBJECTS` in `sim.js` joins them into `Sim`; two rules may not share a name. `soon.js` runs a rule later: `this.soon(minutes, 'ruleName', data)`.
 - `public/balance.json`: every number. Change numbers here, not in code.
 - `public/story.js`: every line people say, the ideas you can build, the customers and how they like to be talked to. Words and small settings only.
 - `public/moments.js`: who you can start as (`PATHS`), the surprise decisions (`MOMENTS`) and the class questions (`QUIZ`). Words and small settings only.
@@ -36,6 +36,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - The phone reads `s.log` (messages, through `sim.tell`), `s.feed` (social app) and `s.people` (the first 100, in `CIRCLES`).
 - Users only grow by themselves after `circles.spreadAt` people; until then every user comes from a circle, through `sim.join`.
 
+- The story is in `chapters.js` (words) and `rules/story.js`. A scene is a surprise with `day`, `when`, `mark` and `echo`; `mark` is what people remember, and later scenes read it as `m`. Every scene needs one answer that costs no money. `tests/story.test.js` plays 250 whole stories and fails if an answer can never happen.
 - To add a surprise, add it to `MOMENTS`. A `risk` with `later` tells its result the next morning. The tests try every choice.
 - To add a Pitch Night question, add it to `PITCH_QUESTIONS` in `pitch.js`, with one answer worth 2. `when` decides who gets it, from the facts in `pitchFacts`. The points are under `pitchNight` in `balance.json`.
 - The team works in `teamWork` (`rules/team.js`), a little on every tick between `staff.fromHour` and `staff.toHour`. `p.done` holds what a person really changed today; pay, the 17:00 message and the report all read it.

@@ -23,6 +23,7 @@ import {
 import { GAMES } from './games.js';
 import { phoneView } from './phone.js';
 import { dashboard } from './dashboard.js';
+import { endingView } from './story.js';
 import { gameWindows } from './gamehouse.js';
 import { homesWindow } from './homes.js';
 import { pitchNight, pitchDate } from './pitch.js';
@@ -100,7 +101,7 @@ export const WINDOWS = {
       g.waiting
         ? '<p class="dots" aria-label="Waiting"><i></i><i></i><i></i></p>'
         : r
-          ? `<p class="outcome ${r.good === true ? 'yes' : r.good === false ? 'nope' : ''}">${esc(r.text)}</p>${r.later ? '<p>You will know tomorrow.</p>' : ''}<p class="notes">${fxChips(r.fx)}</p><div class="foot"><button class="go" data-do="endmoment">Continue</button></div>`
+          ? `<p class="outcome ${r.good === true ? 'yes' : r.good === false ? 'nope' : ''}">${esc(r.text)}</p>${r.later ? '<p>You will know tomorrow.</p>' : ''}<p class="notes">${fxChips(r.fx)}</p>${r.remember?.length ? `<p class="remember">${r.remember.join(' and ')} will remember this.</p>` : ''}<div class="foot"><button class="go" data-do="endmoment">Continue</button></div>`
           : `<p class="says">${esc(M.text)}</p>${M.choices.map((c, i) => `<button class="choice" data-do="moment:${i}" ${g.sim.whyMoment(i) ? 'disabled' : ''}>${esc(c.label)}<small>${esc(g.sim.whyMoment(i) || c.hint)}</small></button>`).join('')}`
     }`;
   },
@@ -116,6 +117,8 @@ export const WINDOWS = {
       return `<h2>Dad</h2><p class="says">${esc(OPENING.at(-1).choices[s.answer || 0].reply)}</p><p>${esc(AFTER_OPENING)}</p><div class="foot"><button class="go" data-do="scene">Start my day</button></div>`;
     return `<h2>${esc(o.who)}</h2><p class="says">${esc(o.text.replace('{path}', g.sim.path.dad || 'Last term your marks were not good, and we are all watching you.'))}</p>${o.choices ? o.choices.map((c, i) => `<button class="choice" data-do="scene:${i}">${esc(c.label)}</button>`).join('') : `<div class="foot"><button class="go" data-do="scene">${esc(o.next)}</button></div>`}`;
   },
+  epilogue: () =>
+    `${endingView(g.sim.s.story.end)}<div class="foot"><button class="go" data-do="close">Keep playing</button></div>`,
   phone: () => phoneView(g.sim, balance, g.ui),
   dash: dashboard,
   pitchnight: pitchNight,
