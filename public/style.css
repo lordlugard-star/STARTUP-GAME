@@ -989,6 +989,26 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
   color: var(--ink);
   font-weight: 700;
 }
+.song.on {
+  background: #e6f3ee;
+}
+.song.on::after {
+  content: '✓';
+  font-weight: 700;
+  font-size: 20px;
+  padding-right: 8px;
+}
+.plays {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 8px 0;
+  font-size: 14.5px;
+}
+.plays b {
+  white-space: nowrap;
+  text-align: right;
+}
 .when {
   position: relative;
   font-size: 12px;

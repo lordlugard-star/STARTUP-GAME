@@ -2,6 +2,12 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.16.0, 22 December 2026: lo-fi music
+- Five new lo-fi songs, written for this game. They change with where you are: a makossa-style guitar when you walk around town, a gentle one at home, a steady beat when you work, in class and in most places, a sleepy one late at night, and a heavy beat at Pitch Night, the investor house and the game house.
+- One song fades into the next, and each goes on from where it stopped. If you only pass by, the song does not change.
+- New app on your phone: Music. Let the songs follow you, or choose one that plays everywhere. The first tune of the game is still there. You can also turn the music off.
+- A song is only downloaded when it is needed, a bit less than 1 MB each.
+
 ## 0.15.0, 22 December 2026: make your setup your own
 - The Tech setup page has two parts now: Get new things, and Make it yours. On the second one your desk stays on the screen while you choose, and every tap shows at once.
 - Five desks (solid wood, gaming, one that goes up, glass, and a boss desk) and four chairs (round, office, gaming, boss). They come with you to all five homes.

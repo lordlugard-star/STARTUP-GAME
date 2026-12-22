@@ -8,6 +8,7 @@ import { socialPage, newSocial } from './social.js';
 import { callPage, ringPage } from './call.js';
 import { teamChat, unreadTeam } from './teamchat.js';
 import { storyPage } from './story.js';
+import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
 
 const APPS = {
@@ -44,6 +45,11 @@ const APPS = {
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
   office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
+  music: [
+    'Music',
+    '#c2410c',
+    '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+  ],
   help: [
     'Settings',
     '#2a2f3a',
@@ -66,7 +72,7 @@ const APPS = {
   ],
   town: ['Map', '#13807b', '<path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/>'],
 };
-const GRID = ['story', 'first', 'startup', 'work', 'team', 'school', 'jobs', 'bank', 'office', 'help'],
+const GRID = ['story', 'first', 'startup', 'work', 'team', 'school', 'jobs', 'bank', 'office', 'music', 'help'],
   DOCK = ['contacts', 'messages', 'social', 'town'];
 // These apps open as their own window: app name, then window name.
 export const OUTSIDE = { startup: 'dash', team: 'team', office: 'office', help: 'help', town: 'town' };
@@ -158,6 +164,7 @@ export function phoneView(sim, balance, ui) {
     ],
     story: () => storyPage(sim),
     work: () => teamChat(sim),
+    music: () => musicPage(),
     bank: () => {
       const c = sim.dailyCosts,
         inc = sim.dailyIncome,

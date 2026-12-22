@@ -21,7 +21,9 @@ import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
 import { customizeClicks } from './ui/customize.js';
 import { pitchClicks, pitchStarts } from './ui/pitch.js';
-import { beep as sfx, music, setCalm, setSilent, wake } from './ui/audio.js';
+import { beep as sfx, music, nowPlaying, setCalm, setSilent, wake } from './ui/audio.js';
+import { musicClicks } from './ui/music.js';
+import { sceneOf, songPicker } from './tracks.js';
 
 const $ = id => document.getElementById(id);
 
@@ -76,11 +78,28 @@ let speed = 1,
 
 /* ---- sound ---- */
 const beep = (...n) => g.settings.sound && sfx(...n);
+const pickSong = songPicker();
+const sceneNow = () => {
+  const { sim, world } = g,
+    o = OFFICES[sim.s.office],
+    p = world.people.get('founder')?.g.position,
+    a = sim.s.queue[0];
+  return sceneOf({
+    playing: g.started,
+    pitch: !!sim.s.pitch || (world.inside === 'hub' && sim.isPitchNight),
+    night: sim.isNight,
+    inside: world.inside,
+    atHome: !p || (p.x > 0 && p.x < o.w && p.z < o.d + 0.3),
+    working: !!a?.on && !world.inside && itemOf(a) === world.items.desk,
+  });
+};
 const tune = () => {
   setSilent(!g.settings.sound);
   setCalm(g.sim.isNight || g.world.inside === 'school');
-  music(g.settings.music && !document.hidden);
+  const song = pickSong(performance.now(), sceneNow(), g.settings.track);
+  music(g.settings.music && !document.hidden ? song : '');
 };
+g.tune = tune;
 addEventListener('pointerdown', () => {
   wake();
   setTimeout(tune, 50);
@@ -1066,6 +1085,7 @@ for (const clicks of [
   techClicks,
   customizeClicks,
   pitchClicks,
+  musicClicks,
 ])
   for (const name in clicks) {
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
@@ -1601,4 +1621,5 @@ window.game = {
   open,
   close,
   setSpeed,
+  nowPlaying,
 }; // for testing

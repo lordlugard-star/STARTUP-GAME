@@ -29,7 +29,7 @@ export const balance = await (await fetch('balance.json')).json();
 export const g = {
   sim: null, // the rules, see sim.js
   world: null, // the 3D side, see world.js
-  settings: { low: null, sound: true, music: true, ...store.get(SET) },
+  settings: { low: null, sound: true, music: true, track: 'auto', ...store.get(SET) },
   started: false, // false on the opening screens
   modalOpen: null, // the name of the open window, see windows.js
   ui: { app: '', person: '' }, // where you are on the phone

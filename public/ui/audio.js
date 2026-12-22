@@ -1,4 +1,6 @@
-// All sound is made in the browser, so there are no sound files. A soft loop of drums and marimba, and short signals.
+// The sound of the game: the songs from music/, the first tune (drums and marimba, made in code) and short signals.
+import { TRACKS } from '../tracks.js';
+
 let ac,
   bus,
   timer,
@@ -104,7 +106,7 @@ function tick() {
     step++;
   }
 }
-export function music(play) {
+function firstTune(play) {
   if (!ac || play === on) return;
   on = play;
   if (play) {
@@ -117,3 +119,64 @@ export function music(play) {
     bus?.disconnect();
   }
 }
+
+/* ---- the songs ---- */
+const LOUD = 0.34,
+  SKIP = 0.1, // a sound file can start with a little silence, so the loop starts after it
+  loaded = new Map(), // the two newest songs, because an open song takes about 20 MB of memory
+  stopped = {}; // where each song was, so that it goes on from there
+let playing = null,
+  wanted = '',
+  retryAt = 0;
+async function fetchSong(id) {
+  if (!loaded.has(id)) {
+    const file = await fetch(`music/${id}.mp3`);
+    if (!file.ok) throw new Error(`No song ${id}`);
+    loaded.set(id, await ac.decodeAudioData(await file.arrayBuffer()));
+    if (loaded.size > 2) loaded.delete(loaded.keys().next().value);
+  }
+  return loaded.get(id);
+}
+function stopSong() {
+  if (!playing) return;
+  const { id, src, gain, from, at } = playing,
+    t = ac.currentTime;
+  stopped[id] = (from + t - at) % TRACKS[id].secs;
+  gain.gain.cancelScheduledValues(t);
+  gain.gain.setTargetAtTime(0, t, 0.5);
+  src.stop(t + 3);
+  playing = null;
+}
+function startSong(id, buffer) {
+  const src = ac.createBufferSource(),
+    gain = ac.createGain(),
+    at = ac.currentTime,
+    from = stopped[id] || 0;
+  src.buffer = buffer;
+  src.loop = true;
+  src.loopStart = SKIP;
+  src.loopEnd = SKIP + TRACKS[id].secs;
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.setTargetAtTime(LOUD, at, 0.6);
+  src.connect(gain).connect(ac.destination);
+  src.start(at, SKIP + from);
+  playing = { id, src, gain, from, at };
+}
+// Plays this song and fades out the one before. '' is silence. Can be called all the time.
+export async function music(id) {
+  if (!ac || id === wanted || (id && Date.now() < retryAt)) return;
+  wanted = id;
+  firstTune(id === 'first');
+  if (id && playing?.id === id) return; // back before the other song had loaded
+  if (!TRACKS[id]?.secs) return stopSong();
+  try {
+    const buffer = await fetchSong(id);
+    if (wanted !== id) return; // it changed again while the song was loading
+    stopSong();
+    startSong(id, buffer);
+  } catch {
+    if (wanted === id) wanted = playing?.id || ''; // no internet: the old song goes on, and we try again later
+    retryAt = Date.now() + 10000;
+  }
+}
+export const nowPlaying = () => playing?.id || (on ? 'first' : ''); // for testing
