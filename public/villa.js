@@ -2,7 +2,7 @@
 // LAYOUT is an entry of OFFICES (world.js). It fills the whole plot, and goes back to z = -4.
 import * as THREE from 'three';
 import { addItems, SEAT } from './art/art.js';
-import { Surface, chance, mix } from './surface.js';
+import { Surface, chance, glows, mix } from './surface.js';
 
 const UP = 2.96, // the upper floor
   TOP = 5.7,
@@ -166,41 +166,6 @@ function upperFloor() {
   for (let i = 0; i < 14; i++)
     slab(s, 6.7 + i * 0.272, BACK, 6.7 + i * 0.272 + 0.262, EDGE, mix(0xa67650, 0xb98860, chance(i, 8)), UP + 0.002);
   return s.mesh();
-}
-
-// Soft light on walls and floors, painted. [x, y, z, how wide, how high, 'floor' | 'back' | 'left', strength]
-function glows(list) {
-  const P = [],
-    C = [],
-    N = 14,
-    warm = new THREE.Color(0xffa850);
-  for (const [x, y, z, w, h, side, power = 1] of list) {
-    const at = i => {
-      const a = (i / N) * Math.PI * 2,
-        u = Math.cos(a) * w,
-        v = Math.sin(a) * h;
-      return side === 'floor' ? [x + u, y, z - v] : side === 'left' ? [x, y + v, z - u] : [x + u, y + v, z];
-    };
-    for (let i = 0; i < N; i++) {
-      P.push(x, y, z, ...at(i), ...at(i + 1));
-      C.push(warm.r * power, warm.g * power, warm.b * power, 0, 0, 0, 0, 0, 0);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  const m = new THREE.Mesh(
-    g,
-    new THREE.MeshBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false,
-    }),
-  );
-  m.renderOrder = 2;
-  return m;
 }
 
 function makeShell(o, low, glass) {

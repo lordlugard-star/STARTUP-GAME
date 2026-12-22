@@ -5,7 +5,7 @@ export const fields = () => ({ bought: [], lived: {} });
 
 // What Mum or Dad say when you move there. PLACEHOLDER lines by Claude.
 const NEWS = {
-  flat: ['mum', 'Two rooms! Now I can come and sleep there. Next week is good?'],
+  flat: ['mum', 'Two bedrooms! Now I can come and sleep there. Next week is good?'],
   studio: ['dad', 'In the centre? With which money? Hm. Send me the address.'],
   loft: ['mum', 'Your father shows the photos of your place to everybody. Do not say that I told you.'],
   villa: ['dad', 'The GRA. I built walls there, thirty years ago. Now my child lives behind one.'],

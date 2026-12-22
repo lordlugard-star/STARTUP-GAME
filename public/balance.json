@@ -366,7 +366,7 @@
    "about": "One room for everything. Dad pays while he trusts you."
   },
   "flat": {
-   "name": "Two-room flat",
+   "name": "Two-bedroom flat",
    "area": "quartier",
    "moveCost": 45000,
    "rentPerDay": 3000,
@@ -375,7 +375,7 @@
    "workMultiplier": 1.05,
    "comfort": 0.95,
    "minUsers": 0,
-   "about": "A little more space, on the same street."
+   "about": "Real rooms at last: one to sleep, one to work, a kitchen and a sitting room."
   },
   "studio": {
    "name": "Small studio",

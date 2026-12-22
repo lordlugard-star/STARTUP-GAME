@@ -1,0 +1,33 @@
+export const LAYOUT = {
+  area: 'quartier',
+  art: [
+    [6.9, 1.6],
+    [4.9, 1.75],
+  ],
+  w: 10,
+  d: 7.6,
+  look: 'wood',
+  floor: 0xcf9a62,
+  tile: 0xc28d55,
+  wall: 0xf0c987,
+  band: 0x3f8f86,
+  trim: 0x2f6f68,
+  windows: 2,
+  items: [
+    ['bed', 1.25, 1.35, 0],
+    ['kitchen', 3.6, 0.45, 0],
+    ['fridge', 4.95, 0.5, 0],
+    ['coffee', 6, 0.45, 0],
+    ['arcade', 8.7, 0.6, 0],
+    ['phone', 0.4, 4, 1],
+    ['desk', 3.3, 3.5, 0],
+    ['rug', 3.4, 6, 0],
+    ['sofa', 3.4, 6.2, 0],
+    ['plant', 9.4, 6.9, 0],
+  ],
+  desks: [
+    [6.2, 3.4],
+    [8.7, 3.4],
+    [7.4, 5.8],
+  ],
+};
