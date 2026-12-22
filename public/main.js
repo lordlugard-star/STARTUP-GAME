@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Sim, ACTIONS, WEEK, money as usd } from './sim.js';
 import { IDEAS, CUSTOMERS } from './story.js';
+import { SCHOOLS } from './schools.js';
 import { INTERIORS } from './interiors.js';
 import { World, OFFICES, LABELS } from './world.js';
 import { PLACES, PEOPLE } from './town.js';
@@ -12,6 +13,7 @@ import { GAMES, play, stopGame } from './ui/games.js';
 import { OUTSIDE } from './ui/phone.js';
 import { newSocial, socialClicks } from './ui/social.js';
 import { schoolClicks } from './ui/school.js';
+import { enrol, enrolClicks } from './ui/enrol.js';
 import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
 import { dashboardClicks, dashboardNews } from './ui/dashboard.js';
@@ -66,7 +68,7 @@ const DAD = {
   top: 'shirt',
   build: 'broad',
 };
-const INTRO = ['title', 'paths', 'start']; // the opening screens, with the town behind them
+const INTRO = ['title', 'paths', 'uni', 'start']; // the opening screens, with the town behind them
 const TALKS = ['scene', 'talk', 'interview', 'moment', 'game', 'pitchnight']; // windows that leave the people visible above them
 const WINDOW_STARTS = { ...gameStarts, ...pitchStarts, tech: lookAtSetup }; // what runs once a window is on the screen
 const SHOWS = ['table', 'ride']; // windows that lie over their own 3D scene, see setShow in world.js
@@ -136,6 +138,7 @@ function makeWorld() {
 function rebuild() {
   for (const id of [...g.world.people.keys()]) g.world.removePerson(id);
   const s = g.sim.s;
+  g.world.setCampus(campusLook());
   g.world.build(s.office, s.shop, g.sim.deskSetup);
   const o = OFFICES[s.office];
   g.world.addPerson('founder', s.look, { x: o.w * 0.5, z: o.d * 0.72 });
@@ -151,18 +154,25 @@ function rebuild() {
     settle(a);
   }
 }
+// The name and colours of your university, for its building.
+const campusLook = () => {
+  const x = SCHOOLS[g.sim.s.campus.place];
+  return x ? { name: x.name, ...x.look } : undefined;
+};
 const goInside = id => {
-  const lesson = id === 'school' && g.sim.weekday < 5 && g.sim.lessonOf(g.sim.day);
+  const plan = id === 'school' && g.sim.atSchool ? g.sim.plan : null;
   const night = g.sim.isPitchNight || !!g.sim.s.pitch,
     board =
       id === 'hub'
         ? night
           ? 'PITCH NIGHT|3 investors|1 stage'
           : 'WEEK 6|users 41|sales 3'
-        : lesson
-          ? `${lesson.subject}|${lesson.title}`
+        : plan
+          ? plan.exam
+            ? `EXAM|${plan.course.name}|No phones`
+            : `${plan.course.name}|${plan.lesson.title}`
           : '';
-  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4, board, night);
+  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4, board, night, plan?.course);
   fade();
 };
 const fade = () => $('stage').animate([{ opacity: 0.15 }, { opacity: 1 }], 350);
@@ -288,18 +298,19 @@ function itemOf(a) {
   const at = a.id === 'shift' ? a.target.replace('in:', '') : ACTIONS[a.id].at;
   return toPerson(a) ? g.world.besideOf(a.target) : g.world.items[at + ':' + a.id] || g.world.items[at];
 }
-// The small game that comes with an action, once a day. In class that is the lesson of the day, or the test on a Friday.
+// The small game that comes with an action, once a day. In class that is the lesson of the day, a CA or an exam.
 function startMini(id) {
   const s = g.sim,
-    kind = id === 'class' && s.testToday ? 'test' : id;
-  if (!s.canPlay(kind)) return;
-  g.mini = { kind };
-  if (kind === 'class') g.mini.lesson = s.lessonOf(s.day);
-  if (kind === 'test') {
-    g.mini.exam = s.isExam(s.day);
-    g.mini.questions = s.testDays.map(d => ({ quiz: s.lessonOf(d).quiz, known: !!s.s.school.known[d] }));
-    if (!g.mini.questions.length) g.mini = null;
+    paper = id === 'class' && s.paper;
+  if (paper) {
+    g.mini = { kind: 'test', ...paper };
+    return;
   }
+  // From the corridor you hear nothing, so there is no question for you either.
+  if (!s.canPlay(id) || (id === 'class' && (s.plan.exam || s.queue[0]?.late))) return;
+  g.mini = { kind: id };
+  if (id === 'class')
+    Object.assign(g.mini, { lesson: s.plan.lesson, course: s.plan.course.name, by: s.plan.course.by });
 }
 // Shows what changed on your desk. slot: the thing that jumps out, if there is one.
 const newSetup = slot => {
@@ -362,6 +373,10 @@ function wire() {
       beep(659, 880);
       notify('Your team finished for today', v, () => open('team'));
     }
+    if (k === 'matesday') {
+      beep(659, 880);
+      notify('Your classmates worked tonight', v, () => CLICKS.app('work'));
+    }
     if (k === 'comment') {
       beep(784, 988);
       notify(`${v.who} on Social`, v.text, () => CLICKS.social(String(v.id)));
@@ -387,7 +402,10 @@ function wire() {
     }
     if (k === 'hello') {
       const e = g.world.people.get(v);
-      if (e?.staff) toast(`${e.name}: ${e.staff.say[Math.floor(Math.random() * e.staff.say.length)]}`, 7000);
+      if (e?.staff) {
+        toast(`${e.name}: ${e.staff.say[Math.floor(Math.random() * e.staff.say.length)]}`, 7000);
+        g.sim.greet(e.name);
+      }
     }
     if (k === 'hundred') {
       confetti();
@@ -561,6 +579,7 @@ function doAct(id, target) {
     for (const a of [...g.sim.s.queue]) g.sim.cancel(a.k);
     return walkOut();
   }
+  if (id === 'class' && g.sim.toEnrol && !g.sim.why('class')) return enrol(true);
   const w = g.sim.enqueue(id, target);
   if (w) toast(w);
   else {
@@ -755,7 +774,7 @@ function open(v) {
               ? 'show'
               : '';
   document.body.classList.toggle('intro', INTRO.includes(v));
-  g.world.tour = v === 'title' || v === 'paths';
+  g.world.tour = ['title', 'paths', 'uni'].includes(v);
   if (v === 'start') {
     faceMe();
     g.world.near.side = true;
@@ -785,9 +804,9 @@ let fresh = false;
 function endMini(n) {
   if (g.mini.kind === 'test') {
     g.mini.result = n;
-    g.mini.mark = g.sim.markTest(n);
-    beep(...(g.mini.mark >= 10 ? [523, 659, 784] : [294, 220]));
-    if (g.mini.mark === 20) confetti();
+    g.mini.mark = g.sim.markPaper(n);
+    beep(...(g.mini.mark >= g.mini.max / 2 ? [523, 659, 784] : [294, 220]));
+    if (g.mini.mark === g.mini.max) confetti();
     open('game');
     return save();
   }
@@ -852,7 +871,7 @@ const CLICKS = {
   },
   path(arg) {
     g.pathPick = arg;
-    open('start');
+    open('uni');
   },
   app(arg) {
     if (OUTSIDE[arg]) return open(OUTSIDE[arg]);
@@ -990,6 +1009,8 @@ const CLICKS = {
   begin() {
     g.sim.s.name = $('nm').value.trim() || 'My startup';
     g.sim.choosePath(g.pathPick || 'builder');
+    g.sim.chooseSchool(g.uniPick);
+    g.world.setCampus(campusLook());
     fresh = false;
     seen = null;
     chapterNews = true;
@@ -1078,6 +1099,7 @@ for (const clicks of [
   teamChatClicks,
   socialClicks,
   schoolClicks,
+  enrolClicks,
   jobsClicks,
   callClicks,
   gameClicks,
@@ -1100,7 +1122,11 @@ const GOALS = [
     s => !s.school?.late || s.school.out,
     s => s.cash / (balance.school.fees + balance.school.lateFine),
   ],
-  ['Go to class', 'Tap School. Class is Monday to Friday, before 14:00.', s => !s.school || s.did.class],
+  [
+    'Go to class',
+    'Tap School and choose your courses. Class is Monday to Friday, before 14:00.',
+    s => !s.school || s.did.class,
+  ],
   ['Choose what to build', 'Tap your desk. Do more in town to notice better ideas.', s => !s.school || s.idea],
   ['Start your product', 'Tap your desk, then Build the product.', s => s.did.build || s.level > 0],
   ['Eat something', 'Tap the kitchen and cook a meal.', s => s.did.meal || s.did.snack],
@@ -1589,7 +1615,7 @@ const cheer = () => {
   confetti();
   beep(523, 659, 784, 1047);
 };
-Object.assign(g, { open, close, save, toast, samePlace, cheer, beep, offStage }); // for the windows that have their own file
+Object.assign(g, { open, close, save, toast, samePlace, cheer, beep, offStage, act: doAct }); // for the windows that have their own file
 // If something breaks while you play, say so. Without this the game would just stand still.
 let told = false;
 addEventListener('error', e => {

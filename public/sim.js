@@ -4,6 +4,8 @@ import { INVESTORS, CIRCLES } from './story.js';
 import { DAY, WEEK, money, clamp, join } from './rules/common.js';
 import { adOf } from './rules/jobs.js';
 import * as school from './rules/school.js';
+import * as courses from './rules/courses.js';
+import * as campus from './rules/campus.js';
 import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
 import * as surprises from './rules/surprises.js';
@@ -23,6 +25,8 @@ export { DAY, WEEK, money };
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
 export const SUBJECTS = [
   school,
+  courses,
+  campus,
   people,
   selling,
   surprises,
@@ -69,7 +73,7 @@ export const ACTIONS = {
   chat: { label: 'Say hello', verb: 'Chatting', at: 'npc' },
   sell: { label: 'Sell to them', verb: 'Selling', at: 'npc', panel: 'talk' },
   class: { label: 'Go to class', verb: 'In class', at: 'school' },
-  lesson: { label: 'Ask the teacher for help', verb: 'Learning', at: 'school' },
+  lesson: { label: 'Ask the lecturer for help', verb: 'Learning', at: 'school' },
   fees: { label: 'Pay the school fees', verb: 'Paying', at: 'school', panel: 'none' },
   site: { label: 'Work for the day', verb: 'Carrying blocks', at: 'chantier' },
   enter: { label: 'Go inside', verb: 'Going in', at: 'place', panel: 'none' },
@@ -126,6 +130,8 @@ export class Sim {
   // Something in the save may not exist any more, because its name was changed or taken out of the words files.
   dropGone() {
     const s = this.s;
+    this.dropCourses();
+    this.dropMates();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
     if (!this.idea) s.idea = s.talk = null;
@@ -247,7 +253,7 @@ export class Sim {
       return s.school ? 'You lost your place' : 'This save is from before school was added';
     if (id === 'lesson') {
       if (!this.atSchool) return s.school ? 'You lost your place' : 'This save is from before school was added';
-      if (this.weekday > 4 || hour < 7 || hour >= 16) return 'Mr Ndi is there Monday to Friday, 7:00 to 16:00';
+      if (this.weekday > 4 || hour < 7 || hour >= 16) return 'The lecturers are there Monday to Friday, 7:00 to 16:00';
     }
     if (id === 'site' && this.weekday === 6) return 'No work on Sunday';
     if (id === 'site' && (hour < S.siteFromHour || hour >= S.siteUntilHour))
@@ -283,10 +289,12 @@ export class Sim {
       return this.launched ? `${this.paying} pay, ${money(this.owed)} owed` : 'Customers, price and features';
     if (id === 'idea') return this.idea ? 'Now: ' + this.idea.name : `${s0(this.s.ideas.length)} so far`;
     if (id === 'sell') return 'Read them, then choose your words';
-    if (id === 'class' && this.testToday)
-      return `${this.isExam(this.day) ? 'Exam' : 'Test'} today: ${this.testDays.length} questions`;
-    if (id === 'class')
-      return `3 hours. Grade +${S.classGrade}${this.s.needs.energy < S.sleepyBelowEnergy ? ', but you may fall asleep' : ''}`;
+    if (id === 'class' && this.plan) {
+      const p = this.plan;
+      if (p.exam) return `Exam: ${p.course.name}, ${this.b.semester.examMarks} marks`;
+      if (this.noSeat) return `${p.course.name}. The chairs are gone, you will hear nothing`;
+      return `${p.course.name}, 3 hours${this.s.needs.energy < S.sleepyBelowEnergy ? '. You may fall asleep' : ''}`;
+    }
     if (id === 'lesson') return `45 minutes. Grade +${S.lessonGrade}`;
     if (id === 'enter') return 'See who is there';
     if (id === 'study') {
@@ -382,7 +390,10 @@ export class Sim {
       return this.finish();
     }
     if (c?.cost && !(a.id === 'coffee' && this.has('coffeeMachine'))) this.s.cash -= c.cost;
-    if (a.id === 'class') a.sleepy = this.s.needs.energy < this.b.school.sleepyBelowEnergy;
+    if (a.id === 'class') {
+      a.sleepy = this.s.needs.energy < this.b.school.sleepyBelowEnergy;
+      a.late = this.noSeat;
+    }
     if (a.id === 'coffee') this.s.coffees++;
     if (a.id === 'pitch' || a.id === 'meet') this.s.pitched = true;
     if (c?.perDay) this.s.today[a.id] = (this.s.today[a.id] || 0) + 1;
@@ -543,7 +554,7 @@ export class Sim {
   }
   // What school, home and the hustles give you when they are finished.
   done(a) {
-    if (a.id === 'class') this.classDone(a.sleepy);
+    if (a.id === 'class') this.classDone(a.sleepy, a.late);
     if (a.id === 'study') this.studyDone();
     if (a.id === 'lesson') this.lessonDone();
     if (a.id === 'homework') this.homeworkDone();

@@ -39,6 +39,12 @@ const INVESTORS = [
   }),
 ];
 
+// The lecture hall. Three rows of two long desks. Every desk has three places.
+const ROWS = [3.1, 4.9, 6.7],
+  DESKS = [3.1, 7.3],
+  PLACE = 1.12,
+  seat = (row, desk, n) => [DESKS[desk] + (n - 1) * PLACE, ROWS[row] + 0.62, 2];
+
 export const INTERIORS = {
   cafe: {
     w: 9,
@@ -133,48 +139,65 @@ export const INTERIORS = {
     ],
   },
   school: {
-    w: 11,
-    d: 8,
-    floor: 0xcfc8b8,
-    tile: 0xc2baa8,
-    wall: 0xf0e2c4,
-    band: 0x7fb7a8,
-    trim: 0x13807b,
-    windows: 2,
-    back: [8.1],
+    // Its walls and floor are in lecture-hall.js. The colours are those of your university.
+    w: 12.2,
+    d: 9.3,
+    wall: 0xe0a458,
+    trim: 0x9c4a2e,
+    models: { chair: 'lectureBench' },
     hang: [
-      ['map', 1.7, 1.3],
-      ['frame', 6.4, 1.6, 'left'],
+      ['noticeBoard', 9.35, 1.05],
+      ['hallClock', 5.4, 2.42],
     ],
     signs: [
-      ['{board}', 5, 1.75, { w: 3, h: 1.3, back: '#1f4a3c', ink: '#f4efe6' }],
-      ['FEES', 9.9, 2.1, { w: 1.2, h: 0.45, back: '#8a4fbf' }],
+      ['{board}', 5.4, 1.5, { w: 2.6, h: 1.05, ink: '#f4efe6', out: 0.03 }],
+      ['FEES', 11.4, 2.05, { w: 1.1, h: 0.42, back: '#5b2f77' }],
+    ],
+    lamps: [
+      ['ceilingFan', 3.1, 4.6],
+      ['ceilingFan', 7.3, 4.6],
     ],
     items: [
-      ['counter', 4.6, 0.6, 0, 1],
-      ['bookshelf', 8.2, 0.35, 0],
-      ['schooldesk', 2.2, 3.2, 0],
-      ['schooldesk', 4.6, 3.2, 0],
-      ['schooldesk', 7, 3.2, 0],
-      ['schooldesk', 2.2, 5.3, 0],
-      ['schooldesk', 4.6, 5.3, 0, 1],
-      ['schooldesk', 7, 5.3, 0],
-      ['counter', 9.7, 2.6, 3, 1],
-      ['plant', 10.4, 7.3, 0],
+      ['lecturerDesk', 5, 1.15, 0, 1],
+      ['copier', 9.35, 0.55, 0],
+      ['feesWindow', 10.75, 2.7, 3, 1],
+      ['waterTank', 11.6, 8.5, 0],
+      ...ROWS.flatMap((z, row) => DESKS.map((x, i) => ['lectureDesk', x, z, 0, row === 2 && i === 0 ? 1 : 0])),
     ],
-    chairs: { a: [2.2, 3.9, 2], b: [4.6, 3.9, 2], c: [7, 3.9, 2], d: [2.2, 6, 2], me: [4.6, 6, 2], e: [7, 6, 2] },
+    // me is your place, in the last row.
+    chairs: {
+      a: seat(0, 0, 0),
+      b: seat(1, 1, 2),
+      c: seat(0, 1, 0),
+      d: seat(1, 0, 2),
+      e: seat(0, 0, 1),
+      f: seat(0, 1, 2),
+      g: seat(1, 0, 0),
+      h: seat(2, 1, 1),
+      me: seat(2, 0, 1),
+      x1: seat(0, 0, 2),
+      x2: seat(0, 1, 1),
+      x3: seat(1, 0, 1),
+      x4: seat(1, 1, 0),
+      x5: seat(1, 1, 1),
+      x6: seat(2, 0, 0),
+      x7: seat(2, 0, 2),
+      x8: seat(2, 1, 0),
+      x9: seat(2, 1, 2),
+    },
+    me: { class: 'me', lesson: [6, 2.1, 6.9, 1.2], fees: [9.9, 2.7, 11.6, 2.7], shift: [6, 2.1, 6.9, 1.2] },
     desks: {},
-    me: { class: 'me', lesson: [5.6, 2.2, 6.2, 1.4], fees: [8.9, 2.6, 10.4, 2.6], shift: [5.6, 2.2, 6.2, 1.4] },
     staff: [
-      P('Mr Ndi', 'Teacher', 0x2b4a7d, 'short', {
-        at: [6.2, 1.4, 0],
+      P('Mr Ndi', 'Lecturer', 0x2b4a7d, 'short', {
+        teaches: true, // on a day of class, the lecturer of that course stands here instead
+        at: [6.9, 1.2, 0],
         open: [7, 17],
         pose: 'talk',
         look2: { glasses: 0x22303a, top: 'shirt', beard: true },
         say: ['You are not lazy. You are absent.', 'Sit in front. The back row is where marks go to die.'],
       }),
       P('Madame Bessong', 'Takes the school fees', 0x8a4fbf, 'bun', {
-        at: [10.4, 2.6, 3],
+        at: [11.6, 2.7, 3],
         open: [7, 17],
         say: ['Fees on this side. Exact money, please.', 'No receipt, no class. I did not make the rule.'],
       }),
@@ -201,6 +224,26 @@ export const INTERIORS = {
         open: [7, 14],
         pose: 'type',
         say: ['My photocopies are missing page three.'],
+      }),
+      P('Blaise', 'Third time in second year', 0x8a5a34, 'fade', {
+        seat: 'h',
+        open: [7, 14],
+        pose: 'talk',
+        look2: { top: 'hoodie' },
+        say: ['I know every question by heart. It is the answers that change.'],
+      }),
+      P('Mirabelle', 'Class delegate', 0x8a4fbf, 'bob', {
+        seat: 'f',
+        open: [7, 14],
+        pose: 'type',
+        look2: { top: 'shirt' },
+        say: ['Sign the register yourself. I do not know your signature, and I do not want to.'],
+      }),
+      P('Aicha', 'Classmate', 0x13807b, 'hijab', {
+        seat: 'g',
+        open: [7, 14],
+        pose: 'type',
+        say: ['If he says "put your books away", breathe. It is only twenty marks.'],
       }),
     ],
   },

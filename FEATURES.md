@@ -24,7 +24,14 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
 | School fees | 0.3.0 | Big | 50,000 FCFA by the first Friday, or 10,000 more and no class. This is your first money problem. |
-| Classes, tests and exams | 0.7.0 | Big | School takes hours away from your startup. Two bad exams and you lose your place, and Dad stops paying your room. |
+| Classes | 0.7.0 | Big | School takes hours away from your startup. Two bad semesters and you lose your place, and Dad stops paying your room. |
+| Choose your university | 0.17.0 | Medium | Six schools. Each changes something: more people to sell to, better points, a grant, or less trust and pocket money from Dad. |
+| Choose five courses | 0.17.0 | Medium | It decides what you learn, and which lecturers can help your startup. |
+| Attendance register | 0.17.0 | Big | Being in class is worth 10 of the 100 marks in each course. If you never come, you cannot sit the exam. |
+| CA and exam | 0.17.0 | Big | The CA (with the register) is 30 marks and comes without a warning. The exam is 70. You need 50 on average, so skipping class to build is a real risk. |
+| School points and favours | 0.17.0 | Medium | 10 or 15 points buy hype, cash, code or people for your startup, once a semester each. |
+| Classmates in your team | 0.17.0 | Big | Up to three, each with one role. They work every evening without pay, for 3% to 5% of your company each. |
+| The school building | 0.17.0 | Feel | A campus and a lecture hall in the colours of your university. |
 | Dad's trust | 0.3.0 | Big | While he trusts you, he pays the rent of your first room. |
 
 ## Your startup

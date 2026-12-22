@@ -26,6 +26,9 @@ import { endingView } from './story.js';
 import { gameWindows } from './gamehouse.js';
 import { homesWindow } from './homes.js';
 import { pitchNight, pitchDate } from './pitch.js';
+import { enrolWindows } from './enrol.js';
+import { markTable } from './school.js';
+import { DAD_PAYS, SCHOOLS } from '../schools.js';
 
 // The three ways to hire somebody, or to keep them. act is the button's name; the contract is added to it.
 const contracts = (c, act) =>
@@ -67,13 +70,21 @@ const teamLines = (team = []) =>
     ? `<h3>Your team did</h3>${team.map(p => `<p class="did"><b>${p.name}</b>, ${ROLE[p.role][0].toLowerCase()}: ${p.did}. Paid ${usd(p.pay)}.</p>`).join('')}`
     : '';
 
+const paperTitle = t => `${t.exam ? 'Exam' : 'CA'}: ${esc(t.course)}`;
 const testWindow = t =>
   t.result === undefined
-    ? `<h2>${t.exam ? 'Exam' : 'Friday test'}</h2><p>${t.questions.length} questions about ${t.exam ? 'these two weeks' : 'this week'}. If you missed a lesson, you have to guess.</p><div id="arena"></div>`
-    : `<h2>${t.exam ? 'Exam' : 'Friday test'}</h2><p class="score">${t.mark} / 20</p><p>${t.result} of ${t.questions.length} right. Your average is now <b>${g.sim.s.school.grade.toFixed(1)}</b>.</p><div class="foot"><button class="go" data-do="endgame">Continue</button></div>`;
+    ? `<h2>${t.exam || !t.lesson ? paperTitle(t) : esc(t.course)}</h2>${t.exam ? `<p>${t.questions.length} questions for ${t.max} marks. If you do not know a lesson, you have to guess.</p>` : ''}<div id="arena"></div>`
+    : `<h2>${paperTitle(t)}</h2><p class="score">${t.mark} / ${t.max}</p><p>${t.result} of ${t.questions.length} right. Your average is now <b>${g.sim.s.school.grade.toFixed(1)}</b> out of 20.</p><div class="foot"><button class="go" data-do="endgame">Continue</button></div>`;
+// What Dad says about the money, for the kind of school you chose.
+const dadPays = () => {
+  const { place } = g.sim.s.campus,
+    B = g.sim.uni;
+  return DAD_PAYS[B.kind || 'none'].replace('{name}', SCHOOLS[place]?.name).replace('{dad}', usd(B.dad || 0));
+};
 
 export const WINDOWS = {
   ...gameWindows,
+  ...enrolWindows,
   title: () => {
     const s = load();
     return `<p class="logo">Issa<br>Startup</p><p class="tag">One student. One idea. A whole town that needs convincing.</p>${g.lostSave ? '<p class="warn">Your saved game could not be opened. A copy of it is kept in this browser.</p>' : ''}
@@ -92,7 +103,7 @@ export const WINDOWS = {
     () => `<h2>${PATHS[g.pathPick]?.name || 'You'}</h2><h3><label for="nm">Name your startup</label></h3><input type="text" id="nm" maxlength="24" autocomplete="off" placeholder="My startup" value="${esc(g.sim.s.name === 'My startup' ? '' : g.sim.s.name)}">
     <h3>Shirt</h3>${swatches('shirt', SHIRTS)}<h3>Skin</h3>${swatches('skin', SKINS)}<h3>Hair</h3>${swatches('hair', HAIRS)}
     <div class="styles">${HAIRSTYLES.map(h => `<button type="button" data-look="hairStyle:${h}" aria-pressed="${g.sim.s.look.hairStyle === h}">${h === 'none' ? 'Bald' : h[0].toUpperCase() + h.slice(1)}</button>`).join('')}</div>
-    <div class="foot"><button class="quiet" data-do="paths">Back</button><button class="go" data-do="begin">Start my story</button></div>`,
+    <div class="foot"><button class="quiet" data-do="uni">Back</button><button class="go" data-do="begin">Start my story</button></div>`,
   moment: () => {
     const M = g.sim.moment,
       r = g.sim.s.moment.result;
@@ -107,14 +118,14 @@ export const WINDOWS = {
   game: () => {
     const G = GAMES[g.mini.kind];
     if (g.mini.kind === 'test') return testWindow(g.mini);
-    return `<h2>${G.title}</h2>${g.mini.result === undefined ? `<p>${G.how}</p><div id="arena"></div><button class="skip" data-do="skipgame">Skip this</button>` : `<p class="score">${g.mini.result === 5 ? 'Perfect!' : g.mini.result > 2 ? 'Well done' : 'It is a start'}</p><p>${G.win(g.mini.result)}. <b>${g.mini.reward}</b></p><div class="foot"><button class="go" data-do="endgame">Continue</button></div>`}`;
+    return `<h2>${g.mini.by ? esc(`${g.mini.by} points at you`) : G.title}</h2>${g.mini.result === undefined ? `<p>${G.how}</p><div id="arena"></div><button class="skip" data-do="skipgame">Skip this</button>` : `<p class="score">${g.mini.result === 5 ? 'Perfect!' : g.mini.result > 2 ? 'Well done' : 'It is a start'}</p><p>${G.win(g.mini.result)}. <b>${g.mini.reward}</b></p><div class="foot"><button class="go" data-do="endgame">Continue</button></div>`}`;
   },
   scene: () => {
     const s = g.sim.s,
       o = OPENING[s.scene];
     if (!o)
       return `<h2>Dad</h2><p class="says">${esc(OPENING.at(-1).choices[s.answer || 0].reply)}</p><p>${esc(AFTER_OPENING)}</p><div class="foot"><button class="go" data-do="scene">Start my day</button></div>`;
-    return `<h2>${esc(o.who)}</h2><p class="says">${esc(o.text.replace('{path}', g.sim.path.dad || 'Last term your marks were not good, and we are all watching you.'))}</p>${o.choices ? o.choices.map((c, i) => `<button class="choice" data-do="scene:${i}">${esc(c.label)}</button>`).join('') : `<div class="foot"><button class="go" data-do="scene">${esc(o.next)}</button></div>`}`;
+    return `<h2>${esc(o.who)}</h2><p class="says">${esc(o.text.replace('{school}', dadPays()).replace('{path}', g.sim.path.dad || 'Last term your marks were not good, and we are all watching you.'))}</p>${o.choices ? o.choices.map((c, i) => `<button class="choice" data-do="scene:${i}">${esc(c.label)}</button>`).join('') : `<div class="foot"><button class="go" data-do="scene">${esc(o.next)}</button></div>`}`;
   },
   epilogue: () =>
     `${endingView(g.sim.s.story.end)}<div class="foot"><button class="go" data-do="close">Keep playing</button></div>`,
@@ -157,11 +168,11 @@ export const WINDOWS = {
         money: usd(n.money || 0),
         fine: usd(S.lateFine),
         rent: usd(balance.offices.garage.rentPerDay),
-        back: usd(S.backCost),
+        back: usd(g.sim.backCost),
       };
     if (n.id === 'notice')
       return `<h2>${esc(x.title)}</h2><p>School office: “${esc(n.text)}”</p><p class="says">${esc(g.sim.nameOf(n.who))}: ${esc(n.reply)}</p><p>They trust you less now. Go to class, and catch up in the School app.</p><div class="foot"><button class="go" data-do="news">Okay</button></div>`;
-    return `<h2>${esc(x.title)}</h2><p>${esc(x.text.replace(/\{(\w+)\}/g, (_, k) => fill[k]))}</p><div class="foot"><button class="go" data-do="news">Okay</button></div>`;
+    return `<h2>${esc(x.title)}</h2><p>${esc(x.text.replace(/\{(\w+)\}/g, (_, k) => fill[k]))}</p>${n.marks ? markTable(n.marks) : ''}<div class="foot"><button class="go" data-do="news">Okay</button></div>`;
   },
   ideas: () => {
     const s = g.sim.s,
@@ -220,7 +231,7 @@ export const WINDOWS = {
       .join('')}<h3>People you can sell to</h3>${Object.entries(CUSTOMERS)
       .map(([id, c]) => row(c.name, `${c.job}. ${c.about}`, 'find:' + id, 'Find'))
       .join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
-  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday. Every Friday there is a test, and every second Friday an exam. If you missed a lesson, you can only guess.</li><li>The School app shows what you missed. Get the notes, then study. Two bad exams and you lose your place.</li><li>The Jobs app has work with fixed hours and small jobs for your desk. Check if they fit with class.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Your team works from 9:00 to 17:00. The Team app shows what each person did today.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, ride okada from the Jobs app, or freelance at your desk.</li><li>Every Saturday from 16:00 you can pitch to three investors at the Founders hub. Look at My startup first: they ask for your real numbers.</li><li>The game house has pool, darts and Okada Rush. Sleep well first, or your hand shakes.</li><li>The Homes app has two tabs. In Houses you rent or buy a better place: the quartier, the centre, or the GRA. In For your home you buy a better bed, a sofa and more. The Gear shop in town sells the same things.</li></ul>
+  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>Go to class from Monday to Friday, one course a day. You must be there to sign the register. Any lecturer can give a CA without a warning, and the third week is for exams. A CA with the register is worth 30, the exam 70.</li><li>The School app shows your marks and what you missed. Get the notes, then study. Two bad semesters and you lose your place.</li><li>Class gives you school points. Under People in the School app you spend them on favours, and you can ask a classmate to build with you.</li><li>The Jobs app has work with fixed hours and small jobs for your desk. Check if they fit with class.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Your team works from 9:00 to 17:00. The Team app shows what each person did today.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, ride okada from the Jobs app, or freelance at your desk.</li><li>Every Saturday from 16:00 you can pitch to three investors at the Founders hub. Look at My startup first: they ask for your real numbers.</li><li>The game house has pool, darts and Okada Rush. Sleep well first, or your hand shakes.</li><li>The Homes app has two tabs. In Houses you rent or buy a better place: the quartier, the centre, or the GRA. In For your home you buy a better bed, a sofa and more. The Gear shop in town sells the same things.</li></ul>
     <h3>Looking around</h3><ul><li>Drag to turn. Scroll, or pinch with two fingers, to zoom. Two fingers, right-drag or W, A, S, D slides the view.</li><li>Tap the front door or tap Map to go out. Click people to say hello.</li><li>Space pauses. Keys 1, 2 and 3 change the speed.</li></ul>
     <h3>Your progress</h3><p>${g.saveOk ? 'The game saves by itself every few seconds, on this device and in this browser. Clearing your browsing data erases it, and private windows do not keep it.' : 'This browser is not letting the game save. Try a normal window instead of a private one.'}</p>
     <div class="foot"><button class="go" data-do="close">Back to the game</button></div>`,

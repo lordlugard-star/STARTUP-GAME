@@ -33,6 +33,8 @@ export const rules = {
       else if (k === 'trust') this.addTrust(v);
       else if (k === 'grade') this.addGrade(v);
       else if (k === 'hype') s.hype = clamp(s.hype + v);
+      else if (k === 'school') this.addSchoolPoints(v);
+      else if (k === 'friends') this.warmUp(v);
       else if (k === 'bugs') s.bugs = Math.max(0, s.bugs + v);
       else if (k === 'fans') s.fans = Math.max(0, s.fans + v);
       else if (k === 'points') {

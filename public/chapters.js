@@ -15,7 +15,8 @@ const DAD = { who: 'Dad', look: 'dad' },
   GRACE = { who: 'Grace', job: 'Your cousin', customer: 'grace' },
   ROSE = { who: 'Tantine Rose', job: 'Your neighbour', customer: 'rose' },
   JORDAN = { who: 'Jordan', job: 'Another founder', look: L(0xffc83d, 'fade') },
-  NDI = { who: 'Mr Ndi', job: 'Your teacher', look: L(0x5b6b74, 'short', { glasses: 0x22303a, top: 'shirt' }) },
+  NDI = { who: 'Mr Ndi', job: 'Your lecturer', look: L(0x5b6b74, 'short', { glasses: 0x22303a, top: 'shirt' }) },
+  NADINE = { who: 'Nadine', job: 'Best in class', look: L(0xffc83d, 'locs') },
   FABRICE = {
     who: 'Fabrice',
     job: 'Always has a deal',
@@ -283,6 +284,29 @@ export const CHAPTERS = [
         ],
       },
       {
+        id: 'c2-group',
+        ...NADINE,
+        day: 3,
+        when: (m, f) => f.school,
+        text: 'We are in the same group for the big project: you, me, Steve, Eric and Larissa. We need a subject before tonight. Eric says that yours already has users. Is it true?',
+        choices: [
+          {
+            label: '"Then let us use my startup"',
+            hint: 'Four people look inside it for the first time',
+            fx: { friends: 3, points: 15, energy: -8 },
+            mark: { group: 'startup' },
+            text: 'They open everything. Larissa finds a mistake in one minute. Steve has already shown it to the next table. "All right," says Nadine. "This is better than the price of tomatoes."',
+          },
+          {
+            label: '"Let us take a normal subject"',
+            hint: 'Good marks, and nobody asks questions',
+            fx: { grade: 0.8 },
+            mark: { group: 'normal' },
+            text: 'You write twelve pages about the price of tomatoes. It is a good mark. Nobody ever speaks about it again.',
+          },
+        ],
+      },
+      {
         id: 'c2-kevin',
         ...KEVIN,
         end: 1,
@@ -440,6 +464,29 @@ export const CHAPTERS = [
             fx: { fun: 5 },
             mark: { clean: 1, warned: 1 },
             text: 'A long silence on the phone. Then: "Why would you tell me this?" You do not really know.',
+          },
+        ],
+      },
+      {
+        id: 'c3-class',
+        ...NADINE,
+        day: 3,
+        when: (m, f) => f.school && m.group === 'startup',
+        text: "We got the best mark for your project. And now Jordan wants to buy our group's work. He offered each of us 10,000. We said that we must ask you first. What are we to you? Classmates, or more?",
+        choices: [
+          {
+            label: '"More. Let us put it on paper"',
+            hint: 'You share 3% between the four of them',
+            fx: { own: -3, friends: 4, company: 15 },
+            mark: { class: 'loyal' },
+            text: 'Eric writes the paper, with a ruler. All four of them sign it on the back of an old CA. Steve cries a little, and says that it is the dust.',
+          },
+          {
+            label: '"Can we speak after the exams?"',
+            hint: 'You keep everything. They wait',
+            fx: { friends: -2, points: 15 },
+            mark: { class: 'waiting' },
+            text: '"After the exams," says Nadine. She closes her notebook. They do not sell to Jordan. But they also stop asking how it goes.',
           },
         ],
       },
@@ -844,7 +891,11 @@ export const CHAPTERS = [
 // Is this place all right today, because you go there or because somebody goes for you?
 export const covered = (place, m) =>
   m.day === place ||
-  { client: loyal(m), exam: ['champion', 'tried', 'studied'].includes(m.ndi), dad: m.grace === 'repaid' }[place];
+  {
+    client: loyal(m) || m.class === 'loyal',
+    exam: ['champion', 'tried', 'studied'].includes(m.ndi),
+    dad: m.grace === 'repaid',
+  }[place];
 
 function dayFx(go, m, f) {
   const now = { ...m, day: go },
@@ -867,9 +918,11 @@ function dayText(go, m, f) {
     );
   else
     out.push(
-      covered('client', now)
-        ? `Kevin puts on your only jacket and goes to the client. He comes back with ${big ? 'eleven signatures' : 'a signature'} and a stain on the sleeve.`
-        : 'Nobody goes to the client. At eleven the phone stops ringing.',
+      !loyal(m) && covered('client', now)
+        ? `Nadine closes her book and goes to the client, with Eric to count. They come back with ${big ? 'eleven signatures' : 'a signature'}, and a list of what you must repair.`
+        : covered('client', now)
+          ? `Kevin puts on your only jacket and goes to the client. He comes back with ${big ? 'eleven signatures' : 'a signature'} and a stain on the sleeve.`
+          : 'Nobody goes to the client. At eleven the phone stops ringing.',
     );
   if (go === 'exam')
     out.push(
@@ -920,6 +973,20 @@ export function ending(m, f) {
           angry: 'She answers your messages with one word.',
         }[m.grace] || 'She is waiting for your call.',
       ],
+      ...(m.group
+        ? [
+            [
+              'Your classmates',
+              {
+                loyal: 'They still have the paper with four signatures. Steve framed his.',
+                waiting: 'They say hello in the corridor. You never had that talk after the exams.',
+              }[m.class] ||
+                (m.group === 'startup'
+                  ? 'They tell everybody that they saw it first.'
+                  : 'You remember their names, and the price of tomatoes.'),
+            ],
+          ]
+        : []),
       [
         'Jordan',
         m.deal === 'joined'

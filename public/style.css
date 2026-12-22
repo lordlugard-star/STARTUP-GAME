@@ -731,6 +731,12 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
 .path.scholar {
   background: #0f625e;
 }
+.path.public {
+  background: #7a4320;
+}
+.path.private {
+  background: #3b3560;
+}
 .path:hover:not(:disabled) {
   filter: brightness(1.12);
   background-color: revert-layer;
@@ -743,6 +749,12 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
 }
 .path.scholar:hover {
   background: #137a75 !important;
+}
+.path.public:hover {
+  background: #8f5029 !important;
+}
+.path.private:hover {
+  background: #4a4378 !important;
 }
 /* the phone */
 #veil.hand #modal {
@@ -1149,7 +1161,7 @@ article p {
   padding: 9px 0;
   border-top: 1px solid var(--line);
 }
-.group > span {
+.group > span:not(.face) {
   flex: 1;
 }
 .group small {
@@ -1328,6 +1340,7 @@ article p {
 }
 .big-btn {
   width: 100%;
+  margin-top: 6px;
   min-height: 60px;
   font-size: 20px;
 }
@@ -2015,6 +2028,125 @@ body.pitching #top .stat {
   border-radius: 10px;
   padding: 1px 7px;
   margin-left: 6px;
+}
+.tabs.four {
+  gap: 4px;
+}
+.tabs.four button {
+  flex: auto;
+  padding: 0 6px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.tabs.four em {
+  margin-left: 4px;
+  padding: 1px 5px;
+}
+/* The marks of a semester, and the register under each course. */
+.marks {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 4px 0 10px;
+}
+.marks th {
+  text-align: left;
+  font-weight: 700;
+}
+.marks thead th {
+  color: var(--soft);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.marks td,
+.marks thead th:not(:first-child) {
+  text-align: right;
+}
+.marks td,
+.marks th {
+  padding: 6px 0 6px 6px;
+}
+.marks th:first-child {
+  padding-left: 0;
+}
+.marks tbody tr {
+  border-top: 1px solid var(--line);
+}
+.marks td small {
+  color: var(--soft);
+  font-size: 10.5px;
+}
+.marks td i {
+  font-style: normal;
+}
+.marks .yes b {
+  color: #14633a;
+}
+.marks .nope b {
+  color: #9c2317;
+}
+.register {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.register i {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 16px;
+  width: 18px;
+  text-align: center;
+  border-radius: 5px;
+  background: #eef2f3;
+}
+.register .yes {
+  background: #dcf3e4;
+  color: #14633a;
+}
+.register .nope {
+  background: #fbe0dc;
+  color: #9c2317;
+}
+/* Choosing five of the eight courses. */
+.courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.courses button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-content: start;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: #fff;
+  line-height: 1.3;
+}
+.courses button[aria-pressed='true'] {
+  border-color: var(--teal);
+  background: #eaf5f4;
+}
+.courses button:disabled {
+  opacity: 0.55;
+}
+.courses b {
+  font-size: 17px;
+}
+.courses em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--teal);
+}
+.courses small,
+.courses .notes {
+  grid-column: 1 / -1;
+}
+.courses .notes b {
+  font-size: 12.5px;
+  padding: 2px 8px;
 }
 .acts.one {
   grid-template-columns: 1fr;

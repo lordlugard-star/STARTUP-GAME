@@ -87,7 +87,75 @@ const look = async () => {
   W.build(s.office, s.shop, game.sim.deskSetup);
   click('paths');
   click('path:builder');
+  check('the six schools');
+  if (modal.querySelectorAll('.path').length !== 6) bad.push('school: there are not six');
+  click('enrolat:kolemba');
+  check('your name and look');
   click('begin');
+  game.advance(0.1);
+  check('Dad and the money');
+  if (!modal.textContent.includes('Kolemba')) bad.push('school: Dad does not say where you study');
+  // School: five courses, then class, with the surprise CA of the lecturer.
+  Object.assign(s, { scene: null });
+  game.close();
+  if (s.campus.place !== 'kolemba') bad.push('school: the one you chose is not kept');
+  document.getElementById('phone').click();
+  click('app:school');
+  click('enrol');
+  for (const id of ['marketing', 'computing', 'maths', 'economics']) click(`course:${id}`);
+  if (!modal.querySelector('[data-do="signup"]').disabled) bad.push('school: four courses are enough');
+  click('course:physics');
+  check('the eight courses');
+  click('signup');
+  if (game.sim.toEnrol) bad.push('school: the courses are not kept');
+  game.close();
+  W.enter('school', 10, false, 'Marketing|Test', false, game.sim.plan.course);
+  for (const [id, it] of Object.entries(W.items)) {
+    const end = it.spot && W.climb(W.exit, it.spot)?.at(-1);
+    if (it.spot && (!end || Math.hypot(end.x - it.spot.x, end.z - it.spot.z) > 0.75))
+      bad.push(`school: you cannot walk to ${id}`);
+  }
+  if (![...W.people.values()].some(e => e.name === game.sim.plan.course.by))
+    bad.push('school: the lecturer of today is not there');
+  W.leave();
+  // The whole way to a CA: walk to school, sit down, listen, take a sheet of paper, answer, and see your mark.
+  s.t = 8 * 60;
+  game.sim.term.caDay = 1;
+  game.sim.enqueue('class');
+  for (let i = 0; i < 600 && game.modalOpen !== 'game'; i++) {
+    if (game.modalOpen) game.close();
+    game.advance(0.1);
+  }
+  if (game.modalOpen !== 'game') bad.push('school: the CA does not start');
+  else {
+    check('the lesson');
+    modal.querySelector('#arena button').click();
+    check('the CA is announced');
+    modal.querySelector('#arena button').click();
+    check('a question of the CA');
+    for (let i = 0; i < 80 && !modal.querySelector('.score'); i++) {
+      modal.querySelector('#arena [data-a="1"]')?.click();
+      await new Promise(ok => setTimeout(ok, 100));
+    }
+    check('the mark');
+    if (game.sim.markSheet[0].ca !== 20) bad.push(`school: a perfect CA gives ${game.sim.markSheet[0].ca}`);
+    click('endgame');
+  }
+  game.close();
+  s.queue = [];
+  if (W.inside) W.leave();
+  for (const tab of ['', 'marks', 'lessons', 'friends']) {
+    document.getElementById('phone').click();
+    click('app:school');
+    click(`school:${tab}`);
+    check(`the School app, ${tab || 'today'}`);
+    game.close();
+  }
+  s.news.push({ id: 'examPass', grade: 12, marks: game.sim.markSheet });
+  game.open('news');
+  check('the results');
+  s.news = [];
+  game.close();
   Object.assign(s, { scene: null, nextMoment: 0, idea: s.ideas[0], cash: 9e6, users: 400 });
   game.sim.addPoints(80);
   game.sim.addAccounts('class', 40);

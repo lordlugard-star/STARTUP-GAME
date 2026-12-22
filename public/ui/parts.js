@@ -37,9 +37,10 @@ export const effectText = f => {
       .join(', ') || 'Nothing changes'
   );
 };
-export const fxChips = f =>
+// all: also show what needs an idea first.
+export const fxChips = (f, all = false) =>
   Object.entries(f || {})
-    .filter(([k]) => !['users', 'people', 'points'].includes(k) || g.sim.s.idea)
+    .filter(([k]) => !['users', 'people', 'points'].includes(k) || all || g.sim.s.idea)
     .map(([k, v]) => {
       const n = k === 'users' ? v[1] : v,
         up = k === 'bugs' ? n < 0 : n > 0,
@@ -58,6 +59,8 @@ export const fxChips = f =>
           fun: 'Fun',
           company: 'Company',
           fans: 'Followers',
+          school: 'School points',
+          friends: 'Friendship',
         };
       return `<b class="${up ? 'yes' : 'nope'}">${n > 0 ? '+' : ''}${n.toLocaleString('en')} ${L[k]}</b>`;
     })

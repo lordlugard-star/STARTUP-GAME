@@ -1,15 +1,14 @@
-// School and home: classes, tests, exams, fees, and the trust of your parents.
+// School and home: class, studying, homework, fees, and the trust of your parents. The marks are in rules/courses.js.
 import { OPENING, NEWS, NOTICES, NOTICE_REPLIES, TEACHER_LINES } from '../story.js';
-import { LESSONS, MISSED, SCHOOL_SAYS as SAYS } from '../lessons.js';
-import { WEEK, money, clamp } from './common.js';
+import { SCHOOL_SAYS as SAYS } from '../lessons.js';
+import { WEEK, money, clamp, put } from './common.js';
+import { newTerm, mondayAfter } from './courses.js';
 
 const FRIDAY = 4;
 const weekdayOf = day => (day - 1) % 7;
-const lessonOf = day =>
-  weekdayOf(day) < FRIDAY ? LESSONS[(Math.floor((day - 1) / 7) % 4) * 4 + weekdayOf(day)] : null;
-const put = (text, words) => text.replace(/\{(\w+)\}/g, (_, k) => words[k]);
-// days: what you did on each school day (here, missed or leave). known: the lessons you understand. notes: photocopies you have.
-const records = () => ({ days: {}, known: {}, notes: {}, results: [], fails: 0, out: false, homework: null, leave: 0 });
+// days: the register, what you did on each school day (here, missed or leave). known: the lessons you understand.
+// notes: photocopies you have. term: this semester, see newTerm. past: the results of the ones before.
+const records = () => ({ days: {}, known: {}, notes: {}, fails: 0, out: false, homework: null, leave: 0 });
 
 export const fields = ({ school: S }) => ({
   school: {
@@ -20,15 +19,24 @@ export const fields = ({ school: S }) => ({
     cut: false,
     ...records(),
     homework: { day: 1, state: '' },
+    term: newTerm(1, 1),
+    past: [],
   },
   scene: 0,
   news: [],
 });
 
 export const rules = {
-  // Saves from before tests and exams were added start with a clean sheet.
+  // Saves from before courses were added start their first semester next Monday.
   upgradeSchool() {
-    if (this.s.school && !this.s.school.days) Object.assign(this.s.school, records(), { since: this.day });
+    const c = this.s.school;
+    if (!c || c.term) return;
+    Object.assign(c, records(), {
+      fails: c.fails || 0,
+      out: !!c.out,
+      term: newTerm(1, mondayAfter(this.day)),
+      past: [],
+    });
   },
   get weekday() {
     return weekdayOf(this.day);
@@ -86,7 +94,7 @@ export const rules = {
     this.s.news.push(n);
     this.s.log.push({
       t: Math.floor(this.s.t),
-      who: ['goodWeek', 'badWeek', 'cutOff'].includes(n.id) ? 'dad' : 'school',
+      who: ['goodWeek', 'goodWeekNoMoney', 'badWeek', 'cutOff'].includes(n.id) ? 'dad' : 'school',
       text: NEWS[n.id].title + (n.grade ? `: ${n.grade} out of 20` : ''),
     });
   },
@@ -102,70 +110,65 @@ export const rules = {
     s.scene = s.scene >= OPENING.length ? null : s.scene + 1;
   },
 
-  /* ---- lessons and class ---- */
-  lessonOf,
-  // Every second Friday is an exam about two weeks. The other Fridays are tests about one week.
-  isExam(day) {
-    return weekdayOf(day) === FRIDAY && Math.floor((day - 1) / 7) % 2 === 1;
-  },
-  get nextExam() {
-    let d = this.day;
-    while (!this.isExam(d)) d++;
-    return d;
-  },
-  // The first school day of these two weeks, where the counting starts.
-  get periodStart() {
-    return Math.max(this.nextExam - 11, this.s.school.since || 1);
-  },
-  get missedNow() {
-    return Object.entries(this.s.school.days).filter(([d, x]) => x === 'missed' && +d >= this.periodStart).length;
-  },
-  get barred() {
-    return this.missedNow >= this.b.school.barredAfter;
-  },
+  /* ---- class ---- */
   get onLeave() {
     return this.s.school?.leave === this.day;
   },
   whyClass() {
     const c = this.s.school,
       S = this.b.school,
+      p = this.plan,
       hour = this.minuteOfDay / 60;
     if (!c) return 'This save is from before school was added';
     if (c.out) return 'You lost your place. Register again in the School app';
     if (c.late) return 'Pay your fees first';
     if (this.weekday > FRIDAY) return 'No class at the weekend';
+    if (!p) return this.whenTermStarts;
     if (hour < S.classFromHour || hour >= S.classUntilHour)
-      return `Class starts before ${S.classUntilHour}:00, Monday to Friday`;
-    return this.isExam(this.day) && this.barred ? 'You missed too many classes to sit the exam' : '';
+      return `${p.exam ? 'The exam' : 'Class'} starts before ${S.classUntilHour}:00, Monday to Friday`;
+    return p.exam && this.barred(p.slot) ? `You were never in ${p.course.name}, so you cannot sit the exam` : '';
   },
-  // Lessons of this period that you do not understand yet, and that a test can still ask about.
+  // Lessons of this semester that you do not understand yet, and that a paper can still ask about.
   get gaps() {
     const c = this.s.school,
       out = [];
-    if (!c) return out;
-    for (let d = this.periodStart; d < this.day; d++)
-      if (lessonOf(d) && !c.known[d]) out.push({ day: d, notes: !!c.notes[d], ...lessonOf(d) });
+    if (!this.atSchool) return out;
+    for (let d = c.term.from; d < Math.min(this.day, this.examsFrom); d++) {
+      const p = this.planOf(d);
+      if (p && !c.known[d] && this.term.sheet[p.slot].exam === null)
+        out.push({ day: d, notes: !!c.notes[d], subject: p.course.name, title: p.lesson.title });
+    }
     return out;
   },
   learn(day) {
     this.s.school.known[day] = 1;
-    this.on('toast', `You understand ${lessonOf(day).title} now.`);
+    this.on('toast', `You understand ${this.planOf(day).lesson.title} now.`);
   },
-  classDone(sleepy) {
+  // sleepy: you slept through it. late: there was no chair left, and you stood outside.
+  classDone(sleepy, late) {
     const c = this.s.school,
-      d = this.day;
-    this.addGrade(this.b.school.classGrade * (sleepy ? 0.5 : 1));
-    c.days[d] = 'here';
-    if (this.weekday === FRIDAY) {
-      if (!c.results.some(r => r.day === d))
-        this.markTest(this.testDays.filter(x => this.rnd() < (c.known[x] ? 0.85 : 0.33)).length);
-    } else if (sleepy) {
-      c.notes[d] = 1;
-      this.on('toast', 'You slept through half the class. Study your notes tonight.');
-    } else {
-      c.known[d] = 1;
-      this.on('toast', `Today you learned ${lessonOf(d).title}.`);
+      p = this.plan,
+      lost = sleepy || late;
+    if (!p) return;
+    this.writePaperAlone();
+    c.days[p.day] = 'here';
+    c.term.chosen = true;
+    if (p.exam) return;
+    this.addGrade(this.b.school.classGrade * (lost ? 0.5 : 1));
+    this.addSchoolPoints(this.b.campus.points.here);
+    this.give({ energy: this.uni.classEnergy || 0 });
+    if (lost) {
+      c.notes[p.day] = 1;
+      return this.on(
+        'toast',
+        sleepy
+          ? 'You slept through half the class. Study your notes tonight.'
+          : 'You signed the register, but there was no chair left and you heard nothing. Study your notes tonight.',
+      );
     }
+    this.warmUp(1);
+    c.known[p.day] = 1;
+    this.on('toast', `You signed the register. Today you learned ${p.lesson.title}.`);
   },
   studyDone() {
     this.addGrade(this.b.school.studyGrade);
@@ -186,48 +189,10 @@ export const rules = {
     const cost = this.b.school.notesCost;
     this.s.cash -= cost;
     this.s.school.notes[day] = 1;
-    this.tell('junior', put(SAYS.notes, { title: lessonOf(day).title, cost: money(cost) }));
+    this.tell('junior', put(SAYS.notes, { title: this.planOf(day).lesson.title, cost: money(cost) }));
   },
 
-  /* ---- tests and exams ---- */
-  // The days whose lessons today's test asks about.
-  get testDays() {
-    const out = [];
-    for (let d = this.isExam(this.day) ? this.periodStart : this.day - FRIDAY; d < this.day; d++)
-      if (d > 0 && lessonOf(d)) out.push(d);
-    return out;
-  },
-  get testToday() {
-    return this.weekday === FRIDAY && !this.s.school.results.some(r => r.day === this.day);
-  },
-  // right: how many answers were right.
-  markTest(right) {
-    const c = this.s.school,
-      S = this.b.school,
-      exam = this.isExam(this.day),
-      n = this.testDays.length,
-      mark = n ? Math.round((right / n) * 40) / 2 : 10;
-    if (!this.testToday) return;
-    c.results.push({ day: this.day, exam, mark });
-    c.grade = clamp(c.grade + (mark - c.grade) * (exam ? S.examPart : S.testPart), 0, 20);
-    this.tell('school', put(exam ? SAYS.exam : SAYS.test, { mark }));
-    return mark;
-  },
-  // Midnight after an exam day: did you pass these two weeks?
-  examNight(day) {
-    const c = this.s.school,
-      S = this.b.school,
-      grade = +c.grade.toFixed(1);
-    if (c.grade >= S.passGrade) {
-      c.fails = 0;
-      this.news({ id: 'examPass', grade });
-      return this.addTrust(S.trustExamPass);
-    }
-    if (++c.fails >= S.failsAllowed) return this.loseSchool();
-    this.news({ id: c.days[day] === 'missed' ? 'examBarred' : 'examFail', grade });
-    this.liesComeOut();
-    this.addTrust(S.trustExamFail);
-  },
+  /* ---- losing your place, and coming back ---- */
   loseSchool() {
     const s = this.s,
       c = s.school,
@@ -241,15 +206,23 @@ export const rules = {
     this.news({ id: 'out' });
     this.liesComeOut();
   },
+  get backCost() {
+    return this.b.school.backCost + (this.uni.dad || 0) / 2;
+  },
   whyBack() {
-    return this.s.cash < this.b.school.backCost ? `You need ${money(this.b.school.backCost)}` : '';
+    return this.s.cash < this.backCost ? `You need ${money(this.backCost)}` : '';
   },
   registerAgain() {
     const c = this.s.school,
       S = this.b.school;
     if (!c.out || this.whyBack()) return;
-    this.s.cash -= S.backCost;
-    Object.assign(c, records(), { grade: Math.max(c.grade, S.startGrade), paid: true, late: false, since: this.day });
+    this.s.cash -= this.backCost;
+    Object.assign(c, records(), {
+      grade: Math.max(c.grade, S.startGrade),
+      paid: true,
+      late: false,
+      term: newTerm(c.term.n, mondayAfter(this.day), c.term.courses),
+    });
     this.addTrust(S.trustBack);
     this.tell('school', SAYS.back);
     this.on('paid');
@@ -280,19 +253,19 @@ export const rules = {
       this.tell('junior', SAYS.copyWorked);
     }
   },
-  // One free day in each exam period. It does not count as missed, but you do not learn the lesson.
+  // One free day in each semester. The register is signed for you, but you do not learn the lesson.
   get leaveDay() {
     const hour = this.minuteOfDay / 60;
-    return this.weekday < FRIDAY && hour < this.b.school.classUntilHour && !this.s.today.class
+    return this.weekday <= FRIDAY && hour < this.b.school.classUntilHour && !this.s.today.class
       ? this.day
       : this.day + 1;
   },
   whyLeave() {
     const c = this.s.school,
       d = this.leaveDay;
-    if (c.leave >= this.periodStart && c.leave > 0) return 'One free day in two weeks';
-    if (weekdayOf(d) === FRIDAY) return 'Not on a test day';
-    return weekdayOf(d) > FRIDAY ? 'No class that day' : '';
+    if (c.leave >= c.term.from) return 'One free day in a semester';
+    const p = this.planOf(d);
+    return !p ? 'No class that day' : p.exam ? 'Not on an exam day' : '';
   },
   askLeave() {
     if (this.whyLeave()) return;
@@ -304,14 +277,9 @@ export const rules = {
   /* ---- the clock ---- */
   schoolMorning() {
     if (!this.atSchool) return;
-    const c = this.s.school,
-      d = this.day,
-      yesterday = lessonOf(d - 1);
-    if (this.weekday === 0) {
-      c.homework = { day: d, state: '' };
-      if (this.nextExam === d + FRIDAY) this.tell('school', put(SAYS.examWeek, { max: this.b.school.barredAfter }));
-    }
-    if (yesterday && c.days[d - 1] === 'missed') this.tell('junior', put(this.pick(MISSED), yesterday));
+    if (this.weekday === 0) this.s.school.homework = this.plan?.lesson ? { day: this.day, state: '' } : null;
+    this.termMorning();
+    this.campusMorning();
   },
   // Midnight at school. The day that just ended is this.day - 1.
   schoolNight() {
@@ -321,7 +289,7 @@ export const rules = {
       day = this.day - 1,
       wd = weekdayOf(day);
     if (!this.atSchool) return;
-    if (wd <= FRIDAY) this.schoolDayEnds(day, wd);
+    if (this.planOf(day)) this.schoolDayEnds(day, wd);
     if (c.out) return;
     if (!c.paid && !c.late && day >= S.feesDueDay) {
       c.late = true;
@@ -332,9 +300,9 @@ export const rules = {
     if (wd === 5) {
       // Sunday morning: the family looks at the week
       const ok = c.grade >= S.passGrade,
-        m = ok ? S.pocketMoney : 0;
+        m = ok ? S.pocketMoney * (this.uni.pocket ?? 1) : 0;
       s.cash += m;
-      this.news({ id: ok ? 'goodWeek' : 'badWeek', grade: +c.grade.toFixed(1), money: m });
+      this.news({ id: ok ? (m ? 'goodWeek' : 'goodWeekNoMoney') : 'badWeek', grade: +c.grade.toFixed(1), money: m });
       this.addTrust(ok ? S.trustGoodWeek : S.trustBadWeek);
     }
   },
@@ -345,23 +313,23 @@ export const rules = {
       leave = c.leave === day;
     if (!s.today.class) {
       c.days[day] = leave ? 'leave' : 'missed';
-      if (!leave) this.addGrade(S.missedClass);
+      if (!leave && !this.planOf(day).exam) this.addGrade(S.missedClass);
     }
-    if (wd === FRIDAY && !c.results.some(r => r.day === day)) {
-      const exam = this.isExam(day);
-      c.results.push({ day, exam, mark: 0 });
-      c.grade *= 1 - (exam ? S.examPart : S.testPart);
-      this.tell('school', put(SAYS.noTest, { test: exam ? 'exam' : 'test' }));
-    }
+    this.termNight(day);
     if (wd === FRIDAY - 1 && c.homework && !c.homework.state) {
       c.homework.state = 'none';
       this.addGrade(-S.homeworkGrade);
       this.tell('teacher', SAYS.noHomework);
     }
-    if (this.isExam(day)) return this.examNight(day);
+    if (this.isLastExam(day)) return this.termEnds();
     c.missed = c.days[day] === 'missed' ? (c.missed || 0) + 1 : 0;
     c.noStudy = s.today.study || s.today.lesson || s.today.homework ? 0 : (c.noStudy || 0) + 1;
-    const why = c.missed >= S.noticeAfterMissed ? 'missed' : c.noStudy >= S.noticeAfterNoStudy ? 'noStudy' : '';
+    const why =
+      c.missed >= (this.uni.noticeAfterMissed || S.noticeAfterMissed)
+        ? 'missed'
+        : c.noStudy >= S.noticeAfterNoStudy
+          ? 'noStudy'
+          : '';
     if (!why || c.grade >= S.passGrade) return;
     // The school writes to your parents.
     const words = { n: c.missed, grade: c.grade.toFixed(1), pass: S.passGrade },

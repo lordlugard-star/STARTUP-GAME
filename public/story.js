@@ -4,7 +4,7 @@
 
 // PLACEHOLDER: what Dad says when the game opens. Each answer changes how much he trusts you.
 export const OPENING = [
-  { who: 'Dad', text: 'Count it well. Fifty thousand. It is for your school fees and nothing else.', next: 'Go on' },
+  { who: 'Dad', text: 'Count it well. Fifty thousand. {school}', next: 'Go on' },
   {
     who: 'Dad',
     text: 'I borrowed part of it. The school wants it by Friday. {path}',
@@ -32,25 +32,29 @@ export const NEWS = {
     title: 'Sunday call from home',
     text: 'Your average is {grade} out of 20. Mum: "You see? When you want, you can." She sends you {money}.',
   },
+  goodWeekNoMoney: {
+    title: 'Sunday call from home',
+    text: 'Your average is {grade} out of 20. Mum: "Good. Your school took all our money, so I am sending you a prayer."',
+  },
   badWeek: {
     title: 'Sunday call from home',
     text: 'Your average is {grade} out of 20, and you need {pass}. Dad: "This is what I am paying for?" No pocket money this week.',
   },
   examFail: {
-    title: 'You failed the exam period',
-    text: 'Your average is {grade} out of 20, and you need {pass}. The school office: "This is a warning. If it happens again, you lose your place."',
+    title: 'You failed the semester',
+    text: 'Your semester average is {grade} out of 20, and you need {pass}. The school office: "This is a warning. If it happens again, you lose your place."',
   },
   examBarred: {
-    title: 'You could not sit the exam',
-    text: 'You missed too many classes. The mark is 0. The school office: "This is a warning. If it happens again, you lose your place."',
+    title: 'You failed the semester',
+    text: 'You were never on the register of some courses, so you could not sit their exams. Your semester average is {grade} out of 20, and you need {pass}. The school office: "This is a warning. If it happens again, you lose your place."',
   },
   examPass: {
-    title: 'You passed the exam period',
-    text: 'Your average is {grade} out of 20. Dad says nothing for a moment. Then: "I will tell your uncle."',
+    title: 'You passed the semester',
+    text: 'Your semester average is {grade} out of 20. Dad says nothing for a moment. Then: "I will tell your uncle."',
   },
   out: {
     title: 'You lost your place at school',
-    text: 'Two bad exam periods. Your classmates stop using what you built, and Dad stops paying your room. You can register again from the School app, for {back}.',
+    text: 'Two bad semesters. Your classmates stop using what you built, and Dad stops paying your room. You can register again from the School app, for {back}.',
   },
   cutOff: {
     title: 'Dad has had enough',
@@ -344,7 +348,7 @@ export const CONTACTS = {
   mum: { name: 'Mum', job: 'Your mother' },
   dad: { name: 'Dad', job: 'Pays your room' },
   school: { name: 'School office', job: 'Fees and marks' },
-  teacher: { name: 'Mr Ndi', job: 'Your teacher' },
+  teacher: { name: 'Mr Ndi', job: 'Your lecturer in Computing, and your adviser' },
 };
 // The investor behind each deal in balance.json. They join your contacts when they say yes.
 export const INVESTORS = {

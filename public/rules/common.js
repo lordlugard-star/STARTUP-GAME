@@ -3,6 +3,8 @@ export const DAY = 1440;
 export const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; // day 1 is a Monday
 export const money = n => (Math.round(n) < 0 ? '-' : '') + Math.abs(Math.round(n)).toLocaleString('en') + ' FCFA';
 export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+// Fills {words} in a text.
+export const put = (text, words) => text.replace(/\{(\w+)\}/g, (_, k) => words[k]);
 
 // Gives a class the rules of every subject. Two subjects may not use the same name.
 export function join(Class, subjects) {
