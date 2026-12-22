@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { Sim, ACTIONS } from '../public/sim.js';
+import { Sim, ACTIONS, SUBJECTS } from '../public/sim.js';
 import { PATHS, MOMENTS, QUIZ } from '../public/moments.js';
 import { IDEAS, CUSTOMERS, CIRCLES, MOODS } from '../public/story.js';
 const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', import.meta.url)));
@@ -311,4 +311,25 @@ test('small games pay once a day', () => {
   s.playedGame('site', 5);
   s.playedGame('site', 5);
   assert.equal(s.s.cash, c + 5 * balance.games.siteCashPerPoint);
+});
+
+test('two subjects do not save under the same name', () => {
+  const own = SUBJECTS.flatMap(x => Object.keys(x.fields(balance))),
+    all = [...own, ...Object.keys(new Sim(structuredClone(balance)).fresh()).filter(k => !own.includes(k))];
+  assert.deepEqual(
+    own.filter((k, i) => own.indexOf(k) !== i),
+    [],
+  );
+  assert.ok(all.length > own.length);
+});
+
+test('a save that points at things we have taken out still loads and plays on', () => {
+  const o = JSON.parse(JSON.stringify(new Sim(structuredClone(balance), null, dice(3)).s));
+  const gone = { id: 'gone' };
+  Object.assign(o, { idea: 'gone', job: gone, gig: gone, moment: gone, issue: gone, pendingEvent: 'gone' });
+  o.board.push({ id: 'gone', until: 99, state: '' });
+  o.queue = [{ id: 'gone', on: true, m: 0, k: 1 }];
+  const sim = new Sim(structuredClone(balance), o, dice(3));
+  sim.step(2 * 1440);
+  assert.ok(sim.day > 2 && Number.isFinite(sim.s.cash));
 });

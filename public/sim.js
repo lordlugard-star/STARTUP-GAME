@@ -2,6 +2,7 @@
 // All numbers come from balance.json. Each subject has its own file in rules/, and they are all joined into Sim below.
 import { INVESTORS, CIRCLES } from './story.js';
 import { DAY, WEEK, money, clamp, join } from './rules/common.js';
+import { adOf } from './rules/jobs.js';
 import * as school from './rules/school.js';
 import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
@@ -17,7 +18,7 @@ import * as play from './rules/play.js';
 export { DAY, WEEK, money };
 
 // To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
-const SUBJECTS = [school, people, selling, surprises, team, customers, social, calls, jobs, soon, homes, play];
+export const SUBJECTS = [school, people, selling, surprises, team, customers, social, calls, jobs, soon, homes, play];
 
 export const ACTIONS = {
   idea: { label: 'Choose what to build', verb: 'Thinking', at: 'desk', panel: 'ideas' },
@@ -96,7 +97,20 @@ export class Sim {
     this.upgradeSchool();
     this.upgradeSocial();
     this.nameUsers();
+    this.dropGone();
     return out;
+  }
+  // Something in the save may not exist any more, because its name was changed or taken out of the words files.
+  dropGone() {
+    const s = this.s;
+    s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
+    s.board = s.board.filter(x => adOf(x.id));
+    if (!this.idea) s.idea = s.talk = null;
+    if (!this.job) s.job = null;
+    if (!this.gig) s.gig = null;
+    if (!this.moment) s.moment = null;
+    if (!this.issueInfo) s.issue = null;
+    if (!this.b.events.list.some(e => e.id === s.pendingEvent)) s.pendingEvent = null;
   }
   // What every subject saves, for a new game. Old saves get these for anything they do not have yet.
   storyFields() {

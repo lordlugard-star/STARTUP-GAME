@@ -57,7 +57,7 @@ export const WINDOWS = {
   ...gameWindows,
   title: () => {
     const s = load();
-    return `<p class="logo">Issa<br>Startup</p><p class="tag">One student. One idea. A whole town that needs convincing.</p>
+    return `<p class="logo">Issa<br>Startup</p><p class="tag">One student. One idea. A whole town that needs convincing.</p>${g.lostSave ? '<p class="warn">Your saved game could not be opened. A copy of it is kept in this browser.</p>' : ''}
     <div class="foot col">${s ? `<button class="go" data-do="continue">Continue<small>${esc(s.name)}, day ${g.sim.day}. Last saved ${ago(s.savedAt)}</small></button>` : ''}<button class="${s ? 'quiet' : 'go'}" data-do="paths">New game</button></div>`;
   },
   paths: () =>
@@ -237,3 +237,6 @@ export const WINDOWS = {
     return `<h2>Out of money</h2><p>${esc(s.name)} lasted ${g.sim.day - 1} days. Most first startups end here, so take another run at it.</p><div class="big"><div><small>Users</small><b>${num(s.users)}</b></div><div><small>Cash, FCFA</small><b class="neg">${num(s.cash)}</b></div><div><small>Product level</small><b>${s.level}</b></div></div><p>Tip: freelance early if cash dips under ${usd(10000)}, and move only when income covers the rent.</p><div class="foot"><button class="go" data-do="new">Try again</button></div>`;
   },
 };
+// Two windows may not have the same name.
+for (const name in gameWindows)
+  if (WINDOWS[name] !== gameWindows[name]) throw new Error(`Two windows are called "${name}"`);

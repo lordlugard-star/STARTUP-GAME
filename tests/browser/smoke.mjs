@@ -1,0 +1,113 @@
+// Opens the real game in a browser, in laptop and phone size, and looks at every window and every app.
+// Run it with: npm run test:browser. The first time, install the browser: npx playwright install chromium
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const root = fileURLToPath(new URL('../../public/', import.meta.url)),
+  TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const server = http.createServer((q, r) => {
+  const file = path.join(root, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0]));
+  if (!file.startsWith(root) || !fs.existsSync(file)) return r.writeHead(404).end();
+  r.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  r.end(fs.readFileSync(file));
+});
+await new Promise(ok => server.listen(0, ok));
+const url = `http://localhost:${server.address().port}/`,
+  browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] }),
+  problems = [];
+
+// Runs inside the page. Returns what looks wrong.
+const look = async () => {
+  const bad = [],
+    modal = document.getElementById('modal'),
+    s = game.sim.s;
+  game.world.render = () => {}; // we look at the windows here, not at the 3D view
+  const click = what => modal.querySelector(`[data-do="${what}"]`).click();
+  const check = name => {
+    modal.getAnimations({ subtree: true }).forEach(a => a.finish());
+    const odd = modal.textContent.match(/.{0,30}(undefined|NaN|\[object).{0,20}/);
+    if (odd) bad.push(`${name}: strange words "${odd[0]}"`);
+    const page = modal.querySelector('.screen') || modal;
+    if (page.scrollWidth > page.clientWidth + 2) bad.push(`${name}: wider than the screen`);
+  };
+  click('paths');
+  click('path:builder');
+  click('begin');
+  Object.assign(s, { scene: null, nextMoment: 0, idea: s.ideas[0], cash: 9e6, users: 400 });
+  game.sim.addPoints(80);
+  game.sim.addAccounts('class', 40);
+  game.sim.hire(0, 'month');
+  game.sim.post('story');
+  game.advance(0.1);
+  for (const w of ['shop', 'team', 'office', 'help', 'town', 'ideas', 'dash', 'pool', 'darts', 'rush']) {
+    game.open(w);
+    check(w);
+    game.close();
+  }
+  const home = () => {
+    game.close();
+    document.getElementById('phone').click();
+  };
+  home();
+  check('phone');
+  const apps = [...modal.querySelectorAll('.app')];
+  if (apps.length < 14) bad.push(`phone: only ${apps.length} apps`);
+  // Each app must be inside the phone and have its own place.
+  const phone = modal.querySelector('.handset').getBoundingClientRect(),
+    boxes = apps.map(a => a.getBoundingClientRect());
+  boxes.forEach((a, i) => {
+    const name = apps[i].dataset.do;
+    if (a.width < 30 || a.height < 30 || a.width > phone.width / 2) bad.push(`phone: ${name} has a strange size`);
+    if (a.left < phone.left || a.right > phone.right || a.bottom > phone.bottom) bad.push(`phone: ${name} is outside`);
+    for (const b of boxes.slice(i + 1))
+      if (a.left < b.right - 4 && b.left < a.right - 4 && a.top < b.bottom - 4 && b.top < a.bottom - 4)
+        bad.push(`phone: ${name} lies on another app`);
+  });
+  for (const a of apps.map(a => a.dataset.do)) {
+    home();
+    click(a);
+    check(a);
+  }
+  game.close();
+  return bad;
+};
+
+for (const [name, viewport] of [
+  ['laptop', { width: 1366, height: 768 }],
+  ['phone', { width: 390, height: 844 }],
+]) {
+  const page = await browser.newPage({ viewport });
+  page.on('pageerror', e => problems.push(`${name}: ${e.message}`));
+  await page.goto(url);
+  await page.waitForFunction(() => window.game);
+  problems.push(...(await page.evaluate(look)).map(p => `${name}, ${p}`));
+  // Another quality of graphics makes a new 3D view. Turning the phone afterwards must not break it.
+  await page.evaluate(() => {
+    game.open('help');
+    document.querySelector('[data-do=low]').click();
+  });
+  await page.setViewportSize({ width: viewport.height, height: viewport.width });
+  await page.waitForTimeout(300);
+  await page.close();
+}
+// A save that cannot be opened must not stop the game, and must not be lost.
+for (const broken of ['{"v":2,"needs":{},"queue":[],"office":"garage"}', '{"v":99,"name":"From the future"}']) {
+  const page = await browser.newPage();
+  await page.addInitScript(s => localStorage.setItem('garage-to-glory-save', s), broken);
+  await page.goto(url);
+  const ok = await page
+    .waitForFunction(() => window.game && document.querySelector('#modal .warn'), null, { timeout: 20000 })
+    .catch(() => null);
+  if (!ok) problems.push(`the game does not start with this save: ${broken}`);
+  else if ((await page.evaluate(() => localStorage.getItem('garage-to-glory-save-broken'))) !== broken)
+    problems.push('a broken save was not kept');
+  await page.close();
+}
+await browser.close();
+server.close();
+console.log(problems.length ? 'Problems:\n' + problems.join('\n') : 'Every window looks right.');
+process.exit(problems.length ? 1 : 0);

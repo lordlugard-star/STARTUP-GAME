@@ -38,10 +38,17 @@ export const g = {
   mini: null, // the small game being played
   waiting: false, // the short silence before a surprise shows its result
   saveOk: true,
+  lostSave: false, // true when the save could not be opened, see setAside
 };
 
 const good = s => (s?.v === 1 || s?.v === 2) && s.needs && Array.isArray(s.queue) && balance.offices[s.office];
 export function load() {
   const s = store.get(KEY);
   return good(s) ? s : null;
+}
+// A save that cannot be opened is moved to another name, so that a new game does not write over it.
+export function setAside() {
+  store.set(KEY + '-broken', store.get(KEY));
+  store.del(KEY);
+  g.lostSave = true;
 }

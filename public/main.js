@@ -5,7 +5,7 @@ import { IDEAS, CUSTOMERS } from './story.js';
 import { INTERIORS } from './interiors.js';
 import { World, OFFICES, LABELS } from './world.js';
 import { PLACES, PEOPLE } from './town.js';
-import { g, balance, store, load, KEY, SET } from './ui/state.js';
+import { g, balance, store, load, setAside, KEY, SET } from './ui/state.js';
 import { esc, num, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES } from './ui/parts.js';
 import { WINDOWS } from './ui/windows.js';
 import { GAMES, play, stopGame } from './ui/games.js';
@@ -88,7 +88,7 @@ function makeWorld() {
   const old = g.world,
     at = old?.people.get('founder')?.g.position.clone(); // keep place and view when graphics change
   if (g.world) {
-    g.world.renderer.dispose();
+    g.world.dispose();
     const c = g.world.canvas.cloneNode();
     g.world.canvas.replaceWith(c);
   }
@@ -1368,7 +1368,14 @@ addEventListener('storage', e => {
   }
 });
 function newGame(saved) {
-  g.sim = new Sim(balance, saved);
+  try {
+    g.sim = new Sim(balance, saved);
+  } catch (e) {
+    if (!saved) throw e;
+    console.error(e);
+    setAside();
+    return newGame();
+  }
   if (!saved)
     g.sim.s.look = {
       shirt: SHIRTS[0],
@@ -1406,8 +1413,17 @@ const cheer = () => {
   beep(523, 659, 784, 1047);
 };
 Object.assign(g, { open, close, save, toast, samePlace, cheer }); // for the windows that have their own file
+// If something breaks while you play, say so. Without this the game would just stand still.
+let told = false;
+addEventListener('error', e => {
+  if (told || !g.started || !e.filename?.startsWith(location.origin)) return;
+  told = true;
+  toast('Something went wrong. If the game stands still, reload the page. Your last save is kept.', 12000);
+});
 function start() {
-  newGame(load());
+  const s = load();
+  if (!s && store.get(KEY) !== null) setAside();
+  newGame(s);
   $('loading').remove();
   requestAnimationFrame(frame);
 }
