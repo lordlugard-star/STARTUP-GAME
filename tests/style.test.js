@@ -5,7 +5,8 @@ import fs from 'node:fs';
 
 test('style.css describes each name in one place only', () => {
   const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8'),
-    names = [...css.matchAll(/^([.#][\w-]+(?: [\w.#-]+)*) \{$/gm)].map(m => m[1]),
+    // a name that stands alone before its {, not one in a list that ends in commas
+    names = [...css.matchAll(/(?<!,\n)^([.#][\w-]+(?: [\w.#-]+)*) \{$/gm)].map(m => m[1]),
     twice = names.filter((n, i) => names.indexOf(n) !== i);
   assert.deepEqual(twice, []);
 });
