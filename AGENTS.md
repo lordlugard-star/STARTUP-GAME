@@ -9,7 +9,8 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - `public/story.js`: every line people say, the ideas you can build, the customers and how they like to be talked to. Words and small settings only.
 - `public/moments.js`: who you can start as (`PATHS`), the surprise decisions (`MOMENTS`) and the class questions (`QUIZ`). Words and small settings only.
 - `public/apps.js`: what each product shows on your dashboard: features, customer messages, activity. `public/teamwork.js`: the team chat. `lessons.js`, `jobs.js`, `social.js`, `calls.js` and `pitch.js`: the words for school, work, the social app, phone calls and Pitch Night.
-- `public/ui/`: the windows. `state.js` holds what they share (`g`), `windows.js` is the list of windows, `parts.js` has the small pieces, and `phone.js` and each app (`dashboard.js`, `teamchat.js`, `school.js`, `jobs.js`, `social.js`, `call.js`) have their own files with their own buttons. `games.js` is the small games at work and in class, `gamehouse.js` the windows of the game house, `pool.js` and `rush.js` two games with their own 3D scene (`world.setShow`), `audio.js` the music, made in code.
+- `public/ui/`: the windows. `state.js` holds what they share (`g`), `windows.js` is the list of windows, `parts.js` has the small pieces, and `phone.js` and each app (`dashboard.js`, `teamchat.js`, `school.js`, `jobs.js`, `social.js`, `call.js`) have their own files with their own buttons. `games.js` is the small games at work and in class, `gamehouse.js` the windows of the game house, `pool.js` and `rush.js` two games with their own 3D scene (`world.setShow`), `audio.js` the sound, `music.js` the Music app.
+- `public/tracks.js`: the songs and which one plays where (`SCENES`, `sceneOf`). `tools/music.py` holds the notes and makes the files in `public/music/`; it needs Python, not the game. Keep `public/music/LICENSE.txt` with them.
 - `public/pool.js`: the rules and physics of pool, without drawing. `public/play.js`: the people you play against.
 - `public/interiors.js`: the inside of each building, its furniture, and the people with a job there. `world.enter(id)` and `world.leave()` swap the room.
 - `public/world.js`: three.js scene, camera, clicking, path finding, people. `OFFICES` holds room layouts.
@@ -26,7 +27,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 
 ## Rules
 - To add a subject: a new file in `rules/`, a line in `SUBJECTS`, its numbers in `balance.json`, its words in a words file, a test. To add a window: an entry in `WINDOWS` and its buttons in `CLICKS`.
-- Write every change in `CHANGELOG.md`, in plain words, for the owner.
+- Write every change in `CHANGELOG.md`, in plain words, for the owner. The owner also wants `FEATURES.md` kept up to date: every new feature gets a line with its impact on the game, and a line is corrected when a change makes it untrue.
 - To add a thing to buy: an entry under `shop` in `balance.json` with its `group` (`equipment`, `decoration` or `travel`), its words in `SHOP_TEXT` (`ui/parts.js`) and its drawing in `DRAW` (`ui/homes.js`). A home needs a picture `public/homes/<id>.webp`, 640 by 400.
 - To add something to the desk: an entry under `shop` with `group: "tech"` and its `slot`, its shape in `setup.js`, its words and drawing in `ui/tech.js`. For later: trading needs `sim.has('tradeScreens')`.
 - To add an action: add it to `ACTIONS` in `sim.js`, its numbers to `careActions` in `balance.json`, and a pose in `POSE` in `main.js`.

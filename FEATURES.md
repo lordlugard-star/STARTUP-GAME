@@ -1,0 +1,92 @@
+# Features, and what each one does to the game
+
+Everything that is in Issa Startup now, by subject. "Since" is the version that brought it. `CHANGELOG.md` tells the same story by date.
+
+**Impact** says what a feature changes for the player:
+- **Big**: it changes how you win, lose or plan your day.
+- **Medium**: it helps or hurts you, but you can play without it.
+- **Feel**: it changes how the game looks or sounds, not the rules.
+
+The numbers come from `public/balance.json`. When you change one there, change it here too.
+
+## Your life
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| Energy, Food, Fun and Company | 0.1.0 | Big | A happy founder works up to 1.25 times as fast, an unhappy one half as fast. If you collapse you lose 8 hours and 5,000 FCFA. |
+| Choose who you are: Builder, Hustler or Bright One | 0.5.0 | Medium | The Builder builds 50% faster but sells less well. The Hustler sells better and has 20,000 FCFA more, but class helps less. |
+| Story in five chapters | 0.10.0 | Big | People remember what you did. It decides who helps you on the last day and how the game ends. |
+| Surprises during the day | 0.5.0 | Medium | Real risks with money, people and time. Days are less alike. |
+| Calls with Mum and Dad | 0.7.0 | Medium | You get company. Dad's trust goes up or down with what you say, and a lie can come out later. |
+
+## School
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| School fees | 0.3.0 | Big | 50,000 FCFA by the first Friday, or 10,000 more and no class. This is your first money problem. |
+| Classes, tests and exams | 0.7.0 | Big | School takes hours away from your startup. Two bad exams and you lose your place, and Dad stops paying your room. |
+| Dad's trust | 0.3.0 | Big | While he trusts you, he pays the rent of your first room. |
+
+## Your startup
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| Six ideas to build | 0.3.0 | Big | Each idea fits some customers better, so it decides who you can sell to. |
+| Selling by talking | 0.3.0 | Big | Building alone brings nobody at the start. You must choose the right words for each person. |
+| First 100 users from people you know | 0.4.0 | Big | Strangers only come after 50 users. Before that, every user is somebody you asked. |
+| Dashboard, prices, and customers who owe you | 0.6.0 | Big | The price decides how many people pay and how many leave. You must also collect your money. |
+| Hiring, contracts and team chat | 0.6.0 | Big | People work for you from 9:00 to 17:00, but pay goes out every day. If you ignore them, they leave. |
+| Your team's work shows during the day | 0.9.1 | Medium | You see what you pay for, and you only pay the hours people worked. |
+| Pitch Night | 0.9.0 | Big | Up to 3 rounds of investor money (150,000, 800,000 and 3,000,000 FCFA for a full offer) for a part of your company. |
+| Big projects | 0.14.0 | Medium | 8 to 32 hours of work at your desk bring many users at once and help your product for good. |
+
+## Money and work
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| Work at the chantier | 0.3.0 | Big | 8,000 FCFA the same day, but it costs energy and the hours of class. It saves you when you are broke. |
+| Jobs app and freelancing | 0.7.0 | Medium | Steady money between classes. Some ads are traps. |
+| Riding okada | 0.8.0 | Medium | Up to 9,000 FCFA a day before the extra for your own motorbike. A crash costs money. |
+| Going broke | 0.1.0 | Big | Three midnights in a row below zero and the startup is over. |
+
+## Town and fun
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| Buildings you can enter | 0.4.0 | Feel | The town feels like a real place with people in it. |
+| Game house: pool, darts, Okada Rush | 0.8.0 | Medium | Fun and small prizes. The first win against each person brings something. In class time somebody may tell Dad. |
+| Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
+
+## Homes and your setup
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| Five homes to rent or buy | 0.8.0 | Big | Better homes tire you less, speed up work (up to 1.35 times in the villa) and hold more staff (2 in your room, 8 in the villa). They cost much more rent. |
+| New look of every home | 0.11.0 to 0.13.0 | Feel | Moving up is a reward you can see. |
+| Bed, desk, coffee machine and games (sofa and pictures since 0.8.0) | 0.2.0 | Medium | Small helps: better sleep, faster work, Fun and Company go down slower. |
+| Motorbike | 0.8.0 | Medium | You move twice as fast in town and earn more from okada rides. |
+| Computers and screens | 0.14.0 | Medium | Work gets 5 to 15% faster with a computer and 5 to 8% with a screen. A stronger computer opens bigger projects. |
+| The camera comes to your desk while you work | 0.14.0 | Feel | You feel that you are in your setup. |
+| The game asks before it replaces your screen or computer | 0.14.1 | Medium | You do not spend money by mistake. The old one is kept. |
+| Colours, stickers, desks and chairs | 0.15.0 | Feel | Your setup is your own. Only a better chair changes the rules: you get tired 5% slower. |
+
+## Sound
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| Lo-fi music that follows you | 0.16.0 | Feel | Town, home, work, night and big moments each have their own mood. |
+| Music app | 0.16.0 | Feel | The player chooses the song, or turns the music off. |
+
+## Playing the game
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| The game saves by itself | 0.2.0 | Big | You can close it and go on later, in the same browser. |
+| A phone with apps | 0.5.0 | Big | Almost everything in your life is in one place. |
+| Low graphics | 0.2.0 | Medium | The game can run on a small laptop. It turns on by itself when the game is slow. |
+| Broken saves are kept | 0.8.2 | Medium | The game still starts, and nothing is thrown away. |
+
+## Not in the game yet
+
+- Trading courses and trading. The trading screens are already in the shop, and for now they only speed up work.
+- Playing with other people, and accounts.

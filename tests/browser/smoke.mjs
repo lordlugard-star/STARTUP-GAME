@@ -14,6 +14,7 @@ const root = fileURLToPath(new URL('../../public/', import.meta.url)),
     '.css': 'text/css',
     '.json': 'application/json',
     '.webp': 'image/webp',
+    '.mp3': 'audio/mpeg',
   };
 const server = http.createServer((q, r) => {
   const file = path.join(root, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0]));
@@ -243,6 +244,24 @@ const look = async () => {
     click(a);
     check(a);
   }
+  // The Music app: every song loads, is long enough for its loop, and plays.
+  const { TRACKS } = await import('./tracks.js');
+  document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  home();
+  click('app:music');
+  for (const [id, { secs }] of Object.entries(TRACKS)) {
+    click(`song:${id}`);
+    for (let i = 0; i < 100 && game.nowPlaying() !== id; i++) await new Promise(ok => setTimeout(ok, 50));
+    if (game.nowPlaying() !== id) bad.push(`music: ${id} does not play`);
+    if (!secs) continue;
+    const file = await (await fetch(`music/${id}.mp3`)).arrayBuffer(),
+      sound = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(file);
+    if (sound.duration < secs + 0.2) bad.push(`music: ${id} is shorter than its loop`);
+  }
+  click('song:off');
+  if (game.nowPlaying()) bad.push('music: it does not stop');
+  click('song:auto');
+  check('music');
   game.close();
   return bad;
 };

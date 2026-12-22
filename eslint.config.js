@@ -23,5 +23,8 @@ export default [
     },
   },
   // This one also runs inside the page, where the game puts itself under this name.
-  { files: ['tests/browser/**'], languageOptions: { globals: { game: 'readonly' } } },
+  {
+    files: ['tests/browser/**'],
+    languageOptions: { globals: { game: 'readonly', PointerEvent: 'readonly', OfflineAudioContext: 'readonly' } },
+  },
 ];
