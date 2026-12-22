@@ -27,7 +27,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 
 ## Rules
 - To add a subject: a new file in `rules/`, a line in `SUBJECTS`, its numbers in `balance.json`, its words in a words file, a test. To add a window: an entry in `WINDOWS` and its buttons in `CLICKS`.
-- Write every change in `CHANGELOG.md`, in plain words, for the owner.
+- Write every change in `CHANGELOG.md`, in plain words, for the owner. The owner also wants `FEATURES.md` kept up to date: every new feature gets a line with its impact on the game, and a line is corrected when a change makes it untrue.
 - To add a thing to buy: an entry under `shop` in `balance.json` with its `group` (`equipment`, `decoration` or `travel`), its words in `SHOP_TEXT` (`ui/parts.js`) and its drawing in `DRAW` (`ui/homes.js`). A home needs a picture `public/homes/<id>.webp`, 640 by 400.
 - To add something to the desk: an entry under `shop` with `group: "tech"` and its `slot`, its shape in `setup.js`, its words and drawing in `ui/tech.js`. For later: trading needs `sim.has('tradeScreens')`.
 - To add an action: add it to `ACTIONS` in `sim.js`, its numbers to `careActions` in `balance.json`, and a pose in `POSE` in `main.js`.

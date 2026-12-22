@@ -54,6 +54,10 @@ Open this folder in OpenCode, VS Code or any editor. Good first changes:
 
 Save the file and reload the page. Run `npm test` to check that the rules still work.
 
+## What is in the game
+
+`FEATURES.md` lists every feature and what it does to the game. `CHANGELOG.md` lists what changed, version by version.
+
 ## Good to know
 
 - The game saves by itself every few seconds in the browser you play in. Another browser, device or web address starts fresh. Clearing browsing data erases the save, and private windows do not keep it.
