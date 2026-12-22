@@ -366,7 +366,7 @@
    "about": "One room for everything. Dad pays while he trusts you."
   },
   "flat": {
-   "name": "Two-room flat",
+   "name": "Two-bedroom flat",
    "area": "quartier",
    "moveCost": 45000,
    "rentPerDay": 3000,
@@ -375,10 +375,10 @@
    "workMultiplier": 1.05,
    "comfort": 0.95,
    "minUsers": 0,
-   "about": "A little more space, on the same street."
+   "about": "Real rooms at last: one to sleep, one to work, a kitchen and a sitting room."
   },
   "studio": {
-   "name": "Small studio",
+   "name": "City studio",
    "moveCost": 120000,
    "rentPerDay": 6000,
    "maxStaff": 3,
@@ -387,7 +387,7 @@
    "area": "centre",
    "price": 900000,
    "comfort": 0.92,
-   "about": "In the centre, close to offices and noise."
+   "about": "White brick, one big room with corners for everything, and a terrace over the street."
   },
   "loft": {
    "name": "City loft",
@@ -399,7 +399,7 @@
    "area": "centre",
    "price": 2200000,
    "comfort": 0.88,
-   "about": "Big windows, and space for a real team."
+   "about": "An old printing works with high brick walls. You sleep upstairs, your team works below."
   },
   "villa": {
    "name": "Villa in the GRA",
@@ -412,42 +412,49 @@
    "comfort": 0.78,
    "pitch": 0.1,
    "minUsers": 1500,
-   "about": "Quiet, green and guarded. Investors take you more seriously here."
+   "about": "Two floors, a garden and a car on the drive. Investors take you more seriously here."
   }
  },
  "shop": {
   "goodBed": {
    "name": "Comfy bed",
+   "group": "equipment",
    "cost": 25000,
    "effect": "sleep gives 16 energy per hour instead of 12.5"
   },
   "goodDesk": {
    "name": "Pro desk",
+   "group": "equipment",
    "cost": 35000,
    "effect": "founder work output x1.15"
   },
   "coffeeMachine": {
    "name": "Coffee machine",
+   "group": "equipment",
    "cost": 12000,
    "effect": "coffee is free and gives 16 energy"
   },
   "bigArcade": {
-   "name": "Arcade cabinet",
+   "name": "Better games",
+   "group": "equipment",
    "cost": 20000,
    "effect": "play gives 65 fun instead of 45"
   },
   "sofa": {
    "name": "Soft sofa",
+   "group": "decoration",
    "cost": 45000,
    "effect": "you lose Fun 15% slower"
   },
   "art": {
    "name": "Pictures and plants",
+   "group": "decoration",
    "cost": 18000,
    "effect": "you lose Company 15% slower"
   },
   "bike": {
    "name": "Motorbike",
+   "group": "travel",
    "cost": 350000,
    "effect": "you move twice as fast in town, and earn more with okada rides"
   }

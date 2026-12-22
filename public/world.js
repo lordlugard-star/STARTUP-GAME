@@ -4,115 +4,13 @@ import { makeProp, makePerson, makeSign, spotWorld } from './props.js';
 import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
 import { LAYOUT as studentRoom } from './student-room.js';
+import { LAYOUT as flat } from './flat.js';
+import { LAYOUT as studio } from './studio.js';
+import { LAYOUT as loft } from './loft.js';
 import { LAYOUT as villa } from './villa.js';
 
 // r = quarter turns. 0 faces the camera, 1 faces right.
-export const OFFICES = {
-  garage: studentRoom,
-  flat: {
-    area: 'quartier',
-    art: [
-      [6.9, 1.6],
-      [4.9, 1.75],
-    ],
-    w: 10,
-    d: 7.6,
-    look: 'wood',
-    floor: 0xcf9a62,
-    tile: 0xc28d55,
-    wall: 0xf0c987,
-    band: 0x3f8f86,
-    trim: 0x2f6f68,
-    windows: 2,
-    items: [
-      ['bed', 1.25, 1.35, 0],
-      ['kitchen', 3.6, 0.45, 0],
-      ['fridge', 4.95, 0.5, 0],
-      ['coffee', 6, 0.45, 0],
-      ['arcade', 8.7, 0.6, 0],
-      ['phone', 0.4, 4, 1],
-      ['desk', 3.3, 3.5, 0],
-      ['rug', 3.4, 6, 0],
-      ['sofa', 3.4, 6.2, 0],
-      ['plant', 9.4, 6.9, 0],
-    ],
-    desks: [
-      [6.2, 3.4],
-      [8.7, 3.4],
-      [7.4, 5.8],
-    ],
-  },
-  studio: {
-    area: 'centre',
-    art: [[3.4, 1.75]],
-    look: 'wood',
-    w: 11,
-    d: 8,
-    floor: 0xd9a566,
-    tile: 0xcd9857,
-    wall: 0x2f8f8b,
-    trim: 0x1d5f5e,
-    windows: 2,
-    items: [
-      ['bed', 1.25, 1.35, 0],
-      ['kitchen', 3.7, 0.45, 0],
-      ['fridge', 5.05, 0.5, 0],
-      ['coffee', 6.2, 0.45, 0],
-      ['arcade', 7.7, 0.6, 0],
-      ['whiteboard', 9.6, 0.35, 0],
-      ['phone', 0.4, 4.2, 1],
-      ['desk', 3.2, 3.6, 0],
-      ['rug', 3.2, 6.3, 0],
-      ['plant', 10.4, 7.3, 0],
-      ['plant', 10.4, 1.2, 0],
-      ['sofa', 3.2, 6.4, 0],
-    ],
-    desks: [
-      [6.2, 3.6],
-      [9, 3.6],
-      [6.2, 6.2],
-    ],
-  },
-  loft: {
-    area: 'centre',
-    art: [
-      [4.6, 1.75],
-      [2.6, 1.75],
-    ],
-    w: 14,
-    d: 9,
-    floor: 0xe6dccb,
-    tile: 0xdacdb8,
-    wall: 0x2b4a7d,
-    trim: 0xf2b134,
-    windows: 3,
-    items: [
-      ['bed', 1.25, 1.35, 0],
-      ['kitchen', 3.8, 0.45, 0],
-      ['fridge', 5.2, 0.5, 0],
-      ['coffee', 6.4, 0.45, 0],
-      ['arcade', 7.9, 0.6, 0],
-      ['whiteboard', 10, 0.35, 0],
-      ['server', 12.2, 0.5, 0],
-      ['bookshelf', 13.3, 0.4, 0],
-      ['phone', 0.4, 4.4, 1],
-      ['desk', 3.3, 3.8, 0],
-      ['rug', 3.3, 7.1, 0],
-      ['sofa', 3.3, 7.2, 0],
-      ['plant', 13.4, 8.3, 0],
-      ['plant', 5.4, 8.3, 0],
-    ],
-    desks: [
-      [6.6, 3.8],
-      [9.4, 3.8],
-      [12.2, 3.8],
-      [7.6, 6.7],
-      [10, 6.7],
-      [12.4, 6.7],
-    ],
-  },
-  villa,
-};
+export const OFFICES = { garage: studentRoom, flat, studio, loft, villa };
 const PACE = 1.9,
   JOG = 3.6,
   RIDE = 7, // with your own motorbike
@@ -318,7 +216,9 @@ export class World {
     if (!id) for (const b of [...this.town.blocks, ...(o.blocks || [])]) this.fill(...b, 1);
     for (const [type, x, z, r, tap] of o.items) this.place(type, x, z, r, upgrades, tap && id);
     for (const [type, x, z, r] of o.up?.items || []) this.place(type, x, z, r, upgrades, null, o.up.y);
-    if (o.sofa && upgrades.includes('sofa')) this.place('sofa', ...o.sofa);
+    // Before you buy the soft sofa, a home can have an older one in the same place.
+    if (o.sofa && (upgrades.includes('sofa') || o.models?.oldSofa))
+      this.place(upgrades.includes('sofa') ? 'sofa' : 'oldSofa', ...o.sofa);
     if (!id && upgrades.includes('bike')) this.place('moto', ...(o.bike || [11.5, 9.85, 0]));
     this.seats = {};
     if (id) {
@@ -487,7 +387,7 @@ export class World {
     const spots = body.userData.spots || {},
       spot = Object.keys(spots)[0];
     if (isDesk) {
-      const ch = prop((!better && own.chair) || 'chair'),
+      const ch = prop((better ? own.chair2 : own.chair) || 'chair'),
         at = spots.work.at;
       ch.position.set(at[0], 0, at[2]);
       ch.rotation.y = Math.PI;

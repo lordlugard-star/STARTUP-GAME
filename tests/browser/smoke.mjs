@@ -8,7 +8,13 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const root = fileURLToPath(new URL('../../public/', import.meta.url)),
-  TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+  TYPES = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json',
+    '.webp': 'image/webp',
+  };
 const server = http.createServer((q, r) => {
   const file = path.join(root, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0]));
   if (!file.startsWith(root) || !fs.existsSync(file)) return r.writeHead(404).end();
@@ -63,6 +69,28 @@ const look = async () => {
     check(w);
     game.close();
   }
+  // The Homes app: five houses with a picture, everything in the shop, and buying one thing keeps you there.
+  game.open('office');
+  const pictures = [...modal.querySelectorAll('.house img')];
+  if (pictures.length !== 5) bad.push(`homes: ${pictures.length} houses, not 5`);
+  for (const p of pictures) {
+    p.loading = 'eager';
+    await p.decode().catch(() => bad.push(`homes: no picture at ${p.getAttribute('src')}`));
+  }
+  click('homestab:shop');
+  if (game.modalOpen !== 'shop') bad.push('homes: the second tab does not open');
+  for (const id of Object.keys(game.sim.b.shop))
+    if (!modal.querySelector(`[data-do="buy:${id}"]`)) bad.push(`homes: you cannot buy ${id}`);
+  const before = s.cash;
+  click('buy:sofa');
+  if (!s.shop.includes('sofa') || s.cash !== before - game.sim.b.shop.sofa.cost)
+    bad.push('homes: the sofa is not sold');
+  if (game.modalOpen !== 'shop' || modal.querySelector('[data-do="buy:sofa"]'))
+    bad.push('homes: buying does not show the thing as yours');
+  check('homes, after buying');
+  click('homestab:office');
+  if (game.modalOpen !== 'office') bad.push('homes: the first tab does not open');
+  game.close();
   // The last day of the story, and how it ends.
   Object.assign(s.story, {
     chapter: 4,
@@ -104,7 +132,7 @@ const look = async () => {
   home();
   check('phone');
   const apps = [...modal.querySelectorAll('.app')];
-  if (apps.length < 15) bad.push(`phone: only ${apps.length} apps`);
+  if (apps.length < 14) bad.push(`phone: only ${apps.length} apps`);
   // Each app must be inside the phone and have its own place.
   const phone = modal.querySelector('.handset').getBoundingClientRect(),
     boxes = apps.map(a => a.getBoundingClientRect());

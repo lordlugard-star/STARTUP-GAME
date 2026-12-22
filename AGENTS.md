@@ -15,7 +15,8 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 - `public/world.js`: three.js scene, camera, clicking, path finding, people. `OFFICES` holds room layouts.
 - `public/student-room.js`: the first home. `LAYOUT` is its entry in `OFFICES`, `makeShell` builds its walls, floor and window, and `addItems` adds its things to the art set. In `world.js` a layout with `shell` skips `plainShell`, `sunAt` makes the sun come through the window, `bulbs` are the lights at night (x, y, z, strength, reach), `models` swaps furniture, and `desksWhenHired` waits with the desks of the team. Give the next home its own file in the same way.
 - `public/villa.js`: the villa, built the same way. `estate` means it brings its own low walls, `z0` lets it go further back than z = 0, `view` is the middle and size for the camera, `blocks` are walls you cannot walk through. `up` is the upper floor: its height, the `route` up the stairs, its `area` and its `items`. The walking map is flat; `climb` in `world.js` adds the stairs, and upstairs people walk straight to the thing, so keep the way free.
-- `public/surface.js`: painted floors and walls joined into one mesh, used by both.
+- `public/flat.js`, `public/studio.js`, `public/loft.js`: the homes in between, one file each, built like the villa. Names of things are shared by the whole game, so they start with the name of the home. `models` also takes `oldSofa` (stands in the `sofa` place until you buy one) and `chair2` (goes with the better desk).
+- `public/surface.js`: painted floors and walls joined into one mesh, `bricks` for brick walls and `glows` for painted lamp light. Every home uses it.
 - `public/town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data meant to be swapped for another town.
 - `public/main.js`: connects the rules, the world and the windows; goals, saving, main loop. `CLICKS` holds what every `data-do` button does.
 - `public/props.js`, `public/props-basic.js`, `public/art/art.js`: furniture and people, built in code.
@@ -24,6 +25,7 @@ Browser game, plain JavaScript modules, no build step, no framework. `public/` i
 ## Rules
 - To add a subject: a new file in `rules/`, a line in `SUBJECTS`, its numbers in `balance.json`, its words in a words file, a test. To add a window: an entry in `WINDOWS` and its buttons in `CLICKS`.
 - Write every change in `CHANGELOG.md`, in plain words, for the owner.
+- To add a thing to buy: an entry under `shop` in `balance.json` with its `group` (`equipment`, `decoration` or `travel`), its words in `SHOP_TEXT` (`ui/parts.js`) and its drawing in `DRAW` (`ui/homes.js`). A home needs a picture `public/homes/<id>.webp`, 640 by 400.
 - To add an action: add it to `ACTIONS` in `sim.js`, its numbers to `careActions` in `balance.json`, and a pose in `POSE` in `main.js`.
 - 1 unit = 1 metre. The office lot is x 0 to 14, z 0 to 9. The street is in front, at larger z.
 - Saves live in localStorage under `garage-to-glory-save` (the old game name, kept on purpose: renaming it would lose players' saves). Old saves must keep loading: give new fields a default in `storyFields` or `upgrade` in `sim.js`. `tests/old-save.json` is a real save from before the student story; those players have `school: null`. If you take something out of a words file, `dropGone` in `sim.js` takes it out of old saves; add new kinds of things there. A save that cannot be opened is moved to `garage-to-glory-save-broken`.
