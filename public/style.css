@@ -999,8 +999,8 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
   padding-right: 8px;
 }
 .plays {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 14px;
   margin: 8px 0;
   font-size: 14.5px;
