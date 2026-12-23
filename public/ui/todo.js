@@ -151,6 +151,14 @@ const THINGS = [
   { id: 'latte', text: 'Coffee with a stranger', note: 'Who knows', when: can('latte'), go: act('latte') },
   { id: 'network', text: 'Go to the meetup', note: 'Founders hub', when: can('network'), go: act('network') },
   {
+    id: 'techevent',
+    first: 1,
+    text: 'Go to the event',
+    note: s => `${s.techEvent.name}, until ${s.techEvent.until}:00`,
+    when: can('techevent'),
+    go: act('techevent'),
+  },
+  {
     id: 'pitchnight',
     first: 1,
     text: 'Go on stage: Pitch Night',

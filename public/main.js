@@ -19,6 +19,8 @@ import { tips, tipWaits, newTips } from './ui/tips.js';
 import { classroomClicks, classroomStarts, drawLecture } from './ui/classroom.js';
 import { drawTodo, newTodo } from './ui/todo.js';
 import { alertClicks, drawAlert, newAlerts } from './ui/alerts.js';
+import { calendarClicks, hubBoard } from './ui/calendar.js';
+import { networkClicks } from './ui/network.js';
 import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
 import { dashboardClicks } from './ui/dashboard.js';
@@ -53,6 +55,7 @@ const POSE = {
   latte: 'drink',
   relax: 'sit',
   network: 'talk',
+  techevent: 'talk',
   meet: 'talk',
   chat: 'talk',
   study: 'type',
@@ -74,7 +77,7 @@ const DAD = {
   build: 'broad',
 };
 const INTRO = ['title', 'family', 'selfie', 'torch']; // the opening screens, see ui/opening.js
-const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight']; // windows that leave the people visible above them
+const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent']; // windows that leave the people visible above them
 const WINDOW_STARTS = { ...gameStarts, ...pitchStarts, ...openingStarts, ...classroomStarts, tech: lookAtSetup }; // what runs once a window is on the screen
 const SHOWS = ['table', 'ride']; // windows that lie over their own 3D scene, see setShow in world.js
 const labelOf = type => LABELS[type] || PLACES[type]?.label || '';
@@ -153,6 +156,10 @@ function rebuild() {
   g.world.focus = null;
   g.world.near = null;
   if (s.pitch && g.started) onStage(); // the graphics can change in the middle of a pitch
+  if (s.visit && g.started) {
+    goInside('hub');
+    faceMe();
+  }
   const a = s.queue[0];
   if (a?.on && a.id !== 'collapse') {
     const p = placeOf(a);
@@ -172,7 +179,7 @@ const goInside = id => {
       id === 'hub'
         ? night
           ? 'PITCH NIGHT|3 investors|1 stage'
-          : 'WEEK 6|users 41|sales 3'
+          : hubBoard(g.sim) || 'WEEK 6|users 41|sales 3'
         : plan
           ? plan.exam
             ? `EXAM|${plan.subject.name}|No phones`
@@ -398,7 +405,7 @@ function wire() {
       toast(`You noticed a problem. New idea: ${v.name}`, 6000);
     }
     if (k === 'paid') beep(659, 880);
-    if (k === 'panel' && !['none', 'talk', 'pitchnight'].includes(v)) open(v);
+    if (k === 'panel' && !['none', 'talk', 'pitchnight', 'techevent'].includes(v)) open(v);
     if (k === 'level') {
       partyUntil = performance.now() + 2500;
       confetti();
@@ -716,7 +723,8 @@ function open(v) {
   }
   if (TALKS.includes(v) || SHOWS.includes(v)) $('toasts').innerHTML = '';
   if (v === 'moment') momentComes();
-  if (v === 'game' || v === 'lecture') faceMe();
+  if (v === 'techevent' && g.world.inside !== 'hub') goInside('hub'); // after a reload you stand in your room
+  if (v === 'game' || v === 'lecture' || v === 'techevent') faceMe();
   if (v === 'pitchnight') {
     onStage();
     investorSpeaks();
@@ -1039,6 +1047,8 @@ for (const clicks of [
   classroomClicks,
   enrolClicks,
   alertClicks,
+  calendarClicks,
+  networkClicks,
   jobsClicks,
   callClicks,
   gameClicks,
@@ -1259,7 +1269,7 @@ $('classCall').onclick = e => {
   if (b.dataset.class === 'skip') g.sim.skipClass();
   else {
     // Leave what you are doing, but not work that somebody pays you for.
-    if (!g.sim.s.queue.some(a => ['shift', 'site', 'pitchnight'].includes(a.id)))
+    if (!g.sim.s.queue.some(a => ['shift', 'site', 'pitchnight', 'techevent'].includes(a.id)))
       for (const a of [...g.sim.s.queue]) g.sim.cancel(a.k);
     doAct('class');
   }
@@ -1458,6 +1468,7 @@ function advance(dt) {
       return comes('phone');
     }
     if (s.pitch) return open('pitchnight');
+    if (s.visit) return open('techevent');
     if (s.interview) return open('interview');
     if (s.talk) {
       faceCustomer();

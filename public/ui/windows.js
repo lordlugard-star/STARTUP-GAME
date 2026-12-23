@@ -1,4 +1,6 @@
 // Every window in the game. Each entry returns the HTML of one window; main.js opens it and handles the buttons.
+import { techEventWindow } from './calendar.js';
+import { levelLine } from './network.js';
 import { money as usd } from '../sim.js';
 import { NEWS, IDEAS, CUSTOMERS, CIRCLES, QUESTIONS, WORDS, STEPS } from '../story.js';
 import { PLACES } from '../town.js';
@@ -82,6 +84,29 @@ const ways = () => {
     : `<h3>How do you want to build?</h3><p>You can change later.</p><div class="paths">${Object.keys(WAYS).map(card).join('')}</div>`;
 };
 
+// Everybody who looks for work today, by how good they are.
+const lookingForWork = full => {
+  const { sim } = g;
+  return (
+    Object.values(balance.staff.tiers)
+      .map(T => {
+        const list = sim.s.candidates
+          .map((c, i) => [c, i])
+          .filter(([c]) => sim.tierOf(c).name === T.name)
+          .map(([c, i]) =>
+            row(
+              `${c.name}, ${ROLE[c.role][0].toLowerCase()}`,
+              `${ROLE[c.role][1]}, about ${usd(c.pay)} a day`,
+              'interview:' + i,
+              'Interview',
+              sim.whyCandidate(c) || full,
+            ),
+          );
+        return list.length ? `<h4>${T.name}</h4>${list.join('')}` : '';
+      })
+      .join('') || '<p>Nobody left. New people come tomorrow.</p>'
+  );
+};
 export const WINDOWS = {
   ...openingWindows,
   ...gameWindows,
@@ -115,6 +140,7 @@ export const WINDOWS = {
   phone: () => phoneView(g.sim, balance, g.ui),
   dash: dashboard,
   pitchnight: pitchNight,
+  techevent: techEventWindow,
   interview: () => {
     const v = g.sim.s.interview,
       c = g.sim.s.candidates[v.i],
@@ -122,7 +148,7 @@ export const WINDOWS = {
       last = v.last && QUESTIONS[v.last],
       ok = last && g.sim.answer(c, v.last),
       full = g.sim.s.staff.length >= g.sim.officeInfo.maxStaff;
-    return `<div class="who"><h2>${esc(c.name)}</h2><small>Wants to be your ${ROLE[c.role][0].toLowerCase()}. ${usd(c.pay)} a day.</small></div>
+    return `<div class="who"><h2>${esc(c.name)}</h2><small>${g.sim.tierOf(c).name}. Wants to be your ${ROLE[c.role][0].toLowerCase()}. ${usd(c.pay)} a day.</small></div>
     ${last ? `<p class="mine">You: ${esc(last.ask)}</p><p class="says">${esc(ok ? last.good : last.bad)}</p>` : '<p class="says">Good day. Thank you for seeing me.</p>'}
     ${c.asked.length ? `<p class="notes">${c.asked.map(q => `<b class="${g.sim.answer(c, q) ? 'yes' : 'nope'}">${esc(QUESTIONS[q].learn[g.sim.answer(c, q) ? 0 : 1])}</b>`).join('')}</p>` : ''}
     ${
@@ -214,7 +240,7 @@ export const WINDOWS = {
       .join('')}<h3>People you can sell to</h3>${Object.entries(CUSTOMERS)
       .map(([id, c]) => row(c.name, `${c.job}. ${c.about}`, 'find:' + id, 'Find'))
       .join('')}<div class="foot"><button class="go" data-do="close">Done</button></div>`,
-  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="tips">Tips: ${g.settings.tips === false ? 'off' : 'on'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>There are two ways to win. Go to school: you get marks, points, friends and better at your subjects. Or skip class and build all day: you work faster and learn by doing, but Dad will not like your marks.</li><li>At school you have one subject a day. In class you listen, chat with friends or work on your startup, and things happen. Sign the register when it comes, or ask the class head or a friend to write your name before 18:00. Any lecturer can give a CA without a warning, and the third week is for exams. A CA with the register is worth 30, the exam 70.</li><li>The School app shows your marks and what you missed. Get the notes, then study. Two bad semesters and you lose your place, but not your startup.</li><li>Class gives you school points. Under People in the School app you spend them on favours, and you can ask a classmate to build with you.</li><li>The Jobs app has work with fixed hours and small jobs for your desk. Check if they fit with class.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Build alone or with a team, in the Team app. Alone you get faster and people believe you more, but nobody helps. A team does more the longer it stays together. You can change later, and then it starts from zero.</li><li>Your team works from 9:00 to 17:00. The Team app shows what each person did today.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, ride okada from the Jobs app, or freelance at your desk.</li><li>Every Saturday from 16:00 you can pitch to three investors at the Founders hub. Look at My startup first: they ask for your real numbers.</li><li>The game house has pool, darts and Okada Rush. Sleep well first, or your hand shakes.</li><li>The Homes app has two tabs. In Houses you rent or buy a better place: the quartier, the centre, or the GRA. In For your home you buy a better bed, a sofa and more. The Gear shop in town sells the same things.</li></ul>
+  help: () => `<h2>Settings</h2><div class="foot set"><button class="quiet" data-do="low">Graphics: ${g.settings.low ? 'low (fastest)' : 'high'}</button><button class="quiet" data-do="music">Music: ${g.settings.music ? 'on' : 'off'}</button><button class="quiet" data-do="sound">Sounds: ${g.settings.sound ? 'on' : 'off'}</button><button class="quiet" data-do="tips">Tips: ${g.settings.tips === false ? 'off' : 'on'}</button><button class="quiet" data-do="restart">Start over</button></div><h3>How to play</h3><ul><li>Tap or click an object in the room, then pick what to do. You can line up four things.</li><li>There are two ways to win. Go to school: you get marks, points, friends and better at your subjects. Or skip class and build all day: you work faster and learn by doing, but Dad will not like your marks.</li><li>At school you have one subject a day. In class you listen, chat with friends or work on your startup, and things happen. Sign the register when it comes, or ask the class head or a friend to write your name before 18:00. Any lecturer can give a CA without a warning, and the third week is for exams. A CA with the register is worth 30, the exam 70.</li><li>The School app shows your marks and what you missed. Get the notes, then study. Two bad semesters and you lose your place, but not your startup.</li><li>Class gives you school points. Under People in the School app you spend them on favours, and you can ask a classmate to build with you.</li><li>The Jobs app has work with fixed hours and small jobs for your desk. Check if they fit with class.</li><li>Do things around town to notice problems. Each problem is an idea you can build at your desk.</li><li>Your phone keeps your messages, contacts and the social app. Your first 100 users are people you know.</li><li>Building is quick. Then go out and sell. Look at how the person feels before you choose your words.</li><li>My startup on your phone shows who uses your product, who pays and who owes you.</li><li>Build alone or with a team, in the Team app. Alone you get faster and people believe you more, but nobody helps. A team does more the longer it stays together. You can change later, and then it starts from zero.</li><li>Your team works from 9:00 to 17:00. The Team app shows what each person did today.</li><li>Your team writes in Team chat. Answer them, or they get unhappy and leave.</li><li>Keep Energy, Food, Fun and Company up. A happy founder works faster.</li><li>Rent, pay and server costs come out every midnight.</li><li>Three midnights in a row below zero and the startup is over.</li><li>Short of cash? Work at the chantier, ride okada from the Jobs app, or freelance at your desk.</li><li>The Calendar shows class, exams, work and the tech events at the Founders hub. Tap Remind me, and you hear about it on the day. A prize at a hackathon makes you known.</li><li>On Social, under Builders, are people who already built something, and investors. Ask for advice, show your product, or write to an investor. The more users and prizes you have, the more people answer you and want to work for you.</li><li>Every Saturday from 16:00 you can pitch to three investors at the Founders hub. Look at My startup first: they ask for your real numbers.</li><li>The game house has pool, darts and Okada Rush. Sleep well first, or your hand shakes.</li><li>The Homes app has two tabs. In Houses you rent or buy a better place: the quartier, the centre, or the GRA. In For your home you buy a better bed, a sofa and more. The Gear shop in town sells the same things.</li></ul>
     <h3>Looking around</h3><ul><li>Drag to turn. Scroll, or pinch with two fingers, to zoom. Two fingers, right-drag or W, A, S, D slides the view.</li><li>Tap the front door or tap Map to go out. Click people to say hello.</li><li>Space pauses. Keys 1, 2 and 3 change the speed.</li></ul>
     <h3>Your progress</h3><p>${g.saveOk ? 'The game saves by itself every few seconds, on this device and in this browser. Clearing your browsing data erases it, and private windows do not keep it.' : 'This browser is not letting the game save. Try a normal window instead of a private one.'}</p>
     <div class="foot"><button class="go" data-do="close">Back to the game</button></div>`,
@@ -231,7 +257,7 @@ export const WINDOWS = {
       return `<h2>Team</h2><p>There is no team. There is you.</p>${ways()}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
     return `<h2>Team</h2>${ways()}<p>${s.staff.length} of ${g.sim.officeInfo.maxStaff} desks taken. They work from ${balance.staff.fromHour}:00 to ${balance.staff.toHour}:00, and you only pay the hours they work.</p>
     ${s.staff.map(member).join('')}${s.staff.length ? '<div class="foot"><button class="quiet" data-do="app:work">Open the team chat</button></div>' : ''}${teamLines(s.report?.team).replace('Your team did', 'Yesterday')}
-    <h3>Looking for work today</h3>${s.candidates.map((c, i) => row(`${c.name}, ${ROLE[c.role][0].toLowerCase()}`, `${ROLE[c.role][1]}, about ${usd(c.pay)} a day`, 'interview:' + i, 'Interview', full)).join('') || '<p>Nobody left. Three new people tomorrow.</p>'}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
+    <h3>Looking for work today</h3>${levelLine(g.sim)}${lookingForWork(full)}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
   },
   report: () => {
     const r = g.sim.s.report,

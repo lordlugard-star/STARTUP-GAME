@@ -288,7 +288,12 @@ export const INTERIORS = {
     ],
     chairs: { p: [2.2, 3.4, 2], q: [3.2, 3.7, 2], r: [4.2, 3.4, 2], s: [2.6, 4.7, 2], t: [3.8, 4.7, 2] },
     desks: { a: [6.7, 3.1, 0], b: [9.4, 3.1, 0] },
-    me: { network: [5.4, 5.2, 6.4, 4.9], pitchnight: [3.2, 2.1, 3.2, 3.7], shift: [1.6, 6.4, 1.4, 7.6] },
+    me: {
+      network: [5.4, 5.2, 6.4, 4.9],
+      techevent: [5.4, 5.2, 6.4, 4.9],
+      pitchnight: [3.2, 2.1, 3.2, 3.7],
+      shift: [1.6, 6.4, 1.4, 7.6],
+    },
     staff: [
       P('Nadia', 'Runs the hub, helps founders', 0xe8492f, 'locs', {
         at: [6.4, 4.9, 3],

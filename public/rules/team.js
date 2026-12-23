@@ -1,6 +1,7 @@
 // Hiring, contracts, and the people who work for you: their mood, their work and the group chat.
 import { SMALL_TALK, WELCOME, GOODBYE, ISSUES, SAY } from '../teamwork.js';
 import { CIRCLES } from '../story.js';
+import { LEVELS } from '../builders.js';
 import { money, clamp } from './common.js';
 
 const NAMES = [
@@ -47,25 +48,33 @@ export const rules = {
     return q === 'work' ? c.skill >= 1 : q === 'trust' ? !c.flaky : !!c.fan;
   },
 
+  // Every morning, for each kind of work: somebody on a low level, an amateur and somebody highly skilled.
   newCandidates() {
-    const [a, b] = this.b.staff.skillRange,
-      used = this.s ? this.s.staff.map(p => p.name) : [];
-    const names = NAMES.filter(n => !used.includes(n)).sort(() => this.rnd() - 0.5);
-    return Object.keys(this.b.staff.roles)
-      .map((role, i) => {
-        const skill = +(a + this.rnd() * (b - a)).toFixed(2);
+    const { roles, tiers } = this.b.staff,
+      used = this.s ? this.s.staff.map(p => p.name) : [],
+      names = NAMES.filter(n => !used.includes(n)).sort(() => this.rnd() - 0.5);
+    return Object.entries(tiers).flatMap(([tier, T]) =>
+      Object.keys(roles).map(role => {
+        const [a, b] = T.skill,
+          skill = +(a + this.rnd() * (b - a)).toFixed(2);
         return {
-          name: names[i],
+          name: names.pop(),
           role,
+          tier,
           skill,
-          pay: Math.round(this.b.staff.roles[role].payPerDay * skill),
+          pay: Math.round(roles[role].payPerDay * skill * T.pay),
           seed: Math.floor(this.rnd() * 1e6),
-          flaky: this.rnd() < this.b.staff.flakyChance,
+          flaky: this.rnd() < T.flaky,
           fan: this.rnd() < 0.4,
           asked: [],
         };
-      })
-      .sort(() => this.rnd() - 0.5);
+      }),
+    );
+  },
+  // Good people choose who they work for.
+  whyCandidate(c) {
+    const { level } = this.tierOf(c);
+    return level <= this.founderLevel ? '' : `Works for a ${LEVELS[level].name.toLowerCase()}`;
   },
 
   /* ---- contracts: a day, a week or a month ---- */
@@ -86,7 +95,7 @@ export const rules = {
     const s = this.s,
       C = this.b.staff.contracts[contract],
       fullDay = this.minuteOfDay <= this.b.staff.fromHour * 60; // then today is the first day of the contract
-    if (!C || this.whyHire(contract) || !s.candidates[i]) return;
+    if (!C || !s.candidates[i] || this.whyHire(contract) || this.whyCandidate(s.candidates[i])) return;
     const [c] = s.candidates.splice(i, 1),
       p = {
         ...c,
@@ -162,6 +171,11 @@ export const rules = {
     for (const p of this.atWork) this.workOf(p, part);
     if (m + min >= to - 1e-6) this.teamEvening();
   },
+  // People from older saves have no level. They were amateurs, and nobody asked how far you are.
+  tierOf(p) {
+    const { tiers } = this.b.staff;
+    return tiers[p.tier] || { ...tiers.amateur, level: 0 };
+  },
   // part is the part of a full working day. What really changed is kept in p.done, so that you can see it.
   workOf(p, part) {
     const s = this.s,
@@ -176,7 +190,7 @@ export const rules = {
         (s.today['team:push'] ? this.b.staff.mood.pushOutput : 1);
     d.part += part;
     let points = this.nextLevel ? o.buildPoints * k || 0 : 0,
-      bugs = o.bugs * k * (o.bugs > 0 ? 1 - this.boost('hacking') : 1) || 0;
+      bugs = o.bugs * k * (o.bugs > 0 ? (1 - this.boost('hacking')) * this.tierOf(p).bugs : 1) || 0;
     if (o.buildPoints && !this.nextLevel) bugs = 0; // nothing left to build
     if (-bugs > s.bugs) {
       // no bugs left: a tester helps to build

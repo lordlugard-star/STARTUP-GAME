@@ -43,12 +43,15 @@ export const rules = {
   /* ---- the facts they ask about ---- */
   pitchFacts() {
     const s = this.s,
-      c = s.school;
+      c = s.school,
+      { rounds, goodPayingShare } = this.b.pitchNight,
+      // investors on Social also read your message when no round is open
+      round = this.openRound || rounds.findLast(r => s.users >= r.minUsers) || rounds[0];
     return {
       idea: s.idea,
       users: Math.floor(s.users),
       paying: this.paying,
-      goodPaying: Math.ceil(this.openRound.goodUsers * this.b.pitchNight.goodPayingShare),
+      goodPaying: Math.ceil(round.goodUsers * goodPayingShare),
       income: this.dailyIncome,
       costs: Math.round(this.dailyCosts.total),
       owed: this.owed,

@@ -9,11 +9,17 @@ import { socialPage, newSocial } from './social.js';
 import { callPage, ringPage } from './call.js';
 import { teamChat, unreadTeam } from './teamchat.js';
 import { alertsPage } from './alerts.js';
+import { calendarPage } from './calendar.js';
 import { storyPage } from './story.js';
 import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
 
 const APPS = {
+  calendar: [
+    'Calendar',
+    '#13807b',
+    '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/>',
+  ],
   alerts: ['Notifications', '#c23b3b', '<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>'],
   first: [
     'First 100',
@@ -77,6 +83,7 @@ const APPS = {
 };
 const GRID = [
     'alerts',
+    'calendar',
     'story',
     'first',
     'startup',
@@ -111,6 +118,7 @@ export function phoneView(sim, balance, ui) {
   const status = `<div class="status"><b>${clock(sim.minuteOfDay)}</b><span><svg viewBox="0 0 18 12" width="18" height="12" fill="currentColor" aria-hidden="true"><rect y="8" width="3" height="4"/><rect x="5" y="5" width="3" height="7"/><rect x="10" y="2.500" width="3" height="9.500"/><rect x="15" width="3" height="12" opacity=".35"/></svg>${bat}%<u class="bat"><i style="width:${bat}%"></i></u></span></div>`;
   const APP = {
     alerts: () => alertsPage(sim),
+    calendar: () => calendarPage(sim),
     messages: () => {
       if (ui.person) {
         const log = s.log.filter(m => m.who === ui.person);

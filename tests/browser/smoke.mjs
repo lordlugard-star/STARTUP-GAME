@@ -295,6 +295,54 @@ const look = async () => {
   check('the results');
   s.news = [];
   game.close();
+  // The startup world: the calendar, a hackathon from the first card to the end, builders, and an investor who says yes.
+  const clock = s.t,
+    save = { cash: s.cash, users: s.users, own: s.own };
+  s.idea = s.ideas[0];
+  s.level = Math.max(1, s.level);
+  s.users = 120;
+  s.t = 13 * 1440 + 9 * 60;
+  s.needs.energy = 90;
+  document.getElementById('phone').click();
+  click('app:calendar');
+  check('the calendar');
+  click(`going:${modal.querySelector('[data-do^=going]').dataset.do.split(':')[1]}`);
+  if (s.going.length !== 1) bad.push('calendar: no reminder');
+  if (modal.querySelector('[data-do="act:techevent"]').disabled) bad.push('calendar: you cannot go to the hackathon');
+  game.close();
+  game.sim.startTechEvent();
+  for (let i = 0; i < 3; i++) {
+    game.open('techevent');
+    check(`the hackathon, part ${i + 1}`);
+    click('eventsay:0');
+    check('the hackathon, after an answer');
+    click('eventnext');
+  }
+  check('the hackathon, the end');
+  click('eventleave');
+  if (s.visit) bad.push('the hackathon does not end');
+  if (W.inside !== 'hub') bad.push('the hackathon is not in the hub');
+  W.leave();
+  document.getElementById('phone').click();
+  click('app:social');
+  click('social:builders');
+  check('the builders');
+  click('social:b,sylvie');
+  click('advice:sylvie');
+  check('a builder, after advice');
+  click('social:builders');
+  click('social:b,amina');
+  check('an investor');
+  click('write:amina,story');
+  s.net.letters.amina.yes = true;
+  game.sim.investorAnswers('amina');
+  game.open('phone');
+  check('an investor, the offer');
+  click('investor:amina,1');
+  if (s.net.letters.amina.state !== 'in') bad.push('investor: you cannot take the money');
+  game.close();
+  s.t = clock;
+  Object.assign(s, save, { soon: [], prizes: 0 });
   // Notifications: the important one comes up, the other one only waits in the list.
   const box = document.getElementById('alert');
   Object.assign(s, { alerts: [], alertAt: 0, queue: [] });

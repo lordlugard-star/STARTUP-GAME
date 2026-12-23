@@ -2,6 +2,15 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.21.0, 23 December 2026: the startup world
+- A Calendar on your phone: class, exams, work, Pitch Night and tech events for the next two weeks. Tap "Remind me" and you hear about it on the day. The others stay quiet.
+- Tech events at the Founders hub: Builders evenings, workshops, a tech fair and hackathons. They come back every four weeks.
+- A hackathon takes a whole Sunday and has three parts: what you build, what goes wrong, and the demo. The safe way or the brave way. What you learned at school or at your desk helps. The best three get 60,000, 30,000 or 15,000 FCFA, and the town knows your name.
+- Social has a new page, Builders. Five people who already built something give advice, and may show your product to everybody. If they do not like it yet, they say why.
+- Three investors live there too. Each one likes another kind of message: numbers, one customer, or the product itself. They answer some hours later. If it is a yes, you choose: the money for a part of your company, or not. After a no you wait a week.
+- You have a level as a founder: Beginner, Known in town, Respected founder. Users, prizes and investors bring you up. It decides who answers you and who wants to work for you.
+- Hiring has three kinds of people: low level, amateur and highly skilled. Low level is cheap, slow and makes more mistakes. Highly skilled costs about four times as much, does almost three times the work with few mistakes, and only comes to a respected founder.
+
 ## 0.20.0, 23 December 2026: a calmer game
 - Notifications wait for you. Everything goes into the new Notifications app on your phone, and only what is important comes up on the screen: home, school, your job, a customer or a teammate who waits for your answer.
 - One at a time, with a pause in between. "Open" takes you there, "Mark as read" ends it. An important one that you did not read comes back later, for two days. The rest never comes up.

@@ -24,6 +24,8 @@ import * as soon from './rules/soon.js';
 import * as homes from './rules/homes.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
+import * as calendar from './rules/calendar.js';
+import * as network from './rules/network.js';
 import * as story from './rules/story.js';
 import * as tech from './rules/tech.js';
 export { DAY, WEEK, money };
@@ -53,6 +55,8 @@ export const SUBJECTS = [
   homes,
   play,
   pitch,
+  calendar,
+  network,
   story,
   tech,
 ];
@@ -83,6 +87,7 @@ export const ACTIONS = {
   network: { label: 'Go to the meetup', verb: 'Networking', at: 'hub' },
   meet: { label: 'Pitch in person', verb: 'Pitching', at: 'bank' },
   pitchnight: { label: 'Go on stage: Pitch Night', verb: 'Pitching', at: 'hub', panel: 'pitchnight' },
+  techevent: { label: 'Go to the event', verb: 'At the event', at: 'hub', panel: 'techevent' },
   gear: { label: 'Look around', verb: 'Shopping', at: 'gear', panel: 'shop' },
   chat: { label: 'Say hello', verb: 'Chatting', at: 'npc' },
   sell: { label: 'Sell to them', verb: 'Selling', at: 'npc', panel: 'talk' },
@@ -157,6 +162,7 @@ export class Sim {
     if (!this.project) s.project = null;
     if (!this.moment) s.moment = null;
     if (!this.issueInfo) s.issue = null;
+    if (!this.visitCard) s.visit = null;
     if (!this.b.events.list.some(e => e.id === s.pendingEvent)) s.pendingEvent = null;
   }
   // What every subject saves, for a new game. Old saves get these for anything they do not have yet.
@@ -277,6 +283,7 @@ export class Sim {
     if (id === 'project' && !this.project) return 'Choose a big project on your dashboard first';
     if (id === 'pool' || id === 'darts' || id === 'rush') return this.whyPlay(id);
     if (id === 'pitchnight') return this.whyPitchNight();
+    if (id === 'techevent') return this.whyTechEvent();
     if (id === 'home') return this.whyCall(target === 'dad' ? 'dad' : 'mum');
     if (id === 'study' && !this.atSchool)
       return s.school ? 'You lost your place' : 'This save is from before school was added';
@@ -351,6 +358,7 @@ export class Sim {
     if (id === 'play') return `Fun +${this.has('bigArcade') ? 65 : c.fun}`;
     if (id === 'call') return `Company +${c.company}`;
     if (id === 'pitchnight') return 'Three investors, and questions you do not know';
+    if (id === 'techevent') return `${this.techEvent.name}, about ${Math.round(this.techEvent.minutes / 60)} hours`;
     if (id === 'outside') return 'Walk around town';
     if (id === 'meet') return `${Math.round(this.chanceOf('meet') * 100)}% chance, better than by phone`;
     if (['lunch', 'latte', 'relax', 'network', 'chat'].includes(id))
@@ -414,6 +422,7 @@ export class Sim {
       if (a.id === 'home') this.startCall(a.target === 'dad' ? 'dad' : 'mum');
       if (a.id === 'sell') this.startTalk(this.customerOf(a.target));
       if (a.id === 'pitchnight') this.startPitch();
+      if (a.id === 'techevent') this.startTechEvent();
       this.unlock(a.id);
       this.on('panel', ACTIONS[a.id].panel);
       return this.finish();
@@ -696,6 +705,7 @@ export class Sim {
     }
     this.s.later = this.s.later.filter(l => l.day > this.day);
     this.othersPost();
+    this.techEventMorning();
     this.schoolMorning();
     this.familyMorning();
     this.callsMorning();

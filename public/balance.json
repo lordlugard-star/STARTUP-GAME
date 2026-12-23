@@ -288,11 +288,7 @@
   "serverCostPerUserPerDay": 1
  },
  "staff": {
-  "skillRange": [
-   0.8,
-   1.2
-  ],
-  "note": "Per full day at skill 1. Pay is multiplied by skill, and only the hours they worked are paid. spareBuildPoints: a tester with no bugs left helps to build. peopleBeforeSpread: people a promoter brings until strangers come, see circles.",
+  "note": "tiers: how good people are, what they ask for (times skill), how many mistakes they make, how often they are careless, and how far you must be as a founder. Per full day at skill 1. Pay is multiplied by skill, and only the hours they worked are paid. spareBuildPoints: a tester with no bugs left helps to build. peopleBeforeSpread: people a promoter brings until strangers come, see circles.",
   "fromHour": 9,
   "toHour": 17,
   "roles": {
@@ -318,7 +314,11 @@
     }
    }
   },
-  "flakyChance": 0.35,
+  "tiers": {
+   "low": { "name": "Low level", "skill": [0.5, 0.75], "pay": 0.8, "bugs": 1.8, "flaky": 0.45, "level": 0 },
+   "amateur": { "name": "Amateur", "skill": [0.8, 1.2], "pay": 1, "bugs": 1, "flaky": 0.35, "level": 1 },
+   "high": { "name": "Highly skilled", "skill": [1.5, 1.9], "pay": 1.3, "bugs": 0.4, "flaky": 0.1, "level": 2 }
+  },
   "flakyOutput": 0.6,
   "fanDiscount": 0.85,
   "questionsPerInterview": 2,
@@ -1206,6 +1206,43 @@
   "askChance": 0.65,
   "askWaits": 3,
   "askLost": 3
+ },
+ "techEvents": {
+  "note": "The events at the Founders hub, see tech-events.js for the days. from and until: when you can come in. minutes: how long it takes. teaches: how much better you get at the subject of a workshop. perSkill: how much one point in a subject that helps adds to your chance. all: what everybody gets. Hackathon: a part that goes well gives good points, or big points when it was the hard way. places: the points for first, second and third place. prize: the money. net: how much better a builder knows you after an event.",
+  "evening": { "from": 17, "until": 20, "minutes": 120 },
+  "workshop": { "from": 15, "until": 17, "minutes": 90 },
+  "fair": { "from": 14, "until": 18, "minutes": 180 },
+  "hackathon": { "from": 8, "until": 11, "minutes": 480, "energy": 25 },
+  "teaches": 0.8,
+  "perSkill": 0.03,
+  "chanceMax": 0.95,
+  "good": 2,
+  "big": 3,
+  "team": 1,
+  "places": [8, 6, 4],
+  "prize": [60000, 30000, 15000],
+  "prizeHype": [35, 22, 14],
+  "all": { "evening": { "company": 25, "energy": -6 }, "workshop": { "company": 8, "energy": -5 }, "fair": { "company": 15, "energy": -14 }, "hackathon": { "company": 20, "food": 30, "energy": -20, "points": 20 } },
+  "net": 1
+ },
+ "network": {
+  "note": "Builders and investors on Social. levels: the users you need for each level as a founder. adviceDays and shareDays: how long until the same person helps you again. share: the chance that a builder shows your product to others, more when they know you (perNet), less for each bug. shared: what it brings. Investors: worth is the chance for a weak, okay or strong start, likes is added when it is their favourite one. waitDays: after a no. answer: minutes until they answer.",
+  "levels": [0, 40, 300],
+  "adviceDays": 6,
+  "teaches": 0.4,
+  "shareDays": 14,
+  "share": { "base": 0.35, "perNet": 0.1, "perBug": 0.015, "min": 0.05, "max": 0.9 },
+  "shared": { "people": 5, "fans": 12, "hype": 15 },
+  "worth": [0.03, 0.25, 0.5],
+  "likes": 0.2,
+  "perNet": 0.04,
+  "waitDays": 7,
+  "answer": [120, 420],
+  "investors": {
+   "amina": { "needs": 25, "cash": 70000, "own": 4 },
+   "serge": { "needs": 100, "cash": 200000, "own": 6 },
+   "helena": { "needs": 400, "cash": 600000, "own": 7 }
+  }
  },
  "alerts": {
   "note": "Notifications. gap: minutes of the game between two that come up. again: when one that you did not read comes back. days: how long it comes back. keep: how many stay in the list.",

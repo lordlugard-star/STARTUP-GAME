@@ -60,6 +60,13 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | Hiring, contracts and team chat | 0.6.0 | Big | People work for you from 9:00 to 17:00, but pay goes out every day. If you ignore them, they leave. |
 | Your team's work shows during the day | 0.9.1 | Medium | You see what you pay for, and you only pay the hours people worked. |
 | Pitch Night | 0.9.0 | Big | Up to 3 rounds of investor money (150,000, 800,000 and 3,000,000 FCFA for a full offer) for a part of your company. |
+| Investors on Social | 0.21.0 | Big | Three investors, 70,000 to 600,000 FCFA for 4 to 7% of your company. You need users, the right kind of message, and patience. |
+| Builders on Social | 0.21.0 | Medium | Advice gives building points, hype, users or fewer bugs. If they show your product, you get about 5 people and 15 hype. |
+| Your level as a founder | 0.21.0 | Big | Beginner, Known in town (40 users or a prize), Respected founder (300 users, or an investor and a prize). It opens builders and better staff. |
+| Low level, amateur and highly skilled staff | 0.21.0 | Big | A real choice between cheap and good. Low level makes 1.8 times as many mistakes for the work they do, highly skilled 0.4 times. |
+| Hackathons | 0.21.0 | Big | A whole Sunday, twice in four weeks. Prizes of 60,000, 30,000 and 15,000 FCFA, hype, and a jump to the next level. |
+| Builders evening, workshop and tech fair | 0.21.0 | Medium | Users, hype, skill in a subject, and builders who know you. |
+| Calendar | 0.21.0 | Medium | You can plan: class, exams, work, Pitch Night and events for two weeks. |
 | Big projects | 0.14.0 | Medium | 8 to 32 hours of work at your desk bring many users at once and help your product for good. |
 
 ## Money and work
