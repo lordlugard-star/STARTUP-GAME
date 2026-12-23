@@ -2,6 +2,7 @@
 import { WEEK, money } from '../sim.js';
 import { CUSTOMERS, CIRCLES, INVESTORS } from '../story.js';
 import { esc, num, svg, face, clock, line, when } from './parts.js';
+import { registerPage } from './classroom.js';
 import { schoolPage } from './school.js';
 import { jobsPage } from './jobs.js';
 import { socialPage, newSocial } from './social.js';
@@ -149,6 +150,7 @@ export function phoneView(sim, balance, ui) {
     social: () => socialPage(sim, ui.person),
     jobs: () => jobsPage(sim, ui.person),
     school: () => schoolPage(sim, ui.person),
+    register: () => registerPage(sim),
     call: () => callPage(sim),
     ring: () => ringPage(sim),
     first: () => [

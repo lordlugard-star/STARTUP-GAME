@@ -119,7 +119,7 @@ export const rules = {
       B = this.b.semester,
       { ca, exam } = this.term.sheet[slot],
       register = this.classDays(slot).map(d => c.days[d] || ''),
-      signed = register.filter(x => x === 'here' || x === 'leave').length,
+      signed = register.filter(x => x === 'here' || x === 'signed' || x === 'leave').length,
       present = Math.round((signed / B.classWeeks) * B.presentMarks);
     return {
       name: SUBJECTS[this.term.subjects[slot]].name,

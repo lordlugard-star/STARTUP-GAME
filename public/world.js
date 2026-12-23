@@ -599,6 +599,22 @@ export class World {
     b.position.set(0, 0.82, 0.4);
     return b;
   }
+  // Your laptop, open on your knees in class.
+  lap() {
+    const g = new THREE.Group(),
+      part = (w, h, d, color, y, z, tilt = 0) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
+        m.position.set(0, y, z);
+        m.rotation.x = tilt;
+        g.add(m);
+        return m;
+      };
+    part(0.36, 0.02, 0.24, 0xb9bec6, 0, 0);
+    part(0.36, 0.24, 0.015, 0xb9bec6, 0.12, 0.15, 0.25);
+    part(0.32, 0.2, 0.005, 0x9fe0ff, 0.12, 0.14, 0.25).material.emissive.set(0x3d8fb5);
+    g.position.set(0, 0.8, 0.5);
+    return g;
+  }
   // The waitress brings the order to your table.
   serve(what, then) {
     const e = [...this.people.values()].find(e => e.staff?.serves);

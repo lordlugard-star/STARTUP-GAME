@@ -197,6 +197,84 @@ const look = async () => {
     if (game.sim.markSheet[0].ca !== 20) bad.push(`school: a perfect CA gives ${game.sim.markSheet[0].ca}`);
     click('endgame');
   }
+  // Class goes on: every kind of thing that can pop up, the bar, and the register.
+  game.drawPanels();
+  const bar = document.getElementById('lecture');
+  if (bar.hidden) bad.push('class: no bar to choose what you do');
+  bar.querySelector('[data-mode=laptop]').click();
+  if (s.lecture.mode !== (s.idea ? 'laptop' : 'listen')) bad.push('class: the laptop button does nothing');
+  bar.querySelector('[data-mode=friends]').click();
+  if (s.lecture.mode !== 'friends') bad.push('class: the friends button does nothing');
+  const card = c => {
+    s.lecture.card = c;
+    game.open('lecture');
+    check(`class, ${c.kind}`);
+  };
+  card({ kind: 'open' });
+  click('classmode:listen');
+  for (const kind of ['question', 'sums', 'orders', 'spots', 'subject', 'any', 'chat', 'laptop', 'caught', 'sleepy']) {
+    card(game.sim.newCard(kind));
+    const c = s.lecture.card;
+    if (kind === 'sums') {
+      modal.querySelector('#sum').value = c.a;
+      click('classsum');
+    } else if (kind === 'orders') for (let i = 0; i < c.mix.length; i++) click(`classorder:${i}`);
+    else click('inclass:0');
+    check(`class, after ${kind}`);
+    if (!c.result || (['sums', 'orders', 'spots', 'question'].includes(kind) && !c.result.good))
+      bad.push(`class: the right answer to "${kind}" is not right`);
+    click('classon');
+    if (s.lecture.card) bad.push('class: the card does not go away');
+  }
+  s.list.state = '';
+  card({ kind: 'list', friend: 'junior' });
+  click('inclass:0');
+  if (s.list.state !== 'signed') bad.push('register: you cannot sign');
+  click('classon');
+  s.list.state = 'missed';
+  card({ kind: 'passed' });
+  click('inclass:1');
+  click('classon');
+  game.close();
+  s.queue = [];
+  Object.assign(s.today, { class: 0, skip: 1 });
+  document.getElementById('phone').click();
+  click('app:school');
+  click('app:register');
+  check('the register');
+  if (!modal.querySelector('[data-do="askhead"]')) bad.push('register: you cannot ask the class head');
+  click('askfriend:eric');
+  check('the register, after asking');
+  s.list.state = '';
+  s.list.wants = true;
+  s.cash += 5000;
+  game.open('phone');
+  check('the register, she wants money');
+  click('payhead:1');
+  if (s.list.state !== 'asked') bad.push('register: paying does not help');
+  game.close();
+  // It is time for the job: the clock waits until you choose. And the list of things to do.
+  const day = s.t,
+    jobCall = document.getElementById('jobCall'),
+    todo = document.getElementById('todo');
+  s.job = { id: 'waiter', since: 1, missed: 0 };
+  s.t = 16.5 * 60;
+  Object.assign(s, { soon: [], nextMoment: 0, ringing: null });
+  game.drawPanels();
+  if (jobCall.hidden) bad.push('jobs: no question when the shift starts');
+  game.advance(0.1);
+  if (s.t !== 16.5 * 60) bad.push('jobs: the clock does not wait');
+  jobCall.querySelector('[data-job=go]').click();
+  if (!jobCall.hidden || s.queue[0]?.id !== 'shift') bad.push('jobs: the button does not take you to work');
+  s.queue = [];
+  s.job = null;
+  await until(() => !todo.hidden, 'the things to do');
+  const things = [...todo.querySelectorAll('[data-todo]')];
+  if (things.length !== 4) bad.push(`things to do: ${things.length}, not 4`);
+  document.getElementById('fold').click();
+  if (todo.querySelector('[data-todo]')) bad.push('things to do: they do not fold away');
+  document.getElementById('fold').click();
+  s.t = day;
   game.close();
   s.queue = [];
   if (W.inside) W.leave();

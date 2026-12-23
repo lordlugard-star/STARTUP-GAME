@@ -127,6 +127,21 @@ export const rules = {
     if (hour < j.from - 1) return `Starts at ${j.from}:00`;
     return hour >= j.from + 1 ? 'You are too late today' : '';
   },
+  // It is time, and you did not say yet if you go. The screen asks, and the clock waits.
+  get shiftCalls() {
+    const s = this.s;
+    return !!this.job && !this.whyShift() && !s.today.noShift && !s.queue.some(a => a.id === 'shift');
+  },
+  // "Not today": you miss it, and they count that.
+  skipShift() {
+    if (!this.shiftCalls) return;
+    this.s.today.noShift = 1;
+    const left = this.b.jobs.missesAllowed - this.s.job.missed - 1;
+    this.on(
+      'toast',
+      left ? 'They will notice. Miss it again and you lose the job.' : 'Without you, they will look for somebody else.',
+    );
+  },
   shiftStarts(a) {
     const s = this.s,
       left = this.job.to * 60 - this.minuteOfDay;

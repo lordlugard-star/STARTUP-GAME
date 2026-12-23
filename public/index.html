@@ -32,11 +32,17 @@
       </div>
     </header>
 
-    <section id="goal" class="card">
-      <small id="goalOf">Next goal</small><b id="goalT"></b>
-      <p id="goalH"></p>
-      <div class="bar" id="goalBar"><i></i></div>
-    </section>
+    <div id="side">
+      <section id="goal" class="card">
+        <small id="goalOf">Next goal</small><b id="goalT"></b>
+        <p id="goalH"></p>
+        <div class="bar" id="goalBar"><i></i></div>
+      </section>
+      <section id="todo" aria-label="Things to do now" hidden>
+        <button id="fold" aria-expanded="true" aria-controls="things">Things to do</button>
+        <div id="things"></div>
+      </section>
+    </div>
 
     <section id="biz" class="card">
       <div id="school">
@@ -70,6 +76,20 @@
       <div><b id="classT"></b><small id="classH"></small></div>
       <button class="go" data-class="go">Go to class</button>
       <button class="quiet" data-class="skip">Not today</button>
+    </section>
+
+    <section id="jobCall" class="card" aria-live="polite" hidden>
+      <div><b id="jobT"></b><small id="jobH"></small></div>
+      <button class="go" data-job="go">Go to work</button>
+      <button class="quiet" data-job="skip">Not today</button>
+    </section>
+
+    <section id="lecture" class="card" hidden>
+      <div><b id="lectureT"></b><small id="lectureH"></small></div>
+      <span role="group" aria-label="What you do in class">
+        <button data-mode="listen">Listen</button><button data-mode="laptop">Laptop</button
+        ><button data-mode="friends">Friends</button>
+      </span>
     </section>
 
     <section id="hint" class="card" aria-live="polite" hidden>

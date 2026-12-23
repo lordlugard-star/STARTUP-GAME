@@ -186,11 +186,17 @@ p {
   background: var(--coral);
   color: #fff;
 }
-#goal {
+#side {
   position: fixed;
   top: 84px;
   left: 12px;
   width: 272px;
+  pointer-events: none;
+}
+#side button {
+  pointer-events: auto;
+}
+#goal {
   background: var(--sun);
 }
 #goal small {
@@ -632,7 +638,7 @@ p {
   padding: 0 6px;
 }
 /* the opening screens */
-body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
+body.intro :is(#top, #side, #biz, #me, #dock, #labels, #toasts, #bubble) {
   visibility: hidden;
 }
 .logo {
@@ -1475,7 +1481,7 @@ article p {
 .choice:disabled {
   opacity: 0.7;
 }
-body.talking :is(#dock, #goal, #biz, #me, #labels) {
+body.talking :is(#dock, #side, #biz, #me, #labels) {
   visibility: hidden;
 }
 #school {
@@ -1593,7 +1599,7 @@ body.pitching #top .stat {
     min-height: 44px;
     font-size: 14px;
   }
-  #goal {
+  #side {
     top: 68px;
     left: 8px;
     width: calc(58% - 12px);
@@ -2372,7 +2378,7 @@ article > div {
 }
 
 /* ---- the game house: pool, darts and the okada ride ---- */
-body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
+body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner) {
   visibility: hidden;
 }
 #veil.show {
@@ -3024,7 +3030,7 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
 
 /* At your desk: the screen is left to the setup. */
 /* Every school day: go to class, or not today. */
-#classCall {
+:is(#classCall, #jobCall, #lecture) {
   position: fixed;
   z-index: 2;
   left: 50%;
@@ -3037,33 +3043,168 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
   max-width: calc(100% - 16px);
   border: 2px solid var(--teal);
 }
-#classCall[hidden] {
+:is(#classCall, #jobCall, #lecture)[hidden] {
   display: none;
 }
-#classCall div {
+:is(#classCall, #jobCall, #lecture) div {
   display: grid;
   line-height: 1.25;
   margin-right: 8px;
 }
-#classCall button {
+:is(#classCall, #jobCall, #lecture) button {
   min-height: 46px;
   padding: 0 16px;
   border-radius: 12px;
   white-space: nowrap;
 }
-body:is(.intro, .talking) #classCall {
+body:is(.intro, .talking) :is(#classCall, #jobCall, #lecture) {
   visibility: hidden;
 }
 @media (max-width: 760px) {
-  #classCall {
+  :is(#classCall, #jobCall, #lecture) {
     bottom: 164px;
     width: calc(100% - 16px);
   }
-  #classCall div {
+  :is(#classCall, #jobCall, #lecture) div {
     flex: 1;
   }
-  #classCall button {
+  :is(#classCall, #jobCall, #lecture) button {
     padding: 0 12px;
+  }
+  :is(#jobCall, #lecture) {
+    flex-wrap: wrap;
+  }
+  :is(#jobCall, #lecture) div {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+  #jobCall button,
+  #lecture span {
+    flex: 1;
+  }
+}
+/* It is time for work: this one must not be missed */
+#jobCall {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 5px rgba(232, 73, 47, 0.25);
+  animation: hint-in 0.3s;
+}
+#jobCall div {
+  max-width: 360px;
+}
+/* What you do in class, see ui/classroom.js */
+#lecture span {
+  display: flex;
+  gap: 4px;
+}
+#lecture button {
+  flex: 1;
+  background: #eaf1f2;
+}
+#lecture [aria-pressed='true'] {
+  background: var(--teal);
+  color: #fff;
+}
+#lecture button:disabled {
+  opacity: 0.5;
+}
+.sum {
+  display: flex;
+  gap: 8px;
+}
+.sum input {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  font-size: 22px;
+}
+.choice.picked {
+  background: var(--sun);
+}
+.choice em {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-style: normal;
+}
+/* Things to do now, see ui/todo.js. Only the buttons take a tap, you can drag the view between them. */
+#todo {
+  margin-top: 8px;
+}
+#todo[hidden] {
+  display: none;
+}
+#fold {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: rgba(27, 42, 51, 0.72);
+  color: #fff;
+  font-size: 13px;
+}
+#fold::after {
+  content: ' ▴';
+}
+#fold[aria-expanded='false']::after {
+  content: ' ▾';
+}
+#things {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  margin-top: 5px;
+}
+#things button {
+  max-width: 100%;
+  min-height: 38px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  text-align: left;
+  line-height: 1.15;
+}
+#things b {
+  display: block;
+  font-size: 14px;
+}
+#things small {
+  display: block;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  /* One row above the clock buttons, that you can push to the side */
+  #todo {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 162px;
+    margin: 0;
+    display: flex;
+    align-items: end;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  #fold {
+    flex: none;
+    min-height: 40px;
+  }
+  #things {
+    display: flex;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  #things button {
+    flex: none;
+    min-height: 40px;
+    white-space: nowrap;
   }
 }
 .table {
@@ -3092,7 +3233,7 @@ body:is(.intro, .talking) #classCall {
   color: #fff;
   box-shadow: 0 3px 0 rgba(20, 35, 45, 0.28);
 }
-body.at-desk :is(#goal, #biz, #labels, #tip) {
+body.at-desk :is(#side, #biz, #labels, #tip) {
   visibility: hidden;
 }
 body:is(.intro, .talking) #view-desk {
@@ -3471,7 +3612,7 @@ body.no-startup #school hr {
 #hint button {
   flex: none;
 }
-#classCall:not([hidden]) ~ #hint {
+:is(#classCall, #jobCall, #lecture):not([hidden]) ~ #hint {
   bottom: 214px;
 }
 .look {

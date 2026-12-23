@@ -6,6 +6,8 @@ import { adOf } from './rules/jobs.js';
 import * as opening from './rules/opening.js';
 import * as school from './rules/school.js';
 import * as courses from './rules/courses.js';
+import * as classroom from './rules/classroom.js';
+import * as register from './rules/register.js';
 import * as way from './rules/way.js';
 import * as family from './rules/family.js';
 import * as campus from './rules/campus.js';
@@ -32,6 +34,8 @@ export const SUBJECTS = [
   opening,
   school,
   courses,
+  classroom,
+  register,
   campus,
   family,
   people,
@@ -141,6 +145,7 @@ export class Sim {
     const s = this.s;
     this.dropCourses();
     this.dropMates();
+    this.dropLecture();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
     s.news = s.news.filter(n => NEWS[n.id]);
@@ -166,7 +171,10 @@ export class Sim {
       look: {},
       cash: start.cash,
       feesDue: true,
-      soon: [{ t: time.dayStartHour * 60 + this.b.school.feesComeAfter, rule: 'feesCome' }],
+      soon: [
+        { t: time.dayStartHour * 60 + this.b.school.feesComeAfter, rule: 'feesCome' },
+        { t: this.b.register.closesAt * 60, rule: 'closeList' },
+      ],
       needs: { ...start.needs },
       points: start.buildPoints,
       level: start.productLevel,
@@ -423,6 +431,7 @@ export class Sim {
         (a.night ? (this.b.time.sleepAlwaysEndsAtHour * 60 - this.minuteOfDay + DAY) % DAY : this.b.time.napHours * 60);
     }
     if (a.id === 'shift') this.shiftStarts(a);
+    if (a.id === 'class') this.startLecture(a);
     a.on = true;
     this.s.did[a.id] = 1;
     if (a.id === 'freelance') this.unlock(a.id);
@@ -561,6 +570,7 @@ export class Sim {
         n[k] = clamp(n[k] + v * f);
       }
     if (c?.hype) s.hype = clamp(s.hype + c.hype * f);
+    if (a.id === 'class') this.lectureTick(a, min);
     if (a.m >= total - 1e-6) {
       if (a.id === 'pitch' || a.id === 'meet') this.pitchResult(a.id);
       this.done(a);

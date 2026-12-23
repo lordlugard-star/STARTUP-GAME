@@ -2,6 +2,19 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.19.0, 23 December 2026: class comes alive, a real register, and always something to do
+- Class is not the same three questions any more. Three to five things pop up, at moments that you cannot know, and nothing of a kind comes back before you have seen all of it.
+- Each of the 17 subjects has its own: the lecturer of marketing makes you sell a pen, in physics you swing a bucket of water, in ethical hacking you must get into the staff room. You also put steps in order, find the wrong line, and work out sums that are new every time.
+- Things that happen in any class: the light goes, a goat walks in, Steve sleeps, somebody asks for your pen. And your friends whisper to you.
+- You choose what you do in class, and you can change at any time: listen, work on your startup on your laptop, or chat with friends. The laptop builds your product at about half speed, but the lecturer may catch you, and you do not learn the lesson. With friends you have fun and get to know them.
+- If you come when the chairs are gone, you stand at the door. Class still goes on, but you need the notes.
+- A real register. Clarisse, the class head, passes the list around and you sign your name. If you sleep, chat or work, it can pass you. At 18:00 she gives it to the school, and then nobody can change it.
+- Not in class? Ask Clarisse to write your name, in the School app under "The register of today". She says yes, no, or asks for money. It depends on how often you signed and how often you asked. Or ask a friend, who says yes more easily.
+- It can go wrong: the lecturer reads the names out loud, and both of you are crossed out. That friend does not help you again this semester. Somebody can sign for you, but nobody can learn for you, and you still miss a surprise CA.
+- Friends ask you too: "Mark me, please!" If you do it, they owe you one.
+- When it is time for your job, a card pops up and the clock waits: "Go to work" or "Not today".
+- "Things to do" at the side of the screen: four things that you can do now, one tap each. What cannot wait is at the top, the rest changes by chance. You can fold it away, and you can still move the camera.
+
 ## 0.18.0, 23 December 2026: a new start, and small tips
 - The game opens in your own room at night. The light goes, only your laptop is still on, and the name of the game appears.
 - No more forms. Your family writes in the group chat, because you are at university, and your answers make the game: your name, your photo (skin, hair, shirt), who you were as a child (Builder, Hustler or Bright One), your university, your course and the name of your startup.

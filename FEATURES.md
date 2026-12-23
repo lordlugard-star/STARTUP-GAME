@@ -17,6 +17,7 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | Opening: the light goes, and the family chat | 0.18.0 | Big | The first thing a new player sees. Your answers set your name, look, character, university, course and startup name. What you tell Dad about your startup comes back when he calls. |
 | Torch in the dark room | 0.18.0 | Medium | Shows a new player the desk, the bed and the door, and what each is for. |
 | Small tips when you sit still | 0.18.0 | Medium | Tells you one useful thing at a time, and the clock waits. You can turn them off. |
+| Things to do now | 0.19.0 | Medium | Four things you can do with one tap, so you always know what is possible. What cannot wait comes first, the others change by chance. |
 | Quiet screen at the start | 0.18.0 | Feel | Panels appear when there is something in them. |
 | Choose who you are: Builder, Hustler or Bright One | 0.5.0 | Medium | The Builder builds 50% faster but sells less well. The Hustler sells better and has 20,000 FCFA more, but class helps less. |
 | Story in five chapters | 0.10.0 | Big | People remember what you did. It decides who helps you on the last day and how the game ends. |
@@ -35,7 +36,10 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | Skip class and just build | 0.17.0 | Big | The other way to win. You work 25% faster on that day and learn by doing, but lose marks, Dad's trust and your room. |
 | Class button and timetable | 0.17.0 | Medium | Every school day you decide with one tap: class, or a faster day at your desk. |
 | Money from Dad | 0.17.0 | Medium | Up to 24,000 FCFA every Sunday, and surprises on other days. The prouder he is, the more and the more often. |
-| Attendance register | 0.17.0 | Big | Being in class is worth 10 of the 100 marks in each subject. If you never come, you cannot sit the exam. |
+| Attendance register | 0.17.0 | Big | Your name on the list is worth 10 of the 100 marks in each subject. If it is never there, you cannot sit the exam. |
+| Sign, beg the class head, or ask a friend | 0.19.0 | Big | Since 0.19.0 you sign the list yourself. Until 18:00 Clarisse or a friend can write your name when you were not there. It saves your marks for being present and stops the letters home, but you can be caught, and you do not learn the lesson. |
+| Live class: things pop up | 0.19.0 | Big | Three to five surprises in each class, from more than 240 moments and about 150 questions. They give marks, fun, friendship, cash or building points. |
+| Listen, laptop or friends in class | 0.19.0 | Big | Listening teaches the lesson. The laptop builds at 55% of your speed, and the lecturer sees it about 3 times in 10 when something happens. Friends give fun and company. |
 | CA and exam | 0.17.0 | Big | The CA (with the register) is 30 marks and comes without a warning. The exam is 70. You need 50 on average, so skipping class to build is a real risk. |
 | School points and favours | 0.17.0 | Medium | 10 or 15 points buy hype, cash, code or people for your startup, once a semester each. |
 | Classmates in your team | 0.17.0 | Big | Up to three, each with one role. They work every evening without pay, for 3% to 5% of your company each. |
@@ -61,6 +65,7 @@ The numbers come from `public/balance.json`. When you change one there, change i
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
 | Work at the chantier | 0.3.0 | Big | 8,000 FCFA the same day, but it costs energy and the hours of class. It saves you when you are broke. |
+| Job card when your shift starts | 0.19.0 | Medium | The clock waits until you say if you go, so you do not lose a job because you did not see the time. |
 | Jobs app and freelancing | 0.7.0 | Medium | Steady money between classes. Some ads are traps. |
 | Riding okada | 0.8.0 | Medium | Up to 9,000 FCFA a day before the extra for your own motorbike. A crash costs money. |
 | Going broke | 0.1.0 | Big | Three midnights in a row below zero and the startup is over. |

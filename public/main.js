@@ -16,6 +16,8 @@ import { schoolClicks } from './ui/school.js';
 import { enrol, enrolClicks } from './ui/enrol.js';
 import { EVENING, openingClicks, openingStarts, meetTheFamily, stage } from './ui/opening.js';
 import { tips, tipWaits, newTips } from './ui/tips.js';
+import { classroomClicks, classroomStarts, drawLecture } from './ui/classroom.js';
+import { drawTodo, newTodo } from './ui/todo.js';
 import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
 import { dashboardClicks, dashboardNews } from './ui/dashboard.js';
@@ -71,8 +73,8 @@ const DAD = {
   build: 'broad',
 };
 const INTRO = ['title', 'family', 'selfie', 'torch']; // the opening screens, see ui/opening.js
-const TALKS = ['talk', 'interview', 'moment', 'game', 'pitchnight']; // windows that leave the people visible above them
-const WINDOW_STARTS = { ...gameStarts, ...pitchStarts, ...openingStarts, tech: lookAtSetup }; // what runs once a window is on the screen
+const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight']; // windows that leave the people visible above them
+const WINDOW_STARTS = { ...gameStarts, ...pitchStarts, ...openingStarts, ...classroomStarts, tech: lookAtSetup }; // what runs once a window is on the screen
 const SHOWS = ['table', 'ride']; // windows that lie over their own 3D scene, see setShow in world.js
 const labelOf = type => LABELS[type] || PLACES[type]?.label || '';
 
@@ -197,7 +199,8 @@ function walkOut(then) {
     then?.();
   });
 }
-let block = null; // what you carry at the chantier
+let block = null, // what you carry at the chantier
+  lap = null; // your laptop in class
 const face = (a, b) => {
   a.turn = Math.atan2(b.g.position.x - a.g.position.x, b.g.position.z - a.g.position.z);
 };
@@ -294,19 +297,22 @@ function itemOf(a) {
   const at = a.id === 'shift' ? a.target.replace('in:', '') : ACTIONS[a.id].at;
   return toPerson(a) ? g.world.besideOf(a.target) : g.world.items[at + ':' + a.id] || g.world.items[at];
 }
-// The small game that comes with an action, once a day. In class that is the lesson of the day, a CA or an exam.
+// The small game that comes with an action, once a day. In class that is a CA or an exam.
 function startMini(id) {
   const s = g.sim,
     paper = id === 'class' && s.paper;
-  if (paper) {
-    g.mini = { kind: 'test', ...paper };
-    return;
-  }
-  // From the corridor you hear nothing, so there is no question for you either.
-  if (!s.canPlay(id) || (id === 'class' && (s.plan.exam || s.queue[0]?.late))) return;
-  g.mini = { kind: id };
-  if (id === 'class')
-    Object.assign(g.mini, { lesson: s.plan.lesson, subject: s.plan.subject.name, by: s.plan.subject.by });
+  if (paper) g.mini = { kind: 'test', ...paper };
+  else if (GAMES[id] && s.canPlay(id)) g.mini = { kind: id };
+}
+// How you sit in class: you write, you type on your laptop, or you talk.
+function sitInClass() {
+  const f = g.world.people.get('founder'),
+    L = g.sim.s.lecture;
+  if (!g.sim.canSwitch || g.world.inside !== 'school') return;
+  g.world.near = null;
+  g.world.seatedPose(f, L.mode === 'friends' ? 'talk' : 'type');
+  if (L.mode === 'laptop') f.g.add((lap ||= g.world.lap()));
+  else lap?.removeFromParent();
 }
 // Shows what changed on your desk. slot: the thing that jumps out, if there is one.
 const newSetup = slot => {
@@ -325,7 +331,7 @@ function goToDesk() {
   else if (g.sim.s.queue[0]?.on) g.world.endCloseUp(); // busy somewhere else
 }
 function settle(a, again) {
-  if (!again && GAMES[a.id] && a.m < 1) startMini(a.id);
+  if (!again && a.m < 1) startMini(a.id);
   const it = itemOf(a);
   if (!it) return;
   if (a.id === 'chat') {
@@ -337,6 +343,7 @@ function settle(a, again) {
   const f = g.world.people.get('founder'),
     k = a.k;
   if (a.id === 'site') f.g.add((block ||= g.world.block()));
+  if (a.id === 'class') sitInClass();
   if ((a.id === 'lunch' || a.id === 'latte') && g.world.inside) {
     g.world.seatedPose(f, 'idle');
     g.world.serve(a.id === 'lunch' ? 'pizza' : 'mug', () => {
@@ -350,6 +357,7 @@ function wire() {
     if (k === 'stop') {
       g.world.endCloseUp();
       block?.removeFromParent();
+      lap?.removeFromParent();
       g.world.stand(f);
       f.path = [];
       f.then = null;
@@ -753,7 +761,7 @@ function open(v) {
   }
   if (TALKS.includes(v) || SHOWS.includes(v)) $('toasts').innerHTML = '';
   if (v === 'moment') momentComes();
-  if (v === 'game') faceMe();
+  if (v === 'game' || v === 'lecture') faceMe();
   if (v === 'pitchnight') {
     onStage();
     investorSpeaks();
@@ -809,11 +817,7 @@ function endMini(n) {
     G = balance.games;
   g.mini.result = score;
   g.mini.reward =
-    k === 'site'
-      ? `+${usd(score * G.siteCashPerPoint)}`
-      : k === 'class'
-        ? `Grade +${(score * G.classGradePerPoint * g.sim.path.study).toFixed(1)}`
-        : `+${score * G.buildPointsPerPoint} building points`;
+    k === 'site' ? `+${usd(score * G.siteCashPerPoint)}` : `+${score * G.buildPointsPerPoint} building points`;
   if (score > 2) beep(523, 659, 784);
   if (score === 5) confetti();
   open('game');
@@ -1077,6 +1081,7 @@ for (const clicks of [
   teamChatClicks,
   socialClicks,
   schoolClicks,
+  classroomClicks,
   enrolClicks,
   jobsClicks,
   callClicks,
@@ -1271,11 +1276,13 @@ function drawPanels() {
   if (goal[3]) $('goalBar').firstElementChild.style.width = Math.min(1, goal[3](s)) * 100 + '%';
   drawQueue();
   drawClassCall(set);
+  drawJobCall(set);
+  drawLecture(set);
 }
 // Every school day, from the first hour until the doors close: go to class, or not.
 function drawClassCall(set) {
   const box = $('classCall'),
-    show = g.sim.classCalls && !g.sim.s.feesDue && !g.sim.s.ringing && !g.modalOpen;
+    show = g.sim.classCalls && !g.sim.shiftCalls && !g.sim.s.feesDue && !g.sim.s.ringing && !g.modalOpen;
   if (show && box.hidden && calledOn !== g.sim.day) {
     calledOn = g.sim.day;
     beep(784, 659);
@@ -1299,6 +1306,33 @@ $('classCall').onclick = e => {
     if (!g.sim.s.queue.some(a => ['shift', 'site', 'pitchnight'].includes(a.id)))
       for (const a of [...g.sim.s.queue]) g.sim.cancel(a.k);
     doAct('class');
+  }
+  drawPanels();
+};
+// The hour of your shift has come. The clock waits until you say if you go, see advance.
+function drawJobCall(set) {
+  const box = $('jobCall'),
+    { sim } = g,
+    show = g.started && sim.shiftCalls && !sim.s.ringing && !g.modalOpen;
+  if (show && box.hidden) beep(880, 1175, 880);
+  box.hidden = !show;
+  if (!show) return;
+  const { name, firm, from, to, pay } = sim.job,
+    a = sim.s.queue[0],
+    late = sim.minuteOfDay >= from * 60;
+  set('jobT', `Time for work: ${name}`);
+  set(
+    'jobH',
+    `${firm}, ${from}:00 to ${to}:00, ${usd(pay)}. ${late ? `They are waiting. Be there before ${from + 1}:00.` : ''}${a?.on && ACTIONS[a.id] ? ` You stop ${ACTIONS[a.id].verb.toLowerCase()}.` : ''}`,
+  );
+}
+$('jobCall').onclick = e => {
+  const b = e.target.closest('[data-job]');
+  if (!b) return;
+  if (b.dataset.job === 'skip') g.sim.skipShift();
+  else {
+    for (const a of [...g.sim.s.queue]) g.sim.cancel(a.k);
+    doAct('shift', g.sim.shiftTarget);
   }
   drawPanels();
 };
@@ -1448,6 +1482,7 @@ function advance(dt) {
     }
     if (s.moment) return open('moment');
     if (g.mini) return open('game');
+    if (g.sim.classCard) return open('lecture');
     if (s.call || s.ringing) {
       g.ui = { app: s.call ? 'call' : 'ring', person: '' };
       if (!s.call) beep(880, 0, 880);
@@ -1485,7 +1520,7 @@ function advance(dt) {
       }
     }
     const fast = a?.on && (a.id === 'sleep' || a.id === 'collapse');
-    if (!tipWaits())
+    if (!tipWaits() && !g.sim.shiftCalls)
       g.sim.step(
         dt *
           balance.time.gameMinutesPerRealSecond *
@@ -1529,6 +1564,7 @@ function frame(now) {
   if ((panelT += dt) > 0.2) {
     drawPanels();
     tips(panelT, g.started && !g.modalOpen && speed > 0 && $('menu').hidden && $('banner').hidden);
+    drawTodo(canChoose());
     panelT = 0;
     tune();
   }
@@ -1550,6 +1586,21 @@ function frame(now) {
     }
   }
 }
+// Nothing is asked of you, and you are not busy with something long.
+const canChoose = () => {
+  const { feesDue, feesCall, queue } = g.sim.s,
+    a = queue[0];
+  return (
+    g.started &&
+    !g.modalOpen &&
+    !feesDue &&
+    !feesCall &&
+    !g.sim.shiftCalls &&
+    (innerWidth > 760 || ($('classCall').hidden && $('hint').hidden)) && // on a phone they share one place
+    queue.length < 4 &&
+    !(a?.on && ['class', 'shift', 'sleep', 'collapse'].includes(a.id))
+  );
+};
 // What the screens on your desk can show.
 const onScreens = () => {
   const s = g.sim.s,
@@ -1625,6 +1676,7 @@ function resume() {
   g.world.setFrame(null);
   g.world.stand(g.world.people.get('founder'));
   newTips();
+  newTodo();
   close();
   if (g.sim.s.match) {
     g.sim.s.match = null;
@@ -1657,6 +1709,7 @@ Object.assign(g, {
   beep,
   offStage,
   act: doAct,
+  sitInClass,
   beginGame,
   goto,
   showMenu,
