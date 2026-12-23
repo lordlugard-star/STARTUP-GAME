@@ -1,4 +1,4 @@
-// Everything that can happen in any class: the room, your friends, your laptop under the table, and the register.
+// Everything that can happen in any class: the room, your friends, and the register.
 // What belongs to one subject is in subject-tasks.js. Only words and small settings, so it is safe to change.
 // All of it was written by Claude for Lugard to review.
 //
@@ -14,9 +14,8 @@ export const ev = (who, text, ...choices) => ({
       : { label, win: { text: a, fx: x[0] } },
   ),
 });
-// idea: only when you have a startup. launched: only when people can use it.
-const withIdea = e => ({ ...e, idea: true }),
-  launched = e => ({ ...e, launched: true });
+// idea: only when you have a startup.
+const withIdea = e => ({ ...e, idea: true });
 
 // The three things you can do while the lecturer talks. You can change at any time.
 export const MODES = {
@@ -696,129 +695,6 @@ export const CHATS = {
   ],
 };
 
-// Only when your laptop is open.
-export const LAPTOP = {
-  battery: ev(
-    'Your battery',
-    'Four percent. The socket is under the chair of the lecturer.',
-    [
-      'Walk there, as if you have a question',
-      0.55,
-      'You ask about the exam and plug it in with your foot.',
-      { points: 6, fun: 8 },
-      '"That is my foot."',
-      { fun: 7, grade: -0.05 },
-    ],
-    ['Work on paper', 'You draw the whole page. It is better than what you had.', { points: 4 }],
-  ),
-  neighbour: launched(
-    ev(
-      'The student next to you',
-      '"Is that yours? My aunt needs exactly that. How much?"',
-      ['Show it, right now', 'Your best sale of the week, in the lesson about something else.', { people: 2, hype: 2 }],
-      ['"After class"', 'After class there are three of them.', { people: 1, company: 5 }],
-    ),
-  ),
-  bugFound: ev(
-    'Your screen',
-    'And there it is. The bug that you looked for all night. It was a comma.',
-    ['Repair it and say nothing', 'You sit there with the face of a saint.', { bugs: -3, fun: 6 }],
-    ['"YES!"', '"I am glad that you like the topic," says {by}.', { bugs: -3, fun: 11, grade: -0.05 }],
-  ),
-  angryUser: launched(
-    ev(
-      'A message from a customer',
-      '"It does not open!!! I am in front of my client!!!"',
-      ['Write back at once', 'Two minutes, one restart, one very happy person.', { hype: 3, energy: -2 }],
-      ['Go out and call', 'You miss ten minutes of class, and save a customer.', { hype: 5, grade: -0.1 }],
-    ),
-  ),
-  hotspot: ev(
-    'Eric',
-    '"You are on my hotspot. I can see it. That is 40 megabytes."',
-    ['Pay for it', 'He has a price per megabyte. Of course he has.', { cash: -200, points: 5 }],
-    [
-      'Save it all and go offline',
-      'Without the internet you work twice as fast. Interesting.',
-      { points: 5, grade: 0.05 },
-    ],
-  ),
-  idea: ev(
-    'Your head',
-    '{by} says a sentence about something else, and suddenly you know how your next page must work.',
-    ['Build it now', 'You do not hear another word. It is done before the bell.', { points: 8, grade: -0.1 }],
-    ['Write it down and listen', 'Six words on your hand. They will keep.', { points: 4, grade: 0.1 }],
-  ),
-  crowd: ev(
-    'The back row',
-    'Four people look over your shoulder. One of them points. "Why is it red?"',
-    [
-      'Ask what they would press',
-      'Four people press four different things. You learn a lot.',
-      { points: 5, company: 6 },
-    ],
-    ['Turn the brightness down', 'Now nobody can see it. You neither.', { points: 2 }],
-  ),
-  update: ev(
-    'Your laptop',
-    '"Installing update 1 of 94. Do not turn off." It shows it in very bright blue.',
-    ['Close it and listen', 'So this is what the lecturer looks like.', { grade: 0.2 }],
-    ['Watch the number', 'At 12 you begin to hope. At 13 it starts again.', { fun: 4, energy: 3 }],
-  ),
-  noise: ev(
-    'Your laptop',
-    'A video on some page starts by itself. "HELLO MY FRIENDS!" The whole room turns around.',
-    ['Close everything', 'You close everything. Also the thing that you had not saved.', { points: -3, fun: 6 }],
-    ['Say hello back to the room', 'Eighty people say hello. Even {by}.', { fun: 13 }],
-  ),
-};
-
-// The lecturer saw it. mode is what you do after it.
-export const CAUGHT = {
-  behind: ev(
-    '{by}',
-    'You feel it before you see it. {by} stands behind you and reads your screen. "Interesting. This is not my subject."',
-    ['Close it. "I am sorry"', '"Now you may tell us what I said last." You can almost do it.', { mode: 'listen' }],
-    [
-      '"It is my startup. May I show you?"',
-      0.5,
-      'Two minutes at your table. "Come and see me. And close it now."',
-      { school: 1, points: 4, mode: 'listen' },
-      '"After class. In my office. With an apology."',
-      { grade: -0.2, mode: 'listen' },
-    ],
-  ),
-  tell: ev(
-    '{by}',
-    '"The one who types so fast. You must have all of my words. Read them to us."',
-    [
-      'Read what is on the screen',
-      '"Button, blue, does not work on Android." It becomes a saying in your class.',
-      { fun: 11, grade: -0.1 },
-    ],
-    [
-      'Make it up',
-      0.45,
-      'It is not what was said, but it makes sense. "Hm," says {by}.',
-      { grade: 0.15, fun: 5 },
-      '"I have never said that in my life."',
-      { grade: -0.15, fun: 4 },
-    ],
-  ),
-  deal: ev(
-    '{by}',
-    '"Everybody in the back row is doing something else. You too. Convince me why you can keep it open."',
-    ['"I pay my fees with it"', 'A long look. "Quietly, then."', { points: 3 }],
-    ['Close it', 'It is not a bad lesson, in fact.', { mode: 'listen', grade: 0.1 }],
-  ),
-  front: ev(
-    '{by}',
-    '"Bring it with you. There is a place for you here, in the first row."',
-    ['Go to the first row', 'From here you see everything, and everything sees you.', { grade: 0.2, mode: 'listen' }],
-    ['"I am fine here"', '"I did not ask that." You go.', { grade: 0.1, fun: -4, mode: 'listen' }],
-  ),
-};
-
 // You were too tired to stay awake.
 export const SLEEPY = {
   drool: ev(
@@ -845,6 +721,7 @@ export const SLEEPY = {
 // The class head passes the list around and gives it to the school. After that nobody can change it.
 export const HEAD = { name: 'Clarisse', job: 'Class head. She holds the register' };
 export const REGISTER = {
+  unseen: 'You did not look up when the list came. Your name is not on it. Ask me before 18:00.',
   comes: '{head} puts the list on your table. "Sign next to your name. Only yours."',
   signed: 'You sign. It is a small thing, and it is worth marks.',
   asks: '{friend} just wrote to you: "I went out for food and the queue is not moving. Mark me, please!"',

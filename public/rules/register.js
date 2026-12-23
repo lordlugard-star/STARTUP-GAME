@@ -16,13 +16,22 @@ export const SIGNERS = { ...CLASSMATES, junior: { name: 'Junior' } };
 export const rules = {
   /* ---- in class ---- */
   // The list reaches your table. If your head is somewhere else, it can pass you.
-  listCard() {
+  // On your laptop nobody asks you anything: you sign without looking up, or you find out later that you did not.
+  listComes() {
     const R = this.b.register,
-      busy = this.s.lecture.mode !== 'listen';
-    if (busy && this.rnd() < R.passesYou) {
-      this.s.list.state = 'missed';
-      return { kind: 'passed' };
+      { list, lecture } = this.s,
+      passed = lecture.mode !== 'listen' && this.rnd() < R.passesYou;
+    if (passed) list.state = 'missed';
+    if (lecture.mode === 'laptop') {
+      if (passed) return this.tell(HEAD.name, SAYS.unseen);
+      list.state = 'signed';
+      this.s.signs.warm++;
+      return;
     }
+    lecture.card = passed ? { kind: 'passed' } : this.listCard();
+  },
+  listCard() {
+    const R = this.b.register;
     return { kind: 'list', friend: this.rnd() < R.friendAsks ? this.pick(['junior', 'steve']) : '' };
   },
   // You slept.
@@ -174,7 +183,7 @@ export const rules = {
     }
     this.markDay();
     const on = list.state === 'signed' || list.state === 'asked';
-    if (list.state || !this.s.today.skip) this.tell('school', put(on ? SAYS.kept : SAYS.empty, words));
+    if (list.state || !this.s.today.skip) this.tell('school', put(on ? SAYS.kept : SAYS.empty, words), !on);
   },
   newList() {
     this.s.list = newList();

@@ -231,6 +231,12 @@ export const rules = {
     const n = this.pick(free);
     s.seenAsks.push(n);
     s.inbox.push({ k: s.nid++, n, who: this.pick(s.accounts).name, day: this.day });
-    this.on('ask', s.inbox.at(-1));
+    this.alert({
+      kind: 'startup',
+      title: `${s.inbox.at(-1).who}, a customer`,
+      text: this.app.asks[n].text,
+      go: 'dash:inbox',
+      need: true,
+    });
   },
 };

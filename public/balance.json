@@ -1,7 +1,7 @@
 {
  "status": "version 4: calmer needs, phone, circles of people, interviews. Money is in FCFA.",
  "time": {
-  "gameMinutesPerRealSecond": 7,
+  "gameMinutesPerRealSecond": 4.5,
   "speeds": [
    1,
    3,
@@ -12,7 +12,7 @@
   "napHours": 1,
   "sleepAlwaysEndsAtHour": 7,
   "sleepCountsAsNightFromHour": 20,
-  "busySpeedUp": 2
+  "busySpeedUp": 1.5
  },
  "start": {
   "cash": 15000,
@@ -49,7 +49,6 @@
    "fun": 0,
    "company": 0
   },
-  "lowWarning": 25,
   "critical": 15,
   "collapse": {
    "hoursLost": 8,
@@ -649,7 +648,6 @@
  },
  "investors": {
   "minutes": 120,
-  "triesPerDay": 1,
   "successChance": {
    "base": 0.3,
    "perMoodPoint": 0.005,
@@ -924,7 +922,6 @@
  },
  "end": {
   "winUsers": 5000,
-  "winNeedsPositiveDailyProfit": true,
   "bustAfterDaysInDebt": 3
  },
  "school": {
@@ -998,19 +995,17 @@
   "brighthill": { "kind": "private", "dad": 150000, "trust": -6, "pocket": 0.7, "warm": 2, "noticeAfterMissed": 1, "favour": { "points": 30, "hype": 15 } }
  },
  "classroom": {
-  "note": "What happens while you sit in class. least and most: how many things pop up. withPaper: how many when there is a CA. mustHear: minutes of listening before you know the lesson. laptopSpeed: how fast you build under the table, 1 is your desk. caught: the chance that the lecturer sees your laptop, each time that something happens. odds: how often each kind comes, for each thing that you can do. chatWarm: how much better you know a friend after a chat.",
-  "least": 3,
-  "most": 5,
-  "withPaper": 2,
+  "note": "What happens while you sit in class. least and most: how many things pop up. withPaper: how many when there is a CA. mustHear: minutes of listening before you know the lesson. laptopSpeed: how fast you build under the table, 1 is your desk. odds: how often each kind comes, for each thing that you can do. On your laptop nothing comes. chatWarm: how much better you know a friend after a chat.",
+  "least": 1,
+  "most": 2,
+  "withPaper": 0,
   "mustHear": 80,
   "rightGrade": 0.25,
   "laptopSpeed": 0.55,
-  "caught": 0.3,
   "chatWarm": 0.5,
   "friendsPerHour": { "company": 5, "fun": 6 },
   "odds": {
    "listen": { "question": 24, "sums": 14, "orders": 12, "spots": 12, "subject": 22, "any": 22, "chat": 8 },
-   "laptop": { "laptop": 40, "any": 20, "chat": 15, "subject": 10, "question": 15 },
    "friends": { "chat": 50, "any": 25, "subject": 12, "question": 13 },
    "door": { "chat": 50, "any": 50 },
    "sleep": { "sleepy": 1 }
@@ -1211,6 +1206,13 @@
   "askChance": 0.65,
   "askWaits": 3,
   "askLost": 3
+ },
+ "alerts": {
+  "note": "Notifications. gap: minutes of the game between two that come up. again: when one that you did not read comes back. days: how long it comes back. keep: how many stay in the list.",
+  "gap": 240,
+  "again": 480,
+  "days": 2,
+  "keep": 60
  },
  "calls": {
   "mumCallsAfter": 3,

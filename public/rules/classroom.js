@@ -3,7 +3,7 @@
 import { SUBJECTS } from '../lessons.js';
 import { QUIZ } from '../moments.js';
 import { CLASSMATES } from '../schools.js';
-import { ANY, CHATS, LAPTOP, CAUGHT, SLEEPY, MODES, RIGHT, RIGHT_BUSY, WRONG } from '../classroom.js';
+import { ANY, CHATS, SLEEPY, MODES, RIGHT, RIGHT_BUSY, WRONG } from '../classroom.js';
 import { TASKS } from '../subject-tasks.js';
 import { clamp, put } from './common.js';
 
@@ -13,7 +13,7 @@ import { clamp, put } from './common.js';
 export const fields = () => ({ lecture: null, seenClass: [] });
 
 const inOrder = a => a.length > 1 && a.every((v, i) => v === i),
-  EVENTS = { any: ANY, laptop: LAPTOP, caught: CAUGHT, sleepy: SLEEPY },
+  EVENTS = { any: ANY, sleepy: SLEEPY },
   ONE_BY_ONE = Object.fromEntries(
     Object.entries(CHATS).flatMap(([who, list]) => list.map((e, i) => [`${who}.${i}`, { ...e, mate: who }])),
   );
@@ -56,6 +56,8 @@ export const rules = {
     if (!this.canSwitch || !MODES[mode] || this.whyMode(mode)) return;
     this.s.lecture.mode = mode;
     if (this.s.lecture.card?.kind === 'open') this.s.lecture.card = null;
+    // What happened while you worked is over.
+    this.s.lecture.beats = this.s.lecture.beats.filter(m => m > this.s.queue[0].m);
   },
 
   // Every step of the clock in class. min: the minutes that just went by.
@@ -69,8 +71,9 @@ export const rules = {
     if (L.mode === 'laptop') this.workInClass(hours);
     if (L.mode === 'friends') for (const [k, v] of Object.entries(C.friendsPerHour)) n[k] = clamp(n[k] + v * hours);
     if (L.card) return;
-    if (a.m >= L.listAt && !this.s.list.state) L.card = this.listCard();
-    else if (a.m >= L.beats[0]) {
+    if (a.m >= L.listAt && !this.s.list.state) return this.listComes();
+    if (L.mode === 'laptop') return; // you work, so nothing in class asks for you
+    if (a.m >= L.beats[0]) {
       L.beats.shift();
       L.card = this.nextCard();
     }
@@ -89,7 +92,7 @@ export const rules = {
   classPool(kind) {
     const p = this.plan,
       T = TASKS[p.id],
-      fits = e => (!e.idea || this.s.idea) && (!e.launched || this.launched),
+      fits = e => !e.idea || this.s.idea,
       ids = list => Object.keys(list).filter(k => !list[k].choices || fits(list[k]));
     if (EVENTS[kind]) return ids(EVENTS[kind]);
     if (kind === 'chat') return ids(ONE_BY_ONE);
@@ -108,15 +111,11 @@ export const rules = {
       L = s.lecture,
       C = this.b.classroom,
       mode = L.late && L.mode === 'listen' ? 'door' : L.mode,
-      caught = L.mode === 'laptop' && !L.late && L.last !== 'caught' && this.rnd() < C.caught,
       odds = Object.entries(C.odds[mode]).filter(
         ([k]) => k !== L.last && this.classPool(k).length && !(L.late && (k === 'question' || k === 'subject')),
       );
-    let kind = caught ? 'caught' : odds.at(-1)[0];
-    if (!caught) {
-      let r = this.rnd() * odds.reduce((sum, [, v]) => sum + v, 0);
-      kind = (odds.find(([, v]) => (r -= v) < 0) || odds.at(-1))[0];
-    }
+    let r = this.rnd() * odds.reduce((sum, [, v]) => sum + v, 0);
+    const [kind] = odds.find(([, v]) => (r -= v) < 0) || odds.at(-1);
     L.last = kind;
     return this.newCard(kind);
   },
@@ -227,10 +226,12 @@ export const rules = {
     const w = this.s.campus.warm;
     w[id] = (w[id] || 0) + v;
   },
-  // Close it. Without an answer, you stayed quiet and nothing happens.
+  // Close it. You can always do that without an answer. Then nothing happens, but the register goes on without you.
   endCard() {
     const L = this.s.lecture;
-    if (L?.card) L.card = null;
+    if (!L?.card) return;
+    if (L.card.kind === 'list') this.listPasses();
+    L.card = null;
   },
   // A card in the save may be about words that are gone.
   dropLecture() {

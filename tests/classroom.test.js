@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { Sim } from '../public/sim.js';
 import { SUBJECTS } from '../public/lessons.js';
 import { TASKS } from '../public/subject-tasks.js';
-import { ANY, CHATS, LAPTOP, CAUGHT, SLEEPY } from '../public/classroom.js';
+import { ANY, CHATS, SLEEPY } from '../public/classroom.js';
 
 const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', import.meta.url)));
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -42,7 +42,7 @@ const signs = sim => card => card.kind === 'list' && sim.answerClass(0);
 
 test('every subject has its own things to choose, to order, to find, and all words are there', () => {
   assert.deepEqual(Object.keys(TASKS).sort(), Object.keys(SUBJECTS).sort());
-  const events = [ANY, LAPTOP, CAUGHT, SLEEPY, ...Object.values(TASKS).map(t => t.events)].flatMap(Object.values),
+  const events = [ANY, SLEEPY, ...Object.values(TASKS).map(t => t.events)].flatMap(Object.values),
     all = [...events, ...Object.values(CHATS).flat()];
   let count = all.length;
   for (const e of all) {
@@ -65,7 +65,7 @@ test('every subject has its own things to choose, to order, to find, and all wor
         assert.ok(Number.isInteger(a) && a >= 0 && !/NaN|undefined/.test(q), `${q} ${a}`);
       }
   }
-  assert.ok(count > 240, `only ${count}`);
+  assert.ok(count > 225, `only ${count}`);
 });
 
 test('nothing comes back before you have seen everything of its kind, also after a save', () => {
@@ -120,6 +120,40 @@ test('listening teaches the lesson, the laptop builds the startup, and friends k
   assert.ok(friends.s.needs.company > company && friends.s.needs.fun > fun - 10);
   assert.ok(!friends.s.school.known[1]);
   assert.ok(!laptop.s.lecture && !friends.s.lecture, 'class is over');
+});
+
+test('on your laptop nothing in class asks for you, whatever happens', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const sim = student(seed),
+      cards = sit(sim, 'laptop');
+    assert.deepEqual(cards, [], `seed ${seed}`);
+    assert.ok(['signed', 'missed'].includes(sim.s.list.state));
+    assert.equal(sim.openAlerts.length, sim.s.list.state === 'missed' ? 1 : 0, 'you hear it when the list passed you');
+  }
+});
+test('you can close every card without an answer, and it does not come back', () => {
+  const sim = student();
+  sim.enqueue('class');
+  sim.begin();
+  sim.classMode('listen');
+  sim.s.lecture.card = { kind: 'list', friend: '' };
+  sim.endCard();
+  assert.equal(sim.s.list.state, 'missed');
+  sim.s.lecture.listAt = 0;
+  sim.s.lecture.beats = [];
+  for (let i = 0; i < 60; i++) sim.step(1);
+  assert.equal(sim.classCard, null);
+});
+test('when you close the laptop, what you did not notice is over', () => {
+  const sim = student();
+  sim.enqueue('class');
+  sim.begin();
+  sim.classMode('laptop');
+  sim.s.list.state = 'signed';
+  sim.s.lecture.beats = [5, 10, 20];
+  sim.step(15);
+  sim.classMode('listen');
+  assert.deepEqual(sim.s.lecture.beats, [20]);
 });
 
 test('two classes are not the same, and an exam has none of this', () => {

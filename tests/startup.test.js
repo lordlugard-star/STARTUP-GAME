@@ -258,12 +258,11 @@ test('a tester without bugs helps to build', () => {
   assert.ok(sim.s.bugs < 50 && sim.s.points === now);
 });
 test('the team says once a day what it did', () => {
-  const [sim] = oneOf('builder'),
-    heard = [];
-  sim.on = (k, v) => k === 'teamday' && heard.push(v);
+  const [sim] = oneOf('builder');
   sim.step(2 * 1440);
+  const heard = sim.s.alerts.filter(a => a.go === 'app:team');
   assert.equal(heard.length, 2);
-  assert.match(heard[0], /building points/);
+  assert.match(heard[0].text, /building points/);
 });
 test('a team in a save from the middle of the day goes on working', () => {
   const [sim] = oneOf('builder');

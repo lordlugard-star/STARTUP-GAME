@@ -4,16 +4,13 @@ import { CUSTOMERS, CIRCLES, FIRST_NAMES, CONTACTS, INVESTORS } from '../story.j
 export const fields = () => ({ people: {}, spread: false, hundred: false, log: [] });
 
 export const rules = {
-  get spreadLeft() {
-    return this.s.spread ? 0 : Math.max(0, Math.ceil(this.b.circles.spreadAt - this.s.users));
-  },
-
   // A message on the phone. who is a key of CONTACTS, CUSTOMERS or an investor's deal name.
-  tell(who, text) {
+  // need: is it important enough to come up on the screen? Without it, that depends on who writes, see alerts.js.
+  tell(who, text, need) {
     const L = this.s.log;
     L.push({ t: Math.floor(this.s.t), who, text });
     if (L.length > 60) L.shift();
-    this.on('message', { who, text });
+    this.alertOfMessage(who, text, need);
   },
 
   // Everyone you can reach. Customers appear once you have met them, investors once they said yes.

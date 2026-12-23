@@ -156,7 +156,7 @@ export const rules = {
     s.cash += j.pay;
     s.jobsDone++;
     this.addStars(0.1);
-    this.tell(j.firm, put(SAYS.paid, { pay: money(j.pay) }));
+    this.tell(j.firm, put(SAYS.paid, { pay: money(j.pay) }), false);
   },
   missShift() {
     const s = this.s,
@@ -188,12 +188,12 @@ export const rules = {
       this.soon((1 + Math.floor(this.rnd() * 3)) * DAY, 'gigPaid', { firm: ad.firm, pay: ad.pay });
     } else {
       s.cash += ad.pay;
-      this.tell(ad.firm, put(this.pick(SAYS.gigDone), { pay }));
+      this.tell(ad.firm, put(this.pick(SAYS.gigDone), { pay }), false);
     }
   },
   gigPaid({ firm, pay }) {
     this.s.cash += pay;
-    this.tell(firm, put(SAYS.gigPaid, { pay: money(pay) }));
+    this.tell(firm, put(SAYS.gigPaid, { pay: money(pay) }), false);
   },
 
   // Every step of the clock.

@@ -210,9 +210,14 @@ const look = async () => {
     game.open('lecture');
     check(`class, ${c.kind}`);
   };
+  s.lecture.card = null;
+  s.lecture.mode = 'laptop';
+  s.lecture.beats = [0, 1, 2, 3];
+  for (let i = 0; i < 20; i++) game.advance(0.1);
+  if (game.modalOpen || s.lecture.card) bad.push('class: something pops up while you work on your laptop');
   card({ kind: 'open' });
   click('classmode:listen');
-  for (const kind of ['question', 'sums', 'orders', 'spots', 'subject', 'any', 'chat', 'laptop', 'caught', 'sleepy']) {
+  for (const kind of ['question', 'sums', 'orders', 'spots', 'subject', 'any', 'chat', 'sleepy']) {
     card(game.sim.newCard(kind));
     const c = s.lecture.card;
     if (kind === 'sums') {
@@ -289,6 +294,28 @@ const look = async () => {
   game.open('news');
   check('the results');
   s.news = [];
+  game.close();
+  // Notifications: the important one comes up, the other one only waits in the list.
+  const box = document.getElementById('alert');
+  Object.assign(s, { alerts: [], alertAt: 0, queue: [] });
+  game.sim.tell('kevin', 'Nothing special.');
+  game.sim.tell('dad', 'Call me <b>now</b>.');
+  await until(() => !box.hidden, 'the notification');
+  if (!box.textContent.includes('Call me <b>now</b>.')) bad.push(`notifications: ${box.textContent}`);
+  box.querySelector('[data-alert=read]').click();
+  if (!box.hidden || game.sim.openAlerts.length || s.log.at(-1).read !== 1) bad.push('notifications: still not read');
+  game.sim.tell('mum', 'Did you eat?');
+  document.getElementById('phone').click();
+  click('app:alerts');
+  check('the notifications');
+  click(`alert:${s.alerts.at(-1).k}`);
+  check('a chat, from the notifications');
+  if (game.sim.openAlerts.length) bad.push('notifications: opening it does not mark it as read');
+  click('app:messages');
+  click('home');
+  click('app:alerts');
+  click('allread');
+  if (s.alerts.some(a => !a.read)) bad.push('notifications: "mark all as read" leaves some');
   game.close();
   Object.assign(s, { nextMoment: 0, idea: s.ideas[0], cash: 9e6, users: 400 });
   game.sim.addPoints(80);

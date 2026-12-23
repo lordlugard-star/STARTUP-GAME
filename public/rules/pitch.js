@@ -260,6 +260,6 @@ export const rules = {
   },
   pitchMorning() {
     if (this.weekday === SATURDAY && this.launched && this.s.idea && this.openRound)
-      this.tell(NIGHT.host, NIGHT.invite);
+      this.tell(NIGHT.host, NIGHT.invite, true);
   },
 };

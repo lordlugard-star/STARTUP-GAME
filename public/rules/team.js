@@ -214,7 +214,7 @@ export const rules = {
     this.write(null, 'Done today. ' + worked.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
     const sum = { points: 0, bugs: 0, hype: 0, users: 0 };
     for (const p of worked) for (const k in sum) sum[k] += p.done[k];
-    this.on('teamday', this.doneText(sum));
+    this.alert({ kind: 'team', title: 'Your team finished for today', text: this.doneText(sum), go: 'app:team' });
   },
   doneText(d) {
     const say = (n, one, many = one) => {
@@ -295,7 +295,8 @@ export const rules = {
 
   /* ---- the group chat ---- */
   // p is a member of the team, 'me', or null for a note from the chat itself.
-  write(p, text) {
+  // need: they wait for your answer.
+  write(p, text, need) {
     const L = this.s.chat;
     L.push({
       t: Math.floor(this.s.t),
@@ -306,7 +307,7 @@ export const rules = {
       read: p === 'me' ? 1 : 0,
     });
     if (L.length > 80) L.shift();
-    if (p && p !== 'me') this.on('teamchat', { name: p.name, text });
+    if (p && p !== 'me') this.alert({ kind: 'team', title: `${p.name}, in the team chat`, text, go: 'app:work', need });
   },
   fillIn(text, issue = this.s.issue) {
     return text
@@ -322,7 +323,8 @@ export const rules = {
       at = (from, to) => s.t + (from - 7 + this.rnd() * (to - from)) * 60;
     s.chatPlan = [];
     for (const p of s.staff)
-      if (p.until === this.day) this.write(p, 'My contract ends today. Do I stay? You can keep me from the Team app.');
+      if (p.until === this.day)
+        this.write(p, 'My contract ends today. Do I stay? You can keep me from the Team app.', true);
     if (!this.atWork.length) return;
     s.chatPlan.push({ t: at(9, 16), kind: 'talk' });
     if (!s.issue && (s.debt || this.rnd() < this.b.staff.issueChance))
@@ -360,7 +362,7 @@ export const rules = {
     if (x.by) here.sort((p, q) => (q.role === x.by) - (p.role === x.by));
     s.seenIssues.push(x.id);
     s.issue = { id: x.id, a: here[0].id, b: x.pair ? here[1].id : 0, day: this.day };
-    this.write(here[0], this.fillIn(x.text));
+    this.write(here[0], this.fillIn(x.text), true);
     if (x.reply) this.write(here[1], this.fillIn(x.reply));
   },
   get issueInfo() {

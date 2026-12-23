@@ -77,10 +77,10 @@ const hour = s => s.minuteOfDay / 60,
     },
     {
       id: 'phone',
-      when: s => s.s.log.some(m => !m.read),
-      text: 'Somebody wrote to you.',
+      when: s => s.openAlerts.length > 0,
+      text: 'Something important waits on your phone.',
       look: '#phone',
-      show: () => g.showApp('messages'),
+      show: () => g.showApp('alerts'),
     },
     {
       id: 'cash',

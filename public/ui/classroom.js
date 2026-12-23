@@ -14,7 +14,8 @@ let order = [], // the steps you tapped so far
 const says = text => `<p class="says plain">${esc(text)}</p>`,
   choice = (v, label, note = '', off = false) =>
     `<button class="choice" data-do="inclass:${v}" ${off ? 'disabled' : ''}>${esc(label)}${note ? `<small>${esc(note)}</small>` : ''}</button>`,
-  quiet = '<button class="skip" data-do="classon">Stay quiet</button>';
+  skip = label => `<button class="skip" data-do="classon">${label}</button>`,
+  quiet = skip('Stay quiet');
 
 const modeButtons = (sim, notes) =>
   Object.entries(MODES)
@@ -31,13 +32,13 @@ const CARDS = {
     return `${late ? says(sim.classWords(DOOR)) : `<p class="step">On the board: ${esc(lesson.title)}</p>${says(lesson.teach)}`}
       ${modeButtons(sim, {
         listen: late ? 'You hear every third word' : 'You learn the lesson and get better at it',
-        laptop: 'Your product grows, but you may be seen, and you miss the lesson',
+        laptop: 'Your product grows, and nobody disturbs you. You miss the lesson, and maybe the register',
         friends: 'Fun, company, and people who help you later',
       })}<p class="none">You can change your mind at any time in class.</p>`;
   },
   list(sim, card) {
     const name = SIGNERS[card.friend]?.name;
-    return `${says(put(REGISTER.comes))}${name ? says(put(REGISTER.asks, name)) : ''}${choice(0, 'Sign your name', name && `And tell ${name} that you cannot`)}${name ? choice(1, `Sign for you and for ${name}`, 'They will do it for you one day. She may see it') : ''}`;
+    return `${says(put(REGISTER.comes))}${name ? says(put(REGISTER.asks, name)) : ''}${choice(0, 'Sign your name', name && `And tell ${name} that you cannot`)}${name ? choice(1, `Sign for you and for ${name}`, 'They will do it for you one day. She may see it') : ''}${skip('Let it pass')}`;
   },
   passed: () =>
     `${says(put(REGISTER.passed))}${choice(0, REGISTER.after, 'Maybe she lets you sign')}${choice(1, REGISTER.leave, 'Your name is not on it')}`,
@@ -63,7 +64,7 @@ const event = (sim, info) =>
       const why = sim.whyChoice(c);
       return choice(i, c.label, why, !!why);
     })
-    .join('')}`;
+    .join('')}${skip('Stay out of it')}`;
 const result = r =>
   `<p class="outcome ${r.good === true ? 'yes' : r.good === false ? 'nope' : ''}">${esc(r.text)}</p>${r.answer ? `<p>The answer: <b>${esc(r.answer)}</b>.</p>` : ''}${r.why ? `<p>${esc(r.why)}</p>` : ''}<p class="notes">${fxChips(r.fx)}</p><div class="foot"><button class="go" data-do="classon">Continue</button></div>`;
 

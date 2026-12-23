@@ -262,9 +262,12 @@ test('classmates join for a part of the company, work in the evening, and stop f
   for (const id of ['nadine', 'steve', 'larissa', 'eric']) sim.addMate(id);
   assert.deepEqual(s.campus.mates, ['nadine', 'steve', 'larissa']);
   assert.equal(s.own, 100 - 5 - 3 - 4);
-  const evenings = [];
-  const on = sim.on;
-  sim.on = (k, v) => (k === 'matesday' && evenings.push(sim.day), on?.call(sim, k, v));
+  const evenings = [],
+    { alert } = sim;
+  sim.alert = a => {
+    if (a.title === 'Your classmates worked tonight') evenings.push(sim.day);
+    alert.call(sim, a);
+  };
   live(sim, 20);
   assert.ok(evenings.length >= 10, evenings.join());
   assert.ok(!evenings.some(d => d >= 15 && d <= 19), 'not in the week of the exams');

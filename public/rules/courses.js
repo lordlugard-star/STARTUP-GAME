@@ -92,7 +92,12 @@ export const rules = {
       before = this.skillIn(id);
     this.practise(id, doing[id] * amount * (this.rawDay ? this.b.semester.rawLearning : 1));
     if (this.skillIn(id) > before)
-      this.on('toast', `${SUBJECTS[id].name}: ${this.skillIn(id)} of ${skillMax}. You learned it by ${BY_DOING[id]}.`);
+      this.alert({
+        kind: 'startup',
+        title: `${SUBJECTS[id].name}: ${this.skillIn(id)} of ${skillMax}`,
+        text: `You learned it by ${BY_DOING[id]}.`,
+        go: 'app:startup',
+      });
   },
   // A working day without class, because there is none, it is over, or you said no. Your head is with your startup, and you work faster.
   get rawDay() {
@@ -178,7 +183,7 @@ export const rules = {
     this.pullGrade(mark / paper.max, paper.exam);
     if (mark >= paper.max / 2) this.practise(this.plan.id, this.b.campus.skillGain[paper.exam ? 'exam' : 'ca']);
     if (!paper.exam && mark >= paper.max / 2) this.addSchoolPoints(this.b.campus.points.ca);
-    this.tell('school', put(SAYS[paper.exam ? 'exam' : 'ca'], { ...paper, mark }));
+    this.tell('school', put(SAYS[paper.exam ? 'exam' : 'ca'], { ...paper, mark }), false); // you just saw your mark
     return mark;
   },
   // part: how good a paper was, from 0 to 1. Your average moves towards it.
@@ -215,7 +220,7 @@ export const rules = {
     // The lecturer decides this morning. In the last week it must happen.
     const now = p.week === B.classWeeks - 1 || this.rnd() < (this.uni.caEarly ?? B.caEarly);
     if (now) t.caDay = this.day;
-    if (this.rnd() < (now ? B.rumour : B.falseRumour)) this.tell('junior', put(SAYS.rumour, p.subject));
+    if (this.rnd() < (now ? B.rumour : B.falseRumour)) this.tell('junior', put(SAYS.rumour, p.subject), true);
   },
   // Midnight: a paper that you did not write.
   termNight(day) {

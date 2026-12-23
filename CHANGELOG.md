@@ -2,6 +2,17 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.20.0, 23 December 2026: a calmer game
+- Notifications wait for you. Everything goes into the new Notifications app on your phone, and only what is important comes up on the screen: home, school, your job, a customer or a teammate who waits for your answer.
+- One at a time, with a pause in between. "Open" takes you there, "Mark as read" ends it. An important one that you did not read comes back later, for two days. The rest never comes up.
+- Likes, comments, small talk, receipts and what your team did today wait quietly in the list. The number on the phone button counts only what is important.
+- Nothing comes up by itself while you are in class, at work or asleep. Surprises, calls and news leave you at least 15 seconds to play in between.
+- In class, "Work on my startup" now means it. No questions, no friends, no lecturer behind you. Before, things from class still popped up. What it costs: you do not learn the lesson, and the register may pass you. Then Clarisse tells you after class.
+- You can close everything that pops up in class without an answer, also the register.
+- If you listen, one or two things happen in a class, not three to five.
+- The days are slower: about five minutes for a full day, it was three and a half. A class takes about half a minute, it was 13 seconds. 3x and 8x still make it go faster.
+- Short messages on the screen come one at a time, and the small numbers above your head come together.
+
 ## 0.19.0, 23 December 2026: class comes alive, a real register, and always something to do
 - Class is not the same three questions any more. Three to five things pop up, at moments that you cannot know, and nothing of a kind comes back before you have seen all of it.
 - Each of the 17 subjects has its own: the lecturer of marketing makes you sell a pen, in physics you swing a bucket of water, in ethical hacking you must get into the staff room. You also put steps in order, find the wrong line, and work out sums that are new every time.

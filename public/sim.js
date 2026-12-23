@@ -11,6 +11,7 @@ import * as register from './rules/register.js';
 import * as way from './rules/way.js';
 import * as family from './rules/family.js';
 import * as campus from './rules/campus.js';
+import * as alerts from './rules/alerts.js';
 import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
 import * as surprises from './rules/surprises.js';
@@ -38,6 +39,7 @@ export const SUBJECTS = [
   register,
   campus,
   family,
+  alerts,
   people,
   selling,
   surprises,

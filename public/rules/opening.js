@@ -27,7 +27,7 @@ export const rules = {
     s.feesDue = false;
     s.feesCall = true;
     s.cash += this.b.school.fees;
-    this.tell('dad', `I sent you ${money(this.b.school.fees)}. Count it.`);
+    this.tell('dad', `I sent you ${money(this.b.school.fees)}. Count it.`, false);
     this.dadRings();
   },
   // He rings until you have a free hand.

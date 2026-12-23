@@ -11,17 +11,18 @@ import { esc, num, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES } from './ui/pa
 import { WINDOWS } from './ui/windows.js';
 import { GAMES, play, stopGame } from './ui/games.js';
 import { OUTSIDE } from './ui/phone.js';
-import { newSocial, socialClicks } from './ui/social.js';
+import { socialClicks } from './ui/social.js';
 import { schoolClicks } from './ui/school.js';
 import { enrol, enrolClicks } from './ui/enrol.js';
 import { EVENING, openingClicks, openingStarts, meetTheFamily, stage } from './ui/opening.js';
 import { tips, tipWaits, newTips } from './ui/tips.js';
 import { classroomClicks, classroomStarts, drawLecture } from './ui/classroom.js';
 import { drawTodo, newTodo } from './ui/todo.js';
+import { alertClicks, drawAlert, newAlerts } from './ui/alerts.js';
 import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
-import { dashboardClicks, dashboardNews } from './ui/dashboard.js';
-import { teamChatClicks, unreadTeam } from './ui/teamchat.js';
+import { dashboardClicks } from './ui/dashboard.js';
+import { teamChatClicks } from './ui/teamchat.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
 import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
@@ -365,30 +366,6 @@ function wire() {
       g.world.hold(null);
     }
     if (k === 'toast') toast(v);
-    if (k === 'message') {
-      beep(880, 1175);
-      notify(g.sim.nameOf(v.who), v.text, () => CLICKS.chat(v.who));
-    }
-    if (k === 'teamchat') {
-      beep(660, 880);
-      notify(`${v.name}, in the team chat`, v.text, () => CLICKS.app('work'));
-    }
-    if (k === 'teamday') {
-      beep(659, 880);
-      notify('Your team finished for today', v, () => open('team'));
-    }
-    if (k === 'matesday') {
-      beep(659, 880);
-      notify('Your classmates worked tonight', v, () => CLICKS.app('work'));
-    }
-    if (k === 'comment') {
-      beep(784, 988);
-      notify(`${v.who} on Social`, v.text, () => CLICKS.social(String(v.id)));
-    }
-    if (k === 'ask') {
-      beep(880, 1175);
-      notify(`${v.who}, a customer`, g.sim.app.asks[v.n].text, () => CLICKS.dash('inbox'));
-    }
     if (k === 'collected') {
       beep(659, 880, 1047);
       toast(`${v.name} paid ${usd(v.money)}`);
@@ -652,30 +629,12 @@ addEventListener('keydown', e => {
 });
 
 /* ---- messages ---- */
+// What you just did, in a few words. Only one at a time.
 function toast(t, ms = 3200) {
   const d = document.createElement('div');
   d.textContent = t;
-  $('toasts').append(d);
-  while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
+  $('toasts').replaceChildren(d);
   setTimeout(() => d.remove(), ms);
-}
-// A message slides in like on a real phone. Tapping it opens the chat.
-function notify(title, text, go) {
-  if (g.modalOpen) return; // it waits on the phone, and must not cover the buttons
-  const box = document.createElement('button'),
-    head = document.createElement('b'),
-    body = document.createElement('span');
-  box.className = 'notif';
-  head.textContent = title;
-  body.textContent = text;
-  box.append(head, body);
-  box.onclick = () => {
-    box.remove();
-    if (!g.modalOpen && g.started) go();
-  };
-  $('toasts').append(box);
-  while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
-  setTimeout(() => box.remove(), 7000);
 }
 // Big words for a new day.
 function banner(big, small) {
@@ -688,9 +647,11 @@ function banner(big, small) {
   clearTimeout(banner.t);
   banner.t = setTimeout(() => (b.hidden = true), 3200);
 }
-// Small numbers that rise from your head when something changes.
-let seen = null;
+// Small numbers that rise from your head when something changes, together and not one by one.
+let seen = null,
+  floatAt = 0;
 function floats() {
+  if (seen && performance.now() < floatAt) return;
   const s = g.sim.s,
     now = { cash: s.cash, users: Math.floor(s.users), grade: s.school?.grade || 0, trust: s.school?.trust || 0 },
     was = seen;
@@ -706,6 +667,7 @@ function floats() {
   if (Math.abs(d('trust')) >= 2)
     say.push([`Trust ${d('trust') > 0 ? '+' : ''}${Math.round(d('trust'))}`, d('trust') > 0]);
   if (!say.length) return;
+  floatAt = performance.now() + 5000;
   const p = g.world.people.get('founder').g.position,
     [x, y] = g.world.screen(new THREE.Vector3(p.x, 2.2, p.z));
   say.forEach(([t, up], i) => {
@@ -736,10 +698,6 @@ function confetti() {
 
 /* ---- windows ---- */
 
-const unread = () => {
-  const s = g.sim.s;
-  return s.log.filter(m => !m.read).length + newSocial(s) + unreadTeam(s) + dashboardNews(g.sim);
-};
 $('phone').onclick = () => {
   if (g.modalOpen || !g.started) return;
   g.ui = { app: '', person: '' };
@@ -752,9 +710,6 @@ function open(v) {
   g.modalOpen = v;
   if (v !== 'tech' && !g.world.closeUp?.live) g.world.endCloseUp();
   if (v === 'phone') $('toasts').innerHTML = '';
-  $('toasts')
-    .querySelectorAll('.notif')
-    .forEach(n => n.remove());
   if (v === 'interview') {
     const c = g.sim.s.candidates[g.sim.s.interview.i];
     visitor('cand', lookOf(c.seed));
@@ -1083,6 +1038,7 @@ for (const clicks of [
   schoolClicks,
   classroomClicks,
   enrolClicks,
+  alertClicks,
   jobsClicks,
   callClicks,
   gameClicks,
@@ -1224,7 +1180,7 @@ function drawPanels() {
   set('cash', num(Math.round(s.cash)));
   $('cash').classList.toggle('neg', s.cash < 0);
   set('users', num(s.users));
-  const un = unread();
+  const un = g.sim.openAlerts.length;
   $('badge').hidden = !un;
   set('badge', un);
   for (const k in s.needs) {
@@ -1441,6 +1397,18 @@ let last = performance.now(),
   saveT = 0,
   frames = 0,
   slowT = 0;
+// Things that come by themselves (a surprise, a call, news, a notification) leave you time to play in between.
+// They also wait while you are in class, at work or asleep.
+const BREATH = 15; // seconds of play
+let rest = BREATH;
+const calm = () => {
+  const a = g.sim.s.queue[0];
+  return rest >= BREATH && !(a?.on && ['class', 'shift', 'sleep', 'collapse'].includes(a.id));
+};
+function comes(v) {
+  rest = 0;
+  open(v);
+}
 function advance(dt) {
   if (ending && !g.modalOpen) {
     const e = ending;
@@ -1455,6 +1423,7 @@ function advance(dt) {
   const s = g.sim.s,
     running = g.started && !g.modalOpen && speed > 0 && !s.bust;
   if (running) {
+    rest += dt;
     if (morning) {
       morning = false;
       if (s.report && !s.reportSeen) {
@@ -1480,13 +1449,13 @@ function advance(dt) {
       beep(392, 523, 659);
       banner(`Chapter ${s.story.chapter + 1}: ${g.sim.chapter.title}`, g.sim.chapter.line);
     }
-    if (s.moment) return open('moment');
+    if (s.moment && calm()) return comes('moment');
     if (g.mini) return open('game');
     if (g.sim.classCard) return open('lecture');
-    if (s.call || s.ringing) {
+    if (s.call || (s.ringing && calm())) {
       g.ui = { app: s.call ? 'call' : 'ring', person: '' };
       if (!s.call) beep(880, 0, 880);
-      return open('phone');
+      return comes('phone');
     }
     if (s.pitch) return open('pitchnight');
     if (s.interview) return open('interview');
@@ -1494,8 +1463,8 @@ function advance(dt) {
       faceCustomer();
       return open('talk');
     }
-    if (s.news.length) return open('news');
-    if (s.pendingEvent && $('banner').hidden) return open('event');
+    if (s.news.length && calm()) return comes('news');
+    if (s.pendingEvent && $('banner').hidden && calm()) return comes('event');
     if (g.ready) return open('ready');
     if (launchNews) {
       launchNews = false;
@@ -1563,7 +1532,9 @@ function frame(now) {
   drawLabels();
   if ((panelT += dt) > 0.2) {
     drawPanels();
-    tips(panelT, g.started && !g.modalOpen && speed > 0 && $('menu').hidden && $('banner').hidden);
+    const free = g.started && !g.modalOpen && speed > 0 && $('menu').hidden && $('banner').hidden;
+    drawAlert(panelT, free && calm() && $('hint').hidden);
+    tips(panelT, free && $('alert').hidden);
     drawTodo(canChoose());
     panelT = 0;
     tune();
@@ -1676,6 +1647,7 @@ function resume() {
   g.world.setFrame(null);
   g.world.stand(g.world.people.get('founder'));
   newTips();
+  newAlerts();
   newTodo();
   close();
   if (g.sim.s.match) {
@@ -1714,6 +1686,10 @@ Object.assign(g, {
   goto,
   showMenu,
   showApp: id => CLICKS.app(id),
+  follow(go) {
+    const [name, arg] = go.split(':');
+    CLICKS[name](arg);
+  },
 }); // for the windows that have their own file
 // If something breaks while you play, say so. Without this the game would just stand still.
 let told = false;

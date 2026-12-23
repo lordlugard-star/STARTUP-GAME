@@ -138,10 +138,12 @@ export const rules = {
       return `${CLASSMATES[id].name}: ${did.money ? `got ${did.money.toLocaleString('en')} FCFA that ${did.from} owed you` : text}`;
     });
     this.write(null, `Your classmates worked tonight. ${lines.join('. ')}.`);
-    this.on(
-      'matesday',
-      money && !Object.values(sum).some(v => Math.round(v)) ? 'Somebody paid you' : this.doneText(sum),
-    );
+    this.alert({
+      kind: 'team',
+      title: 'Your classmates worked tonight',
+      text: money && !Object.values(sum).some(v => Math.round(v)) ? 'Somebody paid you' : this.doneText(sum),
+      go: 'app:work',
+    });
   },
   // One classmate, one evening. Returns what really changed.
   mateWork(G) {

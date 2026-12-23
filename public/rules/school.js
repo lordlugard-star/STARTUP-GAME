@@ -88,8 +88,8 @@ export const rules = {
     s.school.paid = true;
     s.school.late = false;
     this.addTrust(this.b.school.trustFeesPaid);
-    this.tell('school', 'Fees received. Thank you.');
-    this.tell('dad', 'The school confirmed the payment. Good.');
+    this.tell('school', 'Fees received. Thank you.', false);
+    this.tell('dad', 'The school confirmed the payment. Good.', false);
     this.on('paid');
   },
 
@@ -200,7 +200,7 @@ export const rules = {
   },
   lessonDone() {
     this.addGrade(this.b.school.lessonGrade);
-    this.tell('teacher', this.pick(TEACHER_LINES));
+    this.tell('teacher', this.pick(TEACHER_LINES), false);
     if (this.gaps[0]) this.learn(this.gaps[0].day);
   },
   whyNotes(day) {
@@ -260,7 +260,7 @@ export const rules = {
     if (this.whyHomework()) return;
     this.s.school.homework.state = 'done';
     this.addGrade(this.b.school.homeworkGrade);
-    this.tell('teacher', SAYS.gotHomework);
+    this.tell('teacher', SAYS.gotHomework, false);
   },
   copyHomework() {
     if (this.whyHomework()) return;
@@ -353,8 +353,8 @@ export const rules = {
     c.notices = (c.notices || 0) + 1;
     const [who, reply] = NOTICE_REPLIES[c.notices % NOTICE_REPLIES.length];
     s.news.push({ id: 'notice', text, who, reply: put(reply, words) });
-    this.tell('school', text);
-    this.tell(who, put(reply, words));
+    this.tell('school', text, false); // the news window says it already
+    this.tell(who, put(reply, words), false);
     c.missed = c.noStudy = 0;
     this.liesComeOut();
     this.addTrust(S.noticeTrust);
