@@ -24,10 +24,10 @@ export const rules = {
     this.s.school.trust = clamp(this.s.school.trust + U.trust);
     if (U.warm) this.warmUp(U.warm);
   },
-  // The window that must come before your next class: choose a school, choose a course, or nothing.
+  // The window that must come before your next class: choose a school, a course, the subjects you add to it, or nothing.
   get toEnrol() {
     if (!this.atSchool) return '';
-    return !this.s.campus.place ? 'schools' : this.term.chosen ? '' : 'courses';
+    return !this.s.campus.place ? 'schools' : this.term.chosen ? '' : this.term.wish ? 'subjects' : 'courses';
   },
   // After this hour the room is full, and you listen from the corridor.
   get noSeat() {
@@ -138,10 +138,12 @@ export const rules = {
       return `${CLASSMATES[id].name}: ${did.money ? `got ${did.money.toLocaleString('en')} FCFA that ${did.from} owed you` : text}`;
     });
     this.write(null, `Your classmates worked tonight. ${lines.join('. ')}.`);
-    this.on(
-      'matesday',
-      money && !Object.values(sum).some(v => Math.round(v)) ? 'Somebody paid you' : this.doneText(sum),
-    );
+    this.alert({
+      kind: 'team',
+      title: 'Your classmates worked tonight',
+      text: money && !Object.values(sum).some(v => Math.round(v)) ? 'Somebody paid you' : this.doneText(sum),
+      go: 'app:work',
+    });
   },
   // One classmate, one evening. Returns what really changed.
   mateWork(G) {

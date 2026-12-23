@@ -7,7 +7,13 @@ import { g, balance } from './state.js';
 import { esc, line, face, fxChips } from './parts.js';
 
 const TABS = { '': 'Today', marks: 'Marks', lessons: 'Catch up', friends: 'People' };
-const STATE = { here: ['Here', 'yes'], missed: ['Missed', 'nope'], leave: ['Free', ''] };
+const STATE = { here: ['Here', 'yes'], signed: ['Signed', 'yes'], missed: ['Missed', 'nope'], leave: ['Free', ''] };
+const LIST = {
+  signed: 'You signed it',
+  asked: 'Somebody wrote your name',
+  missed: 'It passed you. Ask for your name',
+  out: 'You were crossed out',
+};
 const button = (act, label, note, why) =>
   `<button data-do="${act}" ${why ? 'disabled' : ''}>${label}<small>${esc(why || note)}</small></button>`;
 
@@ -19,7 +25,7 @@ function week(sim) {
     .map(i => {
       const d = monday + i,
         p = sim.planOf(d),
-        did = c.days[d] || (d === sim.day && sim.s.today.class ? 'here' : ''),
+        did = c.days[d] || '',
         [label, tone] = STATE[did] || [c.leave === d ? 'Free' : d === sim.day ? 'Today' : p?.exam ? 'Exam' : '', ''];
       return `<div class="${tone}${d === sim.day ? ' now' : ''}"><small>${WEEK[i].slice(0, 3)}</small><b>${p ? p.subject.short : 'No class'}</b><small>${label || '&nbsp;'}</small></div>`;
     })
@@ -52,7 +58,7 @@ export function markTable(marks) {
         `<tr><th>${esc(m.name)}<span class="register">${m.register
           .map(
             x =>
-              `<i class="${STATE[x]?.[1] || ''}" title="${STATE[x]?.[0] || 'Still to come'}">${{ here: '✓', missed: '✗', leave: 'F' }[x] || '·'}</i>`,
+              `<i class="${STATE[x]?.[1] || ''}" title="${STATE[x]?.[0] || 'Still to come'}">${{ here: '✓', signed: '✓', missed: '✗', leave: 'F' }[x] || '·'}</i>`,
           )
           .join(
             '',
@@ -99,12 +105,13 @@ const PAGES = {
       open = !sim.whyHomework(),
       enrol = sim.toEnrol;
     return `<p class="none"><b>${place ? esc(place.name) : 'Your university'}</b>, ${sim.term.chosen ? `${esc(COURSES[sim.term.course].name)}, ` : ''}semester ${sim.term.n}</p>
-      ${enrol ? `<div class="acts one">${button('enrol', enrol === 'schools' ? 'Choose your university' : 'Choose what you study', 'Before your next class')}</div>` : ''}
+      ${enrol ? `<div class="acts one">${button('enrol', { schools: 'Choose your university', courses: 'Choose what you study', subjects: 'Choose your extra subjects' }[enrol], 'Before your next class')}</div>` : ''}
       <div class="ring" style="--p:${c.grade * 5}"><b>${c.grade.toFixed(1)}</b><small>out of 20</small></div>
       <p class="none">${c.grade >= S.passGrade ? 'You are passing.' : `You need ${S.passGrade} to pass.`}${c.fails ? ' You have one warning. One more bad semester and you lose your place.' : ''}</p>
       ${week(sim)}
       ${sim.day < sim.term.from ? `<p class="none">${sim.whenTermStarts}.</p>` : line('Exams', examsText(sim))}
       ${skipText(sim)}
+      ${sim.plan && !sim.plan.exam ? `<div class="acts one">${button('app:register', 'The register of today', LIST[sim.s.list.state] || 'Your name is not on it yet')}</div>` : ''}
       ${timetable(sim)}
       ${line('Classes missed this semester', sim.missedNow, sim.missedNow > 2)}
       ${line('Fees', c.paid ? 'Paid' : c.late ? `${money(sim.feesNow)}, late` : `${money(sim.feesNow)} by Friday`, c.late)}

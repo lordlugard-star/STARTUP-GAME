@@ -2,6 +2,7 @@
 import { SOCIAL, COMMENTS, REMARKS, OPENERS } from '../social.js';
 import { money } from '../sim.js';
 import { g } from './state.js';
+import { buildersList, personPage } from './network.js';
 import { esc, num, svg, face, when, fxChips } from './parts.js';
 
 const HEART =
@@ -67,14 +68,28 @@ function privateMessage(sim, name) {
     back: 'social:',
   };
 }
+const tabs = (at, news, offers) =>
+  `<nav class="tabs">${[
+    ['', 'Everyone', 0],
+    ['mine', 'My posts', news],
+    ['builders', 'Builders', offers],
+  ]
+    .map(
+      ([id, label, n]) =>
+        `<button data-do="social:${id}" class="${at === id ? 'on' : ''}" aria-pressed="${at === id}">${label}${n ? `<em>${n}</em>` : ''}</button>`,
+    )
+    .join('')}</nav>`;
 export function socialPage(sim, at) {
   const s = sim.s;
   if (at.startsWith('dm,')) return privateMessage(sim, at.slice(3));
+  if (at.startsWith('b,')) return personPage(sim, at.slice(2));
   const p = at && at !== 'mine' && sim.postOf(at);
   if (p) return onePost(sim, p);
   const mine = at === 'mine',
+    offers = Object.values(s.net.letters).filter(l => l.state === 'offer').length,
     list = s.feed.filter(p => (p.who === 'me') === mine),
     news = s.feed.reduce((n, p) => n + (p.who === 'me' ? fresh(p) : 0), 0);
+  if (at === 'builders') return { title: SOCIAL.name, body: tabs(at, news, offers) + buildersList(sim) };
   const body = `<div class="me-row">${face(s.name)}<span><b>${esc(s.name)}</b><small>${num(s.fans)} followers</small></span></div>
     ${
       s.today.post
@@ -86,7 +101,7 @@ export function socialPage(sim, at) {
             })
             .join('')}</div>`
     }
-    <nav class="tabs"><button data-do="social:" class="${mine ? '' : 'on'}" aria-pressed="${!mine}">Everyone</button><button data-do="social:mine" class="${mine ? 'on' : ''}" aria-pressed="${mine}">My posts${news ? `<em>${news}</em>` : ''}</button></nav>
+    ${tabs(at, news, offers)}
     ${
       list
         .map(p => article(sim, p))

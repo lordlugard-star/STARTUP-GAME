@@ -33,8 +33,7 @@ export const g = {
   started: false, // false on the opening screens
   modalOpen: null, // the name of the open window, see windows.js
   ui: { app: '', person: '' }, // where you are on the phone
-  pathPick: '', // the character chosen on the opening screen
-  uniPick: '', // the university chosen on the opening screen
+  dark: false, // the light is gone, on the opening screens
   course: '', // the course you are choosing now
   extra: [], // and the subjects you add to it
   toClass: false, // go to class once you have chosen

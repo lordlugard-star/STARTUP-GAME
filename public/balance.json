@@ -1,7 +1,7 @@
 {
  "status": "version 4: calmer needs, phone, circles of people, interviews. Money is in FCFA.",
  "time": {
-  "gameMinutesPerRealSecond": 7,
+  "gameMinutesPerRealSecond": 4.5,
   "speeds": [
    1,
    3,
@@ -12,7 +12,7 @@
   "napHours": 1,
   "sleepAlwaysEndsAtHour": 7,
   "sleepCountsAsNightFromHour": 20,
-  "busySpeedUp": 2
+  "busySpeedUp": 1.5
  },
  "start": {
   "cash": 15000,
@@ -49,7 +49,6 @@
    "fun": 0,
    "company": 0
   },
-  "lowWarning": 25,
   "critical": 15,
   "collapse": {
    "hoursLost": 8,
@@ -289,11 +288,7 @@
   "serverCostPerUserPerDay": 1
  },
  "staff": {
-  "skillRange": [
-   0.8,
-   1.2
-  ],
-  "note": "Per full day at skill 1. Pay is multiplied by skill, and only the hours they worked are paid. spareBuildPoints: a tester with no bugs left helps to build. peopleBeforeSpread: people a promoter brings until strangers come, see circles.",
+  "note": "tiers: how good people are, what they ask for (times skill), how many mistakes they make, how often they are careless, and how far you must be as a founder. Per full day at skill 1. Pay is multiplied by skill, and only the hours they worked are paid. spareBuildPoints: a tester with no bugs left helps to build. peopleBeforeSpread: people a promoter brings until strangers come, see circles.",
   "fromHour": 9,
   "toHour": 17,
   "roles": {
@@ -319,7 +314,11 @@
     }
    }
   },
-  "flakyChance": 0.35,
+  "tiers": {
+   "low": { "name": "Low level", "skill": [0.5, 0.75], "pay": 0.8, "bugs": 1.8, "flaky": 0.45, "level": 0 },
+   "amateur": { "name": "Amateur", "skill": [0.8, 1.2], "pay": 1, "bugs": 1, "flaky": 0.35, "level": 1 },
+   "high": { "name": "Highly skilled", "skill": [1.5, 1.9], "pay": 1.3, "bugs": 0.4, "flaky": 0.1, "level": 2 }
+  },
   "flakyOutput": 0.6,
   "fanDiscount": 0.85,
   "questionsPerInterview": 2,
@@ -649,7 +648,6 @@
  },
  "investors": {
   "minutes": 120,
-  "triesPerDay": 1,
   "successChance": {
    "base": 0.3,
    "perMoodPoint": 0.005,
@@ -924,12 +922,12 @@
  },
  "end": {
   "winUsers": 5000,
-  "winNeedsPositiveDailyProfit": true,
   "bustAfterDaysInDebt": 3
  },
  "school": {
   "fees": 50000,
   "feesDueDay": 5,
+  "feesComeAfter": 90,
   "lateFine": 10000,
   "startGrade": 8.5,
   "passGrade": 10,
@@ -995,6 +993,44 @@
   "aurelia": { "kind": "private", "dad": 300000, "trust": -12, "pocket": 0.4, "favour": { "cash": 70000 } },
   "horizon": { "kind": "private", "dad": 250000, "trust": -12, "pocket": 0.4, "favour": { "hype": 35, "people": 8 } },
   "brighthill": { "kind": "private", "dad": 150000, "trust": -6, "pocket": 0.7, "warm": 2, "noticeAfterMissed": 1, "favour": { "points": 30, "hype": 15 } }
+ },
+ "classroom": {
+  "note": "What happens while you sit in class. least and most: how many things pop up. withPaper: how many when there is a CA. mustHear: minutes of listening before you know the lesson. laptopSpeed: how fast you build under the table, 1 is your desk. odds: how often each kind comes, for each thing that you can do. On your laptop nothing comes. chatWarm: how much better you know a friend after a chat.",
+  "least": 1,
+  "most": 2,
+  "withPaper": 0,
+  "mustHear": 80,
+  "rightGrade": 0.25,
+  "laptopSpeed": 0.55,
+  "chatWarm": 0.5,
+  "friendsPerHour": { "company": 5, "fun": 6 },
+  "odds": {
+   "listen": { "question": 24, "sums": 14, "orders": 12, "spots": 12, "subject": 22, "any": 22, "chat": 8 },
+   "friends": { "chat": 50, "any": 25, "subject": 12, "question": 13 },
+   "door": { "chat": 50, "any": 50 },
+   "sleep": { "sleepy": 1 }
+  }
+ },
+ "register": {
+  "note": "The class head gives the list to the school at closesAt. passesYou: the chance that the list passes you while you chat or work. friendAsks: that a friend asks you to sign for them, and seenSigning that she sees it. runAfter: that she still lets you sign. On the phone, when you were not in class: head is the chance of a yes, more for each time you signed (headPerWarm) and less for each time you asked this semester (headPerAsk). headWants: that she wants headCost. headThere: when you were in class. The same for a friend, more when they owe you. headCaught, friendCaught and caughtPerAsk: the chance that a wrong name is crossed out in the evening.",
+  "closesAt": 18,
+  "passesYou": 0.4,
+  "friendAsks": 0.35,
+  "seenSigning": 0.2,
+  "runAfter": 0.6,
+  "head": 0.35,
+  "headPerWarm": 0.05,
+  "headPerAsk": 0.1,
+  "headWants": 0.3,
+  "headCost": 1500,
+  "headThere": 0.85,
+  "headCaught": 0.1,
+  "friend": 0.6,
+  "friendPerOwed": 0.25,
+  "friendPerWarm": 0.03,
+  "friendPerAsk": 0.08,
+  "friendCaught": 0.28,
+  "caughtPerAsk": 0.06
  },
  "campus": {
   "note": "skills: how much each subject helps at the most, see SKILLS in lessons.js. That is for the startups it fits, see subjects in IDEAS (story.js). Elsewhere it helps skillElsewhere of that. You are good at a subject from 0 to skillMax. skillGain: for a class, a passed CA and a passed exam. doing: without school, for an hour at the desk, a talk with a customer, a bill you collected, or a day with your team. School points come from class, a good CA and a passed course. You spend them on favours, each once a semester. mates: warm is how well you must know them, own the part of the company they ask for, gives what they do every evening.",
@@ -1107,7 +1143,6 @@
  },
  "games": {
   "siteCashPerPoint": 1000,
-  "classGradePerPoint": 0.15,
   "buildPointsPerPoint": 2
  },
  "customers": {
@@ -1171,6 +1206,50 @@
   "askChance": 0.65,
   "askWaits": 3,
   "askLost": 3
+ },
+ "techEvents": {
+  "note": "The events at the Founders hub, see tech-events.js for the days. from and until: when you can come in. minutes: how long it takes. teaches: how much better you get at the subject of a workshop. perSkill: how much one point in a subject that helps adds to your chance. all: what everybody gets. Hackathon: a part that goes well gives good points, or big points when it was the hard way. places: the points for first, second and third place. prize: the money. net: how much better a builder knows you after an event.",
+  "evening": { "from": 17, "until": 20, "minutes": 120 },
+  "workshop": { "from": 15, "until": 17, "minutes": 90 },
+  "fair": { "from": 14, "until": 18, "minutes": 180 },
+  "hackathon": { "from": 8, "until": 11, "minutes": 480, "energy": 25 },
+  "teaches": 0.8,
+  "perSkill": 0.03,
+  "chanceMax": 0.95,
+  "good": 2,
+  "big": 3,
+  "team": 1,
+  "places": [8, 6, 4],
+  "prize": [60000, 30000, 15000],
+  "prizeHype": [35, 22, 14],
+  "all": { "evening": { "company": 25, "energy": -6 }, "workshop": { "company": 8, "energy": -5 }, "fair": { "company": 15, "energy": -14 }, "hackathon": { "company": 20, "food": 30, "energy": -20, "points": 20 } },
+  "net": 1
+ },
+ "network": {
+  "note": "Builders and investors on Social. levels: the users you need for each level as a founder. adviceDays and shareDays: how long until the same person helps you again. share: the chance that a builder shows your product to others, more when they know you (perNet), less for each bug. shared: what it brings. Investors: worth is the chance for a weak, okay or strong start, likes is added when it is their favourite one. waitDays: after a no. answer: minutes until they answer.",
+  "levels": [0, 40, 300],
+  "adviceDays": 6,
+  "teaches": 0.4,
+  "shareDays": 14,
+  "share": { "base": 0.35, "perNet": 0.1, "perBug": 0.015, "min": 0.05, "max": 0.9 },
+  "shared": { "people": 5, "fans": 12, "hype": 15 },
+  "worth": [0.03, 0.25, 0.5],
+  "likes": 0.2,
+  "perNet": 0.04,
+  "waitDays": 7,
+  "answer": [120, 420],
+  "investors": {
+   "amina": { "needs": 25, "cash": 70000, "own": 4 },
+   "serge": { "needs": 100, "cash": 200000, "own": 6 },
+   "helena": { "needs": 400, "cash": 600000, "own": 7 }
+  }
+ },
+ "alerts": {
+  "note": "Notifications. gap: minutes of the game between two that come up. again: when one that you did not read comes back. days: how long it comes back. keep: how many stay in the list.",
+  "gap": 240,
+  "again": 480,
+  "days": 2,
+  "keep": 60
  },
  "calls": {
   "mumCallsAfter": 3,

@@ -3,11 +3,15 @@
 import { INVESTORS, CIRCLES, NEWS } from './story.js';
 import { DAY, WEEK, money, clamp, join } from './rules/common.js';
 import { adOf } from './rules/jobs.js';
+import * as opening from './rules/opening.js';
 import * as school from './rules/school.js';
 import * as courses from './rules/courses.js';
+import * as classroom from './rules/classroom.js';
+import * as register from './rules/register.js';
 import * as way from './rules/way.js';
 import * as family from './rules/family.js';
 import * as campus from './rules/campus.js';
+import * as alerts from './rules/alerts.js';
 import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
 import * as surprises from './rules/surprises.js';
@@ -20,6 +24,8 @@ import * as soon from './rules/soon.js';
 import * as homes from './rules/homes.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
+import * as calendar from './rules/calendar.js';
+import * as network from './rules/network.js';
 import * as story from './rules/story.js';
 import * as tech from './rules/tech.js';
 export { DAY, WEEK, money };
@@ -28,10 +34,14 @@ export { DAY, WEEK, money };
 // The subject that work at the desk teaches you, see BY_DOING in lessons.js.
 const TEACHES = { build: 'software', fix: 'ai', promote: 'marketing', freelance: 'maths', project: 'computing' };
 export const SUBJECTS = [
+  opening,
   school,
   courses,
+  classroom,
+  register,
   campus,
   family,
+  alerts,
   people,
   selling,
   surprises,
@@ -45,6 +55,8 @@ export const SUBJECTS = [
   homes,
   play,
   pitch,
+  calendar,
+  network,
   story,
   tech,
 ];
@@ -75,6 +87,7 @@ export const ACTIONS = {
   network: { label: 'Go to the meetup', verb: 'Networking', at: 'hub' },
   meet: { label: 'Pitch in person', verb: 'Pitching', at: 'bank' },
   pitchnight: { label: 'Go on stage: Pitch Night', verb: 'Pitching', at: 'hub', panel: 'pitchnight' },
+  techevent: { label: 'Go to the event', verb: 'At the event', at: 'hub', panel: 'techevent' },
   gear: { label: 'Look around', verb: 'Shopping', at: 'gear', panel: 'shop' },
   chat: { label: 'Say hello', verb: 'Chatting', at: 'npc' },
   sell: { label: 'Sell to them', verb: 'Selling', at: 'npc', panel: 'talk' },
@@ -111,7 +124,8 @@ export class Sim {
     }
     const older = !s.log,
       noChapters = !s.story,
-      out = Object.assign(s, { ...this.storyFields(), school: null, scene: null, ...s });
+      out = Object.assign(s, { ...this.storyFields(), school: null, ...s });
+    delete s.scene; // from when Dad brought the fees to your room
     if (older) {
       // from before the phone: their users came from strangers already, or fill the first circles
       s.spread = !s.school || s.users >= this.b.circles.spreadAt;
@@ -138,6 +152,7 @@ export class Sim {
     const s = this.s;
     this.dropCourses();
     this.dropMates();
+    this.dropLecture();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
     s.news = s.news.filter(n => NEWS[n.id]);
@@ -147,6 +162,7 @@ export class Sim {
     if (!this.project) s.project = null;
     if (!this.moment) s.moment = null;
     if (!this.issueInfo) s.issue = null;
+    if (!this.visitCard) s.visit = null;
     if (!this.b.events.list.some(e => e.id === s.pendingEvent)) s.pendingEvent = null;
   }
   // What every subject saves, for a new game. Old saves get these for anything they do not have yet.
@@ -161,7 +177,12 @@ export class Sim {
       t: time.dayStartHour * 60,
       name: 'My startup',
       look: {},
-      cash: start.cash + this.b.school.fees,
+      cash: start.cash,
+      feesDue: true,
+      soon: [
+        { t: time.dayStartHour * 60 + this.b.school.feesComeAfter, rule: 'feesCome' },
+        { t: this.b.register.closesAt * 60, rule: 'closeList' },
+      ],
       needs: { ...start.needs },
       points: start.buildPoints,
       level: start.productLevel,
@@ -262,6 +283,7 @@ export class Sim {
     if (id === 'project' && !this.project) return 'Choose a big project on your dashboard first';
     if (id === 'pool' || id === 'darts' || id === 'rush') return this.whyPlay(id);
     if (id === 'pitchnight') return this.whyPitchNight();
+    if (id === 'techevent') return this.whyTechEvent();
     if (id === 'home') return this.whyCall(target === 'dad' ? 'dad' : 'mum');
     if (id === 'study' && !this.atSchool)
       return s.school ? 'You lost your place' : 'This save is from before school was added';
@@ -336,6 +358,7 @@ export class Sim {
     if (id === 'play') return `Fun +${this.has('bigArcade') ? 65 : c.fun}`;
     if (id === 'call') return `Company +${c.company}`;
     if (id === 'pitchnight') return 'Three investors, and questions you do not know';
+    if (id === 'techevent') return `${this.techEvent.name}, about ${Math.round(this.techEvent.minutes / 60)} hours`;
     if (id === 'outside') return 'Walk around town';
     if (id === 'meet') return `${Math.round(this.chanceOf('meet') * 100)}% chance, better than by phone`;
     if (['lunch', 'latte', 'relax', 'network', 'chat'].includes(id))
@@ -399,6 +422,7 @@ export class Sim {
       if (a.id === 'home') this.startCall(a.target === 'dad' ? 'dad' : 'mum');
       if (a.id === 'sell') this.startTalk(this.customerOf(a.target));
       if (a.id === 'pitchnight') this.startPitch();
+      if (a.id === 'techevent') this.startTechEvent();
       this.unlock(a.id);
       this.on('panel', ACTIONS[a.id].panel);
       return this.finish();
@@ -418,6 +442,7 @@ export class Sim {
         (a.night ? (this.b.time.sleepAlwaysEndsAtHour * 60 - this.minuteOfDay + DAY) % DAY : this.b.time.napHours * 60);
     }
     if (a.id === 'shift') this.shiftStarts(a);
+    if (a.id === 'class') this.startLecture(a);
     a.on = true;
     this.s.did[a.id] = 1;
     if (a.id === 'freelance') this.unlock(a.id);
@@ -556,6 +581,7 @@ export class Sim {
         n[k] = clamp(n[k] + v * f);
       }
     if (c?.hype) s.hype = clamp(s.hype + c.hype * f);
+    if (a.id === 'class') this.lectureTick(a, min);
     if (a.m >= total - 1e-6) {
       if (a.id === 'pitch' || a.id === 'meet') this.pitchResult(a.id);
       this.done(a);
@@ -679,6 +705,7 @@ export class Sim {
     }
     this.s.later = this.s.later.filter(l => l.day > this.day);
     this.othersPost();
+    this.techEventMorning();
     this.schoolMorning();
     this.familyMorning();
     this.callsMorning();

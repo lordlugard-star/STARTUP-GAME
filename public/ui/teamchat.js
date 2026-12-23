@@ -8,7 +8,7 @@ export const unreadTeam = s => s.chat.filter(m => !m.read).length;
 export function teamChat(sim) {
   const s = sim.s,
     issue = sim.issueInfo;
-  s.chat.forEach(m => (m.read = 1));
+  sim.sawPage('app:work');
   const lines = s.chat.map((m, i) => {
     const same = i && s.chat[i - 1].who === m.who && m.who;
     if (!m.who) return `<p class="note">${esc(m.text)}</p>`;

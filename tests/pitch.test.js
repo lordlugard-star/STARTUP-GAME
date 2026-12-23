@@ -15,7 +15,7 @@ const ready = (users = 60, seed = 9, idea = 'past') => {
   sim.s.ideas = [idea];
   sim.chooseIdea(idea);
   sim.addPoints(60);
-  Object.assign(sim.s, { scene: null, users, sales: 5, t: SATURDAY });
+  Object.assign(sim.s, { users, sales: 5, t: SATURDAY });
   return sim;
 };
 // Plays a whole pitch. how: which answer to choose, by how good it is.

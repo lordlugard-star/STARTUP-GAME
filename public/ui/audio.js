@@ -180,3 +180,29 @@ export async function music(id) {
   }
 }
 export const nowPlaying = () => playing?.id || (on ? 'first' : ''); // for testing
+// The light goes: the fan slows down and stops. The light comes back: a click, the fan, and the whole quarter shouting.
+export function power(kind, loud) {
+  if (!ac || !loud) return;
+  const t = ac.currentTime,
+    on = kind === 'on',
+    len = on ? 3.2 : 1.4,
+    sound = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate),
+    d = sound.getChannelData(0),
+    src = ac.createBufferSource(),
+    f = ac.createBiquadFilter(),
+    out = ac.createGain();
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  src.buffer = sound;
+  f.type = 'bandpass';
+  f.Q.value = on ? 1.6 : 0.8;
+  f.frequency.setValueAtTime(on ? 700 : 900, t);
+  f.frequency.exponentialRampToValueAtTime(on ? 1300 : 90, t + (on ? 0.7 : len));
+  out.gain.setValueAtTime(on ? 0.001 : 0.12, t);
+  if (on) out.gain.exponentialRampToValueAtTime(0.22, t + 0.5);
+  out.gain.exponentialRampToValueAtTime(0.001, t + len);
+  src.connect(f).connect(out).connect(ac.destination);
+  src.start(t);
+  note(on ? 900 : 180, t, 0.06, 0.12, 'square');
+  if (on)
+    for (let i = 0; i < 9; i++) note(420 + Math.random() * 420, t + 0.3 + Math.random() * 1.3, 0.35, 0.03, 'sawtooth');
+}

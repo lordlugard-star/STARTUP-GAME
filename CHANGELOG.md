@@ -2,6 +2,51 @@
 
 The newest version is at the top. Each version is on the public site once it is merged into `main`.
 
+## 0.21.0, 23 December 2026: the startup world
+- A Calendar on your phone: class, exams, work, Pitch Night and tech events for the next two weeks. Tap "Remind me" and you hear about it on the day. The others stay quiet.
+- Tech events at the Founders hub: Builders evenings, workshops, a tech fair and hackathons. They come back every four weeks.
+- A hackathon takes a whole Sunday and has three parts: what you build, what goes wrong, and the demo. The safe way or the brave way. What you learned at school or at your desk helps. The best three get 60,000, 30,000 or 15,000 FCFA, and the town knows your name.
+- Social has a new page, Builders. Five people who already built something give advice, and may show your product to everybody. If they do not like it yet, they say why.
+- Three investors live there too. Each one likes another kind of message: numbers, one customer, or the product itself. They answer some hours later. If it is a yes, you choose: the money for a part of your company, or not. After a no you wait a week.
+- You have a level as a founder: Beginner, Known in town, Respected founder. Users, prizes and investors bring you up. It decides who answers you and who wants to work for you.
+- Hiring has three kinds of people: low level, amateur and highly skilled. Low level is cheap, slow and makes more mistakes. Highly skilled costs about four times as much, does almost three times the work with few mistakes, and only comes to a respected founder.
+
+## 0.20.0, 23 December 2026: a calmer game
+- Notifications wait for you. Everything goes into the new Notifications app on your phone, and only what is important comes up on the screen: home, school, your job, a customer or a teammate who waits for your answer.
+- One at a time, with a pause in between. "Open" takes you there, "Mark as read" ends it. An important one that you did not read comes back later, for two days. The rest never comes up.
+- Likes, comments, small talk, receipts and what your team did today wait quietly in the list. The number on the phone button counts only what is important.
+- Nothing comes up by itself while you are in class, at work or asleep. Surprises, calls and news leave you at least 15 seconds to play in between.
+- In class, "Work on my startup" now means it. No questions, no friends, no lecturer behind you. Before, things from class still popped up. What it costs: you do not learn the lesson, and the register may pass you. Then Clarisse tells you after class.
+- You can close everything that pops up in class without an answer, also the register.
+- If you listen, one or two things happen in a class, not three to five.
+- The days are slower: about five minutes for a full day, it was three and a half. A class takes about half a minute, it was 13 seconds. 3x and 8x still make it go faster.
+- Short messages on the screen come one at a time, and the small numbers above your head come together.
+
+## 0.19.0, 23 December 2026: class comes alive, a real register, and always something to do
+- Class is not the same three questions any more. Three to five things pop up, at moments that you cannot know, and nothing of a kind comes back before you have seen all of it.
+- Each of the 17 subjects has its own: the lecturer of marketing makes you sell a pen, in physics you swing a bucket of water, in ethical hacking you must get into the staff room. You also put steps in order, find the wrong line, and work out sums that are new every time.
+- Things that happen in any class: the light goes, a goat walks in, Steve sleeps, somebody asks for your pen. And your friends whisper to you.
+- You choose what you do in class, and you can change at any time: listen, work on your startup on your laptop, or chat with friends. The laptop builds your product at about half speed, but the lecturer may catch you, and you do not learn the lesson. With friends you have fun and get to know them.
+- If you come when the chairs are gone, you stand at the door. Class still goes on, but you need the notes.
+- A real register. Clarisse, the class head, passes the list around and you sign your name. If you sleep, chat or work, it can pass you. At 18:00 she gives it to the school, and then nobody can change it.
+- Not in class? Ask Clarisse to write your name, in the School app under "The register of today". She says yes, no, or asks for money. It depends on how often you signed and how often you asked. Or ask a friend, who says yes more easily.
+- It can go wrong: the lecturer reads the names out loud, and both of you are crossed out. That friend does not help you again this semester. Somebody can sign for you, but nobody can learn for you, and you still miss a surprise CA.
+- Friends ask you too: "Mark me, please!" If you do it, they owe you one.
+- When it is time for your job, a card pops up and the clock waits: "Go to work" or "Not today".
+- "Things to do" at the side of the screen: four things that you can do now, one tap each. What cannot wait is at the top, the rest changes by chance. You can fold it away, and you can still move the camera.
+
+## 0.18.0, 23 December 2026: a new start, and small tips
+- The game opens in your own room at night. The light goes, only your laptop is still on, and the name of the game appears.
+- No more forms. Your family writes in the group chat, because you are at university, and your answers make the game: your name, your photo (skin, hair, shirt), who you were as a child (Builder, Hustler or Bright One), your university, your course and the name of your startup.
+- Dad asks if your startup is serious. No answer convinces him, because he wants proof. He remembers what you said when he calls.
+- Two private messages after that. Kevin gave your name to Ma Solange, so she is in your contacts from the first day. And Dad asks if you have eaten.
+- The torch of your phone shows your desk, your bed and the door, and what each is for. Then the light comes back, the whole quarter shouts, and Monday starts.
+- Dad does not bring the school fees to your room any more. You start with your own money. He sends the 50,000 FCFA on the first morning and calls you. If you do not answer, you can call him back.
+- The first minutes have a quiet screen. The map, the speed and the school panel come after Dad's call, and the startup panel comes when you have an idea.
+- Small tips, one at a time, and only when you sit still. The clock waits while you read. "Show me" opens the right thing. Each tip comes twice at the most. You can turn them off in Settings.
+- You choose your course in the family chat, so before your first class you only add the extra subjects.
+- Old saved games go on as before.
+
 ## 0.17.0, 22 December 2026: university, and your own way
 - You choose your university at the start: three public and three private ones, all invented. Each is good for something and hard in another way. If you cannot decide, the game picks one. With a private school Dad pays much more, so he trusts you less at first and sends less money.
 - You choose one course: Cybersecurity, Software engineering, Computer science, Data analysis, Business management, Marketing and communication, Accounting and finance, or Electronics. Each has three subjects of its own, and you add one or two that match it. Subjects that do not match are not offered. With one, you have a free weekday.

@@ -132,7 +132,6 @@ export const rules = {
     s.today['game:' + kind] = 1;
     score = Math.max(0, Math.min(5, score));
     if (kind === 'site') s.cash += score * G.siteCashPerPoint;
-    if (kind === 'class') this.addGrade(score * G.classGradePerPoint);
     if (kind === 'build') this.addPoints(score * G.buildPointsPerPoint);
     return score;
   },

@@ -71,7 +71,7 @@ export const rules = {
       kind = this.pick(Object.keys(COMMENTS).filter(k => COMMENTS[k].on.includes(p.kind))),
       who = this.pick(free);
     p.comments.push({ who, kind, text: this.pick(COMMENTS[kind].text), t: Math.floor(this.s.t), fresh: 1 });
-    this.on('comment', { who, text: p.comments.at(-1).text, id: p.id });
+    this.alert({ kind: 'social', title: `${who} on Social`, text: p.comments.at(-1).text, go: `social:${p.id}` });
   },
   answerComment(id, n, i) {
     const p = this.postOf(id),

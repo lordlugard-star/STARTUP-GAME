@@ -35,7 +35,8 @@ const look = async () => {
   game.world.render = () => {}; // we look at the windows here, not at the 3D view
   const click = what => modal.querySelector(`[data-do="${what}"]`).click();
   const check = name => {
-    modal.getAnimations({ subtree: true }).forEach(a => a.finish());
+    for (const a of modal.getAnimations({ subtree: true }))
+      if (a.effect.getComputedTiming().endTime < Infinity) a.finish();
     const odd = modal.textContent.match(/.{0,30}(undefined|NaN|\[object).{0,20}/);
     if (odd) bad.push(`${name}: strange words "${odd[0]}"`);
     const page = modal.querySelector('.screen') || modal;
@@ -85,26 +86,69 @@ const look = async () => {
     if (!W.setup.group.getObjectByName(slot)?.children.length) bad.push(`tech: ${id} has no shape`);
   }
   W.build(s.office, s.shop, game.sim.deskSetup);
-  click('paths');
-  click('path:builder');
-  check('the six schools');
-  if (modal.querySelectorAll('.path').length !== 6) bad.push('school: there are not six');
-  click('enrolat:kolemba');
-  check('your name and look');
-  click('begin');
+  // The opening: the family chat, your photo, the torch, and Dad who rings on the first morning.
+  const until = async (ok, what) => {
+    for (let i = 0; i < 600; i++) {
+      if (ok()) return true;
+      modal.querySelector('.hurry')?.click();
+      await new Promise(done => setTimeout(done, 20));
+    }
+    bad.push(`the opening stops at: ${what}`);
+  };
+  const button = what => modal.querySelector(`[data-do="${what}"]`);
+  const say = async what => {
+    await new Promise(done => setTimeout(done, 30)); // the last answer must be off the screen
+    if (!(await until(() => button(`chatsay:${what}`), what))) return;
+    check(`the family chat, ${what}`);
+    click(`chatsay:${what}`);
+  };
+  const type = async text => {
+    await until(() => modal.querySelector('#nm'), text);
+    modal.querySelector('#nm').value = text;
+    click('sendtext');
+  };
+  click('newgame');
+  await type('<b>Ada</b>');
+  await say('1');
+  await until(() => button('sendphoto'), 'your photo');
+  check('your photo');
+  click('sendphoto');
+  await until(() => modal.querySelector('.chat img'), 'the photo in the chat');
+  for (const what of ['builder', 'public', 'kolemba', 'Business', 'finance']) await say(what);
+  await type('Sika');
+  for (const what of ['honest', '1', '1', '1']) await say(what);
+  await until(() => button('torchnext'), 'the torch');
+  for (const at of ['desk', 'bed', 'door']) {
+    check(`the torch, ${at}`);
+    click('torchnext');
+  }
+  check('the light comes back');
+  await until(() => !game.modalOpen, 'the first morning');
+  if (s.me !== '<b>Ada</b>' || s.name !== 'Sika' || s.path !== 'builder') bad.push('the opening is not kept');
+  const hint = document.getElementById('hint');
+  await until(() => !hint.hidden, 'the first tip');
+  const { t } = s;
   game.advance(0.1);
-  check('Dad and the money');
-  if (!modal.textContent.includes('Kolemba')) bad.push('school: Dad does not say where you study');
+  if (s.t !== t) bad.push('tips: time does not wait');
+  hint.querySelector('[data-hint=ok]').click();
+  if (!hint.hidden) bad.push('tips: "Got it" does not close it');
+  await until(() => game.modalOpen === 'phone', 'the call from Dad');
+  click('pickup');
+  check('Dad and the fees');
+  if (!modal.textContent.includes('Kolemba') || modal.querySelector('.chat b'))
+    bad.push('school: Dad does not say where you study, or your name is not safe');
+  click('callsay:0');
+  click('hangup');
   // School: a course and its subjects, then class, with the surprise CA of the lecturer.
-  Object.assign(s, { scene: null });
   game.close();
   if (s.campus.place !== 'kolemba') bad.push('school: the one you chose is not kept');
   document.getElementById('phone').click();
   click('app:school');
   click('enrol');
-  check('the courses');
-  click('course:finance');
+  check('the subjects of the course you told your family about');
+  if (!modal.textContent.includes('Accounting')) bad.push('school: the course from the family chat is not kept');
   click('courses');
+  check('the courses');
   click('course:marketing');
   if (!modal.querySelector('[data-do="signup"]').disabled) bad.push('school: no extra subject is enough');
   click('extra:economics');
@@ -153,6 +197,89 @@ const look = async () => {
     if (game.sim.markSheet[0].ca !== 20) bad.push(`school: a perfect CA gives ${game.sim.markSheet[0].ca}`);
     click('endgame');
   }
+  // Class goes on: every kind of thing that can pop up, the bar, and the register.
+  game.drawPanels();
+  const bar = document.getElementById('lecture');
+  if (bar.hidden) bad.push('class: no bar to choose what you do');
+  bar.querySelector('[data-mode=laptop]').click();
+  if (s.lecture.mode !== (s.idea ? 'laptop' : 'listen')) bad.push('class: the laptop button does nothing');
+  bar.querySelector('[data-mode=friends]').click();
+  if (s.lecture.mode !== 'friends') bad.push('class: the friends button does nothing');
+  const card = c => {
+    s.lecture.card = c;
+    game.open('lecture');
+    check(`class, ${c.kind}`);
+  };
+  s.lecture.card = null;
+  s.lecture.mode = 'laptop';
+  s.lecture.beats = [0, 1, 2, 3];
+  for (let i = 0; i < 20; i++) game.advance(0.1);
+  if (game.modalOpen || s.lecture.card) bad.push('class: something pops up while you work on your laptop');
+  card({ kind: 'open' });
+  click('classmode:listen');
+  for (const kind of ['question', 'sums', 'orders', 'spots', 'subject', 'any', 'chat', 'sleepy']) {
+    card(game.sim.newCard(kind));
+    const c = s.lecture.card;
+    if (kind === 'sums') {
+      modal.querySelector('#sum').value = c.a;
+      click('classsum');
+    } else if (kind === 'orders') for (let i = 0; i < c.mix.length; i++) click(`classorder:${i}`);
+    else click('inclass:0');
+    check(`class, after ${kind}`);
+    if (!c.result || (['sums', 'orders', 'spots', 'question'].includes(kind) && !c.result.good))
+      bad.push(`class: the right answer to "${kind}" is not right`);
+    click('classon');
+    if (s.lecture.card) bad.push('class: the card does not go away');
+  }
+  s.list.state = '';
+  card({ kind: 'list', friend: 'junior' });
+  click('inclass:0');
+  if (s.list.state !== 'signed') bad.push('register: you cannot sign');
+  click('classon');
+  s.list.state = 'missed';
+  card({ kind: 'passed' });
+  click('inclass:1');
+  click('classon');
+  game.close();
+  s.queue = [];
+  Object.assign(s.today, { class: 0, skip: 1 });
+  document.getElementById('phone').click();
+  click('app:school');
+  click('app:register');
+  check('the register');
+  if (!modal.querySelector('[data-do="askhead"]')) bad.push('register: you cannot ask the class head');
+  click('askfriend:eric');
+  check('the register, after asking');
+  s.list.state = '';
+  s.list.wants = true;
+  s.cash += 5000;
+  game.open('phone');
+  check('the register, she wants money');
+  click('payhead:1');
+  if (s.list.state !== 'asked') bad.push('register: paying does not help');
+  game.close();
+  // It is time for the job: the clock waits until you choose. And the list of things to do.
+  const day = s.t,
+    jobCall = document.getElementById('jobCall'),
+    todo = document.getElementById('todo');
+  s.job = { id: 'waiter', since: 1, missed: 0 };
+  s.t = 16.5 * 60;
+  Object.assign(s, { soon: [], nextMoment: 0, ringing: null });
+  game.drawPanels();
+  if (jobCall.hidden) bad.push('jobs: no question when the shift starts');
+  game.advance(0.1);
+  if (s.t !== 16.5 * 60) bad.push('jobs: the clock does not wait');
+  jobCall.querySelector('[data-job=go]').click();
+  if (!jobCall.hidden || s.queue[0]?.id !== 'shift') bad.push('jobs: the button does not take you to work');
+  s.queue = [];
+  s.job = null;
+  await until(() => !todo.hidden, 'the things to do');
+  const things = [...todo.querySelectorAll('[data-todo]')];
+  if (things.length !== 4) bad.push(`things to do: ${things.length}, not 4`);
+  document.getElementById('fold').click();
+  if (todo.querySelector('[data-todo]')) bad.push('things to do: they do not fold away');
+  document.getElementById('fold').click();
+  s.t = day;
   game.close();
   s.queue = [];
   if (W.inside) W.leave();
@@ -168,7 +295,77 @@ const look = async () => {
   check('the results');
   s.news = [];
   game.close();
-  Object.assign(s, { scene: null, nextMoment: 0, idea: s.ideas[0], cash: 9e6, users: 400 });
+  // The startup world: the calendar, a hackathon from the first card to the end, builders, and an investor who says yes.
+  const clock = s.t,
+    save = { cash: s.cash, users: s.users, own: s.own };
+  s.idea = s.ideas[0];
+  s.level = Math.max(1, s.level);
+  s.users = 120;
+  s.t = 13 * 1440 + 9 * 60;
+  s.needs.energy = 90;
+  document.getElementById('phone').click();
+  click('app:calendar');
+  check('the calendar');
+  click(`going:${modal.querySelector('[data-do^=going]').dataset.do.split(':')[1]}`);
+  if (s.going.length !== 1) bad.push('calendar: no reminder');
+  if (modal.querySelector('[data-do="act:techevent"]').disabled) bad.push('calendar: you cannot go to the hackathon');
+  game.close();
+  game.sim.startTechEvent();
+  for (let i = 0; i < 3; i++) {
+    game.open('techevent');
+    check(`the hackathon, part ${i + 1}`);
+    click('eventsay:0');
+    check('the hackathon, after an answer');
+    click('eventnext');
+  }
+  check('the hackathon, the end');
+  click('eventleave');
+  if (s.visit) bad.push('the hackathon does not end');
+  if (W.inside !== 'hub') bad.push('the hackathon is not in the hub');
+  W.leave();
+  document.getElementById('phone').click();
+  click('app:social');
+  click('social:builders');
+  check('the builders');
+  click('social:b,sylvie');
+  click('advice:sylvie');
+  check('a builder, after advice');
+  click('social:builders');
+  click('social:b,amina');
+  check('an investor');
+  click('write:amina,story');
+  s.net.letters.amina.yes = true;
+  game.sim.investorAnswers('amina');
+  game.open('phone');
+  check('an investor, the offer');
+  click('investor:amina,1');
+  if (s.net.letters.amina.state !== 'in') bad.push('investor: you cannot take the money');
+  game.close();
+  s.t = clock;
+  Object.assign(s, save, { soon: [], prizes: 0 });
+  // Notifications: the important one comes up, the other one only waits in the list.
+  const box = document.getElementById('alert');
+  Object.assign(s, { alerts: [], alertAt: 0, queue: [] });
+  game.sim.tell('kevin', 'Nothing special.');
+  game.sim.tell('dad', 'Call me <b>now</b>.');
+  await until(() => !box.hidden, 'the notification');
+  if (!box.textContent.includes('Call me <b>now</b>.')) bad.push(`notifications: ${box.textContent}`);
+  box.querySelector('[data-alert=read]').click();
+  if (!box.hidden || game.sim.openAlerts.length || s.log.at(-1).read !== 1) bad.push('notifications: still not read');
+  game.sim.tell('mum', 'Did you eat?');
+  document.getElementById('phone').click();
+  click('app:alerts');
+  check('the notifications');
+  click(`alert:${s.alerts.at(-1).k}`);
+  check('a chat, from the notifications');
+  if (game.sim.openAlerts.length) bad.push('notifications: opening it does not mark it as read');
+  click('app:messages');
+  click('home');
+  click('app:alerts');
+  click('allread');
+  if (s.alerts.some(a => !a.read)) bad.push('notifications: "mark all as read" leaves some');
+  game.close();
+  Object.assign(s, { nextMoment: 0, idea: s.ideas[0], cash: 9e6, users: 400 });
   game.sim.addPoints(80);
   game.sim.addAccounts('class', 40);
   game.sim.hire(0, 'month');

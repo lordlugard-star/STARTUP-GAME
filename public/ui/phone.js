@@ -2,16 +2,25 @@
 import { WEEK, money } from '../sim.js';
 import { CUSTOMERS, CIRCLES, INVESTORS } from '../story.js';
 import { esc, num, svg, face, clock, line, when } from './parts.js';
+import { registerPage } from './classroom.js';
 import { schoolPage } from './school.js';
 import { jobsPage } from './jobs.js';
 import { socialPage, newSocial } from './social.js';
 import { callPage, ringPage } from './call.js';
 import { teamChat, unreadTeam } from './teamchat.js';
+import { alertsPage } from './alerts.js';
+import { calendarPage } from './calendar.js';
 import { storyPage } from './story.js';
 import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
 
 const APPS = {
+  calendar: [
+    'Calendar',
+    '#13807b',
+    '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/>',
+  ],
+  alerts: ['Notifications', '#c23b3b', '<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>'],
   first: [
     'First 100',
     '#8a4fbf',
@@ -72,7 +81,21 @@ const APPS = {
   ],
   town: ['Map', '#13807b', '<path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/>'],
 };
-const GRID = ['story', 'first', 'startup', 'work', 'team', 'school', 'jobs', 'bank', 'office', 'music', 'help'],
+const GRID = [
+    'alerts',
+    'calendar',
+    'story',
+    'first',
+    'startup',
+    'work',
+    'team',
+    'school',
+    'jobs',
+    'bank',
+    'office',
+    'music',
+    'help',
+  ],
   DOCK = ['contacts', 'messages', 'social', 'town'];
 // These apps open as their own window: app name, then window name.
 export const OUTSIDE = { startup: 'dash', team: 'team', office: 'office', help: 'help', town: 'town' };
@@ -80,6 +103,7 @@ export function phoneView(sim, balance, ui) {
   const s = sim.s,
     unread = s.log.filter(m => !m.read).length,
     badge = {
+      alerts: sim.openAlerts.length,
       messages: unread,
       social: newSocial(s),
       startup: dashboardNews(sim),
@@ -93,10 +117,12 @@ export function phoneView(sim, balance, ui) {
   const bat = Math.max(8, Math.round(100 - ((sim.minuteOfDay - 420 + 1440) % 1440) / 11));
   const status = `<div class="status"><b>${clock(sim.minuteOfDay)}</b><span><svg viewBox="0 0 18 12" width="18" height="12" fill="currentColor" aria-hidden="true"><rect y="8" width="3" height="4"/><rect x="5" y="5" width="3" height="7"/><rect x="10" y="2.500" width="3" height="9.500"/><rect x="15" width="3" height="12" opacity=".35"/></svg>${bat}%<u class="bat"><i style="width:${bat}%"></i></u></span></div>`;
   const APP = {
+    alerts: () => alertsPage(sim),
+    calendar: () => calendarPage(sim),
     messages: () => {
       if (ui.person) {
         const log = s.log.filter(m => m.who === ui.person);
-        log.forEach(m => (m.read = 1));
+        sim.sawPage(`chat:${ui.person}`);
         return [
           sim.nameOf(ui.person),
           `<div class="chat">${log.map(m => `<p class="${m.me ? 'me' : ''}">${esc(m.text)}<small>${when(sim, m.t)}</small></p>`).join('')}</div>`,
@@ -149,6 +175,7 @@ export function phoneView(sim, balance, ui) {
     social: () => socialPage(sim, ui.person),
     jobs: () => jobsPage(sim, ui.person),
     school: () => schoolPage(sim, ui.person),
+    register: () => registerPage(sim),
     call: () => callPage(sim),
     ring: () => ringPage(sim),
     first: () => [

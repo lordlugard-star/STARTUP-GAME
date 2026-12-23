@@ -127,6 +127,21 @@ export const rules = {
     if (hour < j.from - 1) return `Starts at ${j.from}:00`;
     return hour >= j.from + 1 ? 'You are too late today' : '';
   },
+  // It is time, and you did not say yet if you go. The screen asks, and the clock waits.
+  get shiftCalls() {
+    const s = this.s;
+    return !!this.job && !this.whyShift() && !s.today.noShift && !s.queue.some(a => a.id === 'shift');
+  },
+  // "Not today": you miss it, and they count that.
+  skipShift() {
+    if (!this.shiftCalls) return;
+    this.s.today.noShift = 1;
+    const left = this.b.jobs.missesAllowed - this.s.job.missed - 1;
+    this.on(
+      'toast',
+      left ? 'They will notice. Miss it again and you lose the job.' : 'Without you, they will look for somebody else.',
+    );
+  },
   shiftStarts(a) {
     const s = this.s,
       left = this.job.to * 60 - this.minuteOfDay;
@@ -141,7 +156,7 @@ export const rules = {
     s.cash += j.pay;
     s.jobsDone++;
     this.addStars(0.1);
-    this.tell(j.firm, put(SAYS.paid, { pay: money(j.pay) }));
+    this.tell(j.firm, put(SAYS.paid, { pay: money(j.pay) }), false);
   },
   missShift() {
     const s = this.s,
@@ -173,12 +188,12 @@ export const rules = {
       this.soon((1 + Math.floor(this.rnd() * 3)) * DAY, 'gigPaid', { firm: ad.firm, pay: ad.pay });
     } else {
       s.cash += ad.pay;
-      this.tell(ad.firm, put(this.pick(SAYS.gigDone), { pay }));
+      this.tell(ad.firm, put(this.pick(SAYS.gigDone), { pay }), false);
     }
   },
   gigPaid({ firm, pay }) {
     this.s.cash += pay;
-    this.tell(firm, put(SAYS.gigPaid, { pay: money(pay) }));
+    this.tell(firm, put(SAYS.gigPaid, { pay: money(pay) }), false);
   },
 
   // Every step of the clock.

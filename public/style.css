@@ -186,11 +186,17 @@ p {
   background: var(--coral);
   color: #fff;
 }
-#goal {
+#side {
   position: fixed;
   top: 84px;
   left: 12px;
   width: 272px;
+  pointer-events: none;
+}
+#side button {
+  pointer-events: auto;
+}
+#goal {
   background: var(--sun);
 }
 #goal small {
@@ -632,35 +638,8 @@ p {
   padding: 0 6px;
 }
 /* the opening screens */
-body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
+body.intro :is(#top, #side, #biz, #me, #dock, #labels, #toasts, #bubble) {
   visibility: hidden;
-}
-#veil.side {
-  place-items: center end;
-  padding: 0;
-  background: linear-gradient(90deg, rgba(16, 28, 38, 0.1) 30%, rgba(16, 28, 38, 0.5));
-}
-#veil.side #modal {
-  width: min(440px, 100%);
-  height: 100%;
-  max-height: none;
-  border-radius: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  justify-content: safe center;
-  padding: 32px;
-  box-shadow: none;
-}
-#veil.title {
-  place-items: center start;
-  background: linear-gradient(90deg, rgba(16, 28, 38, 0.72), rgba(16, 28, 38, 0.1) 75%);
-}
-#veil.title #modal {
-  background: none;
-  color: #fff;
-  width: min(560px, 100%);
-  padding: 32px 6vw;
 }
 .logo {
   font-size: clamp(64px, 11vw, 116px);
@@ -978,6 +957,31 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
   font-weight: 700;
   font-size: 19px;
 }
+#alert {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: 92px;
+  transform: translateX(-50%);
+  width: min(380px, calc(100% - 16px));
+  border-left: 5px solid var(--coral);
+}
+#alert p {
+  margin: 2px 0 10px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+#alert button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+}
+#alert[hidden],
+body:is(.intro, .talking) #alert {
+  display: none;
+}
 .thread {
   display: flex;
   gap: 12px;
@@ -990,6 +994,7 @@ body.intro :is(#top, #goal, #biz, #me, #dock, #labels, #toasts, #bubble) {
 }
 .thread > span:nth-child(2) {
   flex: 1;
+  min-width: 0;
 }
 .thread small {
   display: block;
@@ -1464,25 +1469,6 @@ article p {
     opacity: 0;
   }
 }
-.notif {
-  pointer-events: auto;
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: #fff;
-  border-radius: 16px;
-  padding: 9px 14px;
-  box-shadow: 0 4px 16px rgba(16, 28, 38, 0.3);
-  line-height: 1.3;
-  animation: pop 0.25s;
-}
-.notif b {
-  display: block;
-}
-.notif span {
-  font-weight: 400;
-  font-size: 14px;
-}
 .notes {
   display: flex;
   flex-wrap: wrap;
@@ -1502,7 +1488,7 @@ article p {
 .choice:disabled {
   opacity: 0.7;
 }
-body.talking :is(#dock, #goal, #biz, #me, #labels) {
+body.talking :is(#dock, #side, #biz, #me, #labels) {
   visibility: hidden;
 }
 #school {
@@ -1620,7 +1606,7 @@ body.pitching #top .stat {
     min-height: 44px;
     font-size: 14px;
   }
-  #goal {
+  #side {
     top: 68px;
     left: 8px;
     width: calc(58% - 12px);
@@ -1660,7 +1646,7 @@ body.pitching #top .stat {
   .need {
     font-size: 13px;
   }
-  #toasts {
+  :is(#toasts, #alert) {
     top: 200px;
   }
   #dock {
@@ -1685,41 +1671,6 @@ body.pitching #top .stat {
   }
   .big b {
     font-size: 17px;
-  }
-  #veil.side {
-    place-items: end center;
-    background: linear-gradient(transparent 30%, rgba(16, 28, 38, 0.4));
-  }
-  #veil.side #modal {
-    width: 100%;
-    height: auto;
-    max-height: 66dvh;
-    border-radius: 24px 24px 0 0;
-    padding: 18px 18px 22px;
-    display: block;
-  }
-  #veil.start #modal {
-    max-height: 70dvh;
-  }
-  #veil.start #modal h3 {
-    margin: 8px 0 4px;
-  }
-  #veil.start .foot {
-    position: sticky;
-    bottom: -22px;
-    background: #fff;
-    padding: 10px 0 18px;
-    margin-bottom: -22px;
-  }
-  #veil.paths #modal {
-    max-height: 88dvh;
-  }
-  #veil.title {
-    background: linear-gradient(rgba(16, 28, 38, 0.15), rgba(16, 28, 38, 0.8) 75%);
-  }
-  #veil.title #modal {
-    padding: 20px 24px 36px;
-    max-height: none;
   }
   .foot.col {
     max-width: none;
@@ -2002,6 +1953,47 @@ body.pitching #top .stat {
 }
 
 /* ---- school, jobs, social and calls ---- */
+.inapp .says {
+  margin: 10px 0;
+}
+.inapp .notes {
+  margin: 8px 0;
+}
+/* The calendar: one block for each day, with a coloured line for what kind of thing it is. */
+.agenda {
+  padding: 4px 0 8px;
+  border-top: 1px solid var(--line);
+}
+.agenda h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 8px 0 4px;
+}
+.agenda.now h3 {
+  color: var(--coral);
+}
+.agenda > div {
+  border-left: 4px solid #3b62c4;
+  padding: 2px 0 2px 10px;
+  margin: 6px 0;
+  line-height: 1.3;
+}
+.agenda > div > small {
+  display: block;
+}
+.agenda > .exam {
+  border-color: var(--coral);
+}
+.agenda > .work {
+  border-color: var(--sun);
+}
+.agenda > .tech {
+  border-color: var(--teal);
+}
+.agenda p {
+  margin: 4px 0;
+}
 .tabs {
   display: flex;
   gap: 6px;
@@ -2434,7 +2426,7 @@ article > div {
 }
 
 /* ---- the game house: pool, darts and the okada ride ---- */
-body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
+body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner) {
   visibility: hidden;
 }
 #veil.show {
@@ -3086,7 +3078,7 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
 
 /* At your desk: the screen is left to the setup. */
 /* Every school day: go to class, or not today. */
-#classCall {
+:is(#classCall, #jobCall, #lecture) {
   position: fixed;
   z-index: 2;
   left: 50%;
@@ -3099,33 +3091,168 @@ body.showing :is(#top, #dock, #goal, #biz, #me, #labels, #bubble, #banner) {
   max-width: calc(100% - 16px);
   border: 2px solid var(--teal);
 }
-#classCall[hidden] {
+:is(#classCall, #jobCall, #lecture)[hidden] {
   display: none;
 }
-#classCall div {
+:is(#classCall, #jobCall, #lecture) div {
   display: grid;
   line-height: 1.25;
   margin-right: 8px;
 }
-#classCall button {
+:is(#classCall, #jobCall, #lecture) button {
   min-height: 46px;
   padding: 0 16px;
   border-radius: 12px;
   white-space: nowrap;
 }
-body:is(.intro, .talking) #classCall {
+body:is(.intro, .talking) :is(#classCall, #jobCall, #lecture) {
   visibility: hidden;
 }
 @media (max-width: 760px) {
-  #classCall {
+  :is(#classCall, #jobCall, #lecture) {
     bottom: 164px;
     width: calc(100% - 16px);
   }
-  #classCall div {
+  :is(#classCall, #jobCall, #lecture) div {
     flex: 1;
   }
-  #classCall button {
+  :is(#classCall, #jobCall, #lecture) button {
     padding: 0 12px;
+  }
+  :is(#jobCall, #lecture) {
+    flex-wrap: wrap;
+  }
+  :is(#jobCall, #lecture) div {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+  #jobCall button,
+  #lecture span {
+    flex: 1;
+  }
+}
+/* It is time for work: this one must not be missed */
+#jobCall {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 5px rgba(232, 73, 47, 0.25);
+  animation: hint-in 0.3s;
+}
+#jobCall div {
+  max-width: 360px;
+}
+/* What you do in class, see ui/classroom.js */
+#lecture span {
+  display: flex;
+  gap: 4px;
+}
+#lecture button {
+  flex: 1;
+  background: #eaf1f2;
+}
+#lecture [aria-pressed='true'] {
+  background: var(--teal);
+  color: #fff;
+}
+#lecture button:disabled {
+  opacity: 0.5;
+}
+.sum {
+  display: flex;
+  gap: 8px;
+}
+.sum input {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  font-size: 22px;
+}
+.choice.picked {
+  background: var(--sun);
+}
+.choice em {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-style: normal;
+}
+/* Things to do now, see ui/todo.js. Only the buttons take a tap, you can drag the view between them. */
+#todo {
+  margin-top: 8px;
+}
+#todo[hidden] {
+  display: none;
+}
+#fold {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: rgba(27, 42, 51, 0.72);
+  color: #fff;
+  font-size: 13px;
+}
+#fold::after {
+  content: ' ▴';
+}
+#fold[aria-expanded='false']::after {
+  content: ' ▾';
+}
+#things {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  margin-top: 5px;
+}
+#things button {
+  max-width: 100%;
+  min-height: 38px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  text-align: left;
+  line-height: 1.15;
+}
+#things b {
+  display: block;
+  font-size: 14px;
+}
+#things small {
+  display: block;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  /* One row above the clock buttons, that you can push to the side */
+  #todo {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 162px;
+    margin: 0;
+    display: flex;
+    align-items: end;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  #fold {
+    flex: none;
+    min-height: 40px;
+  }
+  #things {
+    display: flex;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  #things button {
+    flex: none;
+    min-height: 40px;
+    white-space: nowrap;
   }
 }
 .table {
@@ -3154,7 +3281,7 @@ body:is(.intro, .talking) #classCall {
   color: #fff;
   box-shadow: 0 3px 0 rgba(20, 35, 45, 0.28);
 }
-body.at-desk :is(#goal, #biz, #labels, #tip) {
+body.at-desk :is(#side, #biz, #labels, #tip) {
   visibility: hidden;
 }
 body:is(.intro, .talking) #view-desk {
@@ -3255,4 +3382,342 @@ body:is(.intro, .talking) #view-desk {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* The opening: the title in your room, the family chat, the photo and the torch. See ui/opening.js. */
+#veil.open {
+  padding: 0;
+  background: none;
+}
+#veil.title {
+  place-items: center start;
+  background: linear-gradient(90deg, rgba(10, 16, 26, 0.6), rgba(10, 16, 26, 0) 62%);
+}
+#veil.title #modal {
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  width: min(560px, 100%);
+  padding: 32px 6vw;
+}
+.after-dark {
+  animation: glow-in 1.4s 3.4s both;
+}
+@keyframes glow-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+#veil.family {
+  place-items: center end;
+  padding: 12px 11vw 12px 12px;
+}
+#veil.family #modal {
+  width: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  max-height: none;
+}
+.family.handset {
+  background: #eaf4f3;
+  box-shadow: 0 0 90px rgba(169, 204, 255, 0.4);
+}
+.handset.family:not(.still) {
+  animation: rise 0.4s 1s both;
+}
+.family header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 16px 10px;
+  background: var(--teal);
+  color: #fff;
+}
+.family .status {
+  background: var(--teal);
+  color: #fff;
+}
+.family header b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.family header small {
+  display: block;
+  color: #d9efed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.family .screen {
+  overflow-x: hidden;
+}
+.family .chat p:not(.me) {
+  background: #fff;
+}
+.family .chat b {
+  display: block;
+  font-size: 13px;
+}
+.by-bea {
+  color: #b02a5c;
+}
+.by-paul {
+  color: #2b55b5;
+}
+.by-mum {
+  color: #7a3b8f;
+}
+.by-dad {
+  color: #0f625e;
+}
+.by-grace {
+  color: #9a4a12;
+}
+.family .chat img {
+  display: block;
+  width: 170px;
+  height: 170px;
+  border-radius: 12px;
+  margin: 2px 0 6px;
+}
+.writes i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 4px 3px 2px 0;
+  border-radius: 50%;
+  background: #8fa3ab;
+  animation: hop-low 0.5s infinite alternate;
+}
+.writes i:nth-of-type(2) {
+  animation-delay: 0.15s;
+}
+.writes i:nth-of-type(3) {
+  animation-delay: 0.3s;
+}
+@keyframes hop-low {
+  to {
+    transform: translateY(-4px);
+  }
+}
+.family .answer {
+  background: #fff;
+  padding-bottom: 14px;
+  min-height: 70px;
+}
+.family .answer form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.family .answer label {
+  width: 100%;
+  font-weight: 700;
+  font-size: 14px;
+}
+.family .answer form input[type='text'] {
+  flex: 1;
+  width: auto;
+}
+.hurry {
+  width: 100%;
+  color: var(--soft);
+  font-weight: 500;
+  font-size: 14px;
+}
+#veil.selfie {
+  place-items: center end;
+  padding: 14px 6vw 14px 14px;
+}
+#veil.selfie #modal {
+  width: min(400px, 100%);
+}
+#veil.torch {
+  place-items: end center;
+  padding: 14px;
+}
+#veil.torch #modal {
+  width: min(480px, 100%);
+  overflow: visible;
+}
+#veil.torch h2 {
+  font-size: 22px;
+}
+#veil.torch .foot {
+  align-items: center;
+  margin-top: 4px;
+}
+.spot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  border: 4px solid var(--sun);
+}
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 4px solid var(--sun);
+  animation: ping 1.4s infinite;
+}
+.spot:hover:not(:disabled) {
+  background: rgba(255, 200, 61, 0.3);
+}
+@keyframes ping {
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+#veil.torch #modal:has(.cheers) {
+  background: none;
+  box-shadow: none;
+}
+.cheers b {
+  position: fixed;
+  color: #fff;
+  font-size: clamp(26px, 4.4vw, 50px);
+  font-weight: 900;
+  text-shadow: 0 3px 0 rgba(16, 28, 38, 0.6);
+  white-space: nowrap;
+  animation: shout 2.4s 0.6s both;
+}
+.cheers b:nth-child(1) {
+  left: 9vw;
+  top: 24vh;
+  color: var(--sun);
+}
+.cheers b:nth-child(2) {
+  right: 7vw;
+  top: 14vh;
+  animation-delay: 0.9s;
+}
+.cheers b:nth-child(3) {
+  left: 14vw;
+  bottom: 20vh;
+  animation-delay: 1.2s;
+}
+.cheers b:nth-child(4) {
+  right: 8vw;
+  bottom: 12vh;
+  color: var(--sun);
+  animation-delay: 1.4s;
+}
+@keyframes shout {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+/* The first minutes of a game have a quiet screen */
+body.first-hour :is(#biz, #usersCard, .speeds, #map),
+body.no-startup #usersCard,
+body.no-startup #biz > :not(#school, #runway),
+body.no-startup #school hr {
+  display: none;
+}
+/* One small tip when you sit still, see ui/tips.js */
+#hint {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: 134px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  max-width: min(620px, calc(100% - 16px));
+  border: 2px solid var(--sun);
+  animation: hint-in 0.3s;
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+  }
+}
+#hint p {
+  margin-right: 6px;
+}
+#hint button {
+  flex: none;
+}
+:is(#classCall, #jobCall, #lecture):not([hidden]) ~ #hint {
+  bottom: 214px;
+}
+.look {
+  outline: 4px solid var(--sun);
+  outline-offset: 3px;
+  animation: look 0.7s infinite alternate;
+}
+@keyframes look {
+  to {
+    outline-color: transparent;
+  }
+}
+@media (max-width: 760px) {
+  #veil.title {
+    place-items: end center;
+    background: linear-gradient(rgba(10, 16, 26, 0) 40%, rgba(10, 16, 26, 0.75) 75%);
+  }
+  #veil.title #modal {
+    padding: 20px 24px 36px;
+    max-height: none;
+  }
+  #veil.family {
+    place-items: center;
+    padding: 12px;
+  }
+  #veil.selfie {
+    place-items: end center;
+    padding: 0;
+  }
+  #veil.selfie #modal {
+    width: 100%;
+    max-height: 56dvh;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: 0;
+  }
+  #veil.selfie #modal h3 {
+    margin: 8px 0 4px;
+  }
+  #veil.selfie .foot {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    padding: 10px 0 16px;
+    margin-top: 6px;
+  }
+  #hint {
+    flex-wrap: wrap;
+    bottom: 166px;
+    width: calc(100% - 16px);
+  }
+  #hint p {
+    width: 100%;
+  }
+  #hint button {
+    flex: 1;
+  }
+  #classCall:not([hidden]) ~ #hint {
+    bottom: 256px;
+  }
 }

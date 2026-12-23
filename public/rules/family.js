@@ -25,7 +25,7 @@ export const rules = {
       dad = PRIDE[this.pride].sunday;
     s.cash += sent;
     if (this.atSchool) this.news({ id: 'sunday', grade: +c.grade.toFixed(1), money: sent, dad });
-    else if (sent) this.tell('dad', `${dad} ${money(sent)}.`);
+    else if (sent) this.tell('dad', `${dad} ${money(sent)}.`, false);
   },
   // On some other days he sends a little more. You do not know when.
   familyMorning() {
@@ -38,6 +38,6 @@ export const rules = {
       sent = Math.round((this.weeklyMoney * (low + this.rnd() * (high - low))) / 500) * 500;
     if (!sent) return;
     this.s.cash += sent;
-    this.tell('dad', put(this.pick(PRIDE[this.pride].extra), { money: money(sent) }));
+    this.tell('dad', put(this.pick(PRIDE[this.pride].extra), { money: money(sent) }), false);
   },
 };

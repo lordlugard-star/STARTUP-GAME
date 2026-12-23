@@ -1,6 +1,7 @@
 // School and home: class, studying, homework, fees, and the trust of your parents. The marks are in rules/courses.js.
-import { OPENING, NEWS, NOTICES, NOTICE_REPLIES, TEACHER_LINES } from '../story.js';
+import { NEWS, NOTICES, NOTICE_REPLIES, TEACHER_LINES } from '../story.js';
 import { SCHOOL_SAYS as SAYS } from '../lessons.js';
+import { HEAD } from '../classroom.js';
 import { WEEK, money, clamp, put } from './common.js';
 import { newTerm, mondayAfter } from './courses.js';
 
@@ -24,7 +25,6 @@ export const fields = ({ school: S }) => ({
     past: [],
     skill: {},
   },
-  scene: 0,
   news: [],
 });
 
@@ -88,8 +88,8 @@ export const rules = {
     s.school.paid = true;
     s.school.late = false;
     this.addTrust(this.b.school.trustFeesPaid);
-    this.tell('school', 'Fees received. Thank you.');
-    this.tell('dad', 'The school confirmed the payment. Good.');
+    this.tell('school', 'Fees received. Thank you.', false);
+    this.tell('dad', 'The school confirmed the payment. Good.', false);
     this.on('paid');
   },
 
@@ -101,17 +101,6 @@ export const rules = {
       who: ['sunday', 'cutOff'].includes(n.id) ? 'dad' : 'school',
       text: NEWS[n.id].title + (n.grade ? `: ${n.grade} out of 20` : ''),
     });
-  },
-
-  // The opening scene with Dad. i is the chosen answer, if there was one.
-  sceneStep(i) {
-    const s = this.s,
-      o = OPENING[s.scene]?.choices?.[i];
-    if (o) {
-      this.addTrust(o.trust);
-      s.answer = i;
-    }
-    s.scene = s.scene >= OPENING.length ? null : s.scene + 1;
   },
 
   /* ---- class ---- */
@@ -161,15 +150,26 @@ export const rules = {
     this.on('toast', `You understand ${this.planOf(day).lesson.title} now.`);
   },
   // sleepy: you slept through it. late: there was no chair left, and you stood outside.
+  // Your name is on the register if you signed it, see register.js. What you learn depends on how long you listened.
   classDone(sleepy, late) {
     const c = this.s.school,
       p = this.plan,
-      lost = sleepy || late;
+      L = this.s.lecture,
+      away = !!L && !sleepy && L.heard < this.b.classroom.mustHear,
+      lost = sleepy || late || away;
+    this.s.lecture = null;
     if (!p) return;
     this.writePaperAlone();
-    c.days[p.day] = 'here';
     c.term.chosen = true;
-    if (p.exam) return;
+    if (p.exam) {
+      c.days[p.day] = 'here';
+      return;
+    }
+    const { list } = this.s;
+    if (!list.state || list.state === 'asked') list.state = 'signed';
+    const on = list.state === 'signed',
+      name = on ? '' : ` Your name is not on the register. Call ${HEAD.name} before ${this.b.register.closesAt}:00.`;
+    c.days[p.day] = on ? 'here' : 'missed';
     this.addGrade(this.b.school.classGrade * (lost ? 0.5 : 1));
     this.addSchoolPoints(this.b.campus.points.here);
     this.give({ energy: this.uni.classEnergy || 0 });
@@ -178,8 +178,10 @@ export const rules = {
       return this.on(
         'toast',
         sleepy
-          ? 'You slept through half the class. Study your notes tonight.'
-          : 'You signed the register, but there was no chair left and you heard nothing. Study your notes tonight.',
+          ? `You slept through half the class.${name || ' Study your notes tonight.'}`
+          : away
+            ? `Class is over, and you heard almost nothing of it.${name || ' Study your notes tonight.'}`
+            : 'You signed the register, but there was no chair left and you heard nothing. Study your notes tonight.',
       );
     }
     this.warmUp(1);
@@ -187,7 +189,7 @@ export const rules = {
     this.practise(p.id, this.b.campus.skillGain.here);
     this.on(
       'toast',
-      `You signed the register. Today you learned ${p.lesson.title}. ${p.subject.name}: ${this.skillIn(p.id)} of ${this.b.campus.skillMax}.`,
+      `${on ? 'You signed the register. ' : ''}Today you learned ${p.lesson.title}. ${p.subject.name}: ${this.skillIn(p.id)} of ${this.b.campus.skillMax}.${name}`,
     );
   },
   studyDone() {
@@ -198,7 +200,7 @@ export const rules = {
   },
   lessonDone() {
     this.addGrade(this.b.school.lessonGrade);
-    this.tell('teacher', this.pick(TEACHER_LINES));
+    this.tell('teacher', this.pick(TEACHER_LINES), false);
     if (this.gaps[0]) this.learn(this.gaps[0].day);
   },
   whyNotes(day) {
@@ -258,7 +260,7 @@ export const rules = {
     if (this.whyHomework()) return;
     this.s.school.homework.state = 'done';
     this.addGrade(this.b.school.homeworkGrade);
-    this.tell('teacher', SAYS.gotHomework);
+    this.tell('teacher', SAYS.gotHomework, false);
   },
   copyHomework() {
     if (this.whyHomework()) return;
@@ -299,6 +301,7 @@ export const rules = {
     if (!this.atSchool) return;
     if (this.weekday === 0) this.s.school.homework = this.plan?.lesson ? { day: this.day, state: '' } : null;
     this.termMorning();
+    this.registerMorning();
     this.campusMorning();
   },
   // Midnight at school. The day that just ended is this.day - 1.
@@ -310,6 +313,7 @@ export const rules = {
       wd = weekdayOf(day);
     if (!this.atSchool) return;
     if (this.planOf(day)) this.schoolDayEnds(day, wd);
+    this.newList();
     if (c.out) return;
     if (!c.paid && !c.late && day >= S.feesDueDay) {
       c.late = true;
@@ -323,7 +327,7 @@ export const rules = {
       c = s.school,
       S = this.b.school,
       leave = c.leave === day;
-    if (!s.today.class) {
+    if (!s.today.class && c.days[day] !== 'signed') {
       c.days[day] = leave ? 'leave' : 'missed';
       if (!leave && !this.planOf(day).exam) this.addGrade(S.missedClass);
     }
@@ -349,8 +353,8 @@ export const rules = {
     c.notices = (c.notices || 0) + 1;
     const [who, reply] = NOTICE_REPLIES[c.notices % NOTICE_REPLIES.length];
     s.news.push({ id: 'notice', text, who, reply: put(reply, words) });
-    this.tell('school', text);
-    this.tell(who, put(reply, words));
+    this.tell('school', text, false); // the news window says it already
+    this.tell(who, put(reply, words), false);
     c.missed = c.noStudy = 0;
     this.liesComeOut();
     this.addTrust(S.noticeTrust);

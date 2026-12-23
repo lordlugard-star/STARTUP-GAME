@@ -79,14 +79,14 @@ export const SCHOOLS = {
   },
 };
 export const KINDS = {
-  public: ['Public', 'Dad gave you the whole fee: 50,000 FCFA.'],
+  public: ['Public', 'Dad sends you the whole fee: 50,000 FCFA.'],
   private: ['Private', 'Dad pays most of it at the bank. You carry the last 50,000 FCFA.'],
 };
-// What Dad says about your school in the opening scene. PLACEHOLDER lines.
+// What Dad says about the fees when he calls on the first morning. PLACEHOLDER lines.
 export const DAD_PAYS = {
-  none: 'It is for your school fees and nothing else.',
-  public: 'It is for your fees at the {name} and nothing else.',
-  private: 'The other {dad} I paid at the bank myself. This is the last part for {name}, and nothing else.',
+  none: 'It is for your school fees, and nothing else.',
+  public: 'That is the whole fee for {name}, and it is for nothing else.',
+  private: 'The other {dad} I paid at the bank myself. This is the last part for {name}, and it is for nothing else.',
 };
 
 // The four who sit near you in class, see interiors.js. role: what they do for the startup.

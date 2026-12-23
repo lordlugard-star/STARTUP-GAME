@@ -1,5 +1,4 @@
 // Small games that replace waiting. Each one fills a window and calls done(score) with 0 to 5.
-import { QUIZ } from '../moments.js';
 const mix = a =>
   a
     .map(x => [Math.random(), x])
@@ -12,11 +11,6 @@ export const GAMES = {
     title: 'Lift the blocks',
     how: 'Press when the marker is in the green. Five blocks.',
     win: n => `${n} of 5 clean lifts`,
-  },
-  class: {
-    title: 'Mr Ndi points at you',
-    how: 'Listen to the lesson, then answer three questions.',
-    win: n => `${Math.round((n * 3) / 5)} of 3 right`,
   },
   build: {
     title: 'Bugs in the code',
@@ -82,19 +76,6 @@ export function play(kind, el, beep, done, mini = {}) {
     const questions = () => ask(mini.questions, el, beep, () => live, end),
       start = () => (mini.start ? read(mini.by, mini.start, 'Take a sheet of paper', questions) : questions());
     return L ? read(L.title, L.teach, 'I understand', start) : start();
-  }
-  if (kind === 'class') {
-    const more = mix(QUIZ).map(quiz => ({ quiz, known: true })),
-      qs = L ? [...L.quiz.map(quiz => ({ quiz, known: true })), more[0]] : more.slice(0, 3),
-      go = () =>
-        ask(
-          qs,
-          el,
-          beep,
-          () => live,
-          right => end([0, 2, 4, 5][right]),
-        );
-    return L ? read(`${mini.subject}: ${L.title}`, L.teach, 'I understand', go) : go();
   }
   if (kind === 'site') {
     let n = 0,

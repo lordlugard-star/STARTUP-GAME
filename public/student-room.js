@@ -72,6 +72,8 @@ export const LAYOUT = {
 };
 
 let tools; // what art.js gives to addItems
+// It shines only when there is electricity, see dim in world.js.
+const plugged = mesh => Object.assign(mesh, { name: 'plugged' });
 const unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 function floor(o) {
   const s = new Surface(
@@ -531,7 +533,7 @@ addItems(kit => {
           [-0.1, 0.62, WHITE],
         ])
           s.box(0.022, 0.03, 0.01, x, y, 0.176, c, FLAT);
-        G.add(s.mesh(glow, false));
+        G.add(plugged(s.mesh(glow, false)));
         k.rod([-0.12, 0.88, -0.05], [-0.34, 1.12, -0.08], 0.006, STEEL, 4);
         k.rod([-0.12, 0.88, -0.05], [0.08, 1.14, -0.08], 0.006, STEEL, 4);
         k.box(0.2, 0.05, 0.22, 0.32, 0.4, -0.04, INK, { r: 0.01 });
@@ -710,7 +712,7 @@ addItems(kit => {
         k.rod([0, 2.45, 0], [0, 3.1, 0], 0.008, INK, 4);
         k.cyl(0.025, 0.035, 0.08, 0, 2.38, 0, INK, { seg: 8 });
         b.ball(0.1, 0.13, 0.1, 0, 2.32, 0, '#fff0b8', { seg: 10 });
-        G.add(b.mesh(glow, false), k.mesh(undefined, false));
+        G.add(plugged(b.mesh(glow, false)), k.mesh(undefined, false));
         return {};
       },
     },

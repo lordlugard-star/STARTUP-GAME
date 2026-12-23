@@ -25,18 +25,24 @@
         <span id="time"></span>
       </div>
       <div class="card stat"><small>Cash, FCFA</small><b id="cash"></b></div>
-      <div class="card stat"><small>Users</small><b id="users"></b></div>
+      <div class="card stat" id="usersCard"><small>Users</small><b id="users"></b></div>
       <div class="card speeds" role="group" aria-label="Game speed">
         <button data-speed="0" aria-label="Pause">❚❚</button><button data-speed="1">1x</button
         ><button data-speed="3">3x</button><button data-speed="8">8x</button>
       </div>
     </header>
 
-    <section id="goal" class="card">
-      <small id="goalOf">Next goal</small><b id="goalT"></b>
-      <p id="goalH"></p>
-      <div class="bar" id="goalBar"><i></i></div>
-    </section>
+    <div id="side">
+      <section id="goal" class="card">
+        <small id="goalOf">Next goal</small><b id="goalT"></b>
+        <p id="goalH"></p>
+        <div class="bar" id="goalBar"><i></i></div>
+      </section>
+      <section id="todo" aria-label="Things to do now" hidden>
+        <button id="fold" aria-expanded="true" aria-controls="things">Things to do</button>
+        <div id="things"></div>
+      </section>
+    </div>
 
     <section id="biz" class="card">
       <div id="school">
@@ -70,6 +76,33 @@
       <div><b id="classT"></b><small id="classH"></small></div>
       <button class="go" data-class="go">Go to class</button>
       <button class="quiet" data-class="skip">Not today</button>
+    </section>
+
+    <section id="jobCall" class="card" aria-live="polite" hidden>
+      <div><b id="jobT"></b><small id="jobH"></small></div>
+      <button class="go" data-job="go">Go to work</button>
+      <button class="quiet" data-job="skip">Not today</button>
+    </section>
+
+    <section id="alert" class="card" aria-live="polite" hidden>
+      <b id="alertT"></b>
+      <p id="alertH"></p>
+      <button class="go" data-alert="open">Open</button>
+      <button class="quiet" data-alert="read">Mark as read</button>
+    </section>
+
+    <section id="lecture" class="card" hidden>
+      <div><b id="lectureT"></b><small id="lectureH"></small></div>
+      <span role="group" aria-label="What you do in class">
+        <button data-mode="listen">Listen</button><button data-mode="laptop">Laptop</button
+        ><button data-mode="friends">Friends</button>
+      </span>
+    </section>
+
+    <section id="hint" class="card" aria-live="polite" hidden>
+      <p id="hintT"></p>
+      <button class="go" data-hint="show">Show me</button>
+      <button class="quiet" data-hint="ok">Got it</button>
     </section>
 
     <button id="view-desk" hidden></button>
