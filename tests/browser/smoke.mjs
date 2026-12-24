@@ -641,9 +641,45 @@ const look = async () => {
   click('planplace:cloud');
   click('plannights:1');
   click('plankind:voices');
-  click('keepplan');
-  if (s.study.plan?.place !== 'cloud' || s.study.plan.nights !== 4) bad.push('training: the plan is not kept');
-  check('training, the plan is kept');
+  const clockBefore = s.t;
+  s.t = (game.sim.day - 1) * 1440 + 20.5 * 60;
+  click('startplan');
+  if (s.study.night?.plan.place !== 'cloud' || s.study.night.of !== 4) bad.push('training: it does not start');
+  check('the training night');
+  click('nighthear');
+  game.sim.nightTrouble('fast');
+  game.follow('train:plan');
+  check('the training night, something is wrong');
+  click('nightfix:1');
+  check('the training night, a wrong fix');
+  click('nightask');
+  await until(() => modal.querySelectorAll('.nt-reply').length === 3, 'three builders');
+  check('the training night, the internet');
+  click('nightfix:0');
+  if (s.study.night.trouble) bad.push('training: the right fix does not help');
+  check('the training night, saved');
+  for (const score of [90, 5]) {
+    const name = score > 50 ? 'the test, good' : 'the test, bad';
+    s.study.night = null;
+    s.study.ready = { score, today: 50, why: 'mix', seed: 5 };
+    game.follow('train:plan');
+    for (let i = 0; i < 4; i++) {
+      modal.querySelector('[data-beat]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      await new Promise(ok => setTimeout(ok, 120));
+    }
+    await until(() => button('nightnext'), 'the answer to your rhythm');
+    check(name);
+    click('nightnext');
+    click('nightfine');
+    await until(() => button('nightresult'), 'the answer to your words');
+    check(`${name}, words`);
+    click('nightresult');
+    check(`${name}, result`);
+    if (s.study.ready || (score > 50 ? s.study.mine !== 90 : s.study.fails !== 1))
+      bad.push(`${name}: it is not counted`);
+    click('nightnew');
+  }
+  s.t = clockBefore;
   game.follow('frontier:rhythm');
   check('the idea that you work on');
   game.follow('train:small');

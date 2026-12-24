@@ -131,7 +131,7 @@ test('an old save has no study yet, and a new one keeps it', () => {
   assert.ok(old.whyRecord('drums'));
   const sim = fresh();
   sim.addTakes('voices', 2);
-  sim.keepPlan({ kinds: ['voices'], place: 'lab', nights: 2 });
+  sim.startNight({ kinds: ['voices'], place: 'lab', nights: 2 });
   const again = new Sim(balance, structuredClone(sim.s), dice(3));
   assert.deepEqual(again.s.study, sim.s.study);
 });

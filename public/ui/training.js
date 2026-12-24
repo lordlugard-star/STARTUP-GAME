@@ -8,6 +8,7 @@ import { g, balance } from './state.js';
 import { esc, num } from './parts.js';
 import { playTake } from './audio.js';
 import { helpButton } from './guide.js';
+import { nightView, nightOpen, nightState, nightMove, nightSounds, leaveNight } from './night.js';
 
 const PAGES = { examples: 'Examples', listen: 'Listen', plan: 'Plan', small: 'Small models' };
 let page = 'examples',
@@ -28,6 +29,7 @@ export const trainState = sim => {
     !!S.takes.length,
     a?.target,
     page === 'plan' && sim.compute,
+    nightState(sim),
   ].join();
 };
 const stop = () => {
@@ -92,6 +94,7 @@ const VIEW = {
       }</div>`;
   },
   plan(sim) {
+    if (nightOpen(sim)) return nightView(sim);
     const S = sim.s.study,
       { nights } = balance.training;
     plan ||= S.plan
@@ -100,8 +103,7 @@ const VIEW = {
     const F = sim.forecast(plan),
       chance = Math.round(F.chance * 100),
       why = sim.whyPlan(plan),
-      price = [F.cash && money(F.cash), F.points && `${F.points} school points`].filter(Boolean).join(', ') || 'Free',
-      kept = S.plan && JSON.stringify(S.plan) === JSON.stringify(plan);
+      price = [F.cash && money(F.cash), F.points && `${F.points} school points`].filter(Boolean).join(', ') || 'Free';
     return `<div class="tr-page tr-plan"><div>
         <h4>Teach it with</h4><div class="tr-picks tr-two">${Object.entries(sim.sources)
           .map(
@@ -121,8 +123,7 @@ const VIEW = {
         <div class="tr-scale" role="img" aria-label="Your model gets ${Math.round(F.from)} to ${Math.round(F.to)} of 100. The best AI today has ${S.today}."><i style="left:${F.from}%;width:${F.to - F.from}%"></i><b style="left:${S.today}%"></b></div>
         <dl><div><dt>Your model</dt><dd>${Math.round(F.from)} to ${Math.round(F.to)}</dd></div><div><dt>Best AI today</dt><dd>${S.today}</dd></div><div><dt>Price</dt><dd>${price}</dd></div><div><dt>Ready after</dt><dd>${plan.nights} night${plan.nights === 1 ? '' : 's'}</dd></div></dl>
         <p>${ADVICE[sim.adviceFor(plan)]}</p>
-        <button class="tr-main" data-do="keepplan" ${why || kept ? 'disabled' : ''}>${esc(why || (kept ? 'Plan kept' : 'Keep this plan'))}</button>
-        ${kept ? '<p>The training itself comes with the next version of the game. Until then, collect more and make the plan better.</p>' : ''}</div></div>`;
+        <button class="tr-main" data-do="startplan" ${why ? 'disabled' : ''}>${esc(why || 'Start the training')}</button><p>It learns at night, from ${balance.night.from}:00.</p></div></div>`;
   },
 };
 // small: the page with the small models, which is in ui/laptop.js.
@@ -130,7 +131,7 @@ export const trainView = (sim, small) =>
   `<div class="tool"><nav class="tr-nav">${Object.entries(PAGES)
     .map(
       ([id, name]) =>
-        `<button data-do="train:${id}" aria-pressed="${id === page}">${name}${id === 'listen' && sim.s.study.takes.length ? ` (${sim.s.study.takes.length})` : ''}</button>`,
+        `<button data-do="train:${id}" aria-pressed="${id === page}">${id === 'plan' && nightOpen(sim) ? 'Training' : name}${id === 'listen' && sim.s.study.takes.length ? ` (${sim.s.study.takes.length})` : ''}</button>`,
     )
     .join('')}${helpButton}</nav>${page === 'small' ? small(sim) : sim.s.study.on ? VIEW[page](sim) : pick(sim)}</div>`;
 
@@ -186,8 +187,9 @@ function drawTake(c, t) {
   if (now > it.secs) stop();
 }
 // The recording is loud, so the music of the game waits.
-export const listening = () => g.modalOpen === 'laptop' && page === 'listen' && !!sound;
+export const listening = () => g.modalOpen === 'laptop' && ((page === 'listen' && !!sound) || nightSounds());
 export function trainMove(el) {
+  if (page === 'plan') return nightMove(el);
   const c = el.querySelector('.tr-lane'),
     t = sorted || g.sim.s.study.takes[0];
   if (c && t) drawTake(c, t);
@@ -205,6 +207,7 @@ export const trainClicks = {
   train(id) {
     if (PAGES[id]) page = id;
     stop();
+    leaveNight();
     heard = false;
     sorted = plan = null;
     redraw();
@@ -257,9 +260,11 @@ export const trainClicks = {
     plan.nights = Math.max(1, Math.min(balance.training.nights, plan.nights + +n));
     redraw();
   },
-  keepplan() {
-    if (g.sim.whyPlan(plan)) return;
-    g.sim.keepPlan(plan);
+  startplan() {
+    const why = g.sim.whyPlan(plan);
+    if (why) return g.toast(why);
+    g.sim.startNight(plan);
+    g.beep(262, 392, 523);
     redraw();
     g.save();
   },

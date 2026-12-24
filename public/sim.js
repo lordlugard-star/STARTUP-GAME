@@ -33,6 +33,7 @@ import * as machines from './rules/machines.js';
 import * as world from './rules/world.js';
 import * as laptop from './rules/laptop.js';
 import * as training from './rules/training.js';
+import * as night from './rules/night.js';
 import * as live from './rules/live.js';
 import { SOURCES } from './training.js';
 import { BANDS } from './live.js';
@@ -71,6 +72,7 @@ export const SUBJECTS = [
   machines,
   laptop,
   training,
+  night,
   live,
   world,
 ];
@@ -83,6 +85,7 @@ export const ACTIONS = {
   freelance: { label: 'Freelance for cash', verb: 'Freelancing', at: 'desk', work: true },
   gig: { label: 'Do the job for your client', verb: 'Working for a client', at: 'desk', work: true },
   project: { label: 'Work on your big project', verb: 'Working on something big', at: 'desk', work: true },
+  watch: { label: 'Stay up with your AI', verb: 'Watching it learn', at: 'desk' },
   homework: { label: 'Do your homework', verb: 'Doing homework', at: 'desk' },
   shift: { label: 'Go to work', verb: 'On your shift', at: 'work' },
   laptop: { label: 'Open your laptop', verb: 'On the laptop', at: 'desk', panel: 'laptop' },
@@ -307,6 +310,7 @@ export class Sim {
     }
     if (id === 'fees') return this.whyFees();
     if (id === 'homework') return this.whyHomework();
+    if (id === 'watch') return this.whyWatch();
     if (id === 'record') {
       const why = this.whyRecord(target);
       if (why) return why;
@@ -370,6 +374,7 @@ export class Sim {
       const gap = this.gaps.find(g => g.notes);
       return gap ? `Catch up on ${gap.title}` : `Grade +${S.studyGrade}`;
     }
+    if (id === 'watch') return 'Until 1:00, when you fall asleep';
     if (id === 'homework') return `1 hour. Grade +${S.homeworkGrade}`;
     if (id === 'gig')
       return `${Math.ceil(this.s.gig.left / this.workSpeed / (1 + this.boost('maths')))} hours left, by ${this.dueText(this.s.gig.due)}`;
@@ -524,6 +529,7 @@ export class Sim {
     this.teamWork(min);
     this.jobsTick();
     this.trainTick(min);
+    this.nightTick();
     this.runSoon();
     const before = Math.floor(s.t / DAY),
       m0 = this.minuteOfDay;

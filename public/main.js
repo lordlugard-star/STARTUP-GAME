@@ -36,6 +36,7 @@ import { frontierClicks, frontierStarts, firstNight } from './ui/frontier.js';
 import { machinesClicks, machinesStarts } from './ui/machines.js';
 import { laptopClicks, laptopStarts } from './ui/laptop.js';
 import { trainClicks, listening } from './ui/training.js';
+import { nightClicks, nightHolds } from './ui/night.js';
 import { liveTick, liveSpot, liveStarts, liveClicks } from './ui/live.js';
 import { guide, guideClicks } from './ui/guide.js';
 import { BANDS } from './live.js';
@@ -68,6 +69,7 @@ const POSE = {
   chat: 'talk',
   study: 'type',
   homework: 'type',
+  watch: 'type',
   shift: 'talk',
   home: 'talk',
   class: 'type',
@@ -1097,6 +1099,7 @@ for (const clicks of [
   machinesClicks,
   laptopClicks,
   trainClicks,
+  nightClicks,
   liveClicks,
   guideClicks,
 ])
@@ -1514,6 +1517,7 @@ function advance(dt) {
       rest = 0;
       return firstNight();
     }
+    if (s.study.night?.trouble && s.queue[0]?.on && s.queue[0].id === 'watch') return g.follow('train:plan');
     if (s.moment && calm()) return comes('moment');
     if (g.mini) return open('game');
     if (g.sim.classCard) return open('lecture');
@@ -1558,7 +1562,7 @@ function advance(dt) {
       }
     }
     const fast = a?.on && (a.id === 'sleep' || a.id === 'collapse');
-    if (!tipWaits() && !g.sim.shiftCalls)
+    if (!tipWaits() && !g.sim.shiftCalls && !nightHolds())
       g.sim.step(
         dt *
           balance.time.gameMinutesPerRealSecond *
@@ -1749,6 +1753,7 @@ Object.assign(g, {
   toast,
   samePlace,
   cheer,
+  confetti,
   beep,
   offStage,
   act: doAct,
