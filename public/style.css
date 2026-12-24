@@ -4688,6 +4688,42 @@ body.no-startup #school hr {
 .lp-foot .no {
   color: #ff9f8f;
 }
+.quoted {
+  margin: 8px 0 2px;
+  padding: 8px 12px;
+  border: 1px solid #2f3336;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.quoted p {
+  margin: 0;
+  color: #b6bcc2;
+}
+.yours {
+  margin: 10px 16px;
+  padding: 10px 14px;
+  border-left: 3px solid #1d9bf0;
+  background: #11161b;
+}
+.yours small {
+  display: block;
+}
+.choice + .comment {
+  margin-top: 16px;
+}
+.can-act {
+  display: inline-block;
+  margin: 6px 0 2px;
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #1a6fb0;
+}
+.yours p {
+  margin: 4px 0 0;
+}
 .picks {
   display: grid;
   gap: 6px;

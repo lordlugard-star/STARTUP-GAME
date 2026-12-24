@@ -30,6 +30,7 @@ import * as story from './rules/story.js';
 import * as tech from './rules/tech.js';
 import * as frontier from './rules/frontier.js';
 import * as machines from './rules/machines.js';
+import * as world from './rules/world.js';
 import * as laptop from './rules/laptop.js';
 export { DAY, WEEK, money };
 
@@ -65,6 +66,7 @@ export const SUBJECTS = [
   frontier,
   machines,
   laptop,
+  world,
 ];
 
 export const ACTIONS = {
@@ -122,6 +124,7 @@ export class Sim {
     this.s.today ||= {};
     if (!this.s.board.length) this.jobsMorning(); // the first ads, for a new game or an older save
     this.firstPosts();
+    this.startWorld();
   }
   // Saves from before the student story: money was in dollars, and there was no school. They keep playing, without school.
   upgrade(s) {
@@ -164,6 +167,7 @@ export class Sim {
     this.dropLecture();
     this.dropMachines();
     this.dropRun();
+    this.dropTales();
     this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));

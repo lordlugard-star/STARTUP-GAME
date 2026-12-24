@@ -352,7 +352,23 @@ const look = async () => {
   const { id: postId, by } = s.feed.findLast(p => p.by);
   click(`social:${postId}`);
   check('a post of a builder');
-  click(`social:b,${by}`);
+  // The world: a story where you can do something, and the page of a person.
+  const tale = game.sim.startTale('scam');
+  game.sim.taleStep({ k: tale.k, turn: tale.turn, step: 'start' });
+  const told = s.feed.at(-1);
+  game.follow('social:');
+  click(`social:${told.id}`);
+  check('a story on Social');
+  click(`taledo:${told.id},0`);
+  check('what you did in it');
+  click(`social:p,${told.person}`);
+  check('the page of somebody');
+  if (!s.world.people.length) bad.push('Social: nobody lives there');
+  for (let i = 0; i < 40; i++) game.sim.smallPost();
+  game.follow('social:');
+  click('social:all');
+  check('older posts');
+  game.follow(`social:b,${by}`);
   check('their page');
   game.follow('social:b,sylvie');
   click('advice:sylvie');

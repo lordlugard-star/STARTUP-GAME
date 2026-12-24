@@ -240,7 +240,7 @@ test('builders and investors post in the same feed, and nobody says the same thi
     'the app is not empty on the first day',
   );
   live(sim, 12);
-  assert.ok(sim.s.feed.length <= 40);
+  assert.ok(sim.s.feed.length <= balance.world.feed);
   const texts = sim.s.feed
     .filter(p => p.job || p.by)
     .slice(-20)

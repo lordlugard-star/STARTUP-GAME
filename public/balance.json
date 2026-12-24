@@ -1335,6 +1335,22 @@
     "fuseCost": 6000,
     "cutChance": 0.5
   },
+  "world": {
+    "note": "The stories on Social, see world-stories.js. every: minutes between two looks at the world. live: how many stories run at once. small: the chance of a small post each time. wait: hours until the next step of a story. waitForYou: the same, when you can do something in it. echo: hours until others write about something that happened. again: days until the same kind of story can come back. stays: days that a story with an open end waits. known: the chance to meet somebody again. people: how many live there. feed: how many posts are kept. likes and raised (millions of FCFA): under a post.",
+    "every": [70, 170],
+    "live": 5,
+    "small": 0.5,
+    "wait": [6, 26],
+    "waitForYou": [20, 44],
+    "echo": [0.5, 7],
+    "again": 18,
+    "stays": 12,
+    "known": 0.5,
+    "people": 40,
+    "feed": 80,
+    "likes": 900,
+    "raised": [3, 60]
+  },
   "laptop": {
     "note": "The screen of your laptop, see laptop.js. gap: minutes between two clicks that count. points: building points for a right answer. part: more points, the first time that it gives your app something new. bugs: how many a hit takes away. models: hours of compute that each small model needs, with compute 1. learned: what the first training of each gives.",
     "gap": 25,

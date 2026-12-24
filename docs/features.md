@@ -99,6 +99,7 @@ The numbers come from `public/balance.json`.
 | Machines that get hot and break | 0.22.0 | Medium | Dust, heat, a loose cable or a broken disk makes them slower until you repair them. |
 | Laptop screen | 0.22.0 | Big | While you work, you decide in plain words what your app does, and the laptop writes the code. Good answers give building points and 12 things your app can do, bad ones a bug. "I can code" shows real gaps instead. |
 | Small AI models on the laptop | 0.22.0 | Feel | You train one and watch it learn. It shows what training is before part 2. |
+| A living world on Social | 0.22.0 | Big | About 13 posts a day from people who stay the same, in 36 kinds of story that go on over days and set each other off. Some change prices, electricity or your users, and in some you choose what happens. |
 | Social as one feed | 0.22.0 | Medium | AI companies, builders and investors post next to your own users. It is how you hear what goes on in tech. |
 
 ## Homes and your setup

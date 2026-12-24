@@ -98,9 +98,8 @@ export const rules = {
     });
   },
   // A lab is ahead of the others, until the next one.
-  releaseModel() {
-    const L = this.s.lab,
-      id = this.pick(Object.keys(LABS).filter(x => x !== L.best));
+  releaseModel(id = this.pick(Object.keys(LABS).filter(x => x !== this.s.lab.best))) {
+    const L = this.s.lab;
     L.models[id]++;
     L.best = id;
     L.released = this.day;
@@ -120,6 +119,7 @@ export const rules = {
       text: post.text,
       go: `social:${post.id}`,
     });
+    this.happened('release');
   },
   // id: only for testing.
   frontierNews(id) {
@@ -134,6 +134,7 @@ export const rules = {
       text = put(n.text, fill),
       post = this.labPost('', { title, text, mod: n.mod });
     this.alert({ kind: 'frontier', title, text, go: `social:${post.id}`, need: !!n.mod });
+    if (n.mod) this.happened({ cable: 'cut', light: 'dark' }[n.mod] || n.mod);
   },
 
   /* ---- ideas and other scenes. They come as surprises, see rules/surprises.js, one a day ---- */

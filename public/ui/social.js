@@ -17,6 +17,7 @@ const HEART =
 const fresh = p => p.comments.filter(c => c.fresh).length;
 // New posts of other people, and new comments under yours.
 export const newSocial = s => s.feed.reduce((n, p) => n + (p.who === 'me' ? fresh(p) : p.seen ? 0 : 1), 0);
+const SOME = 25; // how many posts it shows first
 
 const short = n =>
     n < 1000 ? num(n) : n < 1e6 ? `${(n / 1000).toFixed(n < 1e4 ? 1 : 0)}K` : `${(n / 1e6).toFixed(1)}M`,
@@ -50,8 +51,9 @@ const chartCard = c =>
 // One post as everybody sees it. p.ai: it is from a lab or the press. p.by: you can open their page. under: the row of buttons.
 export function tweet(p, time, under = '', cls = '') {
   const name = p.name || p.who,
-    link = x => (p.by ? `<button class="to-page" data-do="social:b,${p.by}">${x}</button>` : x);
-  return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}<p>${esc(p.text)}</p>${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${under}</div></article>`;
+    page = p.by ? `b,${p.by}` : p.person ? `p,${p.person}` : '',
+    link = x => (page ? `<button class="to-page" data-do="social:${page}">${x}</button>` : x);
+  return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}<p>${esc(p.text)}</p>${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${p.quote ? `<div class="quoted"><b>${esc(p.quote.who)}</b><p>${esc(p.quote.text)}</p></div>` : ''}${under}</div></article>`;
 }
 
 // The button that starts a private message, with the reason when it cannot.
@@ -71,7 +73,7 @@ function article(sim, p, open) {
   return tweet(
     mine ? { ...p, name: sim.s.name } : p,
     when(sim, p.t),
-    `<div class="under-post">${act('social', 0, BUBBLE, 'Comments', `${short(p.comments.length + (p.ai ? Math.round(p.likes / 30) : 0))}${n ? `<em>${n} new</em>` : ''}`)}${act('share', p.shared, SHARE, 'Share it', short(shares), 'share')}${act('like', p.liked, HEART, 'Like', short(likes))}<span class="like">${svg(VIEWS)}${short(p.likes * 23 + 40)}</span></div>`,
+    `${!open && sim.taleChoices(p).length ? `<button class="can-act" data-do="social:${p.id}">You can do something here</button>` : ''}<div class="under-post">${act('social', 0, BUBBLE, 'Comments', `${short(p.comments.length + (p.ai ? Math.round(p.likes / 30) : 0))}${n ? `<em>${n} new</em>` : ''}`)}${act('share', p.shared, SHARE, 'Share it', short(shares), 'share')}${act('like', p.liked, HEART, 'Like', short(likes))}<span class="like">${svg(VIEWS)}${short(p.likes * 23 + 40)}</span></div>`,
     open ? 'open' : '',
   );
 }
@@ -87,7 +89,8 @@ function comment(sim, p, c, n) {
 }
 function onePost(sim, p) {
   const mine = p.who === 'me';
-  const body = `${article(sim, p, true)}${p.comments.map((c, n) => comment(sim, p, c, n)).join('')}
+  const can = sim.taleChoices(p);
+  const body = `${article(sim, p, true)}${can.length ? `<h3>What do you do?</h3>${can.map((label, i) => `<button class="choice" data-do="taledo:${p.id},${i}">${esc(label)}</button>`).join('')}` : ''}${p.chose ? `<div class="yours"><small>You chose</small><b>${esc(p.chose)}</b><p>${esc(p.after)}</p><p class="notes">${fxChips(p.fx)}</p></div>` : ''}${p.comments.map((c, n) => comment(sim, p, c, n)).join('')}
     ${mine && !p.comments.length ? '<p class="none">No comments yet. Come back a little later.</p>' : ''}
     ${
       mine || p.mine
@@ -100,7 +103,7 @@ function onePost(sim, p) {
             .join('')}</div>${
             p.by
               ? `<button class="link" data-do="social:b,${p.by}">${BUILDERS[p.by] ? 'Ask them for advice' : 'Write to this investor'}</button>`
-              : p.ai || p.app || p.raised || p.job
+              : p.ai || p.person || p.app || p.raised || p.job
                 ? ''
                 : reach(sim, p.who)
           }`
@@ -166,6 +169,20 @@ const myself = sim => ({ name: sim.s.name, line: `Building ${sim.idea?.name || '
 // The top of somebody's page.
 const profile = (x, extra = '') =>
   `<div class="banner-x"></div><div class="profile">${face(x.name)}<b>${esc(x.name)}${x.tick ? TICK : ''}</b><small>${handle(x.name)}</small><p>${esc(x.line)}</p>${extra}</div>`;
+// Somebody of the world, with all that they wrote lately.
+function strangerPage(sim, id) {
+  const p = sim.personOf(id),
+    list = sim.s.feed.filter(x => x.person === +id),
+    name = p?.name || list.at(-1)?.who;
+  return {
+    title: name || 'Nobody',
+    body: name
+      ? `${profile({ name, line: p?.job || 'Moved away.' })}<h3>Posts</h3>${posts(sim, list, 'Quiet these days.')}`
+      : '<p class="none">This page does not exist any more.</p>',
+    back: 'social:',
+    foot: bar(sim, ''),
+  };
+}
 function personPage(sim, id) {
   const x = BUILDERS[id] || INVESTORS_ONLINE[id],
     old = { who: x.name, text: x.post, by: id };
@@ -184,8 +201,9 @@ export function socialPage(sim, at) {
   const { s } = sim;
   if (at.startsWith('dm,')) return privateMessage(sim, at.slice(3));
   if (at.startsWith('b,')) return personPage(sim, at.slice(2));
+  if (at.startsWith('p,')) return strangerPage(sim, at.slice(2));
   const p = at && sim.postOf(at),
-    foot = bar(sim, at);
+    foot = bar(sim, at === 'all' ? '' : at);
   if (p) return onePost(sim, p);
   if (at === 'inbox') return { title: 'Messages', body: inbox(sim), foot };
   if (at === 'mine')
@@ -199,14 +217,15 @@ export function socialPage(sim, at) {
       foot,
     };
   const ai = at === 'ai',
-    list = s.feed.filter(p => p.who !== 'me' && (!ai || p.ai)),
+    every = s.feed.filter(p => p.who !== 'me' && (!ai || p.ai)),
+    list = every.slice(-(at === 'all' ? every.length : SOME)),
     best = s.lab.best,
     body = `${
       ai
         ? `<div class="trend"><small>Best AI right now</small><b>${esc(sim.modelOf(best))}</b><small>by ${esc(LABS[best].lab)}</small></div>`
         : writer(sim)
-    }${posts(sim, list, ai ? 'Quiet today. The labs are sleeping, or they say so.' : 'Nothing yet. People post in the morning.')}`;
-  list.forEach(p => (p.seen = 1));
+    }${posts(sim, list, ai ? 'Quiet today. The labs are sleeping, or they say so.' : 'Nothing yet. People post in the morning.')}${every.length > list.length && !ai ? '<button class="link" data-do="social:all">Older posts</button>' : ''}`;
+  every.forEach(p => (p.seen = 1));
   return { title: SOCIAL.name, body, foot };
 }
 
@@ -237,6 +256,11 @@ export const socialClicks = {
   },
   comment(arg) {
     g.sim.answerComment(...arg.split(',').map(Number));
+    after();
+  },
+  taledo(arg) {
+    g.sim.chooseTale(...arg.split(','));
+    g.beep(523, 659);
     after();
   },
   remark(arg) {

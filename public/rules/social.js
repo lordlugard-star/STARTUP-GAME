@@ -41,7 +41,7 @@ export const rules = {
     const F = this.s.feed,
       post = { t: Math.floor(this.s.t), id: this.s.nid++, comments: [], ...p };
     F.push(post);
-    if (F.length > 40) F.shift();
+    if (F.length > this.b.world.feed) F.shift();
     return post;
   },
   postOf(id) {
@@ -74,11 +74,12 @@ export const rules = {
     for (let i = 0; i < n; i++) this.soon(10 + this.rnd() * B.commentsWithin, 'commentComes', p.id);
   },
   othersPost() {
-    const [who, text] = this.pick(SOCIAL.others);
-    this.feed({ who, text, likes: Math.floor(this.rnd() * 30) });
-    this.founderPost();
-    this.soon((3 + this.rnd() * 9) * 60, 'founderPost');
-    if (this.s.sales && this.rnd() < 0.5)
+    if (this.rnd() < 0.4) {
+      const [who, text] = this.rarely('others', SOCIAL.others);
+      this.feed({ who, text, likes: Math.floor(this.rnd() * 30) });
+    }
+    this.soon((1 + this.rnd() * 11) * 60, 'founderPost');
+    if (this.s.sales && this.rnd() < 0.2)
       this.feed({
         who: this.pick(SOCIAL.fans),
         text: this.pick(SOCIAL.praise)

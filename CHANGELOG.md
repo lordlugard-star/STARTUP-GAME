@@ -17,6 +17,8 @@ This is the first part of a bigger story about your startup life. It has surpris
 - You do not need to know code. The laptop asks in plain words what your app should do, writes the code for your answer and tells you what it means. A small picture of your app grows with each good answer. If you can code, tap "I can code" and fill the gaps yourself.
 - The apps on your phone are in groups with a name: Social, Startup, Tech, School and Life.
 - Social is one feed, like the big apps. The AI companies post what they release, builders show what they made and who gave them money, and investors post too. The separate Builders page is gone: tap a name to see that person and write to them.
+- The world on Social goes on by itself, day and night, also while you sleep. People start things, fall out, copy, fail and come back, and one story sets off the next. A post shows what it answers to, and a tap on a name shows what that person wrote before.
+- They notice what you do, and in some stories you can do something too. What happens there can change your prices, your light, your users, or who writes to you.
 - A new computer for your desk: the Blade laptop.
 - Not there yet: training a big AI of your own. That is part 2.
 

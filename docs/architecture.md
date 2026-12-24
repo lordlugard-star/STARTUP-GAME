@@ -43,7 +43,9 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 | `frontier.js` | The frontier story: AI news, what AI cannot do, and its scenes |
 | `machines.js` | Vidya, what it sells, and what can break |
 | `laptop.js` | What is on the laptop screen: questions about your app, code, small AI models |
-| `founder-posts.js` | What builders and investors post on Social |
+| `founder-posts.js` | What builders and investors from `builders.js` post on Social |
+| `world-stories.js` | The stories that run on Social by themselves, and what people write when something happens |
+| `world-people.js` | Names, jobs, towns, apps and comments that the game mixes into people |
 | `moments.js` | Starting characters, surprises, class questions |
 | `lessons.js`, `schools.js` | Courses, subjects, lecturers, universities, classmates |
 | `classroom.js`, `subject-tasks.js` | What happens during a class, in general and for each subject |
@@ -57,6 +59,19 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 Money is in FCFA, and day 1 is a Monday.
 
 In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `mark` is what people remember, and later scenes read it as `m`. The scenes in `frontier.js` have the same shape. `rollFrontier` in `rules/frontier.js` decides once for each game which of them give you your ideas, and in which order.
+
+### The world on Social
+
+`rules/world.js` runs its own clock, `worldTurns`, through `soon`. It keeps some stories from `TALES` going at once. Each story has steps, and `taleStep` writes the post of a step, does what it changes, and plans the next one.
+
+- `happened(what)` tells everybody that something took place. Stories with it in `on` jump to a step, stories with it in `after` begin, and people write a line from `ECHO`.
+- What the player does arrives there too. `WATCH` counts some numbers, and when one goes up, it happened. No other file has to call it.
+- To add a story, add an entry to `TALES`. The top of `world-stories.js` explains the fields, and `tests/world.test.js` finds a step that cannot be reached or a name that does not exist.
+
+### The laptop and the Shop
+
+- `ui/laptop.js` draws the laptop screen, and `rules/laptop.js` decides what a click gives: `laptopClick` helps the work that goes on now, `startRun` and `trainTick` train a small model.
+- `ui/shop.js` lists what Vidya sells, and `ui/machines.js` shows one machine from close by. `machines.js` has their words, `shop` in `balance.json` their prices.
 
 ## World
 
