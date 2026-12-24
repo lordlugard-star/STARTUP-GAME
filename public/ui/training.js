@@ -7,6 +7,7 @@ import { FLAWS, PLACES, ADVICE, TEACHES, hitsOf } from '../training.js';
 import { g, balance } from './state.js';
 import { esc, num } from './parts.js';
 import { playTake } from './audio.js';
+import { helpButton } from './guide.js';
 
 const PAGES = { examples: 'Examples', listen: 'Listen', plan: 'Plan', small: 'Small models' };
 let page = 'examples',
@@ -37,11 +38,12 @@ const colorOf = kind => g.sim.sources[kind].color;
 const swatch = kind => `<i style="background:${colorOf(kind)}"></i>`;
 
 /* ---- the pages ---- */
+const AIM = `<p>An AI that understands people. Today it hears the words. You teach it the rest: the rhythm, the tone, the pauses, and what somebody feels.</p>`;
 const pick = sim => {
   const { open } = sim.s.lab;
   if (!open.length)
     return `<div class="tr-page"><h3>What will you teach it?</h3><p>You need an idea first: something that AI cannot do yet. It comes from your own life, so keep your ears open.</p><button class="tr-main" data-do="${sim.s.lab.began ? 'frontier:' : 'train:small'}">${sim.s.lab.began ? 'See what AI cannot do' : 'Train a small model first'}</button></div>`;
-  return `<div class="tr-page"><h3>What will you teach it?</h3><div class="tr-rows">${open
+  return `<div class="tr-page"><h3>What will you teach it?</h3>${AIM}<div class="tr-rows">${open
     .map(id => {
       const why = sim.whyStudy(id);
       return `<div class="tr-row"><div><b>${esc(CRACKS[id].name)}</b><p>${esc(CRACKS[id].can)}</p></div><button ${why ? 'disabled' : 'class="tr-main"'} data-do="study:${id}">${esc(why || 'Start with this')}</button></div>`;
@@ -66,12 +68,12 @@ const VIEW = {
   examples(sim) {
     const { study: S, queue } = sim.s,
       goes = queue.find(a => a.id === 'record')?.target;
-    return `<div class="tr-page"><div class="tr-top"><div><h3>${num(sim.examples)} examples</h3><p>About ${balance.training.examples} make a good start.</p></div>${S.takes.length ? `<button class="tr-main" data-do="train:listen">Listen to ${S.takes.length} new recording${S.takes.length === 1 ? '' : 's'}</button>` : ''}</div>${amounts(sim)}
+    return `<div class="tr-page"><div class="tr-top"><div><h3>${num(sim.examples)} examples of people</h3><p>About ${balance.training.examples} make a good start. When it has heard them all, it should hear "I'm fine" and know that you are not.</p></div>${S.takes.length ? `<button class="tr-main" data-do="train:listen">Listen to ${S.takes.length} new recording${S.takes.length === 1 ? '' : 's'}</button>` : ''}</div>${amounts(sim)}
       <div class="tr-rows">${Object.entries(sim.sources)
         .map(([k, x]) => {
           const whyGo = goes === k ? 'On your way' : sim.why('record', k),
             whyTest = sim.whyTest(k);
-          return `<div class="tr-row tr-kind">${swatch(k)}<div><b>${esc(x.name)}</b><p>${esc(x.where)}</p></div><div><b>${num(S.have[k] || 0)}</b><p>${taught(sim, k)}</p></div><button data-do="record:${k}" ${whyGo ? 'disabled' : ''}>${esc(whyGo || 'Go and record')}</button><button data-do="testkind:${k}" ${whyTest ? 'disabled' : ''}>${esc(whyTest || `Test, ${sim.testHours} h`)}</button></div>`;
+          return `<div class="tr-row tr-kind">${swatch(k)}<div><b>${esc(x.name)}</b><p>${esc(x.teaches)}. ${esc(x.where)}.</p></div><div><b>${num(S.have[k] || 0)}</b><p>${taught(sim, k)}</p></div><button data-do="record:${k}" ${whyGo ? 'disabled' : ''}>${esc(whyGo || 'Go and record')}</button><button data-do="testkind:${k}" ${whyTest ? 'disabled' : ''}>${esc(whyTest || `Test, ${sim.testHours} h`)}</button></div>`;
         })
         .join('')}</div></div>`;
   },
@@ -115,7 +117,7 @@ const VIEW = {
           })
           .join('')}</div>
         <h4>Nights</h4><div class="tr-nights"><button data-do="plannights:-1" aria-label="One night less" ${plan.nights > 1 ? '' : 'disabled'}>−</button><b>${plan.nights}</b><button data-do="plannights:1" aria-label="One night more" ${plan.nights < nights ? '' : 'disabled'}>+</button></div>
-      </div><div class="tr-result"><h3>${chance}%</h3><p>chance to beat ${esc(sim.modelOf(sim.s.lab.best))} at ${esc(CRACKS[S.on].name.toLowerCase())}</p>
+      </div><div class="tr-result"><h3>${chance}%</h3><p>chance to beat ${esc(sim.modelOf(sim.s.lab.best))} at understanding people</p>
         <div class="tr-scale" role="img" aria-label="Your model gets ${Math.round(F.from)} to ${Math.round(F.to)} of 100. The best AI today has ${S.today}."><i style="left:${F.from}%;width:${F.to - F.from}%"></i><b style="left:${S.today}%"></b></div>
         <dl><div><dt>Your model</dt><dd>${Math.round(F.from)} to ${Math.round(F.to)}</dd></div><div><dt>Best AI today</dt><dd>${S.today}</dd></div><div><dt>Price</dt><dd>${price}</dd></div><div><dt>Ready after</dt><dd>${plan.nights} night${plan.nights === 1 ? '' : 's'}</dd></div></dl>
         <p>${ADVICE[sim.adviceFor(plan)]}</p>
@@ -130,17 +132,13 @@ export const trainView = (sim, small) =>
       ([id, name]) =>
         `<button data-do="train:${id}" aria-pressed="${id === page}">${name}${id === 'listen' && sim.s.study.takes.length ? ` (${sim.s.study.takes.length})` : ''}</button>`,
     )
-    .join('')}</nav>${page === 'small' ? small(sim) : sim.s.study.on ? VIEW[page](sim) : pick(sim)}</div>`;
+    .join('')}${helpButton}</nav>${page === 'small' ? small(sim) : sim.s.study.on ? VIEW[page](sim) : pick(sim)}</div>`;
 
 /* ---- the recording on the screen ---- */
 // One block for each sound, on three lines. Bad ones look bad too, for everybody who plays without sound.
-function drawTake(c, t) {
-  const now = sound ? performance.now() / 1000 - sound.from : -1;
-  // Drawn again only while it plays, or when it is new on the screen.
-  if (c.done && !sound) return;
-  c.done = !sound;
-  const { hits, secs } = sound || hitsOf(t),
-    x = c.getContext('2d'),
+// now: where it is, in seconds, or below 0 when it does not play.
+export function drawSounds(c, { hits, secs, flaw, seed, color }, now) {
+  const x = c.getContext('2d'),
     r = Math.min(2, devicePixelRatio || 1),
     W = c.clientWidth,
     H = c.clientHeight,
@@ -156,10 +154,10 @@ function drawTake(c, t) {
   x.fillStyle = '#c9ced1';
   for (const i of [1, 2]) x.fillRect(0, Math.round(i * row), W, 1);
   x.fillStyle = '#9aa2a7';
-  if (t.flaw === 'noise')
+  if (flaw === 'noise')
     for (let i = 0; i < W; i += 3)
-      x.fillRect(i, H / 2 - ((i * 7919 + t.seed) % 97) * H * 0.0045, 2, ((i * 7919 + t.seed) % 97) * H * 0.009);
-  if (t.flaw === 'talk')
+      x.fillRect(i, H / 2 - ((i * 7919 + seed) % 97) * H * 0.0045, 2, ((i * 7919 + seed) % 97) * H * 0.009);
+  if (flaw === 'talk')
     for (let i = W * 0.2; i < W * 0.8; i += 4)
       x.fillRect(
         i,
@@ -167,7 +165,7 @@ function drawTake(c, t) {
         3,
         Math.abs(Math.sin(i / 17) * Math.sin(i / 61)) * H * 0.8,
       );
-  x.fillStyle = colorOf(t.kind);
+  x.fillStyle = color;
   for (const h of hits) {
     const on = now >= h.t && now < h.t + 0.14,
       tall = row * (0.25 + 0.5 * h.v) + (on ? row * 0.2 : 0);
@@ -176,8 +174,16 @@ function drawTake(c, t) {
   if (now >= 0) {
     x.fillStyle = '#111';
     x.fillRect(px(now), 0, 2, H);
-    if (now > secs) stop();
   }
+}
+function drawTake(c, t) {
+  const now = sound ? performance.now() / 1000 - sound.from : -1;
+  // Drawn again only while it plays, or when it is new on the screen.
+  if (c.done && !sound) return;
+  c.done = !sound;
+  const it = sound || hitsOf(t);
+  drawSounds(c, { ...it, flaw: t.flaw, seed: t.seed, color: colorOf(t.kind) }, now);
+  if (now > it.secs) stop();
 }
 // The recording is loud, so the music of the game waits.
 export const listening = () => g.modalOpen === 'laptop' && page === 'listen' && !!sound;

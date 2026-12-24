@@ -1,5 +1,6 @@
 // Every window in the game. Each entry returns the HTML of one window; main.js opens it and handles the buttons.
 import { techEventWindow } from './calendar.js';
+import { liveWindow } from './live.js';
 import { levelLine } from './network.js';
 import { money as usd } from '../sim.js';
 import { NEWS, IDEAS, CUSTOMERS, CIRCLES, QUESTIONS, WORDS, STEPS } from '../story.js';
@@ -146,6 +147,7 @@ export const WINDOWS = {
   dash: dashboard,
   pitchnight: pitchNight,
   techevent: techEventWindow,
+  live: liveWindow,
   interview: () => {
     const v = g.sim.s.interview,
       c = g.sim.s.candidates[v.i],

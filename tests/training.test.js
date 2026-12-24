@@ -58,7 +58,7 @@ test('you go out, record, listen, and keep the good ones', () => {
     S = sim.s.study;
   sim.s.t = 10 * 60;
   sim.s.queue = [];
-  assert.equal(sim.enqueue('record', 'drums'), '');
+  assert.equal(sim.enqueue('record', 'choir'), '');
   sim.begin();
   for (let i = 0; i < 13; i++) sim.step(5);
   assert.equal(S.takes.length, T.takes);
@@ -130,8 +130,8 @@ test('an old save has no study yet, and a new one keeps it', () => {
   assert.equal(old.s.study.on, '');
   assert.ok(old.whyRecord('drums'));
   const sim = fresh();
-  sim.addTakes('taxi', 2);
-  sim.keepPlan({ kinds: ['taxi'], place: 'lab', nights: 2 });
+  sim.addTakes('voices', 2);
+  sim.keepPlan({ kinds: ['voices'], place: 'lab', nights: 2 });
   const again = new Sim(balance, structuredClone(sim.s), dice(3));
   assert.deepEqual(again.s.study, sim.s.study);
 });

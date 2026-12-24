@@ -33,7 +33,9 @@ import * as machines from './rules/machines.js';
 import * as world from './rules/world.js';
 import * as laptop from './rules/laptop.js';
 import * as training from './rules/training.js';
+import * as live from './rules/live.js';
 import { SOURCES } from './training.js';
+import { BANDS } from './live.js';
 export { DAY, WEEK, money };
 
 // The subject that work at the desk teaches you, see BY_DOING in lessons.js.
@@ -69,6 +71,7 @@ export const SUBJECTS = [
   machines,
   laptop,
   training,
+  live,
   world,
 ];
 
@@ -176,6 +179,7 @@ export class Sim {
     this.dropMachines();
     this.dropRun();
     this.dropStudy();
+    this.dropLive();
     this.dropTales();
     this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
@@ -454,6 +458,11 @@ export class Sim {
       if (a.id === 'techevent') this.startTechEvent();
       this.unlock(a.id);
       this.on('panel', ACTIONS[a.id].panel);
+      return this.finish();
+    }
+    // They are there, and you stand in front of them, see ui/live.js.
+    if (a.id === 'record' && BANDS[a.target]) {
+      this.startLive(a.target);
       return this.finish();
     }
     if (c?.cost && !(a.id === 'coffee' && this.has('coffeeMachine'))) this.s.cash -= c.cost;

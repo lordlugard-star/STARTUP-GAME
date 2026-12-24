@@ -4,8 +4,11 @@ Newest version first. A version goes live when it is merged into `main`.
 
 ## 0.23.0, 24 December 2026: teach an AI, first piece
 - The AI training program on your laptop has new pages: Examples, Listen and Plan. The small models are still there. It looks like a tool now, black on white, with one colour for each kind of example.
+- The aim: an AI that understands people. Today it hears the words. You teach it the rhythm, the tone, the pauses and what somebody feels.
 - Choose what to teach. The rhythm comes first.
-- Go out and record: drummers, a choir, market sellers and taxi rides. Three times a day at the most. People who work with you bring recordings too.
+- Drummers in the park, live. You hear them before you see them. Listen, say hello, go closer, and record when they play well. A longer recording is worth more, but something can go wrong: watch for the signs and stop in time. They remember you.
+- A choir, market sellers and people talking are there to record too, for now without a scene of their own. Three trips a day at the most. People who work with you bring recordings too.
+- A small guide: one bubble at a time shows the button that you need now. A tap or doing it makes it go away, and the ? in the corner brings it back.
 - Listen to each recording and keep it or throw it away. You really hear it. Some are bad, and an AI learns the mistakes too.
 - Some kinds teach an AI much more than others, and it is different in every game. A test tells you which.
 - Plan the training: which examples, which machines, how many nights. You see the price, how good your model may get, the chance to beat the best AI, and what would help the most.

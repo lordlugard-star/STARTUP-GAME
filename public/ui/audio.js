@@ -75,12 +75,13 @@ export function sing(n, low = false) {
   note(f * 2, t + 0.01, 0.5, 0.05, 'triangle');
   note(f * 3.01, t, 0.12, 0.03, 'sine');
 }
-// A recording, see hitsOf in training.js. flaw: wind or somebody who talks over it. Returns how to stop it.
-export function playTake(hits, secs, flaw) {
+// A recording, see hitsOf in training.js. flaw: wind or somebody who talks over it. wait: seconds until it starts.
+// loud: 1 is close by. Returns how to stop it.
+export function playTake(hits, secs, flaw, { wait = 0, loud = 1 } = {}) {
   if (!ac || silent) return () => {};
-  const t0 = ac.currentTime + 0.05,
+  const t0 = ac.currentTime + 0.05 + Math.max(0, wait),
     out = ac.createGain();
-  out.gain.value = flaw === 'noise' ? 0.4 : 0.9;
+  out.gain.value = (flaw === 'noise' ? 0.4 : 0.9) * loud;
   out.connect(ac.destination);
   for (const { t, how, f, v, len = 0.2 } of hits) {
     const at = t0 + t;
@@ -89,8 +90,8 @@ export function playTake(hits, secs, flaw) {
     if (how === 'hum') [1, 1.5, 2.01].forEach((k, i) => note(f * k, at, len, (0.16 * v) / (i + 1), 'triangle', out));
     if (how === 'clap') [0, 0.012, 0.027].forEach(d => shaker(at + d, 0.5 * v, out));
     if (how === 'knock') note(f, at, 0.07, 0.3 * v, 'triangle', out);
-    if (how === 'engine') note(f, at, len, 0.2 * v, 'sawtooth', out);
-    if (how === 'horn') [1, 1.26].forEach(k => note(f * k, at, len, 0.12 * v, 'square', out));
+    if (how === 'voice') [1, 3, 5].forEach((k, i) => note(f * k, at, len, (0.2 * v) / (i + 1), 'triangle', out));
+    if (how === 'breath') shaker(at, 0.12 * v, out);
   }
   if (flaw === 'noise') {
     const wind = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate),

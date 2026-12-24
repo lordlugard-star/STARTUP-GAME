@@ -358,7 +358,7 @@ export function buildTown(low, area = 'centre', campus) {
   for (let i = 0; i < 24; i++) {
     const x = -30 + rnd() * 69,
       z = 25 + rnd() * 10;
-    if (Math.hypot(x + 14, z - 28.5) < 6 || Math.hypot(x - 22, z - 27) < 4.5 || (x > -3 && x < 18 && z < 31)) continue;
+    if (Math.hypot(x + 14, z - 28.5) < 6 || Math.hypot(x - 22, z - 27) < 4.5 || (x > -3 && x < 19 && z < 36)) continue; // open lawn, also for the camera of ui/live.js
     tree(x, z, 0.8 + rnd() * 0.7);
   }
   for (let i = 0; i < 30; i++) tree(-60 + rnd() * 130, 38 + rnd() * 22, 1 + rnd() * 0.8, false);

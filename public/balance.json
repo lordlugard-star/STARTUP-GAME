@@ -1376,6 +1376,18 @@
       "fun": 10
     }
   },
+  "live": {
+    "note": "Recording people live, see live.js. A bar is about 4 seconds. start: bars without trouble when you arrive. song: bars until they play something else. trouble: the chance in each bar that something is about to go wrong, calm: after you gave them the money, cost. least and most: seconds of one recording. each: examples in a second, far: the part of it that you get from far away. How many recordings one visit allows is takes under training.",
+    "start": 2,
+    "song": 4,
+    "trouble": 0.42,
+    "calm": 0.15,
+    "cost": 1000,
+    "least": 3,
+    "most": 16,
+    "each": 1.4,
+    "far": 0.5
+  },
   "training": {
     "note": "Training an AI of your own, see training.js. hours: when you can record. takes: recordings from one trip, holds: examples in each, bad: the chance that something is wrong with it, flaws: what. waiting: how many can wait for you. helper: the chance a day, for each person who works with you, that they bring one. worth: how much the kinds teach, given out by chance. today: how good the best AI is at it. test: examples it needs, work: hours with compute 1, most: hours at the most. places: compute and price of a night. nights: at the most. A model gets top points with this many examples and this much compute (strength times nights), and with more up to over. variety: for each kind more. dirt: what bad examples take away. skill: what the subjects in skills add at the most. luck and unknown: how wrong the plan can be, unknown is for kinds that you did not test.",
     "hours": [8, 20],

@@ -5186,9 +5186,9 @@ body.no-startup #school hr {
 }
 @media (max-width: 760px) {
   .laptop .tool .tr-nav button {
-    flex: 1;
+    flex: 1 1 auto;
     padding: 6px 4px;
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .tr-page {
     padding: 14px;
@@ -5231,5 +5231,93 @@ body.no-startup #school hr {
     flex-direction: column-reverse;
     justify-content: flex-end;
     gap: 18px;
+  }
+}
+
+/* Recording people live, see ui/live.js: a thin strip, so that you see them */
+.live-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.live-top b {
+  flex: 1;
+  text-align: right;
+}
+.live-top ~ .tr-lane {
+  height: 66px;
+  margin-top: 10px;
+}
+.live-top ~ [data-n='cue'] {
+  min-height: 24px;
+  margin: 8px 0 0;
+}
+.live-top ~ .soon {
+  font-weight: 700;
+}
+.live-top ~ .wrong {
+  font-weight: 700;
+  color: #b3261e;
+}
+#veil.low:has(.live-top) {
+  background: none;
+}
+#modal:has(.live-top) {
+  max-width: 620px;
+}
+.helpme,
+.laptop .tool .tr-nav .helpme {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font-size: 20px;
+  font-weight: 800;
+  background: none;
+}
+.laptop .tool .tr-nav .helpme {
+  margin-left: auto;
+}
+/* The guide, one bubble at a time, see ui/guide.js */
+#guide {
+  position: fixed;
+  z-index: 60;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: 11px 14px;
+  text-align: left;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #111;
+  background: #ffd84d;
+  border: 0;
+  border-radius: 6px;
+  animation: guide-in 0.25s;
+}
+#guide::after {
+  content: '';
+  position: absolute;
+  left: var(--tip);
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+#guide.up::after {
+  top: auto;
+  bottom: -7px;
+}
+#guide-at {
+  position: fixed;
+  z-index: 59;
+  border: 3px solid #ffb800;
+  border-radius: 10px;
+  pointer-events: none;
+}
+@keyframes guide-in {
+  from {
+    opacity: 0;
   }
 }
