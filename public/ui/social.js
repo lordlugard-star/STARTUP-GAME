@@ -2,11 +2,14 @@
 import { SOCIAL, COMMENTS, REMARKS, OPENERS } from '../social.js';
 import { PROGRESS, TONES } from '../progress.js';
 import { LABS, PRESS } from '../frontier.js';
+import { COPY } from '../offers.js';
 import { money } from '../sim.js';
 import { g, balance } from './state.js';
 import { BUILDERS, INVESTORS_ONLINE } from '../builders.js';
 import { inbox, personBody, levelLine } from './network.js';
 import { esc, num, svg, face, when, fxChips } from './parts.js';
+import { answerTo } from '../night.js';
+import { playTake } from './audio.js';
 
 const HEART =
     '<path d="M12 20S3.500 14.500 3.500 8.800A4.600 4.600 0 0 1 12 6.300a4.600 4.600 0 0 1 8.500 2.500C20.500 14.500 12 20 12 20z"/>',
@@ -49,12 +52,22 @@ const moneyCard = r =>
   `<div class="raised"><small>${esc(r.for)} raised</small><b>${money(r.cash)}</b><small>from ${esc(r.from)}</small></div>`;
 const chartCard = c =>
   `<div class="chart" role="img" aria-label="${esc(c.map(([n, v]) => `${n}: ${v}`).join(', '))}"><small>Hard questions answered right, %</small>${c.map(([n, v], i) => `<span class="${i ? '' : 'top'}"><i style="width:${v}%"></i><b>${esc(n)}</b><em>${v}</em></span>`).join('')}</div>`;
+// Your rhythm, as a video: what was tapped, and in red how the AI goes on.
+const videoOf = p => answerTo(p.beat, 'good', 7);
+function beatCard(p) {
+  const { hits } = videoOf(p),
+    long = hits.at(-1).t || 1;
+  return `<button class="beat-card" data-do="hearbeat:${p.id}" aria-label="Play the video"><span>${hits
+    .filter(h => h.row)
+    .map((h, i) => `<i class="${i < p.beat.length ? '' : 'ai'}" style="left:${(h.t / long) * 96}%"></i>`)
+    .join('')}</span><b>Play</b></button>`;
+}
 // One post as everybody sees it. p.ai: it is from a lab or the press. p.by: you can open their page. under: the row of buttons.
 export function tweet(p, time, under = '', cls = '') {
   const name = p.name || p.who,
     page = p.by ? `b,${p.by}` : p.person ? `p,${p.person}` : '',
     link = x => (page ? `<button class="to-page" data-do="social:${page}">${x}</button>` : x);
-  return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}<p>${esc(p.text)}</p>${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${p.quote ? `<div class="quoted"><b>${esc(p.quote.who)}</b><p>${esc(p.quote.text)}</p></div>` : ''}${under}</div></article>`;
+  return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}<p>${esc(p.text)}</p>${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.beat ? beatCard(p) : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${p.quote ? `<div class="quoted"><b>${esc(p.quote.who)}</b><p>${esc(p.quote.text)}</p></div>` : ''}${under}</div></article>`;
 }
 
 // The button that starts a private message, with the reason when it cannot.
@@ -86,12 +99,19 @@ function comment(sim, p, c, n) {
   return `<div class="comment">${face(name)}<div><p><b>${esc(name)}</b> ${esc(c.text)}</p>
     ${a ? `<p class="mine">You: ${esc(a.label)}</p><p><b>${esc(name)}</b> ${esc(c.back)}</p><p class="notes">${c.joined ? `<b class="yes">+${c.joined} user${c.joined > 1 ? 's' : ''}</b>` : ''}${fxChips(a.fx)}</p>` : ''}
     ${K && !a ? `<div class="answers">${K.answers.map((x, i) => `<button data-do="comment:${p.id},${n},${i}">${esc(x.label)}</button>`).join('')}</div>` : ''}
-    ${mine || (K && !a) ? '' : reach(sim, c.who)}</div></div>`;
+    ${mine || c.lab || (K && !a) ? '' : reach(sim, c.who)}</div></div>`;
 }
 function onePost(sim, p) {
   const mine = p.who === 'me';
-  const can = sim.taleChoices(p);
-  const body = `${article(sim, p, true)}${mine && p.fx ? `<p class="notes">${fxChips(p.fx)}</p>` : ''}${can.length ? `<h3>What do you do?</h3>${can.map((label, i) => `<button class="choice" data-do="taledo:${p.id},${i}">${esc(label)}</button>`).join('')}` : ''}${p.chose ? `<div class="yours"><small>You chose</small><b>${esc(p.chose)}</b><p>${esc(p.after)}</p><p class="notes">${fxChips(p.fx)}</p></div>` : ''}${p.comments.map((c, n) => comment(sim, p, c, n)).join('')}
+  const can = sim.taleChoices(p),
+    copy = p.copy && sim.s.offers.copy?.heard && !sim.s.offers.copy.did && !sim.s.offers.end;
+  const body = `${article(sim, p, true)}${mine && p.fx ? `<p class="notes">${fxChips(p.fx)}</p>` : ''}${can.length ? `<h3>What do you do?</h3>${can.map((label, i) => `<button class="choice" data-do="taledo:${p.id},${i}">${esc(label)}</button>`).join('')}` : ''}${
+    copy
+      ? `<h3>What do you do?</h3>${Object.entries(COPY.does)
+          .map(([id, [label]]) => `<button class="choice" data-do="copydo:${p.id},${id}">${esc(label)}</button>`)
+          .join('')}`
+      : ''
+  }${p.chose ? `<div class="yours"><small>You chose</small><b>${esc(p.chose)}</b><p>${esc(p.after)}</p><p class="notes">${fxChips(p.fx)}</p></div>` : ''}${p.comments.map((c, n) => comment(sim, p, c, n)).join('')}
     ${mine && !p.comments.length ? '<p class="none">No comments yet. Come back a little later.</p>' : ''}
     ${
       mine || p.mine
@@ -247,6 +267,7 @@ export function socialPage(sim, at) {
   return { title: SOCIAL.name, body, foot };
 }
 
+let stopVideo = () => {};
 const after = () => {
   g.samePlace('phone');
   g.save();
@@ -300,6 +321,24 @@ export const socialClicks = {
     g.sim.chooseTale(...arg.split(','));
     g.beep(523, 659);
     after();
+  },
+  hearbeat(id) {
+    const p = g.sim.postOf(id),
+      { copy } = g.sim.s.offers,
+      { hits, secs } = videoOf(p);
+    stopVideo();
+    stopVideo = playTake(hits, secs, '');
+    if (!p.copy || copy?.heard) return;
+    // You heard it. Now you know what to do, or you listen again.
+    copy.heard = true;
+    setTimeout(() => g.modalOpen === 'phone' && g.ui.person === String(id) && after(), secs * 1000);
+  },
+  copydo(arg) {
+    const [id, did] = arg.split(',');
+    g.sim.answerCopy(did);
+    g.beep(523, 659);
+    socialClicks.social(id);
+    g.save();
   },
   remark(arg) {
     g.sim.remark(...arg.split(','));

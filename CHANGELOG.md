@@ -2,6 +2,15 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.26.0, 24 December 2026: the big labs come to you
+The last piece of the AI story. No spoilers: there are surprises in it, and this list does not tell them.
+- When your AI works, you can show it to the world. You make one video: you tap, it answers, and you write what stands under it.
+- The big AI labs write to you. Offers come back every few days, change, and have a date.
+- Every letter has three papers: sell it, rent it out, or join them. Read the small print. You can ask them to change it, ask for more money, wait, or say no.
+- You can also give it to everybody for free, or build your own lab.
+- Every road has its own ending. What you signed, and how you treated people from the first day, changes it. It stays in the app My story, and you can keep playing.
+- Saves that you already have can reach it too. If your AI already works, you can show it right away.
+
 ## 0.25.0, 24 December 2026: tell people about it
 - When something big happens in your startup, a card asks: Tell people? You choose one of three posts, or write your own.
 - The three say it in a different way: like it is, showing off, or asking for help. Each one brings you something else.

@@ -33,6 +33,7 @@ import { pitchClicks, pitchStarts } from './ui/pitch.js';
 import { beep as sfx, music, nowPlaying, setCalm, setSilent, wake } from './ui/audio.js';
 import { musicClicks } from './ui/music.js';
 import { frontierClicks, frontierStarts, firstNight } from './ui/frontier.js';
+import { offerClicks, offerStarts, lastEvening } from './ui/offers.js';
 import { machinesClicks, machinesStarts } from './ui/machines.js';
 import { laptopClicks, laptopStarts } from './ui/laptop.js';
 import { trainClicks, listening } from './ui/training.js';
@@ -86,7 +87,7 @@ const DAD = {
   top: 'shirt',
   build: 'broad',
 };
-const INTRO = ['title', 'family', 'selfie', 'torch', 'night']; // only you and your room, see ui/opening.js and ui/frontier.js
+const INTRO = ['title', 'family', 'selfie', 'torch', 'night', 'after']; // only you and your room, see ui/opening.js and ui/frontier.js
 const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent', 'live']; // windows that leave the people visible above them
 const WINDOW_STARTS = {
   ...gameStarts,
@@ -94,6 +95,7 @@ const WINDOW_STARTS = {
   ...openingStarts,
   ...classroomStarts,
   ...frontierStarts,
+  ...offerStarts,
   ...machinesStarts,
   ...laptopStarts,
   ...liveStarts,
@@ -776,9 +778,11 @@ function open(v) {
             ? 'homes'
             : SHOWS.includes(v)
               ? 'show'
-              : v === 'laptop'
-                ? 'lap'
-                : '';
+              : v === 'offers'
+                ? 'letters'
+                : v === 'laptop'
+                  ? 'lap'
+                  : '';
   document.body.classList.toggle('intro', INTRO.includes(v));
   stage(v);
   document.body.classList.toggle('talking', TALKS.includes(v));
@@ -1096,6 +1100,7 @@ for (const clicks of [
   musicClicks,
   openingClicks,
   frontierClicks,
+  offerClicks,
   machinesClicks,
   laptopClicks,
   trainClicks,
@@ -1518,6 +1523,11 @@ function advance(dt) {
       return firstNight();
     }
     if (s.study.night?.trouble && s.queue[0]?.on && s.queue[0].id === 'watch') return g.follow('train:plan');
+    if (s.offers.after) {
+      if (g.world.inside) g.world.leave();
+      rest = 0;
+      return lastEvening();
+    }
     if (s.moment && calm()) return comes('moment');
     if (g.mini) return open('game');
     if (g.sim.classCard) return open('lecture');

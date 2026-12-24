@@ -175,6 +175,22 @@ const THINGS = [
     when: s => !!s.s.study.ready,
     go: () => g.follow('train:plan'),
   },
+  {
+    id: 'film',
+    first: 1,
+    text: 'Show your AI to the world',
+    note: 'One video',
+    when: s => !s.whyFilm(),
+    go: () => g.follow('filmit:'),
+  },
+  {
+    id: 'letter',
+    first: 1,
+    text: 'Read your letters',
+    note: s => (s.openLetters.length ? `${s.openLetters.length} from the labs` : 'Somebody waits for you'),
+    when: s => !s.s.offers.end && (s.openLetters.length || s.s.offers.kid === '' || s.s.offers.poach?.state === 'asks'),
+    go: () => g.follow('offers:'),
+  },
   { id: 'relax', text: 'Sit in the park', note: 'Free', when: can('relax'), go: act('relax') },
   {
     id: 'lunch',

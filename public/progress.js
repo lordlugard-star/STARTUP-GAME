@@ -143,6 +143,20 @@ export const PROGRESS = {
     },
     said: ['Wait. WHAT?', 'Show us! Show us now!', 'From our street. I am telling everybody.'],
   },
+  road: {
+    when: sim => !!sim.s.offers.end,
+    what: 'You chose your road',
+    say: {
+      honest: 'I made my choice about my AI. I read the question again every night. It is still my answer.',
+      proud: 'They came to a small room to ask me something. That already was the news.',
+      help: 'I chose what to do with my AI. What would you have done?',
+    },
+    said: [
+      'I would have done the opposite. I respect it.',
+      'You decided. Not them.',
+      'I am still at the part with the small room.',
+    ],
+  },
   won: {
     when: sim => sim.s.won,
     what: 'Your startup made it',

@@ -21,6 +21,7 @@ import { markTable } from './school.js';
 import { openingWindows } from './opening.js';
 import { classWindow } from './classroom.js';
 import { frontierWindows } from './frontier.js';
+import { offerWindows } from './offers.js';
 import { machinesWindow } from './machines.js';
 import { laptopWindow } from './laptop.js';
 
@@ -116,6 +117,7 @@ export const WINDOWS = {
   ...gameWindows,
   ...enrolWindows,
   ...frontierWindows,
+  ...offerWindows,
   machines: machinesWindow,
   lecture: classWindow,
   elsewhere: () =>

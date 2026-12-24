@@ -201,6 +201,7 @@ export const rules = {
   },
   whyPlan(plan) {
     const { cash, points } = this.trainPrice(plan);
+    if (this.soldFuture) return 'You sold your future works';
     if (this.s.study.night) return 'It is learning already';
     if (!plan.kinds.some(k => this.s.study.have[k] > 0)) return 'Choose examples first';
     if (points > this.s.campus.points) return `You need ${points} school points`;

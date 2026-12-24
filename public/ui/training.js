@@ -8,7 +8,7 @@ import { g, balance } from './state.js';
 import { esc, num } from './parts.js';
 import { playTake } from './audio.js';
 import { helpButton } from './guide.js';
-import { nightView, nightOpen, nightState, nightMove, nightSounds, leaveNight } from './night.js';
+import { filmButton, nightView, nightOpen, nightState, nightMove, nightSounds, leaveNight } from './night.js';
 
 const PAGES = { examples: 'Examples', listen: 'Listen', plan: 'Plan', small: 'Small models' };
 let page = 'examples',
@@ -104,7 +104,7 @@ const VIEW = {
       chance = Math.round(F.chance * 100),
       why = sim.whyPlan(plan),
       price = [F.cash && money(F.cash), F.points && `${F.points} school points`].filter(Boolean).join(', ') || 'Free';
-    return `<div class="tr-page tr-plan"><div>
+    return `${sim.whyFilm() ? '' : `<div class="tr-page tr-top tr-ready"><p><b>Your AI understands people.</b> Nobody out there knows yet.</p>${filmButton}</div>`}<div class="tr-page tr-plan"><div>
         <h4>Teach it with</h4><div class="tr-picks tr-two">${Object.entries(sim.sources)
           .map(
             ([k, x]) =>
