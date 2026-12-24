@@ -4,6 +4,7 @@ import { TINY, CHOICES, GAPS, PROGRAM } from '../laptop.js';
 import { g, balance, store, SET } from './state.js';
 import { esc, num, svg, clock } from './parts.js';
 import { knock } from './audio.js';
+import { trainView, trainState, trainMove, trainPage } from './training.js';
 
 const ICONS = {
   code: ['Code', '#2563c9', '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'],
@@ -17,7 +18,7 @@ const ICONS = {
     '#13807b',
     '<rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M3 9h18M6 6.500h.01M9 6.500h.01"/>',
   ],
-  ai: ['AI training', '#5a37c9', '<path d="M3 18l5-3 4 1 9-11M3 21h18M3 3v18"/>'],
+  ai: ['AI training', '#111', '<path d="M3 18l5-3 4 1 9-11M3 21h18M3 3v18"/>'],
 };
 let at = 'code', // which program is open
   gap = 0, // which gap of the code you look at
@@ -121,24 +122,25 @@ const VIEW = {
       <div class="cells"><div><small>Users</small><b>${num(s.users)}</b></div><div><small>They pay</small><b>${num(sim.paying)}</b></div><div><small>Hype</small><b>${Math.round(s.hype)}</b></div><div><small>Bugs</small><b>${Math.ceil(s.bugs)}</b></div></div></div>
       <div class="lp-foot lp-row">${start('promote', 'Tell people about it')}<button class="quiet" data-do="dash">All the numbers</button></div>`;
   },
-  ai(sim) {
-    const { run, runs } = sim.s;
-    if (!run)
-      return `<div class="models"><p>Train a small model on your own computer. You have ${num(sim.compute)} compute. While it learns, nobody can rent your machines.</p>${Object.entries(
-        TINY,
-      )
-        .map(([id, x]) => {
-          const h = balance.laptop.models[id] / sim.compute;
-          return `<button data-do="trainrun:${id}"><b>${esc(x.name)}</b><small>${esc(x.line)}</small><em>${runs.includes(id) ? 'Trained. Again: ' : ''}about ${h < 1 ? 'less than an hour' : h < 48 ? `${Math.ceil(h)} hours` : `${Math.ceil(h / 24)} days`}</em></button>`;
-        })
-        .join('')}</div>`;
-    const x = TINY[run.id];
-    return `<div class="train"><canvas width="640" height="230" role="img" aria-label="How many mistakes it still makes"></canvas>
+  ai: sim => trainView(sim, small),
+};
+function small(sim) {
+  const { run, runs } = sim.s;
+  if (!run)
+    return `<div class="models"><p>Train a small model on your own computer. You have ${num(sim.compute)} compute. While it learns, nobody can rent your machines.</p>${Object.entries(
+      TINY,
+    )
+      .map(([id, x]) => {
+        const h = balance.laptop.models[id] / sim.compute;
+        return `<button data-do="trainrun:${id}"><b>${esc(x.name)}</b><small>${esc(x.line)}</small><em>${runs.includes(id) ? 'Trained. Again: ' : ''}about ${h < 1 ? 'less than an hour' : h < 48 ? `${Math.ceil(h)} hours` : `${Math.ceil(h / 24)} days`}</em></button>`;
+      })
+      .join('')}</div>`;
+  const x = TINY[run.id];
+  return `<div class="train"><canvas width="640" height="230" role="img" aria-label="How many mistakes it still makes"></canvas>
       <div class="cells"><div><small>Mistakes</small><b data-n="loss"></b></div><div><small>Done</small><b data-n="part"></b></div><div><small>Compute</small><b data-n="compute"></b></div><div><small>Heat</small><b data-n="heat"></b></div></div>
       <div class="out"><small>${esc(x.name)} says</small><p data-n="says"></p></div></div>
       <div class="lp-foot lp-row"><button class="quiet" data-do="machines:">Look at the machines</button><button class="quiet" data-do="trainstop">Stop it</button></div>`;
-  },
-};
+}
 const inside = () => {
   const { sim } = g;
   return `<div class="lp-bar"><b>${ICONS[at][0]}</b><span></span>${at === 'code' && sim.idea ? `<button data-do="realcode">${g.settings.realCode ? 'Plain words' : 'I can code'}</button>` : ''}</div><div class="lp-body">${VIEW[at](sim)}</div>
@@ -163,6 +165,7 @@ const state = sim =>
     !!sim.s.run,
     sim.why('build'),
     sim.why('fix'),
+    at === 'ai' && trainState(sim),
     at === 'app' && Math.floor(sim.s.users + sim.s.hype),
   ].join();
 const redraw = () => {
@@ -240,7 +243,8 @@ function move(dt) {
   }
   const wait = el.querySelector('.wait i');
   if (wait) wait.style.width = `${Math.min(100, 100 - ((sim.s.laptopNext - sim.s.t) / balance.laptop.gap) * 100)}%`;
-  if (at === 'ai' && sim.s.run) {
+  if (at === 'ai' && trainPage() !== 'small') trainMove(el);
+  else if (at === 'ai' && sim.s.run) {
     const p = sim.runPart,
       { says } = TINY[sim.s.run.id],
       put = (k, v) => (el.querySelector(`[data-n="${k}"]`).textContent = v);

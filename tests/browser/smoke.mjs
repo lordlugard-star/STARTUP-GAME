@@ -464,7 +464,8 @@ const look = async () => {
       await until(() => s.lab.asked.rhythm, 'the AI that hears your rhythm');
     } else for (let i = 0; i < 3; i++) click('askai');
     check(`the Frontier app, ${id}`);
-    if (!button('machines:')) bad.push(`frontier: nothing comes after you tried ${id}`);
+    if (!button(id === 'rhythm' ? 'study:rhythm' : 'machines:'))
+      bad.push(`frontier: nothing comes after you tried ${id}`);
     game.close();
   }
   s.cash = 9e6;
@@ -568,6 +569,84 @@ const look = async () => {
     click(`laptop:${at}`);
     check(`the laptop, ${at}`);
   }
+  // Your own training: pick, record, listen, test and plan.
+  s.lab.open = s.lab.open.filter(x => x !== 'rhythm');
+  game.follow('train:examples');
+  check('training, without an idea or with others');
+  s.lab.open.unshift('rhythm');
+  s.lab.how.rhythm ||= { id: s.lab.world.spark.rhythm, choice: '' };
+  game.follow('train:examples');
+  click('study:rhythm');
+  check('training, no examples');
+  game.follow('train:listen');
+  check('training, nothing to listen to');
+  for (const kind of Object.keys(game.sim.sources)) game.sim.addTakes(kind, 2);
+  while (s.study.takes.length) {
+    game.follow('train:listen');
+    click('playtake');
+    check('training, a recording');
+    click('sorttake:keep');
+    check('training, what it was');
+    click('nexttake');
+  }
+  // The drummers in the park: they stand there, you say hello, go closer and record.
+  s.study.told = [];
+  game.sim.startLive('drums');
+  game.open('live');
+  const second = () => new Promise(ok => setTimeout(ok, 700));
+  await until(() => W.people.has('band2'), 'the drummers');
+  check('the drummers');
+  const bubble = document.getElementById('guide');
+  await until(() => !bubble.hidden && /hello/.test(bubble.textContent), 'the guide');
+  const over = bubble.getBoundingClientRect(),
+    under = modal.querySelector('[data-do=livehello]').getBoundingClientRect();
+  if (over.bottom > under.top && over.top < under.bottom) bad.push('the guide covers the button that it is about');
+  if (over.left < 0 || over.right > innerWidth) bad.push('the guide is outside the screen');
+  click('livehello');
+  check('the drummers, hello');
+  click('livetip:');
+  check('the drummers, an answer');
+  click('livego');
+  click('livecloser');
+  click('liverecord');
+  await second();
+  check('the drummers, recording');
+  if (!modal.querySelector('[data-do=livestop]').disabled) bad.push('a recording can be too short');
+  await until(() => !modal.querySelector('[data-do=livestop]').disabled, 'a recording that is long enough');
+  click('livestop');
+  check('the drummers, keep it or not');
+  click('livejudge:keep');
+  check('the drummers, what it was');
+  click('livego');
+  click('livebye');
+  click('livehome');
+  if (s.live || game.modalOpen) bad.push('the drummers do not let you go');
+  await until(() => !W.people.has('band0') && W.frame === null, 'an empty park again');
+  game.follow('train:examples');
+  await second();
+  await until(() => !bubble.hidden, 'the guide on the examples');
+  bubble.click();
+  const first = bubble.textContent;
+  await until(() => bubble.hidden || bubble.textContent !== first, 'the guide to go away');
+  click('guide');
+  await until(() => !bubble.hidden && bubble.textContent === first, 'the guide to come back');
+  if (game.sim.examples < 100) bad.push('training: the examples are lost');
+  check('training, examples');
+  click('testkind:choir');
+  if (s.study.testing !== 'choir') bad.push('training: the test does not start');
+  game.sim.testDone('choir');
+  game.follow('train:plan');
+  check('training, the plan');
+  s.cash += 1e6;
+  click('planplace:cloud');
+  click('plannights:1');
+  click('plankind:voices');
+  click('keepplan');
+  if (s.study.plan?.place !== 'cloud' || s.study.plan.nights !== 4) bad.push('training: the plan is not kept');
+  check('training, the plan is kept');
+  game.follow('frontier:rhythm');
+  check('the idea that you work on');
+  game.follow('train:small');
   click('trainrun:names');
   await until(() => modal.querySelector('[data-n=says]')?.textContent, 'the training');
   check('the laptop, training');

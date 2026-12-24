@@ -29,7 +29,7 @@ export const beep = (...notes) => {
   if (ac) notes.forEach((f, i) => note(f, ac.currentTime + i * 0.09, 0.16, 0.09));
 };
 let hiss;
-function shaker(t, vol) {
+function shaker(t, vol, out = bus) {
   if (!hiss) {
     hiss = ac.createBuffer(1, 2205, 44100);
     const d = hiss.getChannelData(0);
@@ -42,7 +42,7 @@ function shaker(t, vol) {
   f.type = 'highpass';
   f.frequency.value = 6000;
   g.gain.value = vol;
-  s.connect(f).connect(g).connect(bus);
+  s.connect(f).connect(g).connect(out);
   s.start(t);
 }
 // The sounds of the game house. v is how hard, 0 to 1.
@@ -74,6 +74,42 @@ export function sing(n, low = false) {
   note(f, t, 0.9, 0.12, 'sine');
   note(f * 2, t + 0.01, 0.5, 0.05, 'triangle');
   note(f * 3.01, t, 0.12, 0.03, 'sine');
+}
+// A recording, see hitsOf in training.js. flaw: wind or somebody who talks over it. wait: seconds until it starts.
+// loud: 1 is close by. Returns how to stop it.
+export function playTake(hits, secs, flaw, { wait = 0, loud = 1 } = {}) {
+  if (!ac || silent) return () => {};
+  const t0 = ac.currentTime + 0.05 + Math.max(0, wait),
+    out = ac.createGain();
+  out.gain.value = (flaw === 'noise' ? 0.4 : 0.9) * loud;
+  out.connect(ac.destination);
+  for (const { t, how, f, v, len = 0.2 } of hits) {
+    const at = t0 + t;
+    if (how === 'drum')
+      note(f * 1.5, at, 0.28, 0.5 * v, 'sine', out).frequency.exponentialRampToValueAtTime(f * 0.7, at + 0.1);
+    if (how === 'hum') [1, 1.5, 2.01].forEach((k, i) => note(f * k, at, len, (0.16 * v) / (i + 1), 'triangle', out));
+    if (how === 'clap') [0, 0.012, 0.027].forEach(d => shaker(at + d, 0.5 * v, out));
+    if (how === 'knock') note(f, at, 0.07, 0.3 * v, 'triangle', out);
+    if (how === 'voice') [1, 3, 5].forEach((k, i) => note(f * k, at, len, (0.2 * v) / (i + 1), 'triangle', out));
+    if (how === 'breath') shaker(at, 0.12 * v, out);
+  }
+  if (flaw === 'noise') {
+    const wind = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate),
+      d = wind.getChannelData(0),
+      src = ac.createBufferSource(),
+      low = ac.createBiquadFilter();
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (0.7 + 0.3 * Math.sin(i / 9000));
+    src.buffer = wind;
+    low.frequency.value = 650;
+    src.connect(low).connect(out);
+    src.start(t0);
+  }
+  if (flaw === 'talk')
+    for (let t = secs * 0.2; t < secs * 0.8; t += 0.13 + Math.random() * 0.12) {
+      const f = 130 + Math.random() * 70;
+      [1, 3, 5].forEach((k, i) => note(f * k, t0 + t, 0.15, 0.16 / (i + 1), 'sawtooth', out));
+    }
+  return () => out.disconnect();
 }
 // They wake up, or fall asleep: a long tone that climbs or drops.
 export function boot(on) {

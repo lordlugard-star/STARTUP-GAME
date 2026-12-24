@@ -1,6 +1,6 @@
 // Joins the rules (sim.js) to the 3D world (world.js), and runs the panels and buttons.
 import * as THREE from 'three';
-import { Sim, ACTIONS, WEEK, money as usd } from './sim.js';
+import { Sim, ACTIONS, placeFor, WEEK, money as usd } from './sim.js';
 import { IDEAS, CUSTOMERS } from './story.js';
 import { SCHOOLS } from './schools.js';
 import { INTERIORS } from './interiors.js';
@@ -35,6 +35,10 @@ import { musicClicks } from './ui/music.js';
 import { frontierClicks, frontierStarts, firstNight } from './ui/frontier.js';
 import { machinesClicks, machinesStarts } from './ui/machines.js';
 import { laptopClicks, laptopStarts } from './ui/laptop.js';
+import { trainClicks, listening } from './ui/training.js';
+import { liveTick, liveSpot, liveStarts, liveClicks } from './ui/live.js';
+import { guide, guideClicks } from './ui/guide.js';
+import { BANDS } from './live.js';
 import { sceneOf, songPicker } from './tracks.js';
 
 const $ = id => document.getElementById(id);
@@ -57,6 +61,7 @@ const POSE = {
   lunch: 'eat',
   latte: 'drink',
   relax: 'sit',
+  record: 'talk',
   network: 'talk',
   techevent: 'talk',
   meet: 'talk',
@@ -80,7 +85,7 @@ const DAD = {
   build: 'broad',
 };
 const INTRO = ['title', 'family', 'selfie', 'torch', 'night']; // only you and your room, see ui/opening.js and ui/frontier.js
-const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent']; // windows that leave the people visible above them
+const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent', 'live']; // windows that leave the people visible above them
 const WINDOW_STARTS = {
   ...gameStarts,
   ...pitchStarts,
@@ -89,6 +94,7 @@ const WINDOW_STARTS = {
   ...frontierStarts,
   ...machinesStarts,
   ...laptopStarts,
+  ...liveStarts,
   tech: lookAtSetup,
 }; // what runs once a window is on the screen
 const SHOWS = ['table', 'ride', 'machines']; // windows that lie over their own 3D scene, see setShow in world.js
@@ -122,7 +128,7 @@ const tune = () => {
   setSilent(!g.settings.sound);
   setCalm(g.sim.isNight || g.world.inside === 'school');
   const song = pickSong(performance.now(), sceneNow(), g.settings.track);
-  music(g.settings.music && !g.dark && !document.hidden ? song : '');
+  music(g.settings.music && !g.dark && !listening() && !g.sim.s.live && !document.hidden ? song : '');
 };
 g.tune = tune;
 g.keepGoing = () => !speed && setSpeed(lastSpeed || 1);
@@ -319,7 +325,8 @@ const toPerson = a => ACTIONS[a.id]?.at === 'npc';
 function itemOf(a) {
   const p = g.world.people.get('founder').g.position;
   if (onPhone(a) || a.id === 'enter') return { x: p.x, z: p.z + 1, top: 1.8, spot: p.clone() }; // right here, on your phone
-  const at = a.id === 'shift' ? a.target.replace('in:', '') : ACTIONS[a.id].at;
+  if (a.id === 'record' && BANDS[a.target]) return liveSpot(a.target);
+  const at = a.id === 'shift' ? a.target.replace('in:', '') : placeFor(a.id, a.target);
   return toPerson(a) ? g.world.besideOf(a.target) : g.world.items[at + ':' + a.id] || g.world.items[at];
 }
 // The small game that comes with an action, once a day. In class that is a CA or an exam.
@@ -555,14 +562,16 @@ function openMenu(hit, x, y) {
     ids = Object.keys(ACTIONS).filter(a => ACTIONS[a].at === hit.type && !hide[a]);
   const work = g.sim.job && g.sim.shiftTarget;
   if (work && work.replace('in:', '') === hit.type) ids.unshift('shift');
+  const src = !g.world.inside && Object.keys(g.sim.sources).find(k => g.sim.sources[k].at === hit.type);
+  if (src) ids.unshift('record');
   if (INTERIORS[hit.type] && g.world.inside !== hit.type) ids.push('enter');
   $('tip').hidden = true;
   m.innerHTML =
     `<h3>${hit.npc ? esc(titleOf(hit.npc)) : g.world.inside && hit.type === 'door' ? 'Way out' : labelOf(hit.type)}</h3>` +
     ids
       .map(id => {
-        const w = g.sim.why(id, hit.npc);
-        return `<button data-act="${id}" data-target="${hit.npc || (id === 'enter' ? hit.type : id === 'shift' ? work : '')}" ${w ? 'disabled' : ''}>${ACTIONS[id].label}<small>${w || g.sim.note(id)}</small></button>`;
+        const w = g.sim.why(id, id === 'record' ? src : hit.npc);
+        return `<button data-act="${id}" data-target="${hit.npc || (id === 'enter' ? hit.type : id === 'shift' ? work : id === 'record' ? src : '')}" ${w ? 'disabled' : ''}>${ACTIONS[id].label}${id === 'record' ? `: ${g.sim.sources[src].name.toLowerCase()}` : ''}<small>${w || g.sim.note(id)}</small></button>`;
       })
       .join('');
   m.hidden = false;
@@ -1087,6 +1096,9 @@ for (const clicks of [
   frontierClicks,
   machinesClicks,
   laptopClicks,
+  trainClicks,
+  liveClicks,
+  guideClicks,
 ])
   for (const name in clicks) {
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
@@ -1512,6 +1524,7 @@ function advance(dt) {
     }
     if (s.pitch) return open('pitchnight');
     if (s.visit) return open('techevent');
+    if (s.live && !g.world.inside) return open('live');
     if (s.interview) return open('interview');
     if (s.talk) {
       faceCustomer();
@@ -1573,6 +1586,8 @@ function frame(now) {
     return g.world.render();
   }
   advance(dt);
+  liveTick();
+  guide();
   if (keys.size && !g.modalOpen)
     g.world.slide(
       ((keys.has('a') || keys.has('arrowleft')) - (keys.has('d') || keys.has('arrowright'))) * 14,

@@ -20,7 +20,7 @@ export const LOOKS = {
   engineer: { label: 'Engineer', skin: '#75472f', hair: '#2a1a1a', hairStyle: 'locs', top: 'tee', topColor: '#f07a4b', legs: '#33406b', shoes: '#f4f1ea' },
 };
 
-export const ANIMATIONS = ['idle', 'walk', 'sit', 'type', 'sleep', 'eat', 'drink', 'talk', 'write', 'cheer', 'tired', 'game', 'wash'];
+export const ANIMATIONS = ['idle', 'walk', 'sit', 'type', 'sleep', 'eat', 'drink', 'talk', 'write', 'cheer', 'tired', 'game', 'wash', 'drum'];
 
 export function createArt(THREE) {
   const { Vector3: V3, Quaternion: Q, Euler: E, Matrix4: M4 } = THREE;
@@ -328,6 +328,10 @@ export function createArt(THREE) {
     },
     tired(P, t, o) { lower(P, t, o); const s = sin(t * 0.9); P.r('spine', 0.15 + s * 0.03, 0, s * 0.03); P.r('head', 0.26 + s * 0.05, s * 0.06, 0.05); if (o.seated) armsRest(P, t, o); else { P.r('armL', -0.2, 0, 0.04); P.r('armR', -0.2, 0, -0.04); P.r('elbowL', -0.06, 0, 0); P.r('elbowR', -0.06, 0, 0); } P.eyes = 0.5; },
     game(P, t) { legsStand(P); const j = sin(t * 5), b = max(0, sin(t * 17)) * 0.02; P.r('spine', 0.06, 0, j * 0.03); P.r('head', 0.1, 0, j * 0.06); P.hand('L', 0.13 + j * 0.03, 0.15, 0.4); P.hand('R', -0.13, 0.15 + b, 0.4); P.mouth = sin(t * 0.8) > 0.8 ? 0.7 : 0; },
+    drum(P, t, o) { // o.l and o.r: how far down each hand is, from 0 to 1
+      const l = o.l || 0, r = o.r || 0; legsStand(P); P.r('spine', 0.1, (l - r) * 0.08, 0); P.r('head', 0.08 + (l + r) * 0.1, sin(t * 0.7) * 0.2, 0);
+      P.hand('L', 0.1, 0.11 - l * 0.13, 0.36); P.hand('R', -0.1, 0.11 - r * 0.13, 0.36);
+    },
     wash(P, t) { legsStand(P); const a = sin(t * 7) * 0.05; P.r('head', 0.08, 0, sin(t * 2) * 0.06); P.hand('L', 0.13, 0.82 + a, 0.03, 1, 0, 0.1); P.hand('R', -0.13, 0.82 - a, 0.03, -1, 0, 0.1); P.eyes = 0.12; },
   };
   const CLIP_PROP = { eat: 'pizza', drink: 'mug', write: 'marker' };

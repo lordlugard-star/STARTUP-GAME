@@ -98,6 +98,10 @@ The numbers come from `public/balance.json`.
 | Renting out your machines | 0.22.0 | Medium | They earn money at night, minus the electricity. Turbo earns more, but the fuse can burn. |
 | Machines that get hot and break | 0.22.0 | Medium | Dust, heat, a loose cable or a broken disk makes them slower until you repair them. |
 | Laptop screen | 0.22.0 | Big | While you work, you decide in plain words what your app does, and the laptop writes the code. Good answers give building points and 12 things your app can do, bad ones a bug. "I can code" shows real gaps instead. |
+| Collecting examples for your own AI | 0.23.0 | Big | An hour in town brings 5 recordings. You listen, and keep or throw away: bad ones make your AI worse. How much each kind teaches is different in every game, until you test it. |
+| Recording people live | 0.23.0 | Big | The drummers play in front of you, with real sound. You choose the moment: longer is worth more and riskier. Saying hello lets you go closer, and 1,000 FCFA makes trouble rare. The other kinds come later. |
+| Small guide for the AI training | 0.23.0 | Feel | One bubble at a time next to the button you need. It shows once, and ? brings it back. |
+| Planning a training | 0.23.0 | Big | Shows the price, the result and the chance before you spend anything. An old laptop alone is not enough: buy machines, use the school lab for points, or rent for 15,000 FCFA a night. |
 | Small AI models on the laptop | 0.22.0 | Feel | You train one and watch it learn. It shows what training is before part 2. |
 | A living world on Social | 0.22.0 | Big | About 13 posts a day from people who stay the same, in 36 kinds of story that go on over days and set each other off. Some change prices, electricity or your users, and in some you choose what happens. |
 | Social as one feed | 0.22.0 | Medium | AI companies, builders and investors post next to your own users. It is how you hear what goes on in tech. |
