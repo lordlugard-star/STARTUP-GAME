@@ -476,7 +476,7 @@
    "group": "tech",
    "slot": "computer",
    "cost": 60000,
-   "power": 2,
+   "power": 2, "compute": 2,
    "work": 1.05,
    "effect": "work x1.05, opens big projects of power 2"
   },
@@ -485,16 +485,17 @@
    "group": "tech",
    "slot": "computer",
    "cost": 180000,
-   "power": 3,
+   "power": 3, "compute": 4,
    "work": 1.1,
    "effect": "work x1.1, opens big projects of power 3"
   },
-  "proPc": {
+  "bladeLaptop": {"name": "Blade laptop", "group": "tech", "slot": "computer", "cost": 260000, "power": 3, "work": 1.12, "compute": 5, "effect": "work x1.12, opens big projects of power 3"},
+    "proPc": {
    "name": "Pro workstation",
    "group": "tech",
    "slot": "computer",
    "cost": 480000,
-   "power": 4,
+   "power": 4, "compute": 9,
    "work": 1.15,
    "effect": "work x1.15, opens big projects of power 4"
   },
@@ -1292,5 +1293,38 @@
   "okadaOwnBike": 1.35,
   "okadaCrashUnder": 150,
   "okadaRepair": 1500
- }
+ },
+  "frontier": {
+    "note": "AI in the news, and what it cannot do yet, see frontier.js. nightIn: days until the first night, from the day the game rolls it. nightHour: from when it can start. newsChance: each morning. ideaEvery: days between two ideas. sceneChance: another scene on a day without an idea.",
+    "nightIn": [0, 3],
+    "nightHour": 19.5,
+    "newsChance": 0.5,
+    "keepNews": 20,
+    "ideaEvery": [4, 7],
+    "sceneChance": 0.3
+  },
+  "machines": {
+    "note": "Compute that Obsidia sells, see machines.js. slots: how many cards fit in the Halo. compute: how strong it is, the old laptop is 1. room: how much of your home it takes, and how much each home has. watts: what it needs. earns: FCFA a night for each point of compute, when others rent it. light: FCFA a night for each watt. modes: quiet, normal and turbo change compute and watts, fuse is the chance that it burns in a night. dear and cheap: what the news does to the prices. cutChance: a night without electricity while the news says so.",
+    "slots": 8,
+    "items": {
+      "halo": {"cost": 90000, "compute": 0, "room": 0, "watts": 40},
+      "ember": {"cost": 160000, "compute": 6, "room": 1, "watts": 300, "card": 1},
+      "nova": {"cost": 480000, "compute": 18, "room": 1, "watts": 450, "card": 1},
+      "slate": {"cost": 1700000, "compute": 60, "room": 3, "watts": 2000},
+      "monolith": {"cost": 5500000, "compute": 200, "room": 6, "watts": 5500}
+    },
+    "room": {"garage": 2, "flat": 5, "studio": 6, "loft": 12, "villa": 26},
+    "modes": {
+      "quiet": {"compute": 0.7, "watts": 0.5, "fuse": 0},
+      "normal": {"compute": 1, "watts": 1, "fuse": 0},
+      "turbo": {"compute": 1.25, "watts": 1.6, "fuse": 0.07}
+    },
+    "earns": 400,
+    "light": 1,
+    "sellsFor": 0.6,
+    "dear": 1.4,
+    "cheap": 0.75,
+    "fuseCost": 6000,
+    "cutChance": 0.5
+  }
 }

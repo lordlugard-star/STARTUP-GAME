@@ -66,6 +66,29 @@ export function knock(kind, v = 1) {
     note(95, t + 0.09, 0.24, 0.24, 'sine');
   }
 }
+// The machines. You touch one and it sings: n is which one, low notes for the big ones.
+export function sing(n, low = false) {
+  if (!ac || silent) return;
+  const t = ac.currentTime,
+    f = SCALE[n % SCALE.length] * (low ? 0.5 : 1);
+  note(f, t, 0.9, 0.12, 'sine');
+  note(f * 2, t + 0.01, 0.5, 0.05, 'triangle');
+  note(f * 3.01, t, 0.12, 0.03, 'sine');
+}
+// They wake up, or fall asleep: a long tone that climbs or drops.
+export function boot(on) {
+  if (!ac || silent) return;
+  const t = ac.currentTime;
+  for (const [f, vol] of [
+    [55, 0.16],
+    [82.5, 0.09],
+    [220, 0.03],
+  ]) {
+    const o = note(on ? f : f * 3, t, on ? 1.7 : 1.1, vol, 'triangle');
+    o.frequency.exponentialRampToValueAtTime(on ? f * 3 : f * 0.7, t + (on ? 1.3 : 0.9));
+  }
+  if (on) [659.3, 880, 1318.5].forEach((f, i) => note(f, t + 1.1 + i * 0.1, 0.7, 0.05, 'sine'));
+}
 // Sixteen steps a bar, four bars. Each row is one bar of the melody, as steps of the scale; -1 is silence.
 const SCALE = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
 const TUNE = [

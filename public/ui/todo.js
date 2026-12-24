@@ -18,6 +18,9 @@ const act = (id, target) => () => g.act(id, target),
   percent = k => sim => `${Math.round(sim.s.needs[k])}% left`,
   hour = sim => sim.minuteOfDay / 60;
 
+// An idea that you did not try yet.
+const untried = sim => sim.s.lab.open.find(id => !sim.s.lab.asked[id]);
+
 // first: it cannot wait, so it goes to the top. The others are drawn by chance, so that no two days look the same.
 // when: can you do it now? note: a few words more, or a function that makes them.
 const THINGS = [
@@ -140,6 +143,14 @@ const THINGS = [
     go: act('call', 'me'),
   },
   { id: 'home', text: 'Call Mum', note: 'She waits for it', when: can('home', 'mum'), go: act('home', 'mum') },
+  {
+    id: 'frontier',
+    first: 1,
+    text: 'Try your idea on the best AI',
+    note: 'Frontier app',
+    when: s => !!untried(s),
+    go: () => g.follow(`frontier:${untried(g.sim)}`),
+  },
   { id: 'relax', text: 'Sit in the park', note: 'Free', when: can('relax'), go: act('relax') },
   {
     id: 'lunch',

@@ -33,7 +33,11 @@ const look = async () => {
     modal = document.getElementById('modal'),
     s = game.sim.s;
   game.world.render = () => {}; // we look at the windows here, not at the 3D view
-  const click = what => modal.querySelector(`[data-do="${what}"]`).click();
+  const click = what => {
+    const b = modal.querySelector(`[data-do="${what}"]`);
+    if (!b) throw new Error(`no button "${what}" in the window ${game.modalOpen}. So far: ${bad.join('; ')}`);
+    b.click();
+  };
   const check = name => {
     for (const a of modal.getAnimations({ subtree: true }))
       if (a.effect.getComputedTiming().endTime < Infinity) a.finish();
@@ -68,9 +72,22 @@ const look = async () => {
       glow: 'all',
       show: 'charts',
     };
+  // As many machines as fit in each home.
+  const full = home => {
+    const { room, items } = game.sim.b.machines,
+      list = ['halo'];
+    let left = room[home];
+    for (const id of ['monolith', 'slate', 'nova', 'ember', 'nova', 'ember', 'nova', 'ember'])
+      if (items[id].room <= left) {
+        left -= items[id].room;
+        list.push(id);
+      }
+    return list;
+  };
   for (const [home, plan] of Object.entries(game.offices))
     for (const bought of [[], shop]) {
-      W.build(home, bought, bought.length ? setup : game.sim.deskSetup);
+      W.build(home, bought, bought.length ? setup : game.sim.deskSetup, bought.length ? full(home) : []);
+      if (bought.length && !W.items.machines) bad.push(`${home}: you do not see your machines`);
       W.live(0.1, { name: 'Test', users: 5, days: [1, 5] });
       plan.desks.forEach((d, i) => W.deskFor(i));
       const things = { ...W.items, ...W.staffDesks.map(d => ({ ...d, type: 'desk of the team' })) };
@@ -376,6 +393,89 @@ const look = async () => {
     check(w);
     game.close();
   }
+  // The first night, the Frontier app, and Obsidia.
+  document.getElementById('phone').click();
+  if (modal.querySelector('[data-do="app:frontier"]')) bad.push('frontier: the app is there before the first night');
+  game.close();
+  const saved = { t: s.t, cash: s.cash };
+  game.sim.rollFrontier();
+  Object.assign(s, { queue: [], moment: null, ringing: null, pendingEvent: null, news: [], alerts: [], soon: [] });
+  Object.assign(s.lab.world, {
+    night: game.sim.day,
+    order: ['rhythm', 'feeling', 'tongues', 'crops', 'doubt', 'learn', 'ideas'],
+  });
+  s.t = (game.sim.day - 1) * 1440 + 20 * 60;
+  W.people.get('founder').g.position.set(3, 0, 3); // at home
+  for (let i = 0; i < 300 && game.modalOpen !== 'night'; i++) {
+    if (game.modalOpen) game.close();
+    s.moment = s.ringing = s.pendingEvent = null;
+    game.advance(0.1);
+  }
+  if (game.modalOpen !== 'night') bad.push('frontier: the first night does not come');
+  else {
+    check('the first night, the phone');
+    click('phonedown');
+    check('the first night, the room');
+    click('nightsay:first');
+    check('the first night, the end');
+    click('nightend');
+  }
+  if (!s.lab.began || game.modalOpen) bad.push('frontier: the first night does not end');
+  for (const id of s.lab.world.order) {
+    s.lab.next = s.lab.last = 0;
+    game.sim.startMoment(game.sim.ideaDue);
+    game.open('moment');
+    check(`an idea, ${id}`);
+    click('moment:0');
+    check(`an idea, ${id}, after the answer`);
+    click('endmoment');
+    document.getElementById('phone').click();
+    click('app:frontier');
+    check('the Frontier app');
+    click(`frontier:${id}`);
+    if (id === 'rhythm') {
+      for (let i = 0; i < 5; i++)
+        modal.querySelector('[data-tap]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      await until(() => s.lab.asked.rhythm, 'the AI that hears your rhythm');
+    } else for (let i = 0; i < 3; i++) click('askai');
+    check(`the Frontier app, ${id}`);
+    if (!button('machines:')) bad.push(`frontier: nothing comes after you tried ${id}`);
+    game.close();
+  }
+  s.cash = 9e6;
+  document.getElementById('phone').click();
+  click('app:machines');
+  game.world.show.tick(0.1);
+  check('the machine room, empty');
+  for (const [shelf, n] of [
+    ['cards', 3],
+    ['servers', 2],
+    ['desk', 4],
+  ]) {
+    click(`machines:${shelf}`);
+    for (let i = 0; i < n; i++) {
+      game.world.show.tick(0.1);
+      check(`Obsidia, ${shelf} ${i}`);
+      click('shelfturn:1');
+    }
+  }
+  click('machines:cards');
+  click('buymachine:halo');
+  click('machines:cards');
+  click('shelfturn:1');
+  click('buymachine:ember');
+  for (let i = 0; i < 20; i++) game.world.show.tick(0.1);
+  check('the machine room');
+  if (game.sim.plugged.join() !== 'ember,halo') bad.push(`machines: you have ${game.sim.plugged}`);
+  click('machinemode:turbo');
+  click('machineswitch');
+  if (s.machines.on || s.machines.mode !== 'turbo') bad.push('machines: the switches do nothing');
+  click('machineswitch');
+  click('close');
+  if (!W.items.machines) bad.push('machines: they are not in your room');
+  s.machines.mode = 'normal';
+  s.t = saved.t;
+  s.cash = saved.cash;
   // The Homes app: five houses with a picture, everything in the shop, and buying one thing keeps you there.
   game.open('office');
   const pictures = [...modal.querySelectorAll('.house img')];
@@ -543,10 +643,12 @@ const look = async () => {
   return bad;
 };
 
-for (const [name, viewport] of [
+const sizes = [
   ['laptop', { width: 1366, height: 768 }],
   ['phone', { width: 390, height: 844 }],
-]) {
+];
+// Both at the same time.
+const playIn = async ([name, viewport]) => {
   const page = await browser.newPage({ viewport });
   page.on('pageerror', e => problems.push(`${name}: ${e.message}`));
   await page.goto(url);
@@ -560,7 +662,8 @@ for (const [name, viewport] of [
   await page.setViewportSize({ width: viewport.height, height: viewport.width });
   await page.waitForTimeout(300);
   await page.close();
-}
+};
+await Promise.all(sizes.map(playIn));
 // A save that cannot be opened must not stop the game, and must not be lost.
 for (const broken of ['{"v":2,"needs":{},"queue":[],"office":"garage"}', '{"v":99,"name":"From the future"}']) {
   const page = await browser.newPage();

@@ -11,6 +11,7 @@ import { teamChat, unreadTeam } from './teamchat.js';
 import { alertsPage } from './alerts.js';
 import { calendarPage } from './calendar.js';
 import { storyPage } from './story.js';
+import { frontierPage } from './frontier.js';
 import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
 
@@ -51,6 +52,12 @@ const APPS = {
     '#7a3b8f',
     '<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .500 9 2 2-1.500 5-2 9-2V4c-4 0-7 .500-9 2zM12 6v14"/>',
   ],
+  frontier: [
+    'Frontier',
+    '#1b1140',
+    '<path d="M3 19c4-9 14-9 18 0M12 3v5M5 6l3 4M19 6l-3 4"/><circle cx="12" cy="16" r="1.5"/>',
+  ],
+  machines: ['Obsidia', '#0b0d14', '<path d="M12 2.500l8 5v9l-8 5-8-5v-9zM12 8l3.500 2v4L12 16l-3.500-2v-4z"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
   office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
@@ -85,6 +92,8 @@ const GRID = [
     'alerts',
     'calendar',
     'story',
+    'frontier',
+    'machines',
     'first',
     'startup',
     'work',
@@ -98,12 +107,21 @@ const GRID = [
   ],
   DOCK = ['contacts', 'messages', 'social', 'town'];
 // These apps open as their own window: app name, then window name.
-export const OUTSIDE = { startup: 'dash', team: 'team', office: 'office', help: 'help', town: 'town' };
+export const OUTSIDE = {
+  startup: 'dash',
+  team: 'team',
+  office: 'office',
+  help: 'help',
+  town: 'town',
+  machines: 'machines',
+};
+const LATER = ['frontier', 'machines']; // these come after the first night, see frontier.js
 export function phoneView(sim, balance, ui) {
   const s = sim.s,
     unread = s.log.filter(m => !m.read).length,
     badge = {
       alerts: sim.openAlerts.length,
+      frontier: sim.openAlerts.filter(a => a.kind === 'frontier').length,
       messages: unread,
       social: newSocial(s),
       startup: dashboardNews(sim),
@@ -190,6 +208,7 @@ export function phoneView(sim, balance, ui) {
         .join('')}`,
     ],
     story: () => storyPage(sim),
+    frontier: () => frontierPage(sim, ui.person),
     work: () => teamChat(sim),
     music: () => musicPage(),
     bank: () => {
@@ -199,13 +218,17 @@ export function phoneView(sim, balance, ui) {
         top = Math.max(1, ...h);
       return [
         'Money',
-        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}${line(`${num(sim.paying)} people pay you, a day`, money(inc))}${sim.owed ? line('Customers owe you', money(sim.owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${sim.job ? line('Your job, each shift', money(sim.job.pay)) : ''}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.own < 100 ? line('Your part of the company', s.own + '%') : ''}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
+        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}${line(`${num(sim.paying)} people pay you, a day`, money(inc))}${sim.owed ? line('Customers owe you', money(sim.owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${sim.job ? line('Your job, each shift', money(sim.job.pay)) : ''}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.machines.last ? line('Your machines, last night', money(s.machines.last.earned - s.machines.last.light), s.machines.last.earned < s.machines.last.light) : ''}${s.own < 100 ? line('Your part of the company', s.own + '%') : ''}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
       ];
     },
   };
   let inner;
   if (!ui.app)
-    inner = `<div class="home"><div class="bigclock"><b>${clock(sim.minuteOfDay)}</b><small>${WEEK[sim.weekday]}, day ${sim.day}</small></div><div class="grid">${GRID.map(icon).join('')}</div><div class="dock">${DOCK.map(icon).join('')}</div></div>`;
+    inner = `<div class="home"><div class="bigclock"><b>${clock(sim.minuteOfDay)}</b><small>${WEEK[sim.weekday]}, day ${sim.day}</small></div><div class="grid">${GRID.filter(
+      id => s.lab.began || !LATER.includes(id),
+    )
+      .map(icon)
+      .join('')}</div><div class="dock">${DOCK.map(icon).join('')}</div></div>`;
   else {
     const page = APP[ui.app](),
       [title, body, back] = Array.isArray(page) ? page : [page.title, page.body, page.back],

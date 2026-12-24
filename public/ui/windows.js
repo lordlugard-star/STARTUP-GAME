@@ -19,6 +19,8 @@ import { enrolWindows } from './enrol.js';
 import { markTable } from './school.js';
 import { openingWindows } from './opening.js';
 import { classWindow } from './classroom.js';
+import { frontierWindows } from './frontier.js';
+import { machinesWindow } from './machines.js';
 
 // The three ways to hire somebody, or to keep them. act is the button's name; the contract is added to it.
 const contracts = (c, act) =>
@@ -111,6 +113,8 @@ export const WINDOWS = {
   ...openingWindows,
   ...gameWindows,
   ...enrolWindows,
+  ...frontierWindows,
+  machines: machinesWindow,
   lecture: classWindow,
   elsewhere: () =>
     `<h2>Playing in another tab</h2><p>This game is open somewhere else in this browser, so this one stopped to protect your progress.</p><div class="foot"><button class="go" data-do="here">Play here instead</button></div>`,

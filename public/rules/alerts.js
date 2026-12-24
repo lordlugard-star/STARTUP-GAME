@@ -11,6 +11,7 @@ export const ALERT_KINDS = {
   team: 'Team',
   social: 'Social',
   people: 'People',
+  frontier: 'Frontier',
 };
 const KIND_OF = { mum: 'family', dad: 'family', school: 'school', teacher: 'school', app: 'startup' },
   FIRMS = new Set([SHIFTS, GIGS, SCAMS].flatMap(Object.values).map(ad => ad.firm)),

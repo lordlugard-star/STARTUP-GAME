@@ -87,6 +87,16 @@ The numbers come from `public/balance.json`.
 | Game house: pool, darts, Okada Rush | 0.8.0 | Medium | Fun and small prizes. The first win against each person brings something. In class time somebody may tell Dad. |
 | Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
 
+## The frontier
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| The frontier story, part 1 | 0.22.0 | Big | A second story next to the chapters, different in every game. It gives your startup life a bigger goal than users. |
+| Frontier app | 0.22.0 | Medium | News about AI and your ideas in one place. Some news changes prices and earnings for a few days. |
+| Obsidia, the company that sells compute | 0.22.0 | Big | Something big to save money for. Compute will decide what you can train in part 2. |
+| Machine room | 0.22.0 | Feel | You can touch your machines, and they answer with light and sound. |
+| Renting out your machines | 0.22.0 | Medium | They earn money at night, minus the electricity. Turbo earns more, but the fuse can burn. |
+
 ## Homes and your setup
 
 | Feature | Since | Impact | What it does to the game |
@@ -118,6 +128,7 @@ The numbers come from `public/balance.json`.
 
 ## Not in the game yet
 
+- Training your own AI, and what you do with it (part 2 of the frontier story).
 - Joining somebody else's startup as a member of their team.
 - Trading courses and trading. The trading screens are already in the shop, and for now they only speed up work.
 - Playing with other people, and accounts.

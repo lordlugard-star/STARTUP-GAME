@@ -1,5 +1,6 @@
 // The story in chapters: which scene comes next, and what people remember. The words are in chapters.js.
 import { CHAPTERS, ending } from '../chapters.js';
+import { SPARKS, SCENES } from '../frontier.js';
 
 // chapter: where you are. begun: the chapter has started. day: when it started. last: the day of the last scene.
 // marks: what people remember. log: what you chose, for the Story app. end: how it ended.
@@ -7,6 +8,8 @@ export const fields = () => ({
   story: { chapter: 0, begun: true, day: 1, last: 0, seen: [], marks: {}, log: [], end: null, show: false },
 });
 
+// Every scene there is: the chapters, and those around the frontier.
+const ALL = [...CHAPTERS.flatMap(C => C.scenes), ...Object.values(SPARKS).flat(), ...SCENES];
 const NAMES = {
   kevin: 'Kevin',
   rose: 'Tantine Rose',
@@ -44,7 +47,7 @@ export const rules = {
   },
   // A scene in the shape of a surprise, with every text and number worked out.
   sceneOf(id) {
-    const x = CHAPTERS.flatMap(C => C.scenes).find(x => x.id === id);
+    const x = ALL.find(x => x.id === id);
     if (!x) return;
     const end = r => r && { ...r, text: this.ofStory(r.text), fx: this.ofStory(r.fx) || {} };
     return {

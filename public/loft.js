@@ -103,6 +103,13 @@ export const LAYOUT = {
     [7.4, 3.1, 2, 26, 12],
     [2.6, 5, 0, 9, 7],
   ],
+  machines: [
+    [5.3, -1.6],
+    [3.95, 0.45],
+    [4.85, 0.45],
+    [5.75, 0.45],
+    [6.5, 0.45],
+  ], // the Halo, then the servers, see addMachines in world.js
 };
 
 const STEEL = '#23242b', // everything the builders of the hall made

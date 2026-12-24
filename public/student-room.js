@@ -69,6 +69,7 @@ export const LAYOUT = {
     [18.5, -0.78, 0.27, 0.46],
   ],
   bulbs: [[3.9, 2.25, 2.5]],
+  machines: [[4.5, 3.3]], // the Halo, then the servers, see addMachines in world.js
 };
 
 let tools; // what art.js gives to addItems

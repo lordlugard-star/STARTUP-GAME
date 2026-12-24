@@ -5,6 +5,7 @@ import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
 import { makeHall } from './lecture-hall.js';
 import { makeSetup } from './setup.js';
+import { Machines } from './machine-models.js';
 import { LAYOUT as studentRoom } from './student-room.js';
 import { LAYOUT as flat } from './flat.js';
 import { LAYOUT as studio } from './studio.js';
@@ -46,6 +47,7 @@ export const LABELS = {
   arcade: 'Games',
   phone: 'Phone',
   door: 'Front door',
+  machines: 'Your machines',
 };
 
 // Joins a prop's many small parts into one shape, so the graphics chip has far less to do.
@@ -198,9 +200,10 @@ export class World {
 
   /* ---- room ---- */
   // setup: what stands on your desk, see deskSetup in rules/tech.js.
-  build(officeId, upgrades, setup = null) {
+  // machines: what is plugged in, see plugged in rules/machines.js.
+  build(officeId, upgrades, setup = null, machines = []) {
     this.setArea(OFFICES[officeId].area);
-    this.home = [officeId, upgrades, setup];
+    this.home = [officeId, upgrades, setup, machines];
     this.inside = null;
     this.town.group.visible = true;
     this.ground.visible = false;
@@ -210,6 +213,8 @@ export class World {
     this.o = o;
     this.near = null;
     this.setup = null;
+    this.machines?.dispose();
+    this.machines = null;
     if (this.room) {
       this.scene.remove(this.room);
       this.giveBack(this.room);
@@ -256,6 +261,7 @@ export class World {
       for (const [k, [x, z, r, tap]] of Object.entries(o.desks))
         this.seats[k] = this.place('staffdesk', x, z, r, [], tap && id);
     } else if (!o.desksWhenHired) o.desks.forEach((d, i) => this.deskFor(i));
+    if (!id && this.home[3].length) this.addMachines(o.machines);
     this.place('door', doorX, o.d - (o.estate ? 0.08 : 0.02), 0, upgrades);
     this.fill(doorX - 0.4, o.d - 1, doorX + 0.4, id ? o.d : FRONT + 0.2, 0);
     if (id)
@@ -459,6 +465,45 @@ export class World {
       this.equip(this.home[2]);
     }
     return item;
+  }
+  // The Halo and the servers, in the places that this home has for them. You walk up to the first one.
+  addMachines(spots) {
+    this.machines = new Machines(this.home[3], spots);
+    this.room.add(this.machines.group);
+    for (const o of this.machines.all) {
+      const { x, z } = o.position,
+        half = o.userData.half,
+        foot = new THREE.Box3(
+          new THREE.Vector3(x - half, 0, z - half),
+          new THREE.Vector3(x + half, o.userData.tall, z + half),
+        ),
+        hit = new THREE.Mesh(
+          new THREE.BoxGeometry(half * 2, foot.max.y, half * 2).translate(x, foot.max.y / 2, z),
+          new THREE.MeshBasicMaterial({ visible: false }),
+        );
+      hit.userData = { type: 'machines', own: true, foot };
+      this.room.add(hit);
+      this.targets.push(hit);
+      this.fill(foot.min.x, foot.min.z, foot.max.x, foot.max.z, 1);
+      this.items.machines ||= { type: 'machines', x, z, r: 0, top: foot.max.y, spot: this.beside(foot) };
+    }
+  }
+  // The nearest free floor next to something, in front of it if possible.
+  beside({ min, max }) {
+    const x = (min.x + max.x) / 2,
+      z = (min.z + max.z) / 2,
+      far = 0.35,
+      tries = [
+        [x, max.z + far],
+        [min.x - far, z],
+        [max.x + far, z],
+        [x, min.z - far],
+      ].map(([x, z]) => new THREE.Vector3(x, 0, z));
+    return tries.find(p => this.isFree(p)) || tries[0];
+  }
+  isFree(p) {
+    const [i, j] = this.cell(p);
+    return !this.grid[j * this.gw + i];
   }
   // Puts your setup on your desk, and takes away what was there before. A desk or chair of your own takes the place of the
   // one that the home has. The light of a setup reaches far, so this comes after the walking map.
@@ -1337,7 +1382,9 @@ export class World {
     this.hemi.intensity *= mix(1, 1.25 - 0.1 * dark);
   }
   // The moving parts of your setup. data: what the screens can show, see setup-screens.js.
-  live(dt, data) {
+  // machines: the switch and the mode, see rules/machines.js.
+  live(dt, data, machines) {
+    if (machines) this.machines?.tick(dt, machines);
     this.setup?.tick(dt, Math.max(this.dark ?? 0, 0.8 * (this.mood || 0)), data);
   }
   // Another scene fills the screen for a while, such as the pool table. It has { scene, cam, tick(dt), end() }.

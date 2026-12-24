@@ -15,6 +15,7 @@ const GROUPS = [
 // One line for each thing. What it does to your work is added from balance.json.
 const TEXT = {
   fastLaptop: 'Thin, dark and quick. No more waiting.',
+  bladeLaptop: 'Wide and heavy, with a line of light around it. It can train something small.',
   gamingPc: 'A tower with a glass side and coloured fans.',
   proPc: 'White, cooled by water. Strong enough to train an AI.',
   bigScreen: 'One wide, clear screen.',
@@ -39,6 +40,7 @@ const LED = '#4fa3ff';
 // One drawing for each thing, 64 by 64.
 const DRAW = {
   fastLaptop: `<path fill="#2b2e38" d="M13 14h38v28H13z"/><path fill="#12142b" d="M16 17h32v22H16z"/><path fill="#ffc83d" d="M19 21h10v2.500H19z"/><path fill="${LED}" d="M31 21h12v2.500H31zM22 26h14v2.500H22z"/><path fill="#7ee0a1" d="M22 31h9v2.500h-9z"/><path fill="#ff7d6b" d="M33 31h11v2.500H33z"/><path fill="#4c515e" d="M6 44h52l-4 6H10z"/>`,
+  bladeLaptop: `<path fill="#17191f" d="M9 10h46v33H9z"/><path fill="#2a1550" d="M12 13h40v27H12z"/><path fill="none" stroke="#ff7a3a" stroke-width="3" d="M17 34l9-9 7 5 13-13"/><path fill="#2b2e38" d="M4 45h56l-4 8H8z"/><path fill="${LED}" d="M8 53h48v2.500H8z"/>`,
   gamingPc: `<path fill="#17191f" d="M15 7h34v50H15z"/><path fill="#232735" d="M19 11h26v42H19z"/><g fill="none" stroke="${LED}" stroke-width="3"><circle cx="32" cy="22" r="8"/><circle cx="32" cy="42" r="8"/></g><path stroke="#8f97a8" stroke-width="2" d="M32 15v14M25 22h14M32 35v14M25 42h14"/>`,
   proPc: `<path fill="#eef0f4" d="M10 5h40v54H10z"/><path fill="#20242f" d="M14 9h22v46H14z"/><path fill="none" stroke="#ff3f8f" stroke-width="3" d="M18 20h14v-7M18 27h14v14"/><path fill="#d5d9e0" d="M16 41h18v7H16z"/><g fill="none" stroke="#ff3f8f" stroke-width="2"><circle cx="43" cy="16" r="4.500"/><circle cx="43" cy="31" r="4.500"/><circle cx="43" cy="46" r="4.500"/></g>`,
   bigScreen: `<path fill="#17191f" d="M5 11h54v34H5z"/><path fill="#0b2b33" d="M8 14h48v28H8z"/><path fill="none" stroke="#49e0c4" stroke-width="3" d="M10 38l10-6 9 3 11-12 14-6"/><path fill="#ffc83d" d="M11 17h12v4H11z"/><path fill="#2b2e38" d="M29 45h6v7h9v3H20v-3h9z"/>`,
@@ -80,9 +82,11 @@ function thing(sim, id, t) {
     inRoom = ['desk', 'chair'].includes(t.slot),
     taken = !mine && !why && on, // something else stands there
     opens = t.power && sim.bigProjects.find(p => p.power === t.power),
-    facts = [t.work && `You work ${Math.round((t.work - 1) * 100)}% faster`, opens && `Opens: ${opens.name}`].filter(
-      Boolean,
-    );
+    facts = [
+      t.work && `You work ${Math.round((t.work - 1) * 100)}% faster`,
+      t.compute && `Compute ${t.compute}`,
+      opens && `Opens: ${opens.name}`,
+    ].filter(Boolean);
   const button = !mine
     ? `<button class="go" data-do="${taken ? 'swap' : 'buy'}:${id}" aria-label="${esc(`${why || 'Buy'}: ${t.name}`)}" ${why ? 'disabled' : ''}>${why || 'Buy'}</button>`
     : used
@@ -110,6 +114,7 @@ const shopPage = sim =>
         .map(([id, t]) => thing(sim, id, t))
         .join('')}</div>`,
   ).join('')}
+    <p>Graphics cards and servers come from Obsidia. <button class="quiet" data-do="machines:cards">Go to Obsidia</button></p>
     <p>Your setup moves with you to every home.${sim.launched ? ' The big projects are on your dashboard.' : ' Big projects open once your product is live.'}</p>${sim.launched ? '<div class="foot"><button class="quiet" data-do="dash:big">See the big projects</button></div>' : ''}`;
 
 // The picture is a copy of the middle of the 3D view, which goes close to your desk while this page is open.

@@ -157,8 +157,9 @@ function leaning(k, panes, { x, y, z, w, h, turn, color, part }) {
 }
 
 /* ---- computers ---- */
-function laptop(k, lit, panes, { x, y, z, turn, fine, color }) {
-  const w = fine ? 0.42 : 0.36,
+// fine: a dark one with lit keys. blade: wider, with a line of light around it and air holes at the back.
+function laptop(k, lit, panes, { x, y, z, turn, fine, blade, color }) {
+  const w = blade ? 0.48 : fine ? 0.42 : 0.36,
     body = color || (fine ? '#3b3f4a' : STEEL),
     [c, s] = [Math.cos(turn), Math.sin(turn)],
     at = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c],
@@ -169,6 +170,11 @@ function laptop(k, lit, panes, { x, y, z, turn, fine, color }) {
   put(k, w, 0.016, 0.26, 0, 0, 0.13, body);
   put(fine ? lit : k, w - 0.07, 0.003, 0.1, 0, 0.0165, 0.09, INK);
   put(k, 0.12, 0.002, 0.065, 0, 0.0165, 0.2, fine ? '#4c515e' : '#aab1bb');
+  if (blade) {
+    put(k, w, 0.03, 0.05, 0, 0, -0.02, INK2);
+    put(lit, w + 0.006, 0.004, 0.264, 0, 0.005, 0.13, INK);
+    for (const dx of [-0.15, 0.15]) put(lit, 0.1, 0.012, 0.004, dx, 0.009, -0.046, INK);
+  }
   const [px, pz] = at(0, 0);
   panes.add(k, w - 0.03, 0.235, [px, y + 0.02, pz], { turn, tilt: -0.24, rim: 0.01, color: color || INK });
 }
@@ -443,7 +449,8 @@ export function makeSetup(own, desk, { seat, wall, side, comb, low }) {
         y,
         z: middle ? -0.02 : -0.03,
         turn: middle ? 0 : -side * 0.42,
-        fine: own.computer === 'fastLaptop' || isTower,
+        fine: ['fastLaptop', 'bladeLaptop'].includes(own.computer) || isTower,
+        blade: own.computer === 'bladeLaptop',
         color,
       };
     slot('computer', (k, lit, panes) => {

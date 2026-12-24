@@ -28,6 +28,8 @@ import * as calendar from './rules/calendar.js';
 import * as network from './rules/network.js';
 import * as story from './rules/story.js';
 import * as tech from './rules/tech.js';
+import * as frontier from './rules/frontier.js';
+import * as machines from './rules/machines.js';
 export { DAY, WEEK, money };
 
 // The subject that work at the desk teaches you, see BY_DOING in lessons.js.
@@ -59,6 +61,8 @@ export const SUBJECTS = [
   network,
   story,
   tech,
+  frontier,
+  machines,
 ];
 
 export const ACTIONS = {
@@ -88,6 +92,7 @@ export const ACTIONS = {
   meet: { label: 'Pitch in person', verb: 'Pitching', at: 'bank' },
   pitchnight: { label: 'Go on stage: Pitch Night', verb: 'Pitching', at: 'hub', panel: 'pitchnight' },
   techevent: { label: 'Go to the event', verb: 'At the event', at: 'hub', panel: 'techevent' },
+  machines: { label: 'Look at your machines', verb: 'Looking at the machines', at: 'machines', panel: 'machines' },
   gear: { label: 'Look around', verb: 'Shopping', at: 'gear', panel: 'shop' },
   chat: { label: 'Say hello', verb: 'Chatting', at: 'npc' },
   sell: { label: 'Sell to them', verb: 'Selling', at: 'npc', panel: 'talk' },
@@ -153,6 +158,7 @@ export class Sim {
     this.dropCourses();
     this.dropMates();
     this.dropLecture();
+    this.dropMachines();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
     s.news = s.news.filter(n => NEWS[n.id]);
@@ -671,6 +677,7 @@ export class Sim {
     s.hype *= P.hypeKeptOvernight;
     this.schoolNight();
     this.familyNight(today);
+    this.machinesNight();
     s.interview = null;
     s.coffees = 0;
     s.today = {};
@@ -697,7 +704,8 @@ export class Sim {
   morning() {
     const M = this.b.moments;
     this.storyMorning();
-    if (!this.s.nextMoment && (this.sceneNow || (this.s.path && this.rnd() < M.chancePerDay)))
+    this.frontierMorning();
+    if (!this.s.nextMoment && (this.sceneNow || this.ideaDue || (this.s.path && this.rnd() < M.chancePerDay)))
       this.s.nextMoment = this.s.t + (M.fromHour - 7 + this.rnd() * (M.toHour - M.fromHour)) * 60;
     for (const l of this.s.later.filter(l => l.day <= this.day)) {
       this.give(l.fx);

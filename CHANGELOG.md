@@ -2,6 +2,18 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.22.0, 24 December 2026: the frontier, part 1
+This is the first part of a bigger story about your startup life. It has surprises, so this list does not tell them.
+- One evening in your first days, a new story begins. It joins the story you already play, with school, family and friends.
+- No two games are the same. The game decides by itself what happens to you, with whom, and when. Some of it depends on what you did before.
+- A new app, Frontier: the news about AI, what it still cannot do, and the ideas that you find in your own life. You can try each idea on the best AI there is.
+- Some news changes your world for a few days, such as the price of machines.
+- A company, Obsidia, sells compute: laptops, a workstation, graphics cards and servers. Each has its own strength, price and need for electricity.
+- Your machines stand in your home, with their lights on. Tap them to go to the machine room: turn it with your finger, take a card out, touch the lights, wake it up or let it sleep. Quiet, Normal or Turbo.
+- Machines earn money at night, when other people rent them, and they cost electricity. A small room has few sockets, a bigger home has more.
+- A new computer for your desk: the Blade laptop.
+- Not there yet: training your own AI. That is part 2.
+
 ## 0.21.0, 23 December 2026: the startup world
 - A Calendar on your phone: class, exams, work, Pitch Night and tech events for the next two weeks. Tap "Remind me" and you hear about it on the day. The others stay quiet.
 - Tech events at the Founders hub: Builders evenings, workshops, a tech fair and hackathons. They come back every four weeks.
