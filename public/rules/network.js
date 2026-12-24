@@ -133,5 +133,12 @@ export const rules = {
     if (!yes) return;
     s.cash += l.offer.cash;
     s.own = Math.max(1, s.own - l.offer.own);
+    this.feed({
+      who: INVESTORS_ONLINE[id].name,
+      by: id,
+      text: `New in my family: ${s.name}. Remember the name.`,
+      raised: { cash: l.offer.cash, from: INVESTORS_ONLINE[id].name, for: s.name },
+      likes: 400 + Math.round(this.rnd() * 900),
+    });
   },
 };

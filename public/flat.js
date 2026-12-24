@@ -124,7 +124,7 @@ export const LAYOUT = {
   machines: [
     [7.45, 2.75],
     [1.45, 4.3],
-  ], // the Halo, then the servers, see addMachines in world.js
+  ], // the open rig, then the servers, see addMachines in world.js
 };
 
 const CREAM = '#f6e9d2',

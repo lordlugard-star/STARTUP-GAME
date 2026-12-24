@@ -1,4 +1,4 @@
-// The Builders page on Social: people who already built something, and the investors. The rules are in rules/network.js.
+// The page of a builder or an investor on Social, and your messages to investors. The rules are in rules/network.js.
 import { money } from '../sim.js';
 import { BUILDERS, INVESTORS_ONLINE, OPENING } from '../builders.js';
 import { g, balance } from './state.js';
@@ -6,24 +6,18 @@ import { esc, num, face, fxChips } from './parts.js';
 
 let said = null; // what the builder on the screen just told you
 
-const row = (id, x, note, isNew) =>
-  `<button class="thread${isNew ? ' new' : ''}" data-do="social:b,${id}">${face(x.name)}<span><b>${esc(x.name)}</b><small>${esc(note)}</small></span></button>`;
 export const levelLine = sim =>
   `<p class="none">You are: <b>${esc(sim.founderName)}</b>. ${esc(sim.nextFounderLevel)}</p>`;
 
-export const buildersList = sim =>
-  `${levelLine(sim)}<h3>They built something</h3>${Object.entries(BUILDERS)
-    .map(([id, x]) => row(id, x, `${x.built}. ${x.what}`))
-    .join('')}<h3>Investors</h3>${Object.entries(INVESTORS_ONLINE)
-    .map(([id, x]) =>
-      row(
-        id,
-        x,
-        sim.s.net.letters[id]?.state === 'offer' ? 'Made you an offer' : x.job,
-        sim.s.net.letters[id]?.state === 'offer',
-      ),
-    )
-    .join('')}`;
+// Your messages to investors, and what they answered.
+export const inbox = sim =>
+  Object.entries(sim.s.net.letters)
+    .filter(([id]) => INVESTORS_ONLINE[id])
+    .map(([id, l]) => {
+      const x = INVESTORS_ONLINE[id];
+      return `<button class="thread${l.state === 'offer' ? ' new' : ''}" data-do="social:b,${id}">${face(x.name)}<span><b>${esc(x.name)}</b><small>${esc(l.text || 'You wrote to them. No answer yet.')}</small></span></button>`;
+    })
+    .join('') || '<p class="none">No messages yet. When an investor posts, open their page and write to them.</p>';
 
 const act = (what, label, why, note) =>
   `<button data-do="${what}" ${why ? 'disabled' : ''}>${label}<small>${esc(why || note)}</small></button>`;
@@ -31,7 +25,7 @@ const act = (what, label, why, note) =>
 function builder(sim, id) {
   const x = BUILDERS[id],
     chance = sim.showChance(id);
-  return `<div class="card-of">${face(x.name)}<h3>${esc(x.name)}</h3><p><b>${esc(x.built)}</b>. ${esc(x.what)}</p></div><p>${esc(x.story)}</p><p class="says plain">“${esc(x.post)}”</p>
+  return `<p>${esc(x.story)}</p>
     ${said?.id === id ? `<p class="outcome ${said.good === false ? 'nope' : 'yes'}">${esc(said.text)}</p><p class="notes">${fxChips(said.fx)}</p>` : ''}
     <div class="acts">${act(`advice:${id}`, 'Ask for advice', sim.whyAdvice(id), 'Something you can use today')}${act(`showit:${id}`, 'Show what you built', sim.whyShow(id), chance > 0.6 ? 'They may tell everybody' : 'They will be honest')}</div>`;
 }
@@ -44,7 +38,7 @@ function investor(sim, id) {
         .replace('{users}', num(sim.s.users))
         .replace('{paying}', num(sim.paying))
         .replaceAll('{it}', sim.idea?.short || 'my app');
-  return `<div class="card-of">${face(x.name)}<h3>${esc(x.name)}</h3><p>${esc(x.job)}</p></div><p>${esc(x.wants)}</p><p class="says plain">“${esc(x.post)}”</p>
+  return `<p>${esc(x.wants)}</p>
     ${l ? `<div class="chat"><p class="me">${esc(fill(OPENING[l.how].say))}</p>${l.text ? `<p>${esc(l.text)}</p>` : ''}</div>` : ''}
     ${
       l?.state === 'offer'
@@ -61,13 +55,10 @@ function investor(sim, id) {
               )}<p class="none">One message a day. If they say no, wait ${balance.network.waitDays} days. Around ${money(balance.network.investors[id].cash)} is possible here.</p>`
     }`;
 }
-export function personPage(sim, id) {
+// What stands on their page, between their name and their posts.
+export function personBody(sim, id) {
   if (sim.s.net.letters[id]) sim.sawPage(`social:b,${id}`);
-  return {
-    title: BUILDERS[id] ? 'Builder' : 'Investor',
-    body: BUILDERS[id] ? builder(sim, id) : investor(sim, id),
-    back: 'social:builders',
-  };
+  return BUILDERS[id] ? builder(sim, id) : investor(sim, id);
 }
 const after = () => {
   g.samePlace('phone');

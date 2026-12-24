@@ -53,7 +53,7 @@ export function techEventWindow() {
       place === undefined
         ? ''
         : `<p class="outcome ${place < 0 ? '' : 'yes'}">${esc(E.places[place < 0 ? 3 : place])}</p>${place < 0 ? '' : `<p>${PLACE[place]} of 14 teams. People in town know your name now.</p>`}`
-    }<p>You met <b>${esc(BUILDERS[met].name)}</b>, who built ${esc(BUILDERS[met].built)}. You find them on Social, under Builders.</p>
+    }<p>You met <b>${esc(BUILDERS[met].name)}</b>, who built ${esc(BUILDERS[met].built)}. They post on Social. Tap their name there.</p>
       ${teaches ? `<p>You are better at ${esc(SUBJECTS[teaches].name)} now.</p>` : ''}<p class="notes">${fxChips(fx)}</p>
       <div class="foot"><button class="go" data-do="eventleave">Leave</button></div>`;
   }

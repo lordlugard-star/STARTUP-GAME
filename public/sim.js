@@ -30,6 +30,7 @@ import * as story from './rules/story.js';
 import * as tech from './rules/tech.js';
 import * as frontier from './rules/frontier.js';
 import * as machines from './rules/machines.js';
+import * as laptop from './rules/laptop.js';
 export { DAY, WEEK, money };
 
 // The subject that work at the desk teaches you, see BY_DOING in lessons.js.
@@ -63,6 +64,7 @@ export const SUBJECTS = [
   tech,
   frontier,
   machines,
+  laptop,
 ];
 
 export const ACTIONS = {
@@ -75,6 +77,7 @@ export const ACTIONS = {
   project: { label: 'Work on your big project', verb: 'Working on something big', at: 'desk', work: true },
   homework: { label: 'Do your homework', verb: 'Doing homework', at: 'desk' },
   shift: { label: 'Go to work', verb: 'On your shift', at: 'work' },
+  laptop: { label: 'Open your laptop', verb: 'On the laptop', at: 'desk', panel: 'laptop' },
   dash: { label: 'Open your dashboard', verb: 'Looking at the numbers', at: 'desk', panel: 'dash' },
   study: { label: 'Study', verb: 'Studying', at: 'desk' },
   sleep: { label: 'Sleep', verb: 'Sleeping', at: 'bed' },
@@ -118,6 +121,7 @@ export class Sim {
     this.s = saved ? this.upgrade(saved) : this.fresh();
     this.s.today ||= {};
     if (!this.s.board.length) this.jobsMorning(); // the first ads, for a new game or an older save
+    this.firstPosts();
   }
   // Saves from before the student story: money was in dollars, and there was no school. They keep playing, without school.
   upgrade(s) {
@@ -159,6 +163,8 @@ export class Sim {
     this.dropMates();
     this.dropLecture();
     this.dropMachines();
+    this.dropRun();
+    this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
     s.news = s.news.filter(n => NEWS[n.id]);
@@ -491,6 +497,7 @@ export class Sim {
     this.teamHour();
     this.teamWork(min);
     this.jobsTick();
+    this.trainTick(min);
     this.runSoon();
     const before = Math.floor(s.t / DAY),
       m0 = this.minuteOfDay;

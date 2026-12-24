@@ -96,7 +96,7 @@ const PAGES = {
         .join('')}`;
   },
   big(sim) {
-    return `<p>Big projects need a good computer. While you work on one, your normal building waits.</p>${sim.bigProjects.map(p => big(sim, p)).join('')}<div class="foot"><button class="quiet" data-do="homestab:tech">See computers and screens</button></div>`;
+    return `<p>Big projects need a good computer. While you work on one, your normal building waits.</p>${sim.bigProjects.map(p => big(sim, p)).join('')}<div class="foot"><button class="quiet" data-do="app:shop">See computers in the Shop</button></div>`;
   },
 };
 const startable = sim => sim.bigProjects.find(p => !sim.whyProject(p.id));

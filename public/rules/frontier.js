@@ -1,11 +1,12 @@
 // The frontier: AI in the news, and the list of what it cannot do yet. The words are in frontier.js, the numbers under
 // frontier in balance.json. Every game rolls its own world: when it starts, what gives you each idea, and in which order.
-import { CRACKS, SPARKS, SCENES, NEWS, LABS } from '../frontier.js';
+import { CRACKS, SPARKS, SCENES, NEWS, LABS, PRESS, RELEASES, CHATTER, REPLIES } from '../frontier.js';
+import { FIRST_NAMES } from '../story.js';
 import { put } from './common.js';
 
 // world: what this game rolled, see rollFrontier. began: the first night is over. why: what you said to yourself that night.
 // open: the cracks that you have an idea for. how: what you did when you got the idea. asked: you tried it on the best AI.
-// news: the feed. mods: what the news changes, { id: last day }. seen: scenes and news that you had. next: the day of the next idea.
+// models: the number of the newest model of each lab. best: the lab that is ahead now. released: the day of the last new model. mods: what the news changes, { id: last day }. seen: scenes and news that you had. next: the day of the next idea.
 export const fields = () => ({
   lab: {
     world: null,
@@ -14,7 +15,9 @@ export const fields = () => ({
     open: [],
     how: {},
     asked: {},
-    news: [],
+    models: Object.fromEntries(Object.entries(LABS).map(([id, x]) => [id, x.from])),
+    best: 'openaye',
+    released: 0,
     mods: {},
     seen: [],
     next: 0,
@@ -59,7 +62,64 @@ export const rules = {
     const L = this.s.lab;
     if (!L.world) this.rollFrontier();
     for (const id in L.mods) if (L.mods[id] < this.day) delete L.mods[id];
-    if (L.began && this.rnd() < this.b.frontier.newsChance) this.frontierNews();
+    if (!L.began) return;
+    const F = this.b.frontier;
+    if (this.day - L.released >= F.releaseAfter && this.rnd() < F.releaseChance) this.releaseModel();
+    else if (this.rnd() < F.newsChance) this.frontierNews();
+    else {
+      const id = this.pick(Object.keys(LABS));
+      this.labPost(id, { text: put(this.pick(CHATTER), this.labWords(id)) });
+    }
+  },
+  // Saves from before the labs had their own models.
+  upgradeFrontier() {
+    const L = this.s.lab;
+    for (const [id, x] of Object.entries(LABS)) (L.models ||= {})[id] ??= x.from;
+    if (!LABS[L.best]) L.best = 'openaye';
+    L.released ??= 0;
+  },
+  labWords(id) {
+    return { lab: LABS[id].lab, model: this.modelOf(id) };
+  },
+  modelOf(id) {
+    return `${LABS[id].model}${id === 'deepseeker' ? '' : ' '}${this.s.lab.models[id]}`;
+  },
+  // Something about AI on Social. id: a lab, or nothing for the press.
+  labPost(id, post) {
+    const F = this.b.frontier.likes,
+      names = this.shuffled(FIRST_NAMES),
+      said = this.shuffled(REPLIES).slice(0, 2 + Math.floor(this.rnd() * 2));
+    return this.feed({
+      who: id ? LABS[id].lab : PRESS.name,
+      ai: id || 'press',
+      likes: Math.round(this.between(F)),
+      comments: said.map((text, i) => ({ who: names[i], text })),
+      ...post,
+    });
+  },
+  // A lab is ahead of the others, until the next one.
+  releaseModel() {
+    const L = this.s.lab,
+      id = this.pick(Object.keys(LABS).filter(x => x !== L.best));
+    L.models[id]++;
+    L.best = id;
+    L.released = this.day;
+    const rest = this.shuffled(Object.keys(LABS).filter(x => x !== id)).slice(0, 3),
+      top = 80 + Math.min(18, Math.round(this.day / 4)),
+      n = 4 + Math.floor(this.rnd() * 20),
+      post = this.labPost(id, {
+        text: put(this.pick(RELEASES), { ...this.labWords(id), n }),
+        chart: [
+          [this.modelOf(id), top],
+          ...rest.map((x, i) => [this.modelOf(x), top - 3 - i * 4 - Math.floor(this.rnd() * 3)]),
+        ],
+      });
+    this.alert({
+      kind: 'frontier',
+      title: `${LABS[id].lab} shows ${this.modelOf(id)}`,
+      text: post.text,
+      go: `social:${post.id}`,
+    });
   },
   // id: only for testing.
   frontierNews(id) {
@@ -67,13 +127,13 @@ export const rules = {
       left = NEWS.filter(n => (id ? n.id === id : !L.seen.includes(n.id)));
     if (!left.length) return;
     const n = this.pick(left),
-      lab = this.pick(LABS);
+      fill = this.labWords(this.pick(Object.keys(LABS)));
     L.seen.push(n.id);
     if (n.mod) L.mods[n.mod] = this.day + n.days - 1;
-    const post = { t: Math.floor(this.s.t), title: put(n.title, lab), text: put(n.text, lab), mod: n.mod };
-    L.news.push(post);
-    if (L.news.length > this.b.frontier.keepNews) L.news.shift();
-    this.alert({ kind: 'frontier', title: post.title, text: post.text, go: 'frontier:', need: !!n.mod });
+    const title = put(n.title, fill),
+      text = put(n.text, fill),
+      post = this.labPost('', { title, text, mod: n.mod });
+    this.alert({ kind: 'frontier', title, text, go: `social:${post.id}`, need: !!n.mod });
   },
 
   /* ---- ideas and other scenes. They come as surprises, see rules/surprises.js, one a day ---- */

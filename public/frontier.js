@@ -2,20 +2,26 @@
 // are invented. What they cannot do is close to real life. Only words live here, the numbers are under frontier in balance.json.
 import { L } from './moments.js';
 
-export const LABS = [
-  { lab: 'Orrery', model: 'Orrery 5' },
-  { lab: 'Northgate', model: 'Atlas 9' },
-  { lab: 'Kolibri', model: 'Kolibri Max' },
-];
+// at: the name on Social. model and from: the newest model at the start of a game, it gets a higher number later.
+export const LABS = {
+  openaye: { lab: 'OpenAye', at: 'OpenAye', model: 'ChatGTP', from: 6, color: '#10a37f' },
+  anthropos: { lab: 'Anthropos', at: 'AnthroposAI', model: 'Claudine', from: 5, color: '#d97757' },
+  googol: { lab: 'Googol', at: 'GoogolDeepMine', model: 'Geminus', from: 4, color: '#4285f4' },
+  mega: { lab: 'Mega', at: 'AIatMega', model: 'Lama', from: 5, color: '#0668e1' },
+  deepseeker: { lab: 'DeepSeeker', at: 'deepseeker_ai', model: 'DeepSeeker V', from: 4, color: '#4d6bfe' },
+};
+// Who writes the news that is not from a lab.
+export const PRESS = { name: 'Tech This Hour', at: 'TechThisHour', color: '#22303a' };
 
 // The first night. {lab} and {model} are filled in, as in the news below.
 export const NIGHT = {
+  // [when, who: a lab or the press, what]
   feed: [
-    ['2 min', '{lab} shows {model}. It writes a whole film in one minute.'],
-    ['9 min', 'A lab in the north spends 40 billion on one building full of computers.'],
-    ['14 min', 'A student of nineteen sells her AI company. She says it took four months.'],
-    ['21 min', '{model} passes the exam for doctors, for lawyers and for pilots. On the same day.'],
-    ['26 min', '"The world will never be the same", say eleven people who have never met you.'],
+    ['2m', 'openaye', 'Meet {model}. It writes a whole film in one minute.'],
+    ['9m', 'press', 'A lab in the north spends 40 billion on one building full of computers.'],
+    ['14m', 'press', 'A student of nineteen sells her AI company. She says it took four months.'],
+    ['21m', 'anthropos', '{model} passed the exam for doctors, for lawyers and for pilots. On the same day.'],
+    ['26m', 'googol', 'The world will never be the same. Good night.'],
   ],
   down: 'Put the phone down',
   quiet: ['A dog, somewhere.', 'The neighbour closes a door.', 'The fan turns.', 'Nothing is happening here.'],
@@ -684,7 +690,7 @@ export const SCENES = [
         label: '"Half of what you earn"',
         hint: 'Friends, and business',
         fx: { cash: 8000, company: -2 },
-        text: '"Obsidia takes less," he says. But he pays, and he writes PAID on the wall with chalk.',
+        text: '"Vidya takes less," he says. But he pays, and he writes PAID on the wall with chalk.',
       },
       {
         label: 'Sit down and watch with him',
@@ -780,14 +786,39 @@ export const SCENES = [
   },
 ];
 
+// A lab shows a new model. {n} is how much better it is, in percent.
+export const RELEASES = [
+  'Today we launch {model}. Our smartest model so far. We say this every time, and every time it is true.',
+  'Meet {model}. It thinks longer, writes better and says sorry faster.',
+  '{model} is here. {n}% better on the tests that we chose ourselves.',
+  'We could not wait until Monday: {model}. Free for one week, then not.',
+];
+// Small talk of the labs on a quiet day.
+export const CHATTER = [
+  '{model} read four million books this week. It liked the one about fishing.',
+  'We are hiring. You need ten years of experience with something that is three years old.',
+  '{model} is a bit slow today. So are we. Good morning.',
+  'What should {model} learn next? Tell us below.',
+  'Our new computer has 100,000 graphics cards. The coffee machine is still broken.',
+  'You asked for longer answers. You asked for shorter answers. {model} now gives both.',
+];
+// What people write under the posts about AI.
+export const REPLIES = [
+  'Does it speak Pidgin now?',
+  'Great. My phone is still from 2019.',
+  'And the price? Always they forget the price.',
+  'I asked it to do my homework. The lecturer also asked it to correct it.',
+  'My uncle says he had this idea first.',
+  'Wake me up when it can find the owner of this goat.',
+  'It is so good that I am a bit afraid.',
+  'Light is gone here. Somebody tell me how it ends.',
+  'They showed the demo from a country with good internet.',
+  'I will believe it when it can cook.',
+];
+
 // The news. mod: what it changes for some days, see rules/machines.js. cable: nobody can rent your machines.
-// dear and cheap: the prices of Obsidia. light: the electricity goes at night.
+// dear and cheap: the prices of Vidya. light: the electricity goes at night.
 export const NEWS = [
-  {
-    id: 'bigger',
-    title: '{model} is out',
-    text: '{lab} says it is twice as big as the last one. People ask if it is twice as good.',
-  },
   {
     id: 'exam',
     title: '{model} is best in mathematics',
@@ -810,8 +841,8 @@ export const NEWS = [
   },
   {
     id: 'copy',
-    title: '{lab} copies a small app',
-    text: 'Two brothers built it in three years. {lab} added it to {model} as a free button on Tuesday.',
+    title: 'A big lab copies a small app',
+    text: 'Two brothers built it in three years. The lab added the same thing as a free button on Tuesday.',
   },
   {
     id: 'free',
@@ -825,8 +856,8 @@ export const NEWS = [
   },
   {
     id: 'court',
-    title: '{lab} in front of a judge',
-    text: '{model} gave a lawyer six old cases as proof. The judge asked to see them. So did everybody else.',
+    title: 'A lawyer, a judge and an AI',
+    text: 'An AI gave a lawyer six old cases as proof. The judge asked to see them. So did everybody else.',
   },
   {
     id: 'power',
@@ -853,13 +884,13 @@ export const NEWS = [
   {
     id: 'gold',
     title: 'Everybody wants graphics cards',
-    text: '{lab} ordered all it could get. Cards and servers of Obsidia cost 40% more for some days.',
+    text: '{lab} ordered all it could get. Cards and servers of Vidya cost 40% more for some days.',
     mod: 'dear',
     days: 5,
   },
   {
     id: 'sale',
-    title: 'Obsidia made too many',
+    title: 'Vidya made too many',
     text: 'A big lab cancelled its order. Cards and servers cost a quarter less for some days.',
     mod: 'cheap',
     days: 4,

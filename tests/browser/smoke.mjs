@@ -342,13 +342,22 @@ const look = async () => {
   W.leave();
   document.getElementById('phone').click();
   click('app:social');
-  click('social:builders');
-  check('the builders');
-  click('social:b,sylvie');
+  check('Social');
+  for (const at of ['ai', 'inbox', 'mine']) {
+    click(`social:${at}`);
+    check(`Social, ${at || 'everyone'}`);
+  }
+  while (!s.feed.some(p => p.by)) game.sim.founderPost();
+  click('social:');
+  const { id: postId, by } = s.feed.findLast(p => p.by);
+  click(`social:${postId}`);
+  check('a post of a builder');
+  click(`social:b,${by}`);
+  check('their page');
+  game.follow('social:b,sylvie');
   click('advice:sylvie');
   check('a builder, after advice');
-  click('social:builders');
-  click('social:b,amina');
+  game.follow('social:b,amina');
   check('an investor');
   click('write:amina,story');
   s.net.letters.amina.yes = true;
@@ -444,25 +453,22 @@ const look = async () => {
   }
   s.cash = 9e6;
   document.getElementById('phone').click();
-  click('app:machines');
+  click('app:shop');
+  await until(() => !modal.querySelector('img[data-pic]:not([src])'), 'the pictures in the Shop');
+  check('the Shop');
+  click('machines:');
   game.world.show.tick(0.1);
   check('the machine room, empty');
-  for (const [shelf, n] of [
-    ['cards', 3],
-    ['servers', 2],
-    ['desk', 4],
-  ]) {
-    click(`machines:${shelf}`);
-    for (let i = 0; i < n; i++) {
-      game.world.show.tick(0.1);
-      check(`Obsidia, ${shelf} ${i}`);
-      click('shelfturn:1');
-    }
+  click('app:shop');
+  click('machines:fastLaptop');
+  for (let i = 0; i < 9; i++) {
+    game.world.show.tick(0.1);
+    check(`a product of the Shop, ${i}`);
+    click('shelfturn:1');
   }
-  click('machines:cards');
+  game.follow('machines:halo');
   click('buymachine:halo');
-  click('machines:cards');
-  click('shelfturn:1');
+  game.follow('machines:ember');
   click('buymachine:ember');
   for (let i = 0; i < 20; i++) game.world.show.tick(0.1);
   check('the machine room');
@@ -471,6 +477,74 @@ const look = async () => {
   click('machineswitch');
   if (s.machines.on || s.machines.mode !== 'turbo') bad.push('machines: the switches do nothing');
   click('machineswitch');
+  // A loose cable, a machine that is too hot, a broken disk: you repair each of them.
+  const M = s.machines,
+    broken = (f, office = s.office) => {
+      s.office = office;
+      M.dust = 60;
+      M.faults = [f];
+      game.follow('machines:');
+      for (let i = 0; i < 5; i++) game.world.show.tick(0.1);
+      check(`the machine room, ${f.kind}`);
+      click(`lookat:${f.id},0`);
+      for (let i = 0; i < 40; i++) game.world.show.tick(0.1);
+      check(`from close by, ${f.kind}`);
+    },
+    // Taps on a part of the machine that you see.
+    tap = part => {
+      const { scene, cam } = game.world.show,
+        room = document.getElementById('machine-room');
+      let o;
+      scene.traverse(m => m.userData.part && part(m.userData.part) && (o = m));
+      scene.updateMatrixWorld(); // no picture was drawn since then
+      cam.updateMatrixWorld();
+      const p = o.getWorldPosition(new o.position.constructor()).project(cam),
+        at = {
+          bubbles: true,
+          pointerId: 1,
+          clientX: ((p.x + 1) / 2) * room.clientWidth,
+          clientY: ((1 - p.y) / 2) * room.clientHeight,
+        };
+      room.setPointerCapture = () => {};
+      room.dispatchEvent(new PointerEvent('pointerdown', at));
+      room.dispatchEvent(new PointerEvent('pointerup', at));
+    },
+    livesIn = s.office;
+  broken({ kind: 'cable', id: 'ember', n: 0 });
+  click('fixmachine');
+  if (M.faults.length) bad.push('machines: the cable is still loose');
+  M.own.slate = 1;
+  broken({ kind: 'disk', id: 'slate', n: 0, at: 2 }, 'villa');
+  tap(p => p.kind === 'disk' && p.i === 2);
+  check('the broken disk');
+  click('fixmachine');
+  if (M.faults.length) bad.push('machines: the disk is still broken');
+  broken({ kind: 'hot', id: 'slate', n: 0 }, 'villa');
+  for (let i = 0; i < 6; i++) tap(p => p.kind === 'fan' && p.i === i);
+  if (M.faults.length || M.dust) bad.push('machines: the fans are still full of dust');
+  s.office = livesIn;
+  delete M.own.slate;
+  click('close');
+  // The laptop: the clock goes on, and your clicks count.
+  game.follow('laptop:code');
+  check('the laptop');
+  s.queue = [{ id: 'build', on: true, m: 1, k: s.nid++ }];
+  s.laptopNext = 0;
+  const pts = s.points + s.level * 1e6;
+  game.advance(0.1);
+  await until(() => button('piece:0'), 'the gap in the code');
+  check('the laptop, a gap');
+  click('piece:0');
+  if (s.points + s.level * 1e6 < pts + 2) bad.push('laptop: a right piece gives nothing');
+  for (const at of ['bugs', 'app', 'ai']) {
+    click(`laptop:${at}`);
+    check(`the laptop, ${at}`);
+  }
+  click('trainrun:names');
+  await until(() => modal.querySelector('[data-n=says]')?.textContent, 'the training');
+  check('the laptop, training');
+  click('trainstop');
+  s.queue = [];
   click('close');
   if (!W.items.machines) bad.push('machines: they are not in your room');
   s.machines.mode = 'normal';
@@ -496,12 +570,15 @@ const look = async () => {
     bad.push('homes: buying does not show the thing as yours');
   check('homes, after buying');
   // The tech setup: every thing is sold, the desk is shown, and what you choose is kept.
-  click('homestab:tech');
+  game.follow('machines:gamingPc');
+  click('buymachine:gamingPc');
+  game.follow('machines:proPc');
+  click('buymachine:proPc');
+  game.follow('machines:gamingPc');
+  click('deskcomputer:gamingPc');
+  game.open('tech');
   if (!modal.querySelector('#setup-view')) bad.push('tech: you do not see your desk');
   for (const id of [
-    'fastLaptop',
-    'gamingPc',
-    'proPc',
     'bigScreen',
     'curvedScreen',
     'tradeScreens',
@@ -527,7 +604,6 @@ const look = async () => {
     }
     click(`buy:${id}`);
   }
-  click('usetech:gamingPc');
   check('tech, after buying');
   click('techpart:own');
   click('paint:desk.violet');

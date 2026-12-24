@@ -1295,17 +1295,25 @@
   "okadaRepair": 1500
  },
   "frontier": {
-    "note": "AI in the news, and what it cannot do yet, see frontier.js. nightIn: days until the first night, from the day the game rolls it. nightHour: from when it can start. newsChance: each morning. ideaEvery: days between two ideas. sceneChance: another scene on a day without an idea.",
+    "note": "AI in the news, and what it cannot do yet, see frontier.js. nightIn: days until the first night, from the day the game rolls it. nightHour: from when it can start. likes: under a post about AI. releaseAfter: days between two new models at least, then releaseChance each morning. newsChance: each other morning. ideaEvery: days between two ideas. sceneChance: another scene on a day without an idea.",
     "nightIn": [0, 3],
     "nightHour": 19.5,
-    "newsChance": 0.5,
-    "keepNews": 20,
+    "likes": [1200, 48000],
+    "releaseAfter": 6,
+    "releaseChance": 0.35,
+    "newsChance": 0.6,
     "ideaEvery": [4, 7],
     "sceneChance": 0.3
   },
   "machines": {
-    "note": "Compute that Obsidia sells, see machines.js. slots: how many cards fit in the Halo. compute: how strong it is, the old laptop is 1. room: how much of your home it takes, and how much each home has. watts: what it needs. earns: FCFA a night for each point of compute, when others rent it. light: FCFA a night for each watt. modes: quiet, normal and turbo change compute and watts, fuse is the chance that it burns in a night. dear and cheap: what the news does to the prices. cutChance: a night without electricity while the news says so.",
+    "note": "Compute that Vidya sells, see machines.js. slots: how many cards fit in the open rig (halo). compute: how strong it is, the old laptop is 1. room: how much of your home it takes, and how much each home has. watts: what it needs. earns: FCFA a night for each point of compute, when others rent it. light: FCFA a night for each watt. modes: quiet, normal and turbo change compute and watts, fuse is the chance that it burns in a night. dear and cheap: what the news does to the prices. cutChance: a night without electricity while the news says so. heat: degrees in the room, what each mode adds, and what each point of dust adds; at the limit a machine stops. dust: points a night. breaks: the chance a day that a part gives up. half: what a server still does with a broken disk. diskCost: a new disk. repairPoints: building points for a repair.",
     "slots": 8,
+    "heat": { "room": 26, "quiet": 20, "normal": 34, "turbo": 50, "dust": 0.4, "limit": 90 },
+    "dust": 5,
+    "breaks": 0.22,
+    "half": 0.5,
+    "diskCost": 15000,
+    "repairPoints": 6,
     "items": {
       "halo": {"cost": 90000, "compute": 0, "room": 0, "watts": 40},
       "ember": {"cost": 160000, "compute": 6, "room": 1, "watts": 300, "card": 1},
@@ -1326,5 +1334,20 @@
     "cheap": 0.75,
     "fuseCost": 6000,
     "cutChance": 0.5
+  },
+  "laptop": {
+    "note": "The screen of your laptop, see laptop.js. gap: minutes between two clicks that count. points: building points for a right piece of code. bugs: how many a hit takes away. models: hours of compute that each small model needs, with compute 1. learned: what the first training of each gives.",
+    "gap": 25,
+    "points": 2,
+    "bugs": 0.8,
+    "models": {
+      "names": 10,
+      "market": 150,
+      "helper": 2500
+    },
+    "learned": {
+      "points": 15,
+      "fun": 10
+    }
   }
 }

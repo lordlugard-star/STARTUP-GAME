@@ -1,14 +1,15 @@
 // The Frontier app: AI in the news, and the list of what it cannot do yet. And the first night, when it begins.
 // The rules are in rules/frontier.js and the words in frontier.js.
 import * as THREE from 'three';
-import { CRACKS, LABS, NIGHT } from '../frontier.js';
+import { CRACKS, LABS, PRESS, NIGHT } from '../frontier.js';
 import { put } from '../rules/common.js';
 import { OFFICES } from '../world.js';
 import { g } from './state.js';
 import { esc, num, when } from './parts.js';
 import { power, sing } from './audio.js';
+import { tweet } from './social.js';
 
-const BEST = LABS[0]; // the model you ask
+const best = () => g.sim.modelOf(g.sim.s.lab.best); // the model you ask
 
 /* ---- the first night ---- */
 let step = 0, // 0: the phone. 1: the quiet. 2: what you said
@@ -17,11 +18,13 @@ const lines = (list, from = 0, gap = 1.9) =>
   list.map((t, i) => `<p style="animation-delay:${from + i * gap}s">${esc(t)}</p>`).join('');
 const night = () =>
   step === 0
-    ? `<div class="handset still feed"><div class="status"><b>${when(g.sim, g.sim.s.t)}</b><span>31%</span></div><div class="screen">${NIGHT.feed
-        .map(([ago, text], i) => {
-          const lab = LABS[i % LABS.length];
-          return `<article><small>${esc(lab.lab)}, ${ago} ago</small><b>${esc(put(text, lab))}</b></article>`;
-        })
+    ? `<div class="handset still feed app-social"><div class="status"><b>${when(g.sim, g.sim.s.t)}</b><span>31%</span></div><div class="screen">${NIGHT.feed
+        .map(([time, ai, text]) =>
+          tweet(
+            { ai, who: (LABS[ai] || PRESS).lab || PRESS.name, text: LABS[ai] ? put(text, g.sim.labWords(ai)) : text },
+            time,
+          ),
+        )
         .join('')}</div><button class="go" data-do="phonedown">${NIGHT.down}</button></div>`
     : step === 1
       ? `<div class="quiet-room">${lines(NIGHT.quiet, 1.2)}<div class="asks" style="animation-delay:9.5s"><b>${esc(NIGHT.ask)}</b>${NIGHT.says.map(([id, say]) => `<button class="choice" data-do="nightsay:${id}">${esc(say)}</button>`).join('')}</div></div>`
@@ -76,14 +79,12 @@ let taps = [], // when you tapped, in seconds
 
 const crackRow = (sim, id) =>
   `<button class="thread" data-do="frontier:${id}"><span class="spark"></span><span><b>${esc(CRACKS[id].name)}</b><small>${esc(CRACKS[id].can)}</small></span></button>`;
-const post = (sim, n) =>
-  `<article class="${n.mod && sim.s.lab.mods[n.mod] ? 'now' : ''}"><small>${when(sim, n.t)}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p></article>`;
 const dots = () =>
   `<div class="taps" aria-hidden="true">${taps.map(t => `<i style="left:${4 + ((t - taps[0]) / Math.max(1.5, taps.at(-1) - taps[0])) * 90}%"></i>`).join('')}</div>`;
 // You tap a rhythm, and the best AI there is counts it.
 const tapper = () => {
   const n = taps.length;
-  return `<p>Tap any rhythm that you know. ${esc(BEST.model)} listens.</p>${dots()}<button class="pad" data-tap>${heard ? 'Again' : n ? 'Go on, then stop' : 'Tap here'}</button>${
+  return `<p>Tap any rhythm that you know. ${esc(best())} listens.</p>${dots()}<button class="pad" data-tap>${heard ? 'Again' : n ? 'Go on, then stop' : 'Tap here'}</button>${
     heard
       ? `<div class="chat"><p>I heard ${n} knocking sound${n === 1 ? '' : 's'}. ${n < 4 ? 'Somebody may be at the door.' : 'Is somebody repairing something near you?'}</p></div><button class="quiet" data-do="hearagain">Play what you tapped</button>`
       : ''
@@ -97,7 +98,7 @@ const talk = id => {
     .map(([me, ai]) => `<p class="me">${esc(me)}</p><p>${esc(ai)}</p>`)
     .join(
       '',
-    )}</div>${next ? `<button class="choice" data-do="askai">${esc(next[0])}<small>${asked ? 'Go on' : `Try it on ${esc(BEST.model)}`}</small></button>` : ''}`;
+    )}</div>${next ? `<button class="choice" data-do="askai">${esc(next[0])}<small>${asked ? 'Go on' : `Try it on ${esc(best())}`}</small></button>` : ''}`;
 };
 export function frontierPage(sim, id) {
   const L = sim.s.lab;
@@ -121,12 +122,7 @@ export function frontierPage(sim, id) {
     title: 'Frontier',
     body: `${why ? `<p class="vow">${esc(why[1])}<small>You, that night</small></p>` : ''}<h3>What AI cannot do</h3>
       ${L.open.map(k => crackRow(sim, k)).join('')}<p class="none">${L.open.length ? `${left ? `There ${left === 1 ? 'is' : 'are'} ${left} more. You have not noticed ${left === 1 ? 'it' : 'them'} yet.` : 'You found them all.'}` : 'It looks like it can do everything. Live your life, and keep your eyes and ears open.'}</p>
-      <h3>News</h3><div class="wire">${
-        [...L.news]
-          .reverse()
-          .map(n => post(sim, n))
-          .join('') || '<p class="none">Nothing new today.</p>'
-      }</div>`,
+      <button class="choice" data-do="social:ai">AI news<small>On Social. The best AI now is ${esc(best())}</small></button>`,
   };
 }
 const redraw = () => g.modalOpen === 'phone' && g.ui.app === 'frontier' && g.samePlace('phone');

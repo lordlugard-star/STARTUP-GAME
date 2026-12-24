@@ -5,6 +5,7 @@ import { esc, num, svg, face, clock, line, when } from './parts.js';
 import { registerPage } from './classroom.js';
 import { schoolPage } from './school.js';
 import { jobsPage } from './jobs.js';
+import { shopPage } from './shop.js';
 import { socialPage, newSocial } from './social.js';
 import { callPage, ringPage } from './call.js';
 import { teamChat, unreadTeam } from './teamchat.js';
@@ -57,7 +58,7 @@ const APPS = {
     '#1b1140',
     '<path d="M3 19c4-9 14-9 18 0M12 3v5M5 6l3 4M19 6l-3 4"/><circle cx="12" cy="16" r="1.5"/>',
   ],
-  machines: ['Obsidia', '#0b0d14', '<path d="M12 2.500l8 5v9l-8 5-8-5v-9zM12 8l3.500 2v4L12 16l-3.500-2v-4z"/>'],
+  shop: ['Shop', '#1f7a4d', '<path d="M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
   office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
@@ -81,19 +82,15 @@ const APPS = {
     '#3b62c4',
     '<path d="M4 4h16a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 20 17H9l-5 4v-4a1.500 1.500 0 0 1-1.500-1.500v-10A1.500 1.500 0 0 1 4 4z"/>',
   ],
-  social: [
-    'Social',
-    '#d6336c',
-    '<path d="M12 20S3.500 14.500 3.500 8.800A4.600 4.600 0 0 1 12 6.300a4.600 4.600 0 0 1 8.500 2.500C20.500 14.500 12 20 12 20z"/>',
-  ],
+  social: ['Social', '#000', '<path d="M4 19L19 4M8 4c6 0 12 6 12 15M4 8c5 0 12 5 12 11"/>'],
   town: ['Map', '#13807b', '<path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/>'],
 };
 const GRID = [
     'alerts',
     'calendar',
     'story',
+    'shop',
     'frontier',
-    'machines',
     'first',
     'startup',
     'work',
@@ -107,15 +104,8 @@ const GRID = [
   ],
   DOCK = ['contacts', 'messages', 'social', 'town'];
 // These apps open as their own window: app name, then window name.
-export const OUTSIDE = {
-  startup: 'dash',
-  team: 'team',
-  office: 'office',
-  help: 'help',
-  town: 'town',
-  machines: 'machines',
-};
-const LATER = ['frontier', 'machines']; // these come after the first night, see frontier.js
+export const OUTSIDE = { startup: 'dash', team: 'team', office: 'office', help: 'help', town: 'town' };
+const LATER = ['frontier']; // this comes after the first night, see frontier.js
 export function phoneView(sim, balance, ui) {
   const s = sim.s,
     unread = s.log.filter(m => !m.read).length,
@@ -125,6 +115,7 @@ export function phoneView(sim, balance, ui) {
       messages: unread,
       social: newSocial(s),
       startup: dashboardNews(sim),
+      shop: s.machines.faults.length,
       work: unreadTeam(s) || (s.issue ? 1 : 0),
       school: s.school ? sim.gaps.length : 0,
     };
@@ -191,6 +182,7 @@ export function phoneView(sim, balance, ui) {
       ];
     },
     social: () => socialPage(sim, ui.person),
+    shop: () => shopPage(sim),
     jobs: () => jobsPage(sim, ui.person),
     school: () => schoolPage(sim, ui.person),
     register: () => registerPage(sim),

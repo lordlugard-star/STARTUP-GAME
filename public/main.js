@@ -34,6 +34,7 @@ import { beep as sfx, music, nowPlaying, setCalm, setSilent, wake } from './ui/a
 import { musicClicks } from './ui/music.js';
 import { frontierClicks, frontierStarts, firstNight } from './ui/frontier.js';
 import { machinesClicks, machinesStarts } from './ui/machines.js';
+import { laptopClicks, laptopStarts } from './ui/laptop.js';
 import { sceneOf, songPicker } from './tracks.js';
 
 const $ = id => document.getElementById(id);
@@ -87,6 +88,7 @@ const WINDOW_STARTS = {
   ...classroomStarts,
   ...frontierStarts,
   ...machinesStarts,
+  ...laptopStarts,
   tech: lookAtSetup,
 }; // what runs once a window is on the screen
 const SHOWS = ['table', 'ride', 'machines']; // windows that lie over their own 3D scene, see setShow in world.js
@@ -123,6 +125,7 @@ const tune = () => {
   music(g.settings.music && !g.dark && !document.hidden ? song : '');
 };
 g.tune = tune;
+g.keepGoing = () => !speed && setSpeed(lastSpeed || 1);
 addEventListener('pointerdown', () => {
   wake();
   setTimeout(tune, 50);
@@ -321,6 +324,7 @@ function itemOf(a) {
 }
 // The small game that comes with an action, once a day. In class that is a CA or an exam.
 function startMini(id) {
+  if (g.modalOpen === 'laptop') return; // you are clicking there already
   const s = g.sim,
     paper = id === 'class' && s.paper;
   if (paper) g.mini = { kind: 'test', ...paper };
@@ -638,7 +642,11 @@ addEventListener('keydown', e => {
   if (e.target.matches?.('input')) return;
   if (e.key === 'Escape') {
     closeMenu();
-    if (['shop', 'tech', 'team', 'office', 'help', 'town', 'ideas', 'phone', 'dash', 'machines'].includes(g.modalOpen))
+    if (
+      ['shop', 'tech', 'team', 'office', 'help', 'town', 'ideas', 'phone', 'dash', 'machines', 'laptop'].includes(
+        g.modalOpen,
+      )
+    )
       close();
   }
   if (g.modalOpen || (e.target.matches?.('button') && e.key === ' ')) return;
@@ -757,7 +765,9 @@ function open(v) {
             ? 'homes'
             : SHOWS.includes(v)
               ? 'show'
-              : '';
+              : v === 'laptop'
+                ? 'lap'
+                : '';
   document.body.classList.toggle('intro', INTRO.includes(v));
   stage(v);
   document.body.classList.toggle('talking', TALKS.includes(v));
@@ -1076,6 +1086,7 @@ for (const clicks of [
   openingClicks,
   frontierClicks,
   machinesClicks,
+  laptopClicks,
 ])
   for (const name in clicks) {
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
@@ -1156,7 +1167,7 @@ const GOALS = [
   ],
   [
     'Get your first real compute',
-    'Obsidia sells it, on your phone. A Halo and one card is a start.',
+    'Vidya sells it, in the Shop app on your phone. An open rig and one card is a start.',
     s => !s.lab.open.length || Object.values(s.machines.own).some(Boolean),
     s => s.cash / (balance.machines.items.halo.cost + balance.machines.items.ember.cost),
   ],
@@ -1332,11 +1343,14 @@ function drawView() {
     b = $('view-desk');
   document.body.classList.toggle('at-desk', live && !g.modalOpen);
   b.hidden = !(live || atSetup()) || !!g.modalOpen;
+  const a = g.sim.s.queue[0];
+  $('view-lap').hidden = !(a?.on && ACTIONS[a.id]?.at === 'desk' && !g.world.inside) || !!g.modalOpen;
   if (b.dataset.live !== String(live)) {
     b.dataset.live = live;
     b.textContent = live ? 'See the whole room' : 'Back to my desk';
   }
 }
+$('view-lap').onclick = () => g.follow(`laptop:${g.sim.laptopWork === 'fix' ? 'bugs' : 'code'}`);
 $('view-desk').onclick = () => {
   const live = !!g.world.closeUp?.live;
   if (atSetup()) {
@@ -1455,8 +1469,9 @@ function advance(dt) {
     return open(e);
   }
   const s = g.sim.s,
-    running = g.started && !g.modalOpen && speed > 0 && !s.bust;
-  if (running) {
+    atLaptop = g.modalOpen === 'laptop', // the clock goes on, and everything else waits until you close it
+    running = g.started && (!g.modalOpen || atLaptop) && speed > 0 && !s.bust;
+  if (running && !atLaptop) {
     rest += dt;
     if (morning) {
       morning = false;
@@ -1509,6 +1524,8 @@ function advance(dt) {
       launchNews = false;
       return open('launch');
     }
+  }
+  if (running) {
     const a = s.queue[0],
       e = g.world.people.get('founder');
     if (a && !a.on && !e.then) {
@@ -1762,4 +1779,5 @@ window.game = {
   close,
   setSpeed,
   nowPlaying,
+  follow: go => g.follow(go),
 }; // for testing

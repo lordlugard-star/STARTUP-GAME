@@ -108,7 +108,7 @@ export const LAYOUT = {
     [2.2, 4.1],
     [3.1, 4.1],
     [4, 4.1],
-  ], // the Halo, then the servers, see addMachines in world.js
+  ], // the open rig, then the servers, see addMachines in world.js
 };
 
 const WHITE = '#f3eee5',

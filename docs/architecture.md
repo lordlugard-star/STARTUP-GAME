@@ -41,7 +41,9 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 | `opening.js` | The opening scene |
 | `chapters.js` | The five-chapter story |
 | `frontier.js` | The frontier story: AI news, what AI cannot do, and its scenes |
-| `machines.js` | Obsidia and what it sells |
+| `machines.js` | Vidya, what it sells, and what can break |
+| `laptop.js` | What is on the laptop screen: code, bugs, small AI models |
+| `founder-posts.js` | What builders and investors post on Social |
 | `moments.js` | Starting characters, surprises, class questions |
 | `lessons.js`, `schools.js` | Courses, subjects, lecturers, universities, classmates |
 | `classroom.js`, `subject-tasks.js` | What happens during a class, in general and for each subject |
@@ -90,7 +92,7 @@ Other files:
 - `town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data and can be swapped for another town.
 - `interiors.js`: the inside of the public buildings. `world.enter(id)` and `world.leave()` swap the room.
 - `campus.js`, `lecture-hall.js`: the university. Its name and colours come from `schools.js`.
-- `machine-models.js`: graphics cards, the Halo and servers. Each home says where they stand with `machines` in its `LAYOUT`: first the Halo, then the servers. The machine room in `ui/machines.js` shows the same models through `world.setShow`.
+- `machine-models.js`: graphics cards, the open rig and servers. Each home says where they stand with `machines` in its `LAYOUT`: first the rig, then the servers. The machine room (`machine-room.js`, clicks in `ui/machines.js`) shows the same models through `world.setShow`.
 - `setup.js` and `setup-*.js`: computer, screens, desk and chair. Each home's desk returns `desk: { w, d, y }`, and the setup is placed from that. `world.equip(own)` updates it without rebuilding the room.
 - `surface.js`: painted floors and walls joined into one mesh.
 - `pool.js`: rules and physics of the pool game, without drawing.

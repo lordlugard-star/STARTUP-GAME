@@ -6,6 +6,9 @@ import { Sim } from '../public/sim.js';
 import { CRACKS, SPARKS, SCENES, NEWS, LABS, NIGHT } from '../public/frontier.js';
 import { SHELVES, MACHINES, DESK_LINES, MODES } from '../public/machines.js';
 import { CUSTOMERS } from '../public/story.js';
+import { BUILDERS, INVESTORS_ONLINE } from '../public/builders.js';
+import { POSTS } from '../public/founder-posts.js';
+import { GAPS, TINY } from '../public/laptop.js';
 
 const read = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
 const balance = read('../public/balance.json');
@@ -146,11 +149,12 @@ test('the news has words, comes once, and changes prices only for some days', ()
   const sim = fresh(),
     { lab } = sim.s;
   for (const n of NEWS) sim.frontierNews(n.id);
-  for (const n of lab.news) (words(n.title, 'news'), words(n.text, 'news'));
+  const posts = sim.s.feed.filter(p => p.ai);
+  assert.equal(posts.length, NEWS.length);
+  for (const p of posts) (words(p.title, 'news'), words(p.text, 'news'));
   assert.equal(new Set(lab.seen).size, NEWS.length);
   sim.frontierNews();
   assert.equal(lab.seen.length, NEWS.length);
-  assert.ok(LABS.length > 1);
   assert.deepEqual(Object.keys(lab.mods).sort(), ['cable', 'cheap', 'dear', 'light']);
   lab.mods = {};
   const price = sim.machinePrice('ember');
@@ -166,7 +170,7 @@ test('machines: what fits, what they earn, and what they cost', () => {
     B = balance.machines;
   s.cash = 1e8;
   assert.equal(sim.compute, 1);
-  assert.equal(sim.whyMachine('ember'), 'Needs the Halo first');
+  assert.equal(sim.whyMachine('ember'), 'Needs the open rig first');
   sim.buyMachine('halo');
   assert.ok(sim.whyMachine('halo'));
   assert.deepEqual(sim.machineNight.earned, 0);
@@ -192,20 +196,125 @@ test('machines: what fits, what they earn, and what they cost', () => {
   assert.ok(!s.machines.on && s.machines.last.note);
   assert.equal(sim.machineCompute, 0);
 
-  // In the villa there is room for more cards than the Halo can hold.
+  // In the villa there is room for more cards than the rig can hold.
   s.office = 'villa';
   for (let i = 0; i < 20; i++) sim.buyMachine('nova');
-  assert.equal(sim.whyMachine('nova'), 'The Halo is full');
+  assert.equal(sim.whyMachine('nova'), 'The rig is full');
   assert.equal(sim.cardsIn, B.slots);
   for (const id of ['ember', 'nova', 'halo']) while (sim.machineCount(id)) sim.sellMachine(id);
   assert.equal(sim.plugged.length, 0);
 });
 
-test('Obsidia has words for everything it sells', () => {
+test('the shop has words for everything it sells', () => {
   const all = SHELVES.flatMap(x => x.items);
   assert.deepEqual(all.filter(id => MACHINES[id]).sort(), Object.keys(balance.machines.items).sort());
   for (const id of all) assert.ok(MACHINES[id] || (DESK_LINES[id] && balance.shop[id].compute), id);
   assert.deepEqual(Object.keys(MODES), Object.keys(balance.machines.modes));
+});
+
+test('the labs take turns: a new model has a higher number and goes to the top', () => {
+  const sim = fresh();
+  for (let i = 0; i < 30; i++) {
+    const { best, models } = structuredClone(sim.s.lab);
+    sim.releaseModel();
+    const now = sim.s.lab.best,
+      post = sim.s.feed.at(-1);
+    assert.notEqual(now, best);
+    assert.equal(sim.s.lab.models[now], models[now] + 1);
+    words(post.text, 'release');
+    assert.equal(post.chart[0][0], sim.modelOf(now));
+    assert.ok(post.chart.every(([, v], i) => v <= 100 && (!i || v < post.chart[0][1])));
+  }
+  for (const id in LABS) assert.ok(!sim.modelOf(id).includes('undefined'));
+});
+
+test('builders and investors post in the same feed, and nobody says the same thing twice in a row', () => {
+  for (const p of POSTS) {
+    assert.ok(p.by ? BUILDERS[p.by] || INVESTORS_ONLINE[p.by] : p.who && p.job, p.text);
+    for (const t of [p.text, ...Object.values(p.app || {}), ...Object.values(p.raised || {}).map(String)])
+      words(t, 'post');
+  }
+  const sim = fresh();
+  assert.ok(
+    sim.s.feed.some(p => p.by),
+    'the app is not empty on the first day',
+  );
+  live(sim, 12);
+  assert.ok(sim.s.feed.length <= 40);
+  const texts = sim.s.feed
+    .filter(p => p.job || p.by)
+    .slice(-20)
+    .map(p => p.text);
+  assert.equal(new Set(texts).size, texts.length);
+});
+
+test('machines get hot and break, and you repair them', () => {
+  const sim = fresh(),
+    { s } = sim,
+    M = s.machines;
+  s.office = 'villa';
+  s.cash = 1e8;
+  for (const id of ['halo', 'nova', 'ember', 'slate']) sim.buyMachine(id);
+  const all = sim.machineCompute;
+  sim.machineBreaks('hot');
+  assert.equal(M.faults[0].kind, 'hot');
+  assert.ok(sim.machineCompute < all);
+  M.dust = 80;
+  sim.repair(M.faults[0].id, 0);
+  assert.equal(M.dust, 0);
+  assert.equal(sim.machineCompute, all);
+
+  // A dead disk: half speed, and a new one costs money.
+  M.faults = [{ kind: 'disk', id: 'slate', n: 0, at: 3 }];
+  assert.equal(all - sim.machineCompute, balance.machines.items.slate.compute / 2);
+  s.cash = 0;
+  assert.ok(sim.repair('slate', 0));
+  s.cash = 1e6;
+  assert.equal(sim.repair('slate', 0), '');
+  assert.equal(s.cash, 1e6 - balance.machines.diskCost);
+
+  // Dust alone makes turbo too hot. Selling the broken one takes the fault away.
+  sim.setMachineMode('turbo');
+  M.dust = 100;
+  assert.ok(sim.machineHeat >= balance.machines.heat.limit);
+  M.faults = [{ kind: 'cable', id: 'ember', n: 0 }];
+  sim.sellMachine('ember');
+  assert.deepEqual(M.faults, []);
+  const kinds = new Set();
+  for (let i = 0; i < 60; i++) {
+    M.dust = i % 2 ? 100 : 0;
+    M.faults = [];
+    sim.machineBreaks();
+    for (const f of M.faults) kinds.add(f.kind);
+  }
+  assert.deepEqual([...kinds].sort(), ['cable', 'disk', 'hot']);
+});
+
+test('the laptop: clicks help only while you work and not too often, and a small model learns', () => {
+  for (const [line, parts, why] of GAPS) {
+    assert.ok(line.includes('___') && why);
+    assert.equal(new Set(parts).size, 3);
+  }
+  assert.deepEqual(Object.keys(TINY), Object.keys(balance.laptop.models));
+  const sim = fresh(),
+    { s } = sim;
+  assert.equal(sim.laptopClick(true), '');
+  s.queue = [{ id: 'build', on: true, m: 0, k: 1 }];
+  const { points } = s;
+  assert.ok(sim.laptopClick(true));
+  assert.equal(s.points, points + balance.laptop.points);
+  assert.equal(sim.laptopClick(true), '');
+  s.t += balance.laptop.gap;
+  const { bugs } = s;
+  sim.laptopClick(false);
+  assert.equal(s.bugs, bugs + 1);
+
+  sim.startRun('names');
+  sim.trainTick(60 * 5);
+  assert.ok(sim.runPart > 0 && sim.runPart < 1);
+  sim.trainTick(60 * 60);
+  assert.equal(s.run, null);
+  assert.deepEqual(s.runs, ['names']);
 });
 
 test('an old save gets the story, and a save with something unknown still opens', () => {
