@@ -1,14 +1,27 @@
 // Training an AI of your own: what you crack, the examples, and the plan. The words are in training.js, the numbers under
 // training in balance.json. How the world stands before that is in rules/frontier.js.
 import { SOURCES, PLACES } from '../training.js';
+import { TROUBLES } from '../night.js';
 import { clamp, money } from './common.js';
+import { newStudy } from './night.js';
 
 // on: the crack that you work on. worth: how much each kind of example teaches, different in every game. known: the kinds that
 // you tested. testing: the one that is tested now. today: how good the best AI is at it.
 // takes: recordings that you did not listen to yet, [{ kind, seed, flaw, n }], n is how many examples it holds.
-// have: examples by kind. poor: how many of them are bad. plan: the plan that you kept.
+// have: examples by kind. poor: how many of them are bad. plan: the last plan. The rest is in rules/night.js.
 export const fields = () => ({
-  study: { on: '', worth: {}, known: {}, testing: '', today: 0, takes: [], have: {}, poor: {}, plan: null },
+  study: {
+    on: '',
+    worth: {},
+    known: {},
+    testing: '',
+    today: 0,
+    takes: [],
+    have: {},
+    poor: {},
+    plan: null,
+    ...newStudy(),
+  },
 });
 
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
@@ -131,7 +144,7 @@ export const rules = {
     };
   },
   // How good the model gets, from 0 to 100. more: what would change if you had more of something, see adviceFor.
-  // Until you test a kind, the plan takes it for an average one.
+  // Until you test a kind, the plan takes it for an average one. truth: what it really teaches.
   scoreFor({ kinds, place, nights }, more = {}) {
     const T = this.b.training,
       { have, poor, worth, known } = this.s.study,
@@ -139,14 +152,20 @@ export const rules = {
       all = used.reduce((a, k) => a + have[k], 0);
     if (!all) return 0;
     const useful =
-        used.reduce((a, k) => a + have[k] * (known[k] ? worth[k] : 1), 0) *
+        used.reduce((a, k) => a + have[k] * (known[k] || more.truth ? worth[k] : 1), 0) *
         (1 + T.variety * (used.length - 1 + (more.mix || 0))) *
         (more.examples || 1),
       dirt = more.clean ? 0 : used.reduce((a, k) => a + (poor[k] || 0), 0) / all,
       power = this.nightCompute(place) * nights * (more.compute || 1),
       skill = T.skills.reduce((a, id) => a + this.skillIn(id), 0) / T.skills.length / this.b.campus.skillMax,
-      part = Math.min(T.over, Math.sqrt(useful / T.examples) * Math.pow(power / T.compute, 0.35));
-    return T.top * part * (1 - T.dirt * dirt) * (1 + T.skill * skill);
+      part = Math.min(T.over, Math.sqrt(useful / T.examples) * Math.pow(power / T.compute, T.power));
+    return (
+      T.top *
+      part *
+      (1 - T.dirt * dirt) *
+      (1 + T.skill * skill) *
+      (1 + T.lesson * Math.min(T.lessons, this.s.study.fails))
+    );
   },
   // What the plan says: how good it may get (from, to), and the chance to be better than the best AI today.
   forecast(plan) {
@@ -166,31 +185,35 @@ export const rules = {
       F = this.forecast(plan);
     if (!used.length) return 'examples';
     if (F.chance >= 0.8) return 'ready';
-    const gain = {
-      examples: this.scoreFor(plan, { examples: 1.5 }),
-      compute: this.scoreFor(plan, { compute: 1.5 }),
-      clean: this.scoreFor(plan, { clean: 1 }),
-      mix: used.length < 2 ? this.scoreFor(plan, { mix: 2 }) : 0,
-    };
     if (F.chance > 0.3 && used.some(k => !known[k])) return 'test';
+    return this.weakSpot(plan);
+  },
+  // What would have helped the most.
+  weakSpot(plan) {
+    const used = plan.kinds.filter(k => this.s.study.have[k] > 0),
+      gain = {
+        examples: this.scoreFor(plan, { examples: 1.5 }),
+        compute: this.scoreFor(plan, { compute: 1.5 }),
+        clean: this.scoreFor(plan, { clean: 1 }),
+        mix: used.length < 2 ? this.scoreFor(plan, { mix: 2 }) : 0,
+      };
     return Object.keys(gain).reduce((a, b) => (gain[b] > gain[a] ? b : a));
   },
   whyPlan(plan) {
     const { cash, points } = this.trainPrice(plan);
+    if (this.s.study.night) return 'It is learning already';
     if (!plan.kinds.some(k => this.s.study.have[k] > 0)) return 'Choose examples first';
     if (points > this.s.campus.points) return `You need ${points} school points`;
     return this.whyPlace(plan.place) || (cash > this.s.cash ? `You need ${money(cash)}` : '');
   },
-  keepPlan({ kinds, place, nights }) {
-    this.s.study.plan = { kinds: [...kinds], place, nights };
-  },
   // Something in the save that does not exist any more.
   dropStudy() {
-    const S = this.s.study,
+    const S = Object.assign(this.s.study, { ...newStudy(), ...this.s.study }), // saves from before the nights
       ok = k => this.sources[k];
     if (!SOURCES[S.on]) S.on = '';
     S.takes = S.takes.filter(t => ok(t.kind));
     if (!ok(S.testing)) S.testing = '';
     if (S.plan && !PLACES[S.plan.place]) S.plan = null;
+    if (S.night && (!PLACES[S.night.plan.place] || (S.night.trouble && !TROUBLES[S.night.trouble.id]))) S.night = null;
   },
 };

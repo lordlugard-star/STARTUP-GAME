@@ -2,6 +2,17 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.24.0, 24 December 2026: teach an AI, the training night
+No spoilers here: what can go wrong, and what people answer, you find out yourself.
+- Your plan has a button now: Start the training. You pay, and your AI learns every night from 20:00 until the morning.
+- A line on your laptop shows how good it is, next to the best AI today. "Hear it now" plays what it can do at this moment.
+- Things go wrong at night. Stay up with it and save it, or sleep and hope. The clock waits while you decide.
+- No idea what to do? Ask the internet. Builders answer you with a small piece of code, and you choose which one to use. Not all of them are right.
+- When it is ready, you test it: tap a rhythm and listen to its answer, then talk to it.
+- It can fail. Then you learn why and what to do better, and your next AI starts a little stronger.
+- The small guide helps with the new screens too.
+- Not there yet: showing your AI to the world. That is the next piece.
+
 ## 0.23.0, 24 December 2026: teach an AI, first piece
 - The AI training program on your laptop has new pages: Examples, Listen and Plan. The small models are still there. It looks like a tool now, black on white, with one colour for each kind of example.
 - The aim: an AI that understands people. Today it hears the words. You teach it the rhythm, the tone, the pauses and what somebody feels.

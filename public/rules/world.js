@@ -19,7 +19,7 @@ const WATCH = {
   broken: ({ s }) => s.machines.faults.length,
   missed: sim => (sim.atSchool ? sim.missedNow : 0),
   crack: ({ s }) => s.lab.open.length,
-  trained: ({ s }) => s.runs.length,
+  trained: ({ s }) => s.runs.length + s.study.models.length,
   staff: ({ s }) => s.staff.length,
   prize: ({ s }) => s.prizes || 0,
 };

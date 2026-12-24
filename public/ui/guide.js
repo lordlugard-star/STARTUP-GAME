@@ -2,6 +2,7 @@
 // goes away when you tap it or do what it says, and the ? in the corner brings it back.
 import { g, balance } from './state.js';
 import { trainPage } from './training.js';
+import { nightOpen } from './night.js';
 
 // For each page: [name, what it points at, the words, when]. The first one that you did not see and that fits is shown.
 const record = '[data-do="record:drums"]:not(:disabled)',
@@ -44,7 +45,31 @@ const record = '[data-do="record:drums"]:not(:disabled)',
       ['chance', '.tr-result h3', 'Your chance to win. More examples, more nights and stronger machines push it up.'],
       ['nights', '[data-do="plannights:1"]', 'More nights make it better. Tap, and watch the big number.'],
       ['where', '[data-do="planplace:cloud"]', 'Stronger machines learn more in one night. Some cost money.'],
-      ['keep', '[data-do="keepplan"]:not(:disabled)', 'Happy with the chance and the price? Keep the plan.'],
+      ['start', '[data-do="startplan"]:not(:disabled)', 'Happy with the chance and the price? Start.'],
+    ],
+    night: [
+      ['wrong', '.nt-trouble h4', 'Read what is wrong, then choose what to do. The clock waits for you.'],
+      [
+        'net',
+        '[data-do="nightask"]:not(:disabled)',
+        'No idea? Ask. Builders answer you, but not all of them are right.',
+      ],
+      ['stay', '[data-do="nightwatch"]:not(:disabled)', 'Things break at night. Stay up, and you can save it.'],
+      [
+        'line',
+        '.nt-line',
+        'The black line is your AI. It must get above the dashed one, the best AI today.',
+        sim => !sim.s.study.night.trouble,
+      ],
+      ['hear', '[data-do="nighthear"]', 'Hear how it plays now. Come back later and hear it again.'],
+    ],
+    test: [
+      [
+        'beat',
+        '.nt-pad',
+        'Tap a rhythm here, or with the space bar. When you stop, it answers.',
+        () => !document.querySelector('.nt-lane i'),
+      ],
     ],
     small: [
       ['small', '[data-do^="trainrun:"]:not(:disabled)', 'Tiny models, only to see how learning looks. Start one.'],
@@ -83,7 +108,11 @@ const pageNow = () =>
       ? ''
       : trainPage() !== 'small' && !g.sim.s.study.on
         ? 'pick'
-        : trainPage();
+        : trainPage() === 'plan' && nightOpen(g.sim)
+          ? g.sim.s.study.night
+            ? 'night'
+            : 'test'
+          : trainPage();
 // Only what you can really see, and not what you must scroll to.
 const find = ([, look]) => {
   const el = document.querySelector(`#modal ${look}`),
