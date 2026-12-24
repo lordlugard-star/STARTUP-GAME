@@ -1,8 +1,9 @@
 // The Social app: everybody's posts, your own posts with their comments, and private messages.
 import { SOCIAL, COMMENTS, REMARKS, OPENERS } from '../social.js';
+import { PROGRESS, TONES } from '../progress.js';
 import { LABS, PRESS } from '../frontier.js';
 import { money } from '../sim.js';
-import { g } from './state.js';
+import { g, balance } from './state.js';
 import { BUILDERS, INVESTORS_ONLINE } from '../builders.js';
 import { inbox, personBody, levelLine } from './network.js';
 import { esc, num, svg, face, when, fxChips } from './parts.js';
@@ -71,8 +72,8 @@ function article(sim, p, open) {
     act = (what, on, icon, label, count, cls = '') =>
       `<button class="like ${cls}${on ? ' on' : ''}" data-do="${what}:${p.id}" ${what === 'social' ? '' : `aria-pressed="${!!on}"`} aria-label="${label}">${svg(icon)}${count}</button>`;
   return tweet(
-    mine ? { ...p, name: sim.s.name } : p,
-    when(sim, p.t),
+    mine ? { ...p, name: sim.s.name, title: p.big && PROGRESS[p.big]?.what } : p,
+    p.big ? `Day ${p.day}` : when(sim, p.t),
     `${!open && sim.taleChoices(p).length ? `<button class="can-act" data-do="social:${p.id}">You can do something here</button>` : ''}<div class="under-post">${act('social', 0, BUBBLE, 'Comments', `${short(p.comments.length + (p.ai ? Math.round(p.likes / 30) : 0))}${n ? `<em>${n} new</em>` : ''}`)}${act('share', p.shared, SHARE, 'Share it', short(shares), 'share')}${act('like', p.liked, HEART, 'Like', short(likes))}<span class="like">${svg(VIEWS)}${short(p.likes * 23 + 40)}</span></div>`,
     open ? 'open' : '',
   );
@@ -90,7 +91,7 @@ function comment(sim, p, c, n) {
 function onePost(sim, p) {
   const mine = p.who === 'me';
   const can = sim.taleChoices(p);
-  const body = `${article(sim, p, true)}${can.length ? `<h3>What do you do?</h3>${can.map((label, i) => `<button class="choice" data-do="taledo:${p.id},${i}">${esc(label)}</button>`).join('')}` : ''}${p.chose ? `<div class="yours"><small>You chose</small><b>${esc(p.chose)}</b><p>${esc(p.after)}</p><p class="notes">${fxChips(p.fx)}</p></div>` : ''}${p.comments.map((c, n) => comment(sim, p, c, n)).join('')}
+  const body = `${article(sim, p, true)}${mine && p.fx ? `<p class="notes">${fxChips(p.fx)}</p>` : ''}${can.length ? `<h3>What do you do?</h3>${can.map((label, i) => `<button class="choice" data-do="taledo:${p.id},${i}">${esc(label)}</button>`).join('')}` : ''}${p.chose ? `<div class="yours"><small>You chose</small><b>${esc(p.chose)}</b><p>${esc(p.after)}</p><p class="notes">${fxChips(p.fx)}</p></div>` : ''}${p.comments.map((c, n) => comment(sim, p, c, n)).join('')}
     ${mine && !p.comments.length ? '<p class="none">No comments yet. Come back a little later.</p>' : ''}
     ${
       mine || p.mine
@@ -154,7 +155,7 @@ const posts = (sim, list, none) =>
 // What you can post today.
 const writer = sim => {
   const { s } = sim;
-  return `<div class="writer">${face(s.name)}<div><b>What is happening?</b>${
+  return `${s.progress.wait.map(id => `<button class="can-tell" data-do="social:tell,${id}"><b>${esc(PROGRESS[id].what)}</b>Tell people?</button>`).join('')}<div class="writer">${face(s.name)}<div><b>What is happening?</b>${
     s.today.post
       ? '<p>You posted today. Answer your comments, or write to somebody.</p>'
       : Object.entries(SOCIAL.kinds)
@@ -165,6 +166,22 @@ const writer = sim => {
           .join('')
   }</div></div>`;
 };
+// Something big happened: what do you say about it?
+function tellPage(sim, id) {
+  sim.sawPage(`social:tell,${id}`);
+  return {
+    title: 'Tell people?',
+    body: `<div class="telling"><h3>${esc(PROGRESS[id].what)}</h3>${Object.entries(TONES)
+      .map(
+        ([k, x]) =>
+          `<button class="choice" data-do="tellit:${id},${k}"><span class="tone">${esc(x.name)}</span>${esc(sim.progressText(id, k))}<small>${esc(x.line)}</small></button>`,
+      )
+      .join(
+        '',
+      )}<label for="own-words">Or in your own words</label><textarea id="own-words" rows="3" maxlength="${balance.progress.letters}" placeholder="What happened today?"></textarea><button class="go" data-do="tellown:${id}">Post it</button><button class="link" data-do="telllater:${id}">Keep it for yourself</button></div>`,
+    back: 'social:',
+  };
+}
 const myself = sim => ({ name: sim.s.name, line: `Building ${sim.idea?.name || 'something'}.` });
 // The top of somebody's page.
 const profile = (x, extra = '') =>
@@ -202,6 +219,7 @@ export function socialPage(sim, at) {
   if (at.startsWith('dm,')) return privateMessage(sim, at.slice(3));
   if (at.startsWith('b,')) return personPage(sim, at.slice(2));
   if (at.startsWith('p,')) return strangerPage(sim, at.slice(2));
+  if (at.startsWith('tell,') && s.progress.wait.includes(at.slice(5))) return tellPage(sim, at.slice(5));
   const p = at && sim.postOf(at),
     foot = bar(sim, at === 'all' ? '' : at);
   if (p) return onePost(sim, p);
@@ -233,6 +251,12 @@ const after = () => {
   g.samePlace('phone');
   g.save();
 };
+const posted = p => {
+  if (!p) return;
+  g.beep(523, 784);
+  socialClicks.social(String(p.id));
+  g.save();
+};
 export const socialClicks = {
   social(at) {
     g.ui = { app: 'social', person: at };
@@ -252,6 +276,20 @@ export const socialClicks = {
     g.sim.post(kind);
     g.ui = { app: 'social', person: 'mine' };
     g.open('phone');
+    g.save();
+  },
+  tellit(arg) {
+    const [id, tone] = arg.split(',');
+    posted(g.sim.tellProgress(id, tone));
+  },
+  tellown(id) {
+    const box = document.getElementById('own-words'),
+      p = g.sim.tellProgress(id, 'own', box.value);
+    p ? posted(p) : box.focus();
+  },
+  telllater(id) {
+    g.sim.skipProgress(id);
+    socialClicks.social('');
     g.save();
   },
   comment(arg) {

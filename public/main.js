@@ -650,7 +650,7 @@ $('dock').onclick = e => {
   if (b) open(b.dataset.open);
 };
 addEventListener('keydown', e => {
-  if (e.target.matches?.('input')) return;
+  if (e.target.matches?.('input, textarea')) return;
   if (e.key === 'Escape') {
     closeMenu();
     if (
@@ -1446,7 +1446,7 @@ const keys = new Set(),
   MOVE = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (MOVE.includes(k) && !e.target.matches?.('input') && !e.ctrlKey && !e.metaKey) {
+  if (MOVE.includes(k) && !e.target.matches?.('input, textarea') && !e.ctrlKey && !e.metaKey) {
     keys.add(k);
     closeMenu();
   }

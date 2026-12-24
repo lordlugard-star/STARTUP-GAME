@@ -102,6 +102,7 @@ The numbers come from `public/balance.json`.
 | Recording people live | 0.23.0 | Big | The drummers play in front of you, with real sound. You choose the moment: longer is worth more and riskier. Saying hello lets you go closer, and 1,000 FCFA makes trouble rare. The other kinds come later. |
 | Small guide for the AI training | 0.23.0 | Feel | One bubble at a time next to the button you need. It shows once, and ? brings it back. |
 | Planning a training | 0.23.0 | Big | Shows the price, the result and the chance before you spend anything. An old laptop alone is not enough: buy machines, use the school lab for points, or rent for 15,000 FCFA a night. |
+| Telling people about your progress | 0.25.0 | Medium | 13 big moments in a game. Like it is: followers and company. Showing off: hype, but it backfires after a failure. Asking for help: building points. Your own words: fun and followers. |
 | The training night | 0.24.0 | Big | Your AI learns at night. Problems come mostly on the first night: a right fix helps it a little, a wrong one or nobody there makes it worse. Staying up costs sleep. People who work with you may save it. |
 | Asking the internet | 0.24.0 | Big | Once a night, three builders answer with code. One is right at least, and who was right before is right again. |
 | Testing your AI | 0.24.0 | Big | You tap a rhythm and it answers with sound. Better than the best AI today: hype, fun and school points. Not better: it says why, and each of the first four failures makes the next one 5% better. |

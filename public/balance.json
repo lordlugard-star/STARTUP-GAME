@@ -1383,6 +1383,18 @@
       "fun": 10
     }
   },
+  "progress": {
+    "note": "Telling people about your progress, see progress.js. letters: how long your own words can be. answersWithin: minutes until people wrote under it. gives: what each way of saying it brings. boast: showing off when it went wrong.",
+    "letters": 240,
+    "answersWithin": 150,
+    "gives": {
+      "honest": {"fans": 12, "company": 10},
+      "proud": {"fans": 6, "hype": 14},
+      "help": {"fans": 5, "company": 5, "points": 6},
+      "own": {"fans": 9, "fun": 10},
+      "boast": {"fans": -6, "hype": 5}
+    }
+  },
   "night": {
     "note": "The nights when your AI learns, see night.js. from, until: hours. troubles: how many on the first night, and the chance of one on each later night. first, last: between these hours of the evening they come, 24.5 is half past midnight. patience: minutes until it is too late. care: the lowest and the highest that your care can make of it. good, bad, missed: what a right fix gives, and what a wrong one or nobody takes. careless: under this, the reason for a failure is that nobody looked after it. helper: the chance, for each person who works with you, that they save it. right: the chance that a builder knows the answer. wins, learns: what you get when it worked, or not.",
     "from": 20,

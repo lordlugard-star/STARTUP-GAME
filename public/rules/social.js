@@ -41,7 +41,12 @@ export const rules = {
     const F = this.s.feed,
       post = { t: Math.floor(this.s.t), id: this.s.nid++, comments: [], ...p };
     F.push(post);
-    if (F.length > this.b.world.feed) F.shift();
+    // Too many: the oldest goes away, but never what you told about your own progress.
+    if (F.length > this.b.world.feed)
+      F.splice(
+        F.findIndex(x => !x.big),
+        1,
+      );
     return post;
   },
   postOf(id) {
@@ -93,11 +98,14 @@ export const rules = {
   commentComes(id) {
     const p = this.postOf(id);
     if (!p) return;
-    const free = FIRST_NAMES.filter(n => !p.comments.some(c => c.who === n)),
-      kind = this.pick(Object.keys(COMMENTS).filter(k => COMMENTS[k].on.includes(p.kind))),
-      who = this.pick(free);
-    p.comments.push({ who, kind, text: this.pick(COMMENTS[kind].text), t: Math.floor(this.s.t), fresh: 1 });
-    this.alert({ kind: 'social', title: `${who} on Social`, text: p.comments.at(-1).text, go: `social:${p.id}` });
+    const kind = this.pick(Object.keys(COMMENTS).filter(k => COMMENTS[k].on.includes(p.kind)));
+    this.commentOn(p, { kind, text: this.pick(COMMENTS[kind].text) });
+  },
+  // Somebody writes under your post.
+  commentOn(p, c) {
+    const who = this.pick(FIRST_NAMES.filter(n => !p.comments.some(x => x.who === n)));
+    p.comments.push({ who, ...c, t: Math.floor(this.s.t), fresh: 1 });
+    this.alert({ kind: 'social', title: `${who} on Social`, text: c.text, go: `social:${p.id}` });
   },
   answerComment(id, n, i) {
     const p = this.postOf(id),
