@@ -42,7 +42,7 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 | `chapters.js` | The five-chapter story |
 | `frontier.js` | The frontier story: AI news, what AI cannot do, and its scenes |
 | `machines.js` | Vidya, what it sells, and what can break |
-| `laptop.js` | What is on the laptop screen: code, bugs, small AI models |
+| `laptop.js` | What is on the laptop screen: questions about your app, code, small AI models |
 | `founder-posts.js` | What builders and investors post on Social |
 | `moments.js` | Starting characters, surprises, class questions |
 | `lessons.js`, `schools.js` | Courses, subjects, lecturers, universities, classmates |

@@ -8,7 +8,7 @@ import { SHELVES, MACHINES, DESK_LINES, MODES } from '../public/machines.js';
 import { CUSTOMERS } from '../public/story.js';
 import { BUILDERS, INVESTORS_ONLINE } from '../public/builders.js';
 import { POSTS } from '../public/founder-posts.js';
-import { GAPS, TINY } from '../public/laptop.js';
+import { CHOICES, GAPS, TINY } from '../public/laptop.js';
 
 const read = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
 const balance = read('../public/balance.json');
@@ -295,6 +295,11 @@ test('the laptop: clicks help only while you work and not too often, and a small
     assert.ok(line.includes('___') && why);
     assert.equal(new Set(parts).size, 3);
   }
+  for (const x of Object.values(CHOICES)) {
+    assert.ok(x.ask && x.part && x.icon);
+    assert.equal(new Set(x.picks.map(p => p[0])).size, 3);
+    assert.ok(x.picks.every(p => p.length === 3 && p[1] && p[2]));
+  }
   assert.deepEqual(Object.keys(TINY), Object.keys(balance.laptop.models));
   const sim = fresh(),
     { s } = sim;
@@ -308,6 +313,14 @@ test('the laptop: clicks help only while you work and not too often, and a small
   const { bugs } = s;
   sim.laptopClick(false);
   assert.equal(s.bugs, bugs + 1);
+  // A good answer gives your app something new, with more points the first time.
+  for (const n of [balance.laptop.points + balance.laptop.part, balance.laptop.points]) {
+    s.t += balance.laptop.gap;
+    const was = s.points;
+    sim.laptopClick(true, 'join');
+    assert.equal(s.points, was + n);
+  }
+  assert.deepEqual(s.appParts, ['join']);
 
   sim.startRun('names');
   sim.trainTick(60 * 5);

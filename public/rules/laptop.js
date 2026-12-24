@@ -1,10 +1,10 @@
 // The screen of your laptop: what your clicks do while you work, and the small models that you train.
 // The words are in laptop.js and the numbers under laptop in balance.json.
-import { TINY } from '../laptop.js';
+import { TINY, CHOICES } from '../laptop.js';
 
 // laptopNext: from when the next click counts. run: the model that learns now, { id, done } in hours of compute.
-// runs: the models that are ready.
-export const fields = () => ({ laptopNext: 0, run: null, runs: [] });
+// runs: the models that are ready. appParts: what your app can do, by the names in CHOICES.
+export const fields = () => ({ laptopNext: 0, run: null, runs: [], appParts: [] });
 
 export const rules = {
   // 'build' or 'fix' while you do that at your desk.
@@ -15,19 +15,26 @@ export const rules = {
   get laptopReady() {
     return !!this.laptopWork && this.s.t >= this.s.laptopNext;
   },
-  // You filled a gap in the code, or hit a bug. Returns what it did, as a short text, or '' when it was too early.
-  laptopClick(good) {
+  // You wrote something, or hit a bug. part: what your app can do now, a name in CHOICES.
+  // Returns what it did, as a short text, or '' when it was too early.
+  laptopClick(good, part) {
     if (!this.laptopReady) return '';
-    const { gap, points, bugs } = this.b.laptop,
+    const { gap, points, bugs, part: more } = this.b.laptop,
       s = this.s;
     s.laptopNext = s.t + gap;
     if (this.laptopWork === 'fix') {
       s.bugs = Math.max(0, s.bugs - bugs);
       return 'One bug less';
     }
-    if (good) this.addPoints(points);
-    else s.bugs += 1;
-    return good ? `+${points} building points` : '+1 bug';
+    if (!good) {
+      s.bugs += 1;
+      return '+1 bug';
+    }
+    const first = part && !s.appParts.includes(part),
+      n = points + (first ? more : 0);
+    if (first) s.appParts.push(part);
+    this.addPoints(n);
+    return `+${n} building points`;
   },
 
   /* ---- small models ---- */
@@ -60,8 +67,9 @@ export const rules = {
       need: first,
     });
   },
-  // A model in the save that does not exist any more.
+  // Something in the save that does not exist any more.
   dropRun() {
+    this.s.appParts = this.s.appParts.filter(id => CHOICES[id]);
     if (!TINY[this.s.run?.id]) this.s.run = null;
   },
 };

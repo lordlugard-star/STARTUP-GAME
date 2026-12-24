@@ -150,10 +150,14 @@ export function pictureOf(id) {
     desk = isDesk(id),
     o = desk
       ? deskOnly(id)
-      : new Machines(id === 'halo' ? ['halo', 'nova', 'nova', 'ember', 'ember'] : [id], [
-          [0, 0],
-          [0, 0],
-        ]),
+      : new Machines(
+          id === 'halo' ? ['halo', 'nova', 'nova', 'ember', 'ember'] : [id],
+          [
+            [0, 0],
+            [0, 0],
+          ],
+          true,
+        ),
     [y, far] = desk
       ? [['gamingPc', 'proPc'].includes(id) ? 0.7 : 0.6, 1.35]
       : { halo: [0.5, 1.9], ember: [0.51, 1.35], nova: [0.54, 1.5], slate: [0.61, 2.3], monolith: [1, 3.5] }[id],

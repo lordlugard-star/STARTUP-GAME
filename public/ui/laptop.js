@@ -1,7 +1,7 @@
 // Your laptop: a window that looks like its screen. The clock goes on while it is open, so you see your work happen,
 // and your clicks help. The rules are in rules/laptop.js, the words in laptop.js.
-import { TINY, GAPS, PROGRAM } from '../laptop.js';
-import { g, balance } from './state.js';
+import { TINY, CHOICES, GAPS, PROGRAM } from '../laptop.js';
+import { g, balance, store, SET } from './state.js';
 import { esc, num, svg, clock } from './parts.js';
 import { knock } from './audio.js';
 
@@ -23,10 +23,18 @@ let at = 'code', // which program is open
   gap = 0, // which gap of the code you look at
   order = [0, 1, 2], // and how its three pieces are mixed
   last = null, // what your last click did: { text, good, why }
-  typed = 0; // how much of the code is on the screen
+  typed = 0, // how much of the code is on the screen
+  ask = '', // the question that you see, a name in CHOICES
+  answer = null; // and what you chose: { code, means, good, text }
 const mix = () => {
   gap = (gap + 1 + Math.floor(Math.random() * 4)) % GAPS.length;
   order = [0, 1, 2].sort(() => Math.random() - 0.5);
+  answer = null;
+  // First what your app does not have yet.
+  const all = Object.keys(CHOICES).filter(id => id !== ask),
+    fresh = all.filter(id => !g.sim.s.appParts.includes(id)),
+    from = fresh.length ? fresh : all;
+  ask = from[Math.floor(Math.random() * from.length)];
 };
 const program = () => PROGRAM.replaceAll('{App}', g.sim.s.name);
 // A little colour for the code.
@@ -36,6 +44,41 @@ const paint = code =>
     (x, note, text, word, n) =>
       note || text || word || n ? `<i class="${note ? 'n' : text ? 's' : word ? 'k' : 'd'}">${esc(x)}</i>` : esc(x),
   );
+
+/* ---- what you build ---- */
+// Your app so far: a picture for each thing that it can do.
+const mini = parts =>
+  `<button class="mini" data-do="laptop:app" aria-label="Your app: it can do ${parts.length} of ${Object.keys(CHOICES).length} things"><b>${esc(g.sim.s.name)}</b><span>${Object.entries(
+    CHOICES,
+  )
+    .map(
+      ([id, x]) =>
+        `<i class="${parts.includes(id) ? (answer?.good && id === ask ? 'on new' : 'on') : ''}">${svg(x.icon)}</i>`,
+    )
+    .join('')}</span></button>`;
+const goal = sim =>
+  `<div class="lp-goal"><div><small>You are building</small><b>${esc(sim.s.name)}</b><p>${esc(sim.idea.name)}</p><div class="bar"><i></i></div><small data-n="goal"></small></div>${mini(sim.s.appParts)}</div>`;
+// The points come in while you work. Only this text moves, so that the buttons below stay where they are.
+function moveGoal(el, sim) {
+  const next = sim.nextLevel,
+    { points } = sim.s,
+    text = next ? `${num(points)} of ${num(next.pointsToReach)} points. Next: ${next.name}` : 'Every level is done.',
+    out = el.querySelector('[data-n="goal"]');
+  if (!out || out.textContent === text) return;
+  out.textContent = text;
+  el.querySelector('.lp-goal .bar i').style.width =
+    `${next ? Math.min(100, (points / next.pointsToReach) * 100) : 100}%`;
+}
+// The file of your app: the good answers that you gave, and what each one means.
+const ownCode = parts =>
+  [`// ${g.sim.s.name}`, ...parts.map(id => `\n// ${CHOICES[id].picks[0][2]}\n${CHOICES[id].picks[0][1]}`)].join('\n');
+const plainFoot = sim => {
+  if (answer)
+    return `<p class="${answer.good ? 'yes' : 'no'}">${esc(answer.text)}${answer.good ? `. ${esc(CHOICES[ask].part)}` : ''}</p><p><small>What this code means</small><br />${esc(answer.means)}</p>${sim.laptopReady ? '<button class="go" data-do="nextask">Next question</button>' : '<div class="bar wait"><i></i></div>'}`;
+  if (!sim.laptopReady)
+    return '<p>You are writing. The next question comes in a moment.</p><div class="bar wait"><i></i></div>';
+  return `<p>${esc(CHOICES[ask].ask)}</p><div class="picks">${order.map(i => `<button data-do="tellapp:${i}">${esc(CHOICES[ask].picks[i][0])}</button>`).join('')}</div>`;
+};
 
 /* ---- the programs ---- */
 const start = (id, label) => {
@@ -47,15 +90,18 @@ const note = () =>
 const VIEW = {
   code(sim) {
     const on = sim.laptopWork === 'build',
+      real = g.settings.realCode,
       [line, parts] = GAPS[gap];
     if (!sim.idea)
       return `<div class="lp-middle"><b>An empty file</b><p>First choose what you want to build.</p><button class="go" data-do="ideas">Choose</button></div>`;
-    return `<pre class="editor" aria-hidden="true"></pre><div class="lp-foot">${
+    return `${goal(sim)}<pre class="editor${real ? '' : ' plain'}" aria-hidden="true"></pre><div class="lp-foot">${
       !on
-        ? `<p>${esc(sim.idea.name)}. ${sim.nextLevel ? `${num(sim.s.points)} of ${num(sim.nextLevel.pointsToReach)} points to: ${esc(sim.nextLevel.name)}.` : 'Every level is done.'}</p>${start('build', 'Start building')}`
-        : sim.laptopReady
-          ? `<p>What goes in the gap?</p><code>${paint(line).replace('___', '<u>&nbsp;?&nbsp;</u>')}</code><div class="pieces">${order.map(i => `<button data-do="piece:${i}">${esc(parts[i])}</button>`).join('')}</div>`
-          : `${note() || '<p>You are writing.</p>'}<div class="bar wait"><i></i></div>`
+        ? `<p>${real ? 'Fill the gaps in the code.' : 'You decide what your app does, in plain words. The laptop writes the code.'}</p>${start('build', 'Start building')}`
+        : !real
+          ? plainFoot(sim)
+          : sim.laptopReady
+            ? `<p>What goes in the gap?</p><code>${paint(line).replace('___', '<u>&nbsp;?&nbsp;</u>')}</code><div class="pieces">${order.map(i => `<button data-do="piece:${i}">${esc(parts[i])}</button>`).join('')}</div>`
+            : `${note() || '<p>You are writing.</p>'}<div class="bar wait"><i></i></div>`
     }</div>`;
   },
   bugs(sim) {
@@ -71,7 +117,7 @@ const VIEW = {
   app(sim) {
     const { s } = sim;
     if (!sim.idea) return VIEW.code(sim);
-    return `<div class="browser"><div class="url">${esc(s.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'my')}.app</div><div class="site"><h3>${esc(s.name)}</h3><p>${esc(sim.idea.name)}</p>${sim.launched ? '<span class="lp-cta">Join</span>' : '<span class="lp-cta">Coming soon</span>'}</div>
+    return `<div class="browser"><div class="url">${esc(s.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'my')}.app</div><div class="site"><h3>${esc(s.name)}</h3><p>${esc(sim.idea.name)}</p>${sim.launched ? '<span class="lp-cta">Join</span>' : '<span class="lp-cta">Coming soon</span>'}${s.appParts.length ? `<div class="can">${s.appParts.map(id => `<span>${svg(CHOICES[id].icon)}${esc(CHOICES[id].part)}</span>`).join('')}</div>` : ''}</div>
       <div class="cells"><div><small>Users</small><b>${num(s.users)}</b></div><div><small>They pay</small><b>${num(sim.paying)}</b></div><div><small>Hype</small><b>${Math.round(s.hype)}</b></div><div><small>Bugs</small><b>${Math.ceil(s.bugs)}</b></div></div></div>
       <div class="lp-foot lp-row">${start('promote', 'Tell people about it')}<button class="quiet" data-do="dash">All the numbers</button></div>`;
   },
@@ -95,7 +141,7 @@ const VIEW = {
 };
 const inside = () => {
   const { sim } = g;
-  return `<div class="lp-bar"><b>${ICONS[at][0]}</b><span></span></div><div class="lp-body">${VIEW[at](sim)}</div>
+  return `<div class="lp-bar"><b>${ICONS[at][0]}</b><span></span>${at === 'code' && sim.idea ? `<button data-do="realcode">${g.settings.realCode ? 'Plain words' : 'I can code'}</button>` : ''}</div><div class="lp-body">${VIEW[at](sim)}</div>
     <nav class="lp-dock">${Object.entries(ICONS)
       .map(
         ([id, [name, color, d]]) =>
@@ -133,6 +179,19 @@ const shake = n => {
 };
 const loss = p => 0.05 + 0.9 * Math.exp(-4.2 * p) + shake(Math.round(p * 1500)) * (0.03 + 0.1 * Math.exp(-3 * p));
 let time = 0;
+// Puts code on the screen, only when it is new. most: how many lines, the last ones.
+function write(editor, text, most = Infinity) {
+  if (editor.text === text) return;
+  editor.text = text;
+  const lines = text.split('\n'),
+    from = Math.max(0, lines.length - most);
+  editor.innerHTML = lines
+    .slice(from)
+    .map((l, i) => `<div><span>${from + i + 1}</span>${paint(l)}</div>`)
+    .join('');
+  editor.lastChild.insertAdjacentHTML('beforeend', '<b class="cursor"></b>');
+  editor.scrollTop = editor.scrollHeight;
+}
 function chart(c, p) {
   const x = c.getContext('2d'),
     W = c.width,
@@ -160,23 +219,24 @@ function move(dt) {
   if (!el) return;
   time += dt;
   if (state(sim) !== was) {
-    if (sim.laptopReady && at === 'code' && !was.includes('build,true')) mix();
+    if (sim.laptopReady && at === 'code' && !answer && !was.includes('build,true')) mix();
     return redraw();
   }
   el.querySelector('.lp-bar span').textContent = clock(sim.minuteOfDay);
+  moveGoal(el, sim);
   const editor = el.querySelector('.editor');
-  if (editor) {
+  if (editor?.classList.contains('plain')) {
+    // Your own code. The answer that you gave last writes itself, a wrong one goes away again.
+    typed += dt * 34;
+    const parts = sim.s.appParts.filter(id => !(answer?.good && id === ask));
+    write(
+      editor,
+      ownCode(parts) + (answer ? `\n\n// ${answer.means}\n${answer.code.slice(0, Math.floor(typed))}` : '\n'),
+    );
+  } else if (editor) {
     if (sim.laptopWork === 'build') typed += dt * 34;
-    const all = program(),
-      lines = all.slice(0, 120 + (Math.floor(typed) % all.length)).split('\n'),
-      from = Math.max(0, lines.length - 16);
-    editor.innerHTML = lines
-      .slice(from)
-      .map(
-        (l, i, all) =>
-          `<div><span>${from + i + 1}</span>${paint(l)}${i === all.length - 1 ? '<b class="cursor"></b>' : ''}</div>`,
-      )
-      .join('');
+    const all = program();
+    write(editor, all.slice(0, 120 + (Math.floor(typed) % all.length)), 16);
   }
   const wait = el.querySelector('.wait i');
   if (wait) wait.style.width = `${Math.min(100, 100 - ((sim.s.laptopNext - sim.s.t) / balance.laptop.gap) * 100)}%`;
@@ -194,6 +254,7 @@ function move(dt) {
 }
 export const laptopStarts = {
   laptop() {
+    if (!ask) mix();
     was = state(g.sim);
     g.play = move;
     move(0);
@@ -219,6 +280,27 @@ export const laptopClicks = {
     last = { text, good, why: GAPS[gap][2] };
     g.beep(...(good ? [523, 784] : [220]));
     mix();
+    redraw();
+  },
+  // Your answer in plain words.
+  tellapp(i) {
+    const [, code, means] = CHOICES[ask].picks[i],
+      good = +i === 0,
+      text = g.sim.laptopClick(good, ask);
+    if (!text) return;
+    answer = { code, means, good, text };
+    typed = 0;
+    g.beep(...(good ? [523, 784] : [220]));
+    redraw();
+  },
+  nextask() {
+    mix();
+    redraw();
+  },
+  realcode() {
+    g.settings.realCode = !g.settings.realCode;
+    store.set(SET, g.settings);
+    last = answer = null;
     redraw();
   },
   squash() {

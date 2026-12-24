@@ -13,7 +13,9 @@ This is the first part of a bigger story about your startup life. It has surpris
 - Your machines stand in your home, with their lights on. Tap them to go to the machine room: walk up to one, take a card out, wake it up or let it sleep. Quiet, Normal or Turbo.
 - Machines get dusty and hot, and parts can fail. You look for the problem and repair it with your own hands.
 - Machines earn money at night, when other people rent them, and they cost electricity. A small room has few sockets, a bigger home has more.
-- Your laptop is a real screen now. While you work, open it: write code, squash bugs, look at your app, or train a small AI and watch it learn. What you click helps your work.
+- Your laptop is a real screen now. While you work, open it: build your app, squash bugs, look at what you made, or train a small AI and watch it learn. What you click helps your work.
+- You do not need to know code. The laptop asks in plain words what your app should do, writes the code for your answer and tells you what it means. A small picture of your app grows with each good answer. If you can code, tap "I can code" and fill the gaps yourself.
+- The apps on your phone are in groups with a name: Social, Startup, Tech, School and Life.
 - Social is one feed, like the big apps. The AI companies post what they release, builders show what they made and who gave them money, and investors post too. The separate Builders page is gone: tap a name to see that person and write to them.
 - A new computer for your desk: the Blade laptop.
 - Not there yet: training a big AI of your own. That is part 2.

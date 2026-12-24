@@ -97,7 +97,7 @@ The numbers come from `public/balance.json`.
 | Machine room | 0.22.0 | Feel | You can touch your machines, and they answer with light and sound. |
 | Renting out your machines | 0.22.0 | Medium | They earn money at night, minus the electricity. Turbo earns more, but the fuse can burn. |
 | Machines that get hot and break | 0.22.0 | Medium | Dust, heat, a loose cable or a broken disk makes them slower until you repair them. |
-| Laptop screen | 0.22.0 | Big | While you work, you can write code, squash bugs and look at your app. Good clicks give building points. |
+| Laptop screen | 0.22.0 | Big | While you work, you decide in plain words what your app does, and the laptop writes the code. Good answers give building points and 12 things your app can do, bad ones a bug. "I can code" shows real gaps instead. |
 | Small AI models on the laptop | 0.22.0 | Feel | You train one and watch it learn. It shows what training is before part 2. |
 | Social as one feed | 0.22.0 | Medium | AI companies, builders and investors post next to your own users. It is how you hear what goes on in tech. |
 
@@ -126,7 +126,7 @@ The numbers come from `public/balance.json`.
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
 | The game saves by itself | 0.2.0 | Big | You can close it and go on later, in the same browser. |
-| A phone with apps | 0.5.0 | Big | Almost everything in your life is in one place. |
+| A phone with apps | 0.5.0 | Big | Almost everything in your life is in one place. Since 0.22.0 the apps are in groups with a name. |
 | Low graphics | 0.2.0 | Medium | The game can run on a small laptop. It turns on by itself when the game is slow. |
 | Broken saves are kept | 0.8.2 | Medium | The game still starts, and nothing is thrown away. |
 

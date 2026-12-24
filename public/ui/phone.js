@@ -85,24 +85,15 @@ const APPS = {
   social: ['Social', '#000', '<path d="M4 19L19 4M8 4c6 0 12 6 12 15M4 8c5 0 12 5 12 11"/>'],
   town: ['Map', '#13807b', '<path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/>'],
 };
-const GRID = [
-    'alerts',
-    'calendar',
-    'story',
-    'shop',
-    'frontier',
-    'first',
-    'startup',
-    'work',
-    'team',
-    'school',
-    'jobs',
-    'bank',
-    'office',
-    'music',
-    'help',
-  ],
-  DOCK = ['contacts', 'messages', 'social', 'town'];
+// The home screen: each group has a name, so that you know where to look.
+const GROUPS = {
+    Social: ['social', 'messages', 'contacts', 'alerts'],
+    Startup: ['startup', 'first', 'team', 'work'],
+    Tech: ['shop', 'frontier'],
+    School: ['school', 'calendar'],
+    Life: ['bank', 'office', 'jobs', 'story'],
+  },
+  DOCK = ['town', 'music', 'help'];
 // These apps open as their own window: app name, then window name.
 export const OUTSIDE = { startup: 'dash', team: 'team', office: 'office', help: 'help', town: 'town' };
 const LATER = ['frontier']; // this comes after the first night, see frontier.js
@@ -121,7 +112,7 @@ export function phoneView(sim, balance, ui) {
     };
   const icon = id => {
     const [l, c, d] = APPS[id];
-    return `<button class="app" data-do="app:${id}"><span style="background:${c}">${svg(d)}${badge[id] ? `<em>${badge[id]}</em>` : ''}</span>${DOCK.includes(id) ? `<i class="sr">${l}</i>` : l}</button>`;
+    return `<button class="app" data-do="app:${id}"><span style="background:${c}">${svg(d)}${badge[id] ? `<em>${badge[id]}</em>` : ''}</span>${l}</button>`;
   };
   const bat = Math.max(8, Math.round(100 - ((sim.minuteOfDay - 420 + 1440) % 1440) / 11));
   const status = `<div class="status"><b>${clock(sim.minuteOfDay)}</b><span><svg viewBox="0 0 18 12" width="18" height="12" fill="currentColor" aria-hidden="true"><rect y="8" width="3" height="4"/><rect x="5" y="5" width="3" height="7"/><rect x="10" y="2.500" width="3" height="9.500"/><rect x="15" width="3" height="12" opacity=".35"/></svg>${bat}%<u class="bat"><i style="width:${bat}%"></i></u></span></div>`;
@@ -216,10 +207,16 @@ export function phoneView(sim, balance, ui) {
   };
   let inner;
   if (!ui.app)
-    inner = `<div class="home"><div class="bigclock"><b>${clock(sim.minuteOfDay)}</b><small>${WEEK[sim.weekday]}, day ${sim.day}</small></div><div class="grid">${GRID.filter(
-      id => s.lab.began || !LATER.includes(id),
+    inner = `<div class="home"><div class="bigclock"><b>${clock(sim.minuteOfDay)}</b><small>${WEEK[sim.weekday]}, day ${sim.day}</small></div><div class="groups">${Object.entries(
+      GROUPS,
     )
-      .map(icon)
+      .map(
+        ([name, ids]) =>
+          `<section class="apps${ids.length < 3 ? ' half' : ''}"><h3>${name}</h3>${ids
+            .filter(id => s.lab.began || !LATER.includes(id))
+            .map(icon)
+            .join('')}</section>`,
+      )
       .join('')}</div><div class="dock">${DOCK.map(icon).join('')}</div></div>`;
   else {
     const page = APP[ui.app](),

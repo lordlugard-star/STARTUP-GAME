@@ -532,10 +532,22 @@ const look = async () => {
   s.laptopNext = 0;
   const pts = s.points + s.level * 1e6;
   game.advance(0.1);
+  await until(() => button('tellapp:0'), 'a question about your app');
+  check('the laptop, a question');
+  click('tellapp:0');
+  if (s.points + s.level * 1e6 < pts + 2 || s.appParts.length !== 1) bad.push('laptop: a good answer gives nothing');
+  check('the laptop, a good answer');
+  s.laptopNext = 0;
+  await until(() => button('nextask'), 'the next question');
+  click('nextask');
+  click('tellapp:1');
+  check('the laptop, a bad answer');
+  s.laptopNext = 0;
+  click('realcode');
   await until(() => button('piece:0'), 'the gap in the code');
   check('the laptop, a gap');
   click('piece:0');
-  if (s.points + s.level * 1e6 < pts + 2) bad.push('laptop: a right piece gives nothing');
+  click('realcode');
   for (const at of ['bugs', 'app', 'ai']) {
     click(`laptop:${at}`);
     check(`the laptop, ${at}`);

@@ -165,8 +165,8 @@ class Leds {
   }
 }
 const solid = kit => kit.mesh(metal, false),
-  tube = (points, r, seg = 24) =>
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), seg, r, 6);
+  tube = (points, r, seg = 24, sides = 6) =>
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), seg, r, sides);
 
 /* ---- the parts ---- */
 // A fan that blows to +z. Its blades turn around z.
@@ -409,6 +409,18 @@ function rack(id, light, fine) {
     face = d / 2 - 0.035, // the front of what is inside
     iw = 0.482, // 19 inches
     parts = { disks: [], fans: [] };
+  // In your home you never stand this close: straight corners, and what opens in the machine room is one shape there.
+  if (!fine) {
+    const box = k.box;
+    k.box = (...a) => box.apply(k, [...a.slice(0, 7), { ...a[7], r: 0 }]);
+  }
+  const turns = (r, x, y, z) => {
+    if (!fine) return k.add(new THREE.CircleGeometry(r, 12), '#1d2027', x, y, z + 0.012);
+    const f = fan(r, '#2b2f38', 7);
+    f.add(grime(r * 1.05, 0.014));
+    f.userData.fan = parts.fans.push(f) - 1;
+    place(f, x, y, z);
+  };
   // The cabinet.
   k.box(w, 0.05, d, 0, 0, 0, DARK, { r: 0.004 })
     .box(w, 0.03, d, 0, h - 0.03, 0, DARK, { r: 0.004 })
@@ -417,7 +429,7 @@ function rack(id, light, fine) {
     k.box(0.012, h - 0.08, d - 0.02, s * (w / 2 - 0.006), 0.05, 0, DARK, { r: 0 })
       .box((w - iw) / 2 - 0.008, h - 0.08, 0.02, s * (w / 2 - (w - iw) / 4 - 0.004), 0.05, face - 0.012, GREY, { r: 0 })
       .box(0.02, h - 0.02, 0.02, s * (w / 2 - 0.01), 0.01, d / 2 - 0.01, BLACK, { r: 0.002 });
-    for (let i = 0; i < total; i++)
+    for (let i = 0; fine && i < total; i++)
       k.box(0.008, 0.008, 0.002, s * (iw / 2 + 0.012), 0.066 + i * U + U / 2, face - 0.001, '#08090b', { r: 0 });
     for (const z of [-1, 1]) k.cyl(0.02, 0.02, 0.02, s * (w / 2 - 0.05), -0.004, z * (d / 2 - 0.06), BLACK);
   }
@@ -449,12 +461,10 @@ function rack(id, light, fine) {
           const cw = fw / cols,
             ch = (uh - 0.012) / rows,
             r = Math.min(cw, ch) * 0.45,
-            f = fan(r, '#2b2f38', 7);
-          f.add(grime(r * 1.05, 0.014));
-          place(f, x - fw / 2 + cw * ((i % cols) + 0.5), y + 0.006 + ch * (Math.floor(i / cols) + 0.5), face - 0.022);
-          k.add(new THREE.TorusGeometry(r * 1.04, 0.0025, 4, 20), GREY, f.position.x, f.position.y, face - 0.012);
-          const i2 = parts.fans.push(f) - 1;
-          f.userData.fan = i2;
+            fx = x - fw / 2 + cw * ((i % cols) + 0.5),
+            fy = y + 0.006 + ch * (Math.floor(i / cols) + 0.5);
+          turns(r, fx, fy, face - 0.022);
+          if (fine) k.add(new THREE.TorusGeometry(r * 1.04, 0.0025, 4, 20), GREY, fx, fy, face - 0.012);
         }
         if (!fine) place(grille(fw, uh - 0.012), x, mid, face + 0.001);
         for (let i = 0; i <= cols; i++)
@@ -489,7 +499,8 @@ function rack(id, light, fine) {
                 [s * (iw / 2 + 0.018), y - 0.24, face + 0.012],
               ],
               0.0028,
-              14,
+              fine ? 14 : 7,
+              fine ? 6 : 3,
             ),
             c,
           );
@@ -508,16 +519,14 @@ function rack(id, light, fine) {
       const uh2 = uh - 0.056; // the fans are below the name
       for (let i = 0; i < 6; i++) {
         const r = Math.min((iw - 0.1) / 6, uh2 / 4) * 0.96,
-          f = fan(r, '#2b2f38', 7),
           x = ((i % 3) - 1) * 0.128,
           fy = y + uh2 * (i < 3 ? 0.26 : 0.75);
-        f.add(grime(r * 1.02, 0.014));
-        place(f, x, fy, face - 0.03);
-        k.add(new THREE.TorusGeometry(r * 1.02, 0.003, 4, 24), GREY, x, fy, face - 0.012);
+        turns(r, x, fy, face - 0.03);
+        k.add(new THREE.TorusGeometry(r * 1.02, 0.003, 4, fine ? 24 : 10), GREY, x, fy, face - 0.012);
+        if (!fine) continue;
         for (const q of [0.35, 0.7]) k.add(new THREE.TorusGeometry(r * q, 0.0012, 3, 20), STEEL, x, fy, face - 0.008);
         for (const a of [0, Math.PI / 2])
           k.add(new THREE.BoxGeometry(r * 2, 0.0024, 0.0024), STEEL, x, fy, face - 0.008, { rz: a + 0.78 });
-        f.userData.fan = parts.fans.push(f) - 1;
       }
     }
     if (what === 'fans') {
@@ -549,7 +558,8 @@ function rack(id, light, fine) {
               [s * 0.262, mid - 0.008, face + 0.026],
             ],
             0.0045,
-            6,
+            fine ? 6 : 3,
+            fine ? 6 : 3,
           ),
           s < 0 ? '#2b5fa8' : '#a83a34',
         );
@@ -591,6 +601,19 @@ function rack(id, light, fine) {
       for (let i = 0; i < 8; i++) {
         const x = ((i % 4) - 1.5) * 0.112,
           dy = mid + (i < 4 ? 1 : -1) * U * 0.7;
+        if (!fine) {
+          k.box(DISK[0], DISK[1], 0.01, x, dy - DISK[1] / 2, face - 0.004, DARK).box(
+            DISK[0] * 0.62,
+            DISK[1] * 0.5,
+            0.004,
+            x - DISK[0] * 0.12,
+            dy - DISK[1] * 0.25,
+            face + 0.002,
+            '#0a0b0e',
+          );
+          leds.add(x + DISK[0] * 0.44, dy + DISK[1] * 0.25, face + 0.0045, h, { w: 0.007, h: 0.007 });
+          continue;
+        }
         const o = solid(disk());
         place(o, x, dy, face - 0.004);
         o.userData.home = o.position.clone();

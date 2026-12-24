@@ -1336,9 +1336,10 @@
     "cutChance": 0.5
   },
   "laptop": {
-    "note": "The screen of your laptop, see laptop.js. gap: minutes between two clicks that count. points: building points for a right piece of code. bugs: how many a hit takes away. models: hours of compute that each small model needs, with compute 1. learned: what the first training of each gives.",
+    "note": "The screen of your laptop, see laptop.js. gap: minutes between two clicks that count. points: building points for a right answer. part: more points, the first time that it gives your app something new. bugs: how many a hit takes away. models: hours of compute that each small model needs, with compute 1. learned: what the first training of each gives.",
     "gap": 25,
     "points": 2,
+    "part": 6,
     "bugs": 0.8,
     "models": {
       "names": 10,
