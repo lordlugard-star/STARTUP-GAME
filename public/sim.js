@@ -35,6 +35,7 @@ import * as laptop from './rules/laptop.js';
 import * as training from './rules/training.js';
 import * as night from './rules/night.js';
 import * as progress from './rules/progress.js';
+import * as offers from './rules/offers.js';
 import * as live from './rules/live.js';
 import { SOURCES } from './training.js';
 import { BANDS } from './live.js';
@@ -75,6 +76,7 @@ export const SUBJECTS = [
   laptop,
   training,
   night,
+  offers,
   live,
   world,
 ];

@@ -47,6 +47,7 @@ const record = '[data-do="record:drums"]:not(:disabled)',
       ['where', '[data-do="planplace:cloud"]', 'Stronger machines learn more in one night. Some cost money.'],
       ['start', '[data-do="startplan"]:not(:disabled)', 'Happy with the chance and the price? Start.'],
     ],
+    film: [['film', '[data-do="filmit"]', 'It works, and nobody knows. Make one video, and show it to the world.']],
     night: [
       ['wrong', '.nt-trouble h4', 'Read what is wrong, then choose what to do. The clock waits for you.'],
       [
@@ -112,7 +113,9 @@ const pageNow = () =>
           ? g.sim.s.study.night
             ? 'night'
             : 'test'
-          : trainPage();
+          : trainPage() === 'plan' && !g.sim.whyFilm()
+            ? 'film'
+            : trainPage();
 // Only what you can really see, and not what you must scroll to.
 const find = ([, look]) => {
   const el = document.querySelector(`#modal ${look}`),

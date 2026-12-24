@@ -1805,6 +1805,16 @@ export const TALES = {
 
 // What the people on Social write when something happens, whoever they are. {app} is their own.
 export const ECHO = {
+  shown: [
+    'Somebody made an AI that hears rhythm. In a ROOM. I closed {app} for one hour and tapped on things.',
+    'My mother asked why {app} cannot do what "that one with the tapping" does. Good question, Mum.',
+    'I watched the video of {me} eleven times. Then I deleted my excuses.',
+  ],
+  caught: [
+    'I played both videos at the same time. It was one video.',
+    'So {lab} has nine hundred engineers and one screen recorder.',
+    'If they copy {me}, they will copy {app}. I feel honoured and sick.',
+  ],
   aidown: [
     '{app} is also down. It sits on {lab}. I sit on the floor.',
     'We asked a human at {app} to answer everybody today. The human is me.',

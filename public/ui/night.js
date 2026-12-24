@@ -1,6 +1,7 @@
 // The page of the training program while your AI learns: the line that climbs, what goes wrong, the builders on the internet,
 // and the test at the end. The rules are in rules/night.js, the words and sounds in night.js.
 import { TROUBLES, FAILS, FINE, attemptOf, answerTo } from '../night.js';
+import { VIDEO } from '../offers.js';
 import { g, balance } from './state.js';
 import { esc, clock } from './parts.js';
 import { playTake } from './audio.js';
@@ -17,10 +18,12 @@ let sound = null, // what plays: { hits, secs, from, stop }
   timer = 0,
   shown = null, // the result, once you saw it: { score, today, good, why }
   playing = false, // you play with an AI that is finished
+  filming = false, // you make the video for the world
+  words = VIDEO, // what you write under it
   sure = false; // you tapped Stop once
 
 const N = () => g.sim.s.study.night,
-  R = () => g.sim.s.study.ready || shown || (playing && { score: g.sim.s.study.mine, today: 0, seed: 7 }),
+  R = () => ((playing || filming) && { score: g.sim.s.study.mine, today: 0, seed: 7 }) || g.sim.s.study.ready || shown,
   how = () => {
     const r = R();
     return (r.good ?? r.score > r.today) ? 'good' : r.why;
@@ -37,13 +40,13 @@ export function leaveNight() {
   nightQuiet();
   clearTimeout(timer);
   shown = null;
-  playing = sure = false;
+  playing = filming = sure = false;
   step = 0;
   taps = [];
   answer = null;
   said = '';
 }
-export const nightOpen = sim => !!(sim.s.study.night || sim.s.study.ready || shown || playing);
+export const nightOpen = sim => !!(sim.s.study.night || sim.s.study.ready || shown || playing || filming);
 export const nightState = sim => {
   const S = sim.s.study,
     T = S.night?.trouble;
@@ -130,25 +133,34 @@ const lane = (name, list, long, ai) =>
   `<div class="nt-lane"><span>${name}</span><div>${list.map(t => `<i ${ai ? 'class="ai"' : ''} style="left:${(t / long) * 97}%"></i>`).join('')}</div></div>`;
 const result = (sim, r) =>
   r.good
-    ? `<h3>It understands.</h3><p>Your AI: <b>${r.score}</b>. The best AI today: <b>${r.today}</b>. From your room.</p><p>Nobody out there knows yet. Showing it to the world comes with the next version of the game.</p>`
+    ? `<h3>It understands.</h3><p>Your AI: <b>${r.score}</b>. The best AI today: <b>${r.today}</b>. From your room.</p><p>${sim.whyFilm() ? 'The world knows it already.' : 'Nobody out there knows yet.'}</p>`
     : `<h3>Not yet.</h3><p>Your AI: <b>${r.score}</b>. The best AI today: <b>${r.today}</b>.</p><p>${esc(FAILS[r.why].why)} ${esc(FAILS[r.why].next)}</p><p>Everybody who made something good has a night like this. You learned from it: your next AI starts better.</p>`;
+const HEAD = {
+  test: ['Test it', 'Tap a rhythm, any rhythm. Then stop and listen.'],
+  play: ['Play with it', 'Tap a rhythm, any rhythm. Then stop and listen.'],
+  film: ['Film it', 'One video, no cut. Tap a rhythm that is really yours, then stop and let it answer.'],
+};
+export const filmButton = '<button class="tr-main" data-do="filmit">Show it to the world</button>';
 function test(sim) {
-  const good = how() === 'good';
+  const good = how() === 'good',
+    [title, line] = HEAD[filming ? 'film' : playing ? 'play' : 'test'];
   if (step === 2)
-    return `<div class="tr-page">${result(sim, shown)}<div class="nt-do"><button class="tr-main" data-do="nightnew">${shown.good ? 'Done' : 'Make a new plan'}</button>${shown.good ? '<button data-do="nightplay">Play with it</button>' : ''}</div></div>`;
+    return `<div class="tr-page">${result(sim, shown)}<div class="nt-do">${shown.good && !sim.whyFilm() ? filmButton : `<button class="tr-main" data-do="nightnew">${shown.good ? 'Done' : 'Make a new plan'}</button>`}${shown.good ? '<button data-do="nightplay">Play with it</button>' : ''}</div></div>`;
+  if (step === 1 && filming)
+    return `<div class="tr-page"><h3>Post it</h3><label for="film-words">What do you write under your video?</label><textarea id="film-words" rows="3" maxlength="${balance.progress.letters}">${esc(words)}</textarea><div class="nt-do"><button class="tr-main" data-do="filmpost">Post it</button><button data-do="filmit">Film it again</button></div></div>`;
   if (step === 1)
     return `<div class="tr-page"><h3>Now say something</h3><p>Not only what you say. How you say it.</p><div class="nt-chat">${said ? `<p class="me">${esc(FINE.you)}</p>${said === 'done' ? `<p>${esc(good ? FINE.good : FINE.bad)}</p>` : ''}` : ''}</div><div class="nt-do"><button class="${said === 'done' ? '' : 'tr-main'}" data-do="nightfine" ${said === 'you' ? 'disabled' : ''}>${said ? 'Say it again' : 'Say "I am fine"'}</button>${said === 'done' ? `<button class="tr-main" data-do="${playing ? 'nightnew' : 'nightresult'}">${playing ? 'Done' : 'So, did it work?'}</button>` : ''}</div></div>`;
   const all = answer ? answer.hits.filter(h => h.row).map(h => h.t) : [],
     long = Math.max(1.5, taps.at(-1) - taps[0] || 0, ...all) * 1.05;
-  return `<div class="tr-page"><h3>${playing ? 'Play with it' : 'Test it'}</h3><p>${answer ? esc(good ? 'It has your rhythm, and it goes on without you.' : FAILS[how()].says) : 'Tap a rhythm, any rhythm. Then stop and listen.'}</p>
+  return `<div class="tr-page"><h3>${title}</h3><p>${answer ? esc(good ? 'It has your rhythm, and it goes on without you.' : FAILS[how()].says) : line}</p>
     ${lane(
       'You',
       taps.map(t => t - taps[0]),
       long,
     )}${lane('Your AI', all, long, 1)}
-    <button class="nt-pad" data-beat>${answer ? 'Tap another one' : taps.length ? 'Go on, then stop' : 'Tap here'}</button>${answer ? `<div class="nt-do"><button class="tr-main" data-do="nightnext">Next</button></div>` : ''}</div>`;
+    <button class="nt-pad" data-beat>${answer ? 'Tap another one' : taps.length ? 'Go on, then stop' : 'Tap here'}</button>${answer ? `<div class="nt-do"><button class="tr-main" data-do="nightnext">${filming ? 'This one is good' : 'Next'}</button></div>` : ''}</div>`;
 }
-export const nightView = sim => (N() ? learns(sim) : test(sim));
+export const nightView = sim => (N() && !filming ? learns(sim) : test(sim));
 
 /* ---- the line ---- */
 // How well it understands, and the best AI as a dashed line. When something is wrong you see it at the end of the line.
@@ -257,6 +269,9 @@ function answers() {
   redraw();
 }
 document.getElementById('modal').addEventListener('pointerdown', e => e.target.closest('[data-beat]') && beat());
+document.getElementById('modal').addEventListener('input', e => {
+  if (e.target.id === 'film-words') words = e.target.value;
+});
 addEventListener('keydown', e => {
   if (
     g.modalOpen !== 'laptop' ||
@@ -336,6 +351,22 @@ export const nightClicks = {
   nightnew() {
     leaveNight();
     redraw();
+  },
+  filmit() {
+    g.follow('train:plan');
+    filming = true;
+    redraw();
+  },
+  filmpost() {
+    const p = g.sim.showWorld(
+      taps.map(t => +(t - taps[0]).toFixed(3)),
+      words,
+    );
+    if (!p) return;
+    leaveNight();
+    g.confetti();
+    g.follow(`social:${p.id}`);
+    g.save();
   },
   nightplay() {
     leaveNight();

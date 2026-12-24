@@ -1,6 +1,6 @@
 {
   "name": "issastartup",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": true,
   "type": "module",
   "description": "A 3D life simulation about a student building a startup in a Cameroonian town",

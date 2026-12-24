@@ -45,6 +45,7 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 | `laptop.js` | What is on the laptop screen: questions about your app, code, small AI models |
 | `live.js` | The people you record live: looks, places and words |
 | `progress.js` | The big moments that you can tell people about, the ready posts and the answers |
+| `offers.js` | Showing your AI, the letters of the labs with their small print, and every ending of that story. Spoilers |
 | `night.js` | The training nights: what goes wrong, the fixes, what builders say, and how a good or a failed AI answers |
 | `training.js` | Training your own AI: where examples come from, what can be wrong with a recording, and its sounds |
 | `founder-posts.js` | What builders and investors from `builders.js` post on Social |
@@ -91,6 +92,16 @@ Each entry in `PROGRESS` (`progress.js`) has a `when`. `progressTick` (`rules/pr
 - The nights are in `s.study.night`. `rules/night.js` moves them on with the clock (`nightTick`), `night.js` has every problem in `TROUBLES`, where the first fix is the right one, and `ui/night.js` draws the line, the answers from the internet and the test. `evening` is the day a night began, so midnight changes nothing. A finished AI waits in `s.study.ready` until you test it.
 - `ui/guide.js` has the bubbles for each page in `GUIDES`: a name, what it points at, the words. `s.study.told` keeps the ones you saw.
 - `placeFor` in `sim.js` says where an action happens. For `record` that depends on what you record.
+
+### The letters of the labs, and the endings
+
+`offers.js` has the words, `rules/offers.js` the rules, `ui/offers.js` the windows, `offers` in `balance.json` the numbers. Everything is in `s.offers`.
+
+- `showWorld` starts it, and after that every step is a rule that `soon` calls: `goesWild`, `offerComes`, `offerEnds` and the events between them. Each one stops when `s.offers.end` is set.
+- A letter has three papers (`PAPERS`), and each paper has lines from `CLAUSES` (`ON_PAPER`). A line that you leave in costs you something later. `moneyOf` is the one place that works out what a paper pays. To add a line, add it to `CLAUSES` and `ON_PAPER`.
+- `chooseRoad` ends it once, for five roads. `endingOf` writes the end from what the player did: the marks of the story, the people, the lines that stayed in.
+- Then `s.offers.after` is set, and `main.js` opens the last evening, also after a reload. The end stays in the app My story, and the game goes on.
+- `tests/offers.test.js` tries every road, and plays three games from the first morning to the end with the normal rules.
 
 ## World
 

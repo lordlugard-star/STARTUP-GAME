@@ -693,9 +693,63 @@ const look = async () => {
     check(`${name}, result`);
     if (s.study.ready || (score > 50 ? s.study.mine !== 90 : s.study.fails !== 1))
       bad.push(`${name}: it is not counted`);
-    click('nightnew');
+    if (score > 50) click('nightplay');
+    else click('nightnew');
   }
   s.t = clockBefore;
+  // The video for the world, a letter with all its papers, the last evening, and the story app after it.
+  const { offers, soon, feed, cash: had } = structuredClone({ ...s });
+  click('train:plan');
+  check('the plan, when your AI works');
+  click('filmit');
+  for (let i = 0; i < 4; i++) {
+    modal.querySelector('[data-beat]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await new Promise(ok => setTimeout(ok, 90));
+  }
+  await until(() => button('nightnext'), 'the answer in the video');
+  check('the video');
+  click('nightnext');
+  check('what you write under it');
+  click('filmpost');
+  check('your video on Social');
+  s.t = Math.floor(s.t / 1440) * 1440 + 11 * 60;
+  game.sim.offerComes();
+  game.sim.kidWrites();
+  game.sim.poachComes();
+  game.sim.copyComes();
+  game.follow('offers:');
+  check('the letters');
+  const [l] = game.sim.openLetters;
+  if (l) {
+    click(`offers:${l.id}`);
+    for (const road of ['license', 'join', 'sell']) {
+      click(`ofroad:${road}`);
+      click(`ofline:${game.sim.linesOf(l, road)[0]}`);
+      check(`a letter, ${road}`);
+    }
+    click('ofask:vest');
+    click('ofmore');
+    check('a letter, after you asked');
+    click('ofpen');
+    click('ofwrite');
+    check('your signature');
+    click('ofsign');
+    click('ofsign');
+    if (!s.offers.end?.sign.length || !s.offers.after) bad.push('offers: signing does nothing');
+    s.study.ready = s.study.night = null;
+    game.advance(0.1);
+    if (game.modalOpen !== 'after') bad.push('offers: the last evening does not come');
+    check('the last evening');
+    click('ofdown');
+    check('the last evening, quiet');
+    click('ofend');
+    check('how it ended');
+    click('ofover');
+    game.follow('app:story');
+    check('how it ended, in My story');
+    if (game.dark || s.offers.after) bad.push('offers: the last evening does not end');
+  } else bad.push('offers: no letter by day');
+  Object.assign(s, { offers, soon, feed, cash: had, t: clockBefore });
   game.follow('frontier:rhythm');
   check('the idea that you work on');
   game.follow('train:small');

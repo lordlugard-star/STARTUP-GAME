@@ -14,7 +14,7 @@ const best = () => g.sim.modelOf(g.sim.s.lab.best); // the model you ask
 /* ---- the first night ---- */
 let step = 0, // 0: the phone. 1: the quiet. 2: what you said
   said = null;
-const lines = (list, from = 0, gap = 1.9) =>
+export const roomLines = (list, from = 0, gap = 1.9) =>
   list.map((t, i) => `<p style="animation-delay:${from + i * gap}s">${esc(t)}</p>`).join('');
 const night = () =>
   step === 0
@@ -27,12 +27,12 @@ const night = () =>
         )
         .join('')}</div><button class="go" data-do="phonedown">${NIGHT.down}</button></div>`
     : step === 1
-      ? `<div class="quiet-room">${lines(NIGHT.quiet, 1.2)}<div class="asks" style="animation-delay:9.5s"><b>${esc(NIGHT.ask)}</b>${NIGHT.says.map(([id, say]) => `<button class="choice" data-do="nightsay:${id}">${esc(say)}</button>`).join('')}</div></div>`
-      : `<div class="quiet-room">${lines([said[2], NIGHT.after], 0.3, 2.2)}<div class="asks" style="animation-delay:4s"><button class="go" data-do="nightend">Go on</button></div></div>`;
+      ? `<div class="quiet-room">${roomLines(NIGHT.quiet, 1.2)}<div class="asks" style="animation-delay:9.5s"><b>${esc(NIGHT.ask)}</b>${NIGHT.says.map(([id, say]) => `<button class="choice" data-do="nightsay:${id}">${esc(say)}</button>`).join('')}</div></div>`
+      : `<div class="quiet-room">${roomLines([said[2], NIGHT.after], 0.3, 2.2)}<div class="asks" style="animation-delay:4s"><button class="go" data-do="nightend">Go on</button></div></div>`;
 export const frontierWindows = { night };
 
 // You stand in your room. First with the light of the phone in your face, then only you and the room.
-function look() {
+export function roomLook(quiet) {
   const W = g.world,
     o = OFFICES[g.sim.s.office],
     me = W.people.get('founder'),
@@ -43,7 +43,7 @@ function look() {
     all = o.view || [o.w / 2, 0.5, o.d / 2, Math.hypot(o.w, o.d)];
   me.turn = yaw;
   W.setFrame(
-    step
+    quiet
       ? {
           at: V(...all.slice(0, 3)),
           reach: all[3] * (tall ? 2.6 : 1.9),
@@ -54,11 +54,11 @@ function look() {
       : { at: V(f.x, 1.05, f.z), reach: 5.4, yaw, pitch: 0.12, ...(tall ? { up: 0 } : { side: -0.42 }) },
   );
   W.shine({
-    from: V(f.x + Math.sin(yaw) * 1.3, step ? 3 : 1.15, f.z + Math.cos(yaw) * 1.3),
-    to: V(f.x, step ? 0.4 : 1.35, f.z),
+    from: V(f.x + Math.sin(yaw) * 1.3, quiet ? 3 : 1.15, f.z + Math.cos(yaw) * 1.3),
+    to: V(f.x, quiet ? 0.4 : 1.35, f.z),
     color: 0xa9ccff,
-    power: step ? 5 : 4,
-    angle: step ? 0.4 : 0.75,
+    power: quiet ? 5 : 4,
+    angle: quiet ? 0.4 : 0.75,
   });
 }
 export function firstNight() {
@@ -122,7 +122,7 @@ export function frontierPage(sim, id) {
     title: 'Frontier',
     body: `${why ? `<p class="vow">${esc(why[1])}<small>You, that night</small></p>` : ''}<h3>What AI cannot do</h3>
       ${L.open.map(k => crackRow(sim, k)).join('')}<p class="none">${L.open.length ? `${left ? `There ${left === 1 ? 'is' : 'are'} ${left} more. You have not noticed ${left === 1 ? 'it' : 'them'} yet.` : 'You found them all.'}` : 'It looks like it can do everything. Live your life, and keep your eyes and ears open.'}</p>
-      <button class="choice" data-do="social:ai">AI news<small>On Social. The best AI now is ${esc(best())}</small></button>`,
+      ${sim.s.offers.shown ? '<button class="choice" data-do="offers:">Letters<small>From the labs, about your AI</small></button>' : ''}<button class="choice" data-do="social:ai">AI news<small>On Social. The best AI now is ${esc(best())}</small></button>`,
   };
 }
 const teach = (sim, id) => {
@@ -198,4 +198,4 @@ export const frontierClicks = {
     g.save();
   },
 };
-export const frontierStarts = { night: look };
+export const frontierStarts = { night: () => roomLook(step > 0) };
