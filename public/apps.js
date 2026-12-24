@@ -1,6 +1,6 @@
 // What each of your products does once people use it: the words on your dashboard, the features you can add,
 // and the messages customers write to you. The key is the idea's name in IDEAS (story.js).
-// Only words and small settings live here. All of it was written by Claude for Lugard to review.
+// Only words and small settings live here.
 //
 // people: what you call the users. now: [label, how many a day for each user]. each: what one customer has in the app ({n} is a number).
 // does: lines for "Right now". features: help is one of pay (more people pay), keep (fewer leave), grow (more people come), bills (bills are paid on time).

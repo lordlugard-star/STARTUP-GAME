@@ -1,4 +1,4 @@
-// The words of the game house: who you play against, and what they say. PLACEHOLDER lines by Claude.
+// The words of the game house: who you play against, and what they say.
 // miss: how far off their shots are (small is good). stakes: the money you can play for.
 export const RIVALS = {
   bobo: {

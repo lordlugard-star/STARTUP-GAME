@@ -1,6 +1,5 @@
 // The tech events at the Founders hub, and everything that can happen there. Words and small settings only.
 // The rules are in rules/calendar.js and the numbers under techEvents in balance.json.
-// All of it was written by Claude for Lugard to review.
 
 // A choice: what you say or do, a hint, and a chance (p) to go well. helps: subjects that make it more likely.
 // win and lose: what comes of it. A choice without p always goes the same way.

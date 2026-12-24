@@ -1,5 +1,5 @@
 // What can happen in a class of each subject: things to choose, to put in order, to find, and to work out.
-// Only words and small sums live here, so it is safe to change. All of it was written by Claude for Lugard to review.
+// Only words and small sums live here, so it is safe to change.
 //
 // events: something happens and you choose, see classroom.js for how they are written.
 // orders: a question, and then the steps in the right order. They are mixed on the screen.

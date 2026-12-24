@@ -3,7 +3,7 @@ import { money } from './common.js';
 
 export const fields = () => ({ bought: [], lived: {} });
 
-// What Mum or Dad say when you move there. PLACEHOLDER lines by Claude.
+// What Mum or Dad say when you move there.
 const NEWS = {
   flat: ['mum', 'Two bedrooms! Now I can come and sleep there. Next week is good?'],
   studio: ['dad', 'In the centre? With which money? Hm. Send me the address.'],

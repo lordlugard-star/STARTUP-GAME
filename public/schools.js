@@ -1,6 +1,6 @@
 // The universities you can choose, and the classmates who can build with you. Only words and colours live here.
 // The numbers are under schools and campus.mates in balance.json.
-// All of it was written by Claude for Lugard to review. The schools are invented. They are not real places.
+// The schools are invented. They are not real places.
 
 // look: the colours of its buildings, see campus.js and lecture-hall.js.
 // favour: what this school can do for your startup, once a semester.
@@ -82,7 +82,7 @@ export const KINDS = {
   public: ['Public', 'Dad sends you the whole fee: 50,000 FCFA.'],
   private: ['Private', 'Dad pays most of it at the bank. You carry the last 50,000 FCFA.'],
 };
-// What Dad says about the fees when he calls on the first morning. PLACEHOLDER lines.
+// What Dad says about the fees when he calls on the first morning.
 export const DAD_PAYS = {
   none: 'It is for your school fees, and nothing else.',
   public: 'That is the whole fee for {name}, and it is for nothing else.',
@@ -120,5 +120,5 @@ export const CLASSMATES = {
     welcome: 'I start with the hard part. Do not disturb me before eight.',
   },
 };
-// What they write in the team chat when exams start. PLACEHOLDER line.
+// What they write in the team chat when exams start.
 export const EXAM_BREAK = 'Exams this week. No startup until Friday, we all need to pass.';

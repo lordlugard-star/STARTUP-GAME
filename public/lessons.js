@@ -1,5 +1,4 @@
 // What the university teaches, and what school says to you. Only words live here, so it is safe to change.
-// All of it was written by Claude for Lugard to review.
 //
 // A subject: its name, a short one for the timetable, who teaches it, what the lecturer says when you greet them,
 // the favour they can do for your startup (its numbers are under campus.favours in balance.json), and four lessons.
@@ -1080,19 +1079,19 @@ export const BY_DOING = {
   management: 'leading a team',
 };
 
-// What Junior writes when you were not in class. PLACEHOLDER lines.
+// What Junior writes when you were not in class.
 export const MISSED = [
   'You missed {subject}. We did {title}. It will be in the exam.',
   '{by} read the register in {subject}. Your name, then silence. We did {title}.',
   'My guy, where were you? {title} today, and I understood nothing.',
 ];
-// How a lecturer starts a CA that nobody knew about. PLACEHOLDER lines.
+// How a lecturer starts a CA that nobody knew about.
 export const CA_STARTS = [
   'Close your books. Take a sheet of paper. This is your CA.',
   'I feel like giving a CA today. Yes, now. Names at the top.',
   'You all look awake. Good. This one counts.',
 ];
-// What the school office and Mr Ndi write. PLACEHOLDER lines.
+// What the school office and Mr Ndi write.
 export const SCHOOL_SAYS = {
   newTerm: 'A new semester starts today. Choose your subjects in the School app.',
   examWeek:

@@ -30,9 +30,9 @@ import * as story from './rules/story.js';
 import * as tech from './rules/tech.js';
 export { DAY, WEEK, money };
 
-// To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
 // The subject that work at the desk teaches you, see BY_DOING in lessons.js.
 const TEACHES = { build: 'software', fix: 'ai', promote: 'marketing', freelance: 'maths', project: 'computing' };
+// To add a subject, write a file with "fields" (what it saves) and "rules" (what it can do), and add it here.
 export const SUBJECTS = [
   opening,
   school,

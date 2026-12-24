@@ -1,4 +1,4 @@
-// The words of the social app: posts, comments, answers and private messages. All of them are PLACEHOLDER lines by Claude.
+// The words of the social app: posts, comments, answers and private messages.
 export const SOCIAL = {
   name: 'Social',
   kinds: {

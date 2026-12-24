@@ -1,5 +1,4 @@
 // Phone calls with your parents. The game picks two things to talk about, then you may ask for one thing.
-// All lines are PLACEHOLDER lines by Claude, waiting for real ones from Lugard.
 // when: is this subject true today? f holds facts about your life, see facts() in rules/calls.js.
 // missed: what they write when you do not answer.
 // choices: what you say, what they answer, and what it changes. lie: you hid the truth, and it can come out later.
