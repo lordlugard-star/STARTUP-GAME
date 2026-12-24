@@ -33,7 +33,11 @@ const look = async () => {
     modal = document.getElementById('modal'),
     s = game.sim.s;
   game.world.render = () => {}; // we look at the windows here, not at the 3D view
-  const click = what => modal.querySelector(`[data-do="${what}"]`).click();
+  const click = what => {
+    const b = modal.querySelector(`[data-do="${what}"]`);
+    if (!b) throw new Error(`no button "${what}" in the window ${game.modalOpen}. So far: ${bad.join('; ')}`);
+    b.click();
+  };
   const check = name => {
     for (const a of modal.getAnimations({ subtree: true }))
       if (a.effect.getComputedTiming().endTime < Infinity) a.finish();
@@ -68,9 +72,22 @@ const look = async () => {
       glow: 'all',
       show: 'charts',
     };
+  // As many machines as fit in each home.
+  const full = home => {
+    const { room, items } = game.sim.b.machines,
+      list = ['halo'];
+    let left = room[home];
+    for (const id of ['monolith', 'slate', 'nova', 'ember', 'nova', 'ember', 'nova', 'ember'])
+      if (items[id].room <= left) {
+        left -= items[id].room;
+        list.push(id);
+      }
+    return list;
+  };
   for (const [home, plan] of Object.entries(game.offices))
     for (const bought of [[], shop]) {
-      W.build(home, bought, bought.length ? setup : game.sim.deskSetup);
+      W.build(home, bought, bought.length ? setup : game.sim.deskSetup, bought.length ? full(home) : []);
+      if (bought.length && !W.items.machines) bad.push(`${home}: you do not see your machines`);
       W.live(0.1, { name: 'Test', users: 5, days: [1, 5] });
       plan.desks.forEach((d, i) => W.deskFor(i));
       const things = { ...W.items, ...W.staffDesks.map(d => ({ ...d, type: 'desk of the team' })) };
@@ -325,13 +342,38 @@ const look = async () => {
   W.leave();
   document.getElementById('phone').click();
   click('app:social');
-  click('social:builders');
-  check('the builders');
-  click('social:b,sylvie');
+  check('Social');
+  for (const at of ['ai', 'inbox', 'mine']) {
+    click(`social:${at}`);
+    check(`Social, ${at || 'everyone'}`);
+  }
+  while (!s.feed.some(p => p.by)) game.sim.founderPost();
+  click('social:');
+  const { id: postId, by } = s.feed.findLast(p => p.by);
+  click(`social:${postId}`);
+  check('a post of a builder');
+  // The world: a story where you can do something, and the page of a person.
+  const tale = game.sim.startTale('scam');
+  game.sim.taleStep({ k: tale.k, turn: tale.turn, step: 'start' });
+  const told = s.feed.at(-1);
+  game.follow('social:');
+  click(`social:${told.id}`);
+  check('a story on Social');
+  click(`taledo:${told.id},0`);
+  check('what you did in it');
+  click(`social:p,${told.person}`);
+  check('the page of somebody');
+  if (!s.world.people.length) bad.push('Social: nobody lives there');
+  for (let i = 0; i < 40; i++) game.sim.smallPost();
+  game.follow('social:');
+  click('social:all');
+  check('older posts');
+  game.follow(`social:b,${by}`);
+  check('their page');
+  game.follow('social:b,sylvie');
   click('advice:sylvie');
   check('a builder, after advice');
-  click('social:builders');
-  click('social:b,amina');
+  game.follow('social:b,amina');
   check('an investor');
   click('write:amina,story');
   s.net.letters.amina.yes = true;
@@ -376,6 +418,166 @@ const look = async () => {
     check(w);
     game.close();
   }
+  // The first night, the Frontier app, and Obsidia.
+  document.getElementById('phone').click();
+  if (modal.querySelector('[data-do="app:frontier"]')) bad.push('frontier: the app is there before the first night');
+  game.close();
+  const saved = { t: s.t, cash: s.cash };
+  game.sim.rollFrontier();
+  Object.assign(s, { queue: [], moment: null, ringing: null, pendingEvent: null, news: [], alerts: [], soon: [] });
+  Object.assign(s.lab.world, {
+    night: game.sim.day,
+    order: ['rhythm', 'feeling', 'tongues', 'crops', 'doubt', 'learn', 'ideas'],
+  });
+  s.t = (game.sim.day - 1) * 1440 + 20 * 60;
+  W.people.get('founder').g.position.set(3, 0, 3); // at home
+  for (let i = 0; i < 300 && game.modalOpen !== 'night'; i++) {
+    if (game.modalOpen) game.close();
+    s.moment = s.ringing = s.pendingEvent = null;
+    game.advance(0.1);
+  }
+  if (game.modalOpen !== 'night') bad.push('frontier: the first night does not come');
+  else {
+    check('the first night, the phone');
+    click('phonedown');
+    check('the first night, the room');
+    click('nightsay:first');
+    check('the first night, the end');
+    click('nightend');
+  }
+  if (!s.lab.began || game.modalOpen) bad.push('frontier: the first night does not end');
+  for (const id of s.lab.world.order) {
+    s.lab.next = s.lab.last = 0;
+    game.sim.startMoment(game.sim.ideaDue);
+    game.open('moment');
+    check(`an idea, ${id}`);
+    click('moment:0');
+    check(`an idea, ${id}, after the answer`);
+    click('endmoment');
+    document.getElementById('phone').click();
+    click('app:frontier');
+    check('the Frontier app');
+    click(`frontier:${id}`);
+    if (id === 'rhythm') {
+      for (let i = 0; i < 5; i++)
+        modal.querySelector('[data-tap]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      await until(() => s.lab.asked.rhythm, 'the AI that hears your rhythm');
+    } else for (let i = 0; i < 3; i++) click('askai');
+    check(`the Frontier app, ${id}`);
+    if (!button('machines:')) bad.push(`frontier: nothing comes after you tried ${id}`);
+    game.close();
+  }
+  s.cash = 9e6;
+  document.getElementById('phone').click();
+  click('app:shop');
+  await until(() => !modal.querySelector('img[data-pic]:not([src])'), 'the pictures in the Shop');
+  check('the Shop');
+  click('machines:');
+  game.world.show.tick(0.1);
+  check('the machine room, empty');
+  click('app:shop');
+  click('machines:fastLaptop');
+  for (let i = 0; i < 9; i++) {
+    game.world.show.tick(0.1);
+    check(`a product of the Shop, ${i}`);
+    click('shelfturn:1');
+  }
+  game.follow('machines:halo');
+  click('buymachine:halo');
+  game.follow('machines:ember');
+  click('buymachine:ember');
+  for (let i = 0; i < 20; i++) game.world.show.tick(0.1);
+  check('the machine room');
+  if (game.sim.plugged.join() !== 'ember,halo') bad.push(`machines: you have ${game.sim.plugged}`);
+  click('machinemode:turbo');
+  click('machineswitch');
+  if (s.machines.on || s.machines.mode !== 'turbo') bad.push('machines: the switches do nothing');
+  click('machineswitch');
+  // A loose cable, a machine that is too hot, a broken disk: you repair each of them.
+  const M = s.machines,
+    broken = (f, office = s.office) => {
+      s.office = office;
+      M.dust = 60;
+      M.faults = [f];
+      game.follow('machines:');
+      for (let i = 0; i < 5; i++) game.world.show.tick(0.1);
+      check(`the machine room, ${f.kind}`);
+      click(`lookat:${f.id},0`);
+      for (let i = 0; i < 40; i++) game.world.show.tick(0.1);
+      check(`from close by, ${f.kind}`);
+    },
+    // Taps on a part of the machine that you see.
+    tap = part => {
+      const { scene, cam } = game.world.show,
+        room = document.getElementById('machine-room');
+      let o;
+      scene.traverse(m => m.userData.part && part(m.userData.part) && (o = m));
+      scene.updateMatrixWorld(); // no picture was drawn since then
+      cam.updateMatrixWorld();
+      const p = o.getWorldPosition(new o.position.constructor()).project(cam),
+        at = {
+          bubbles: true,
+          pointerId: 1,
+          clientX: ((p.x + 1) / 2) * room.clientWidth,
+          clientY: ((1 - p.y) / 2) * room.clientHeight,
+        };
+      room.setPointerCapture = () => {};
+      room.dispatchEvent(new PointerEvent('pointerdown', at));
+      room.dispatchEvent(new PointerEvent('pointerup', at));
+    },
+    livesIn = s.office;
+  broken({ kind: 'cable', id: 'ember', n: 0 });
+  click('fixmachine');
+  if (M.faults.length) bad.push('machines: the cable is still loose');
+  M.own.slate = 1;
+  broken({ kind: 'disk', id: 'slate', n: 0, at: 2 }, 'villa');
+  tap(p => p.kind === 'disk' && p.i === 2);
+  check('the broken disk');
+  click('fixmachine');
+  if (M.faults.length) bad.push('machines: the disk is still broken');
+  broken({ kind: 'hot', id: 'slate', n: 0 }, 'villa');
+  for (let i = 0; i < 6; i++) tap(p => p.kind === 'fan' && p.i === i);
+  if (M.faults.length || M.dust) bad.push('machines: the fans are still full of dust');
+  s.office = livesIn;
+  delete M.own.slate;
+  click('close');
+  // The laptop: the clock goes on, and your clicks count.
+  game.follow('laptop:code');
+  check('the laptop');
+  s.queue = [{ id: 'build', on: true, m: 1, k: s.nid++ }];
+  s.laptopNext = 0;
+  const pts = s.points + s.level * 1e6;
+  game.advance(0.1);
+  await until(() => button('tellapp:0'), 'a question about your app');
+  check('the laptop, a question');
+  click('tellapp:0');
+  if (s.points + s.level * 1e6 < pts + 2 || s.appParts.length !== 1) bad.push('laptop: a good answer gives nothing');
+  check('the laptop, a good answer');
+  s.laptopNext = 0;
+  await until(() => button('nextask'), 'the next question');
+  click('nextask');
+  click('tellapp:1');
+  check('the laptop, a bad answer');
+  s.laptopNext = 0;
+  click('realcode');
+  await until(() => button('piece:0'), 'the gap in the code');
+  check('the laptop, a gap');
+  click('piece:0');
+  click('realcode');
+  for (const at of ['bugs', 'app', 'ai']) {
+    click(`laptop:${at}`);
+    check(`the laptop, ${at}`);
+  }
+  click('trainrun:names');
+  await until(() => modal.querySelector('[data-n=says]')?.textContent, 'the training');
+  check('the laptop, training');
+  click('trainstop');
+  s.queue = [];
+  click('close');
+  if (!W.items.machines) bad.push('machines: they are not in your room');
+  s.machines.mode = 'normal';
+  s.t = saved.t;
+  s.cash = saved.cash;
   // The Homes app: five houses with a picture, everything in the shop, and buying one thing keeps you there.
   game.open('office');
   const pictures = [...modal.querySelectorAll('.house img')];
@@ -396,12 +598,15 @@ const look = async () => {
     bad.push('homes: buying does not show the thing as yours');
   check('homes, after buying');
   // The tech setup: every thing is sold, the desk is shown, and what you choose is kept.
-  click('homestab:tech');
+  game.follow('machines:gamingPc');
+  click('buymachine:gamingPc');
+  game.follow('machines:proPc');
+  click('buymachine:proPc');
+  game.follow('machines:gamingPc');
+  click('deskcomputer:gamingPc');
+  game.open('tech');
   if (!modal.querySelector('#setup-view')) bad.push('tech: you do not see your desk');
   for (const id of [
-    'fastLaptop',
-    'gamingPc',
-    'proPc',
     'bigScreen',
     'curvedScreen',
     'tradeScreens',
@@ -427,7 +632,6 @@ const look = async () => {
     }
     click(`buy:${id}`);
   }
-  click('usetech:gamingPc');
   check('tech, after buying');
   click('techpart:own');
   click('paint:desk.violet');
@@ -543,10 +747,12 @@ const look = async () => {
   return bad;
 };
 
-for (const [name, viewport] of [
+const sizes = [
   ['laptop', { width: 1366, height: 768 }],
   ['phone', { width: 390, height: 844 }],
-]) {
+];
+// Both at the same time.
+const playIn = async ([name, viewport]) => {
   const page = await browser.newPage({ viewport });
   page.on('pageerror', e => problems.push(`${name}: ${e.message}`));
   await page.goto(url);
@@ -560,7 +766,8 @@ for (const [name, viewport] of [
   await page.setViewportSize({ width: viewport.height, height: viewport.width });
   await page.waitForTimeout(300);
   await page.close();
-}
+};
+await Promise.all(sizes.map(playIn));
 // A save that cannot be opened must not stop the game, and must not be lost.
 for (const broken of ['{"v":2,"needs":{},"queue":[],"office":"garage"}', '{"v":99,"name":"From the future"}']) {
   const page = await browser.newPage();

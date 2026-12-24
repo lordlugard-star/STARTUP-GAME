@@ -32,6 +32,9 @@ import { customizeClicks } from './ui/customize.js';
 import { pitchClicks, pitchStarts } from './ui/pitch.js';
 import { beep as sfx, music, nowPlaying, setCalm, setSilent, wake } from './ui/audio.js';
 import { musicClicks } from './ui/music.js';
+import { frontierClicks, frontierStarts, firstNight } from './ui/frontier.js';
+import { machinesClicks, machinesStarts } from './ui/machines.js';
+import { laptopClicks, laptopStarts } from './ui/laptop.js';
 import { sceneOf, songPicker } from './tracks.js';
 
 const $ = id => document.getElementById(id);
@@ -76,10 +79,19 @@ const DAD = {
   top: 'shirt',
   build: 'broad',
 };
-const INTRO = ['title', 'family', 'selfie', 'torch']; // the opening screens, see ui/opening.js
+const INTRO = ['title', 'family', 'selfie', 'torch', 'night']; // only you and your room, see ui/opening.js and ui/frontier.js
 const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent']; // windows that leave the people visible above them
-const WINDOW_STARTS = { ...gameStarts, ...pitchStarts, ...openingStarts, ...classroomStarts, tech: lookAtSetup }; // what runs once a window is on the screen
-const SHOWS = ['table', 'ride']; // windows that lie over their own 3D scene, see setShow in world.js
+const WINDOW_STARTS = {
+  ...gameStarts,
+  ...pitchStarts,
+  ...openingStarts,
+  ...classroomStarts,
+  ...frontierStarts,
+  ...machinesStarts,
+  ...laptopStarts,
+  tech: lookAtSetup,
+}; // what runs once a window is on the screen
+const SHOWS = ['table', 'ride', 'machines']; // windows that lie over their own 3D scene, see setShow in world.js
 const labelOf = type => LABELS[type] || PLACES[type]?.label || '';
 
 let speed = 1,
@@ -89,17 +101,20 @@ let speed = 1,
 /* ---- sound ---- */
 const beep = (...n) => g.settings.sound && sfx(...n);
 const pickSong = songPicker();
+const atHome = () => {
+  const o = OFFICES[g.sim.s.office],
+    p = g.world.people.get('founder')?.g.position;
+  return !p || (p.x > 0 && p.x < o.w && p.z < o.d + 0.3);
+};
 const sceneNow = () => {
   const { sim, world } = g,
-    o = OFFICES[sim.s.office],
-    p = world.people.get('founder')?.g.position,
     a = sim.s.queue[0];
   return sceneOf({
     playing: g.started,
     pitch: !!sim.s.pitch || (world.inside === 'hub' && sim.isPitchNight),
     night: sim.isNight,
     inside: world.inside,
-    atHome: !p || (p.x > 0 && p.x < o.w && p.z < o.d + 0.3),
+    atHome: atHome(),
     working: !!a?.on && !world.inside && itemOf(a) === world.items.desk,
   });
 };
@@ -110,6 +125,7 @@ const tune = () => {
   music(g.settings.music && !g.dark && !document.hidden ? song : '');
 };
 g.tune = tune;
+g.keepGoing = () => !speed && setSpeed(lastSpeed || 1);
 addEventListener('pointerdown', () => {
   wake();
   setTimeout(tune, 50);
@@ -149,7 +165,7 @@ function rebuild() {
   for (const id of [...g.world.people.keys()]) g.world.removePerson(id);
   const s = g.sim.s;
   g.world.setCampus(campusLook());
-  g.world.build(s.office, s.shop, g.sim.deskSetup);
+  g.world.build(s.office, s.shop, g.sim.deskSetup, g.sim.plugged);
   const o = OFFICES[s.office];
   g.world.addPerson('founder', s.look, { x: o.w * 0.5, z: o.d * 0.72 });
   g.world.addNeighbours();
@@ -201,7 +217,7 @@ function placeOf(a) {
 }
 function walkOut(then) {
   g.world.walk('founder', g.world.exit, () => {
-    g.world.home[2] = g.sim.deskSetup; // you may have bought something in town
+    Object.assign(g.world.home, { 2: g.sim.deskSetup, 3: g.sim.plugged }); // you may have bought something in town
     g.world.leave();
     fade();
     then?.();
@@ -253,6 +269,7 @@ function visitor(id, look) {
   f.then = null;
   const p = f.g.position,
     d = g.world.addPerson(id, look, { x: p.x - 1.25, z: p.z + 0.5 });
+  if (look.size) d.g.scale.setScalar(look.size); // a child
   f.pose = 'idle';
   d.pose = 'talk';
   face(d, f);
@@ -307,6 +324,7 @@ function itemOf(a) {
 }
 // The small game that comes with an action, once a day. In class that is a CA or an exam.
 function startMini(id) {
+  if (g.modalOpen === 'laptop') return; // you are clicking there already
   const s = g.sim,
     paper = id === 'class' && s.paper;
   if (paper) g.mini = { kind: 'test', ...paper };
@@ -434,6 +452,7 @@ function wire() {
       else if (k === 'office' || !g.world.inside) rebuild();
       beep(659, 880);
     }
+    if (k === 'machines' && !g.world.inside) rebuild();
     // Another one of the things you own, or another colour. v: what changed, if it should jump out.
     if (k === 'setup') newSetup(v);
     if (k === 'morning') morning = true;
@@ -623,7 +642,12 @@ addEventListener('keydown', e => {
   if (e.target.matches?.('input')) return;
   if (e.key === 'Escape') {
     closeMenu();
-    if (['shop', 'tech', 'team', 'office', 'help', 'town', 'ideas', 'phone', 'dash'].includes(g.modalOpen)) close();
+    if (
+      ['shop', 'tech', 'team', 'office', 'help', 'town', 'ideas', 'phone', 'dash', 'machines', 'laptop'].includes(
+        g.modalOpen,
+      )
+    )
+      close();
   }
   if (g.modalOpen || (e.target.matches?.('button') && e.key === ' ')) return;
   if (e.key === ' ') {
@@ -741,7 +765,9 @@ function open(v) {
             ? 'homes'
             : SHOWS.includes(v)
               ? 'show'
-              : '';
+              : v === 'laptop'
+                ? 'lap'
+                : '';
   document.body.classList.toggle('intro', INTRO.includes(v));
   stage(v);
   document.body.classList.toggle('talking', TALKS.includes(v));
@@ -1058,6 +1084,9 @@ for (const clicks of [
   pitchClicks,
   musicClicks,
   openingClicks,
+  frontierClicks,
+  machinesClicks,
+  laptopClicks,
 ])
   for (const name in clicks) {
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
@@ -1135,6 +1164,12 @@ const GOALS = [
     'Move to a better home',
     `Open Homes on your phone. It costs ${usd(balance.offices.flat.moveCost)}.`,
     s => s.office !== 'garage',
+  ],
+  [
+    'Get your first real compute',
+    'Vidya sells it, in the Shop app on your phone. An open rig and one card is a start.',
+    s => !s.lab.open.length || Object.values(s.machines.own).some(Boolean),
+    s => s.cash / (balance.machines.items.halo.cost + balance.machines.items.ember.cost),
   ],
   [
     'Win a game of pool',
@@ -1308,11 +1343,14 @@ function drawView() {
     b = $('view-desk');
   document.body.classList.toggle('at-desk', live && !g.modalOpen);
   b.hidden = !(live || atSetup()) || !!g.modalOpen;
+  const a = g.sim.s.queue[0];
+  $('view-lap').hidden = !(a?.on && ACTIONS[a.id]?.at === 'desk' && !g.world.inside) || !!g.modalOpen;
   if (b.dataset.live !== String(live)) {
     b.dataset.live = live;
     b.textContent = live ? 'See the whole room' : 'Back to my desk';
   }
 }
+$('view-lap').onclick = () => g.follow(`laptop:${g.sim.laptopWork === 'fix' ? 'bugs' : 'code'}`);
 $('view-desk').onclick = () => {
   const live = !!g.world.closeUp?.live;
   if (atSetup()) {
@@ -1431,8 +1469,9 @@ function advance(dt) {
     return open(e);
   }
   const s = g.sim.s,
-    running = g.started && !g.modalOpen && speed > 0 && !s.bust;
-  if (running) {
+    atLaptop = g.modalOpen === 'laptop', // the clock goes on, and everything else waits until you close it
+    running = g.started && (!g.modalOpen || atLaptop) && speed > 0 && !s.bust;
+  if (running && !atLaptop) {
     rest += dt;
     if (morning) {
       morning = false;
@@ -1459,6 +1498,10 @@ function advance(dt) {
       beep(392, 523, 659);
       banner(`Chapter ${s.story.chapter + 1}: ${g.sim.chapter.title}`, g.sim.chapter.line);
     }
+    if (g.sim.firstNightNow && calm() && !g.world.inside && atHome()) {
+      rest = 0;
+      return firstNight();
+    }
     if (s.moment && calm()) return comes('moment');
     if (g.mini) return open('game');
     if (g.sim.classCard) return open('lecture');
@@ -1481,6 +1524,8 @@ function advance(dt) {
       launchNews = false;
       return open('launch');
     }
+  }
+  if (running) {
     const a = s.queue[0],
       e = g.world.people.get('founder');
     if (a && !a.on && !e.then) {
@@ -1535,7 +1580,7 @@ function frame(now) {
     );
   g.world.aim(Math.min(1, dt * 5));
   g.world.setHour(INTRO.includes(g.modalOpen) ? EVENING : g.sim.minuteOfDay / 60);
-  g.world.live(dt, onScreens());
+  g.world.live(dt, onScreens(), g.sim.s.machines);
   g.world.render();
   drawSetup();
   drawView();
@@ -1734,4 +1779,5 @@ window.game = {
   close,
   setSpeed,
   nowPlaying,
+  follow: go => g.follow(go),
 }; // for testing

@@ -476,7 +476,7 @@
    "group": "tech",
    "slot": "computer",
    "cost": 60000,
-   "power": 2,
+   "power": 2, "compute": 2,
    "work": 1.05,
    "effect": "work x1.05, opens big projects of power 2"
   },
@@ -485,16 +485,17 @@
    "group": "tech",
    "slot": "computer",
    "cost": 180000,
-   "power": 3,
+   "power": 3, "compute": 4,
    "work": 1.1,
    "effect": "work x1.1, opens big projects of power 3"
   },
-  "proPc": {
+  "bladeLaptop": {"name": "Blade laptop", "group": "tech", "slot": "computer", "cost": 260000, "power": 3, "work": 1.12, "compute": 5, "effect": "work x1.12, opens big projects of power 3"},
+    "proPc": {
    "name": "Pro workstation",
    "group": "tech",
    "slot": "computer",
    "cost": 480000,
-   "power": 4,
+   "power": 4, "compute": 9,
    "work": 1.15,
    "effect": "work x1.15, opens big projects of power 4"
   },
@@ -1292,5 +1293,78 @@
   "okadaOwnBike": 1.35,
   "okadaCrashUnder": 150,
   "okadaRepair": 1500
- }
+ },
+  "frontier": {
+    "note": "AI in the news, and what it cannot do yet, see frontier.js. nightIn: days until the first night, from the day the game rolls it. nightHour: from when it can start. likes: under a post about AI. releaseAfter: days between two new models at least, then releaseChance each morning. newsChance: each other morning. ideaEvery: days between two ideas. sceneChance: another scene on a day without an idea.",
+    "nightIn": [0, 3],
+    "nightHour": 19.5,
+    "likes": [1200, 48000],
+    "releaseAfter": 6,
+    "releaseChance": 0.35,
+    "newsChance": 0.6,
+    "ideaEvery": [4, 7],
+    "sceneChance": 0.3
+  },
+  "machines": {
+    "note": "Compute that Vidya sells, see machines.js. slots: how many cards fit in the open rig (halo). compute: how strong it is, the old laptop is 1. room: how much of your home it takes, and how much each home has. watts: what it needs. earns: FCFA a night for each point of compute, when others rent it. light: FCFA a night for each watt. modes: quiet, normal and turbo change compute and watts, fuse is the chance that it burns in a night. dear and cheap: what the news does to the prices. cutChance: a night without electricity while the news says so. heat: degrees in the room, what each mode adds, and what each point of dust adds; at the limit a machine stops. dust: points a night. breaks: the chance a day that a part gives up. half: what a server still does with a broken disk. diskCost: a new disk. repairPoints: building points for a repair.",
+    "slots": 8,
+    "heat": { "room": 26, "quiet": 20, "normal": 34, "turbo": 50, "dust": 0.4, "limit": 90 },
+    "dust": 5,
+    "breaks": 0.22,
+    "half": 0.5,
+    "diskCost": 15000,
+    "repairPoints": 6,
+    "items": {
+      "halo": {"cost": 90000, "compute": 0, "room": 0, "watts": 40},
+      "ember": {"cost": 160000, "compute": 6, "room": 1, "watts": 300, "card": 1},
+      "nova": {"cost": 480000, "compute": 18, "room": 1, "watts": 450, "card": 1},
+      "slate": {"cost": 1700000, "compute": 60, "room": 3, "watts": 2000},
+      "monolith": {"cost": 5500000, "compute": 200, "room": 6, "watts": 5500}
+    },
+    "room": {"garage": 2, "flat": 5, "studio": 6, "loft": 12, "villa": 26},
+    "modes": {
+      "quiet": {"compute": 0.7, "watts": 0.5, "fuse": 0},
+      "normal": {"compute": 1, "watts": 1, "fuse": 0},
+      "turbo": {"compute": 1.25, "watts": 1.6, "fuse": 0.07}
+    },
+    "earns": 400,
+    "light": 1,
+    "sellsFor": 0.6,
+    "dear": 1.4,
+    "cheap": 0.75,
+    "fuseCost": 6000,
+    "cutChance": 0.5
+  },
+  "world": {
+    "note": "The stories on Social, see world-stories.js. every: minutes between two looks at the world. live: how many stories run at once. small: the chance of a small post each time. wait: hours until the next step of a story. waitForYou: the same, when you can do something in it. echo: hours until others write about something that happened. again: days until the same kind of story can come back. stays: days that a story with an open end waits. known: the chance to meet somebody again. people: how many live there. feed: how many posts are kept. likes and raised (millions of FCFA): under a post.",
+    "every": [70, 170],
+    "live": 5,
+    "small": 0.5,
+    "wait": [6, 26],
+    "waitForYou": [20, 44],
+    "echo": [0.5, 7],
+    "again": 18,
+    "stays": 12,
+    "known": 0.5,
+    "people": 40,
+    "feed": 80,
+    "likes": 900,
+    "raised": [3, 60]
+  },
+  "laptop": {
+    "note": "The screen of your laptop, see laptop.js. gap: minutes between two clicks that count. points: building points for a right answer. part: more points, the first time that it gives your app something new. bugs: how many a hit takes away. models: hours of compute that each small model needs, with compute 1. learned: what the first training of each gives.",
+    "gap": 25,
+    "points": 2,
+    "part": 6,
+    "bugs": 0.8,
+    "models": {
+      "names": 10,
+      "market": 150,
+      "helper": 2500
+    },
+    "learned": {
+      "points": 15,
+      "fun": 10
+    }
+  }
 }

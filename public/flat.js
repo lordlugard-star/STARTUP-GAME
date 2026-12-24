@@ -121,6 +121,10 @@ export const LAYOUT = {
     [3.3, 2.3, 2.9, 13, 8.5],
     [8.3, 2.3, -1, 11, 7.5],
   ],
+  machines: [
+    [7.45, 2.75],
+    [1.45, 4.3],
+  ], // the open rig, then the servers, see addMachines in world.js
 };
 
 const CREAM = '#f6e9d2',

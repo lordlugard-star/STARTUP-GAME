@@ -24,7 +24,7 @@ The full list is in [docs/features.md](docs/features.md).
 
 ## Status
 
-Version 0.21, in active development. It is single player. Progress is saved in the browser's local storage, so it stays on one device and is lost if you clear your browsing data. The game switches to low graphics by itself when it runs slowly.
+Version 0.22, in active development. It is single player. Progress is saved in the browser's local storage, so it stays on one device and is lost if you clear your browsing data. The game switches to low graphics by itself when it runs slowly.
 
 ## How it is made
 

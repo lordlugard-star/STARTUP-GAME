@@ -101,6 +101,14 @@ export const LAYOUT = {
     [5.8, 2.5, 1.6, 20, 11],
     [3.4, 5.2, -1.5, 10, 8],
   ],
+  machines: [
+    [5.4, -2],
+    [2.85, -3.6],
+    [3.75, -3.6],
+    [2.2, 4.1],
+    [3.1, 4.1],
+    [4, 4.1],
+  ], // the open rig, then the servers, see addMachines in world.js
 };
 
 const WHITE = '#f3eee5',

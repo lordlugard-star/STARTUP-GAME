@@ -28,6 +28,10 @@ import * as calendar from './rules/calendar.js';
 import * as network from './rules/network.js';
 import * as story from './rules/story.js';
 import * as tech from './rules/tech.js';
+import * as frontier from './rules/frontier.js';
+import * as machines from './rules/machines.js';
+import * as world from './rules/world.js';
+import * as laptop from './rules/laptop.js';
 export { DAY, WEEK, money };
 
 // The subject that work at the desk teaches you, see BY_DOING in lessons.js.
@@ -59,6 +63,10 @@ export const SUBJECTS = [
   network,
   story,
   tech,
+  frontier,
+  machines,
+  laptop,
+  world,
 ];
 
 export const ACTIONS = {
@@ -71,6 +79,7 @@ export const ACTIONS = {
   project: { label: 'Work on your big project', verb: 'Working on something big', at: 'desk', work: true },
   homework: { label: 'Do your homework', verb: 'Doing homework', at: 'desk' },
   shift: { label: 'Go to work', verb: 'On your shift', at: 'work' },
+  laptop: { label: 'Open your laptop', verb: 'On the laptop', at: 'desk', panel: 'laptop' },
   dash: { label: 'Open your dashboard', verb: 'Looking at the numbers', at: 'desk', panel: 'dash' },
   study: { label: 'Study', verb: 'Studying', at: 'desk' },
   sleep: { label: 'Sleep', verb: 'Sleeping', at: 'bed' },
@@ -88,6 +97,7 @@ export const ACTIONS = {
   meet: { label: 'Pitch in person', verb: 'Pitching', at: 'bank' },
   pitchnight: { label: 'Go on stage: Pitch Night', verb: 'Pitching', at: 'hub', panel: 'pitchnight' },
   techevent: { label: 'Go to the event', verb: 'At the event', at: 'hub', panel: 'techevent' },
+  machines: { label: 'Look at your machines', verb: 'Looking at the machines', at: 'machines', panel: 'machines' },
   gear: { label: 'Look around', verb: 'Shopping', at: 'gear', panel: 'shop' },
   chat: { label: 'Say hello', verb: 'Chatting', at: 'npc' },
   sell: { label: 'Sell to them', verb: 'Selling', at: 'npc', panel: 'talk' },
@@ -113,6 +123,8 @@ export class Sim {
     this.s = saved ? this.upgrade(saved) : this.fresh();
     this.s.today ||= {};
     if (!this.s.board.length) this.jobsMorning(); // the first ads, for a new game or an older save
+    this.firstPosts();
+    this.startWorld();
   }
   // Saves from before the student story: money was in dollars, and there was no school. They keep playing, without school.
   upgrade(s) {
@@ -153,6 +165,10 @@ export class Sim {
     this.dropCourses();
     this.dropMates();
     this.dropLecture();
+    this.dropMachines();
+    this.dropRun();
+    this.dropTales();
+    this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
     s.news = s.news.filter(n => NEWS[n.id]);
@@ -485,6 +501,7 @@ export class Sim {
     this.teamHour();
     this.teamWork(min);
     this.jobsTick();
+    this.trainTick(min);
     this.runSoon();
     const before = Math.floor(s.t / DAY),
       m0 = this.minuteOfDay;
@@ -671,6 +688,7 @@ export class Sim {
     s.hype *= P.hypeKeptOvernight;
     this.schoolNight();
     this.familyNight(today);
+    this.machinesNight();
     s.interview = null;
     s.coffees = 0;
     s.today = {};
@@ -697,7 +715,8 @@ export class Sim {
   morning() {
     const M = this.b.moments;
     this.storyMorning();
-    if (!this.s.nextMoment && (this.sceneNow || (this.s.path && this.rnd() < M.chancePerDay)))
+    this.frontierMorning();
+    if (!this.s.nextMoment && (this.sceneNow || this.ideaDue || (this.s.path && this.rnd() < M.chancePerDay)))
       this.s.nextMoment = this.s.t + (M.fromHour - 7 + this.rnd() * (M.toHour - M.fromHour)) * 60;
     for (const l of this.s.later.filter(l => l.day <= this.day)) {
       this.give(l.fx);

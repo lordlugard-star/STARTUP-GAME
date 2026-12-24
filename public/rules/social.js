@@ -1,6 +1,8 @@
 // The social app: your posts, the comments under them, and private messages that can bring you users.
 import { SOCIAL, COMMENTS, REMARKS, OPENERS, DM_BACK } from '../social.js';
 import { CUSTOMERS, CIRCLES, FIRST_NAMES } from '../story.js';
+import { POSTS, SAID } from '../founder-posts.js';
+import { BUILDERS, INVESTORS_ONLINE } from '../builders.js';
 import { clamp } from './common.js';
 
 // dms: people you wrote to, by name: wait (no answer yet), yes or no.
@@ -14,11 +16,32 @@ export const rules = {
       p.comments ??= [];
     }
   },
+  // Somebody who builds, or who gives money, writes something. early: that many minutes ago, for the first day.
+  founderPost(early = 0) {
+    const latest = this.s.feed.filter(p => p.by || p.job).slice(-20),
+      free = POSTS.filter(p => !latest.some(x => x.text === p.text)),
+      { by, who, ...p } = this.pick(free),
+      names = this.shuffled(FIRST_NAMES),
+      said = this.shuffled(SAID).slice(0, 1 + Math.floor(this.rnd() * 3));
+    this.feed({
+      who: by ? (BUILDERS[by] || INVESTORS_ONLINE[by]).name : who,
+      ...(by && { by }),
+      ...p,
+      likes: Math.round(20 + this.rnd() ** 2 * (p.raised ? 4000 : 900)),
+      comments: said.map((text, i) => ({ who: names[i], text })),
+      ...(early && { t: Math.max(0, Math.floor(this.s.t - early)), seen: 1 }),
+    });
+  },
+  // Nobody opens an empty app on the first day.
+  firstPosts() {
+    if (this.s.feed.some(p => p.app || p.by)) return;
+    for (let i = 5; i; i--) this.founderPost(i * 55);
+  },
   feed(p) {
     const F = this.s.feed,
       post = { t: Math.floor(this.s.t), id: this.s.nid++, comments: [], ...p };
     F.push(post);
-    if (F.length > 20) F.shift();
+    if (F.length > this.b.world.feed) F.shift();
     return post;
   },
   postOf(id) {
@@ -51,9 +74,12 @@ export const rules = {
     for (let i = 0; i < n; i++) this.soon(10 + this.rnd() * B.commentsWithin, 'commentComes', p.id);
   },
   othersPost() {
-    const [who, text] = this.pick(SOCIAL.others);
-    this.feed({ who, text, likes: Math.floor(this.rnd() * 30) });
-    if (this.s.sales && this.rnd() < 0.5)
+    if (this.rnd() < 0.4) {
+      const [who, text] = this.rarely('others', SOCIAL.others);
+      this.feed({ who, text, likes: Math.floor(this.rnd() * 30) });
+    }
+    this.soon((1 + this.rnd() * 11) * 60, 'founderPost');
+    if (this.s.sales && this.rnd() < 0.2)
       this.feed({
         who: this.pick(SOCIAL.fans),
         text: this.pick(SOCIAL.praise)
@@ -90,12 +116,14 @@ export const rules = {
       R = REMARKS[kind];
     if (!p || p.who === 'me' || p.mine) return;
     p.mine = kind;
+    if (p.by) this.netWarm(p.by, 0.5); // they begin to know your name
     const yes = kind === 'plug' && this.rnd() < this.b.social.plugChance;
     p.comments.push({ who: 'me', text: this.pick(R.text).replace('{it}', this.idea?.short || 'an app') });
-    p.comments.push({ who: p.who, text: kind === 'plug' ? R.back[yes ? 0 : 1] : this.pick(R.back) });
+    const back = p.ai ? this.pick(FIRST_NAMES) : p.who; // a lab does not answer you, somebody else does
+    p.comments.push({ who: back, text: kind === 'plug' ? R.back[yes ? 0 : 1] : this.pick(R.back) });
     if (kind === 'kind') this.give({ company: 6, fans: 1 });
     if (kind === 'joke') this.give({ fun: 6, fans: 2 });
-    if (kind === 'plug') yes ? this.signUp(p.who, 1) : this.give({ fans: -3 });
+    if (kind === 'plug') yes ? this.signUp(back, 1) : this.give({ fans: -3 });
   },
 
   /* ---- private messages ---- */

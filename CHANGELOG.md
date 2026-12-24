@@ -2,6 +2,26 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.22.0, 24 December 2026: the frontier, part 1
+This is the first part of a bigger story about your startup life. It has surprises, so this list does not tell them.
+- One evening in your first days, a new story begins. It joins the story you already play, with school, family and friends.
+- No two games are the same. The game decides by itself what happens to you, with whom, and when. Some of it depends on what you did before.
+- A new app, Frontier: the news about AI, what it still cannot do, and the ideas that you find in your own life. You can try each idea on the best AI there is.
+- Some news changes your world for a few days, such as the price of machines.
+- A new app, Shop. A company, Vidya, sells compute there: laptops, a workstation, graphics cards and servers, each with a picture, its strength, its price and its need for electricity. Chairs, desks and screens stay in the Homes app.
+- The machines look like real ones: cards with fans, an open rig, server racks with trays, disks and cables.
+- Your machines stand in your home, with their lights on. Tap them to go to the machine room: walk up to one, take a card out, wake it up or let it sleep. Quiet, Normal or Turbo.
+- Machines get dusty and hot, and parts can fail. You look for the problem and repair it with your own hands.
+- Machines earn money at night, when other people rent them, and they cost electricity. A small room has few sockets, a bigger home has more.
+- Your laptop is a real screen now. While you work, open it: build your app, squash bugs, look at what you made, or train a small AI and watch it learn. What you click helps your work.
+- You do not need to know code. The laptop asks in plain words what your app should do, writes the code for your answer and tells you what it means. A small picture of your app grows with each good answer. If you can code, tap "I can code" and fill the gaps yourself.
+- The apps on your phone are in groups with a name: Social, Startup, Tech, School and Life.
+- Social is one feed, like the big apps. The AI companies post what they release, builders show what they made and who gave them money, and investors post too. The separate Builders page is gone: tap a name to see that person and write to them.
+- The world on Social goes on by itself, day and night, also while you sleep. People start things, fall out, copy, fail and come back, and one story sets off the next. A post shows what it answers to, and a tap on a name shows what that person wrote before.
+- They notice what you do, and in some stories you can do something too. What happens there can change your prices, your light, your users, or who writes to you.
+- A new computer for your desk: the Blade laptop.
+- Not there yet: training a big AI of your own. That is part 2.
+
 ## 0.21.0, 23 December 2026: the startup world
 - A Calendar on your phone: class, exams, work, Pitch Night and tech events for the next two weeks. Tap "Remind me" and you hear about it on the day. The others stay quiet.
 - Tech events at the Founders hub: Builders evenings, workshops, a tech fair and hackathons. They come back every four weeks.

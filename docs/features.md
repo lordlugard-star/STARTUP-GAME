@@ -61,7 +61,7 @@ The numbers come from `public/balance.json`.
 | Your team's work shows during the day | 0.9.1 | Medium | You see what you pay for, and you only pay the hours people worked. |
 | Pitch Night | 0.9.0 | Big | Up to 3 rounds of investor money (150,000, 800,000 and 3,000,000 FCFA for a full offer) for a part of your company. |
 | Investors on Social | 0.21.0 | Big | Three investors, 70,000 to 600,000 FCFA for 4 to 7% of your company. You need users, the right kind of message, and patience. |
-| Builders on Social | 0.21.0 | Medium | Advice gives building points, hype, users or fewer bugs. If they show your product, you get about 5 people and 15 hype. |
+| Builders on Social | 0.21.0 | Medium | They post what they built in the feed (since 0.22.0). Advice gives building points, hype, users or fewer bugs. If they show your product, you get about 5 people and 15 hype. |
 | Your level as a founder | 0.21.0 | Big | Beginner, Known in town (40 users or a prize), Respected founder (300 users, or an investor and a prize). It opens builders and better staff. |
 | Low level, amateur and highly skilled staff | 0.21.0 | Big | A real choice between cheap and good. Low level makes 1.8 times as many mistakes for the work they do, highly skilled 0.4 times. |
 | Hackathons | 0.21.0 | Big | A whole Sunday, twice in four weeks. Prizes of 60,000, 30,000 and 15,000 FCFA, hype, and a jump to the next level. |
@@ -86,6 +86,21 @@ The numbers come from `public/balance.json`.
 | Buildings you can enter | 0.4.0 | Feel | The town feels like a real place with people in it. |
 | Game house: pool, darts, Okada Rush | 0.8.0 | Medium | Fun and small prizes. The first win against each person brings something. In class time somebody may tell Dad. |
 | Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
+
+## The frontier
+
+| Feature | Since | Impact | What it does to the game |
+|---|---|---|---|
+| The frontier story, part 1 | 0.22.0 | Big | A second story next to the chapters, different in every game. It gives your startup life a bigger goal than users. |
+| Frontier app | 0.22.0 | Medium | News about AI and your ideas in one place. Some news changes prices and earnings for a few days. |
+| Shop app, where Vidya sells compute | 0.22.0 | Big | Something big to save money for. Compute will decide what you can train in part 2. |
+| Machine room | 0.22.0 | Feel | You can touch your machines, and they answer with light and sound. |
+| Renting out your machines | 0.22.0 | Medium | They earn money at night, minus the electricity. Turbo earns more, but the fuse can burn. |
+| Machines that get hot and break | 0.22.0 | Medium | Dust, heat, a loose cable or a broken disk makes them slower until you repair them. |
+| Laptop screen | 0.22.0 | Big | While you work, you decide in plain words what your app does, and the laptop writes the code. Good answers give building points and 12 things your app can do, bad ones a bug. "I can code" shows real gaps instead. |
+| Small AI models on the laptop | 0.22.0 | Feel | You train one and watch it learn. It shows what training is before part 2. |
+| A living world on Social | 0.22.0 | Big | About 13 posts a day from people who stay the same, in 36 kinds of story that go on over days and set each other off. Some change prices, electricity or your users, and in some you choose what happens. |
+| Social as one feed | 0.22.0 | Medium | AI companies, builders and investors post next to your own users. It is how you hear what goes on in tech. |
 
 ## Homes and your setup
 
@@ -112,12 +127,13 @@ The numbers come from `public/balance.json`.
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
 | The game saves by itself | 0.2.0 | Big | You can close it and go on later, in the same browser. |
-| A phone with apps | 0.5.0 | Big | Almost everything in your life is in one place. |
+| A phone with apps | 0.5.0 | Big | Almost everything in your life is in one place. Since 0.22.0 the apps are in groups with a name. |
 | Low graphics | 0.2.0 | Medium | The game can run on a small laptop. It turns on by itself when the game is slow. |
 | Broken saves are kept | 0.8.2 | Medium | The game still starts, and nothing is thrown away. |
 
 ## Not in the game yet
 
+- Training your own AI, and what you do with it (part 2 of the frontier story).
 - Joining somebody else's startup as a member of their team.
 - Trading courses and trading. The trading screens are already in the shop, and for now they only speed up work.
 - Playing with other people, and accounts.

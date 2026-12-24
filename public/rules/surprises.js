@@ -54,7 +54,7 @@ export const rules = {
       d = this.day,
       B = this.b.moments;
     s.nextMoment = 0;
-    id ||= this.sceneNow?.id;
+    id ||= this.ideaDue || this.sceneNow?.id || this.frontierScene();
     if (this.sceneOf(id)) {
       s.moment = { id, result: null };
       return;
@@ -112,13 +112,14 @@ export const rules = {
         this.give(r.fx);
       }
     }
-    s.moment.result = { text, good, fx, later: !!c.risk?.later, remember: this.remember(m, c, end) };
+    s.moment.result = { label: c.label, text, good, fx, later: !!c.risk?.later, remember: this.remember(m, c, end) };
   },
 
   endMoment() {
-    const id = this.s.moment?.id;
+    const { id, result } = this.s.moment || {};
     this.s.moment = null;
     this.sceneDone(id);
+    this.frontierSceneDone(id, result?.label);
   },
 
   canPlay(kind) {
