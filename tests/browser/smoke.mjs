@@ -347,6 +347,22 @@ const look = async () => {
     click(`social:${at}`);
     check(`Social, ${at || 'everyone'}`);
   }
+  // Telling people about your progress: a ready post, and your own words.
+  s.progress.wait = ['launch', 'failed'];
+  game.follow('social:');
+  check('Social, something to tell');
+  click('social:tell,launch');
+  check('tell people');
+  click('tellit:launch,honest');
+  check('your post about it');
+  game.follow('social:tell,failed');
+  const mark = '<b id="oops">my own words</b>';
+  document.getElementById('own-words').value = mark;
+  click('tellown:failed');
+  if (document.getElementById('oops') || !modal.textContent.includes(mark))
+    bad.push('Social: your own words are not safe');
+  if (s.progress.wait.length) bad.push('Social: it asks again');
+  click('social:mine');
   while (!s.feed.some(p => p.by)) game.sim.founderPost();
   click('social:');
   const { id: postId, by } = s.feed.findLast(p => p.by);

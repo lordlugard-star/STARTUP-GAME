@@ -2,6 +2,13 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.25.0, 24 December 2026: tell people about it
+- When something big happens in your startup, a card asks: Tell people? You choose one of three posts, or write your own.
+- The three say it in a different way: like it is, showing off, or asking for help. Each one brings you something else.
+- People answer to what happened to you. Your own words are shown as you wrote them, but the game does not understand them.
+- These posts stay on your page on Social, with the day. Scroll down and you see your whole way.
+- In a game that you already play, it asks only about what comes from now on.
+
 ## 0.24.0, 24 December 2026: teach an AI, the training night
 No spoilers here: what can go wrong, and what people answer, you find out yourself.
 - Your plan has a button now: Start the training. You pay, and your AI learns every night from 20:00 until the morning.

@@ -34,6 +34,7 @@ import * as world from './rules/world.js';
 import * as laptop from './rules/laptop.js';
 import * as training from './rules/training.js';
 import * as night from './rules/night.js';
+import * as progress from './rules/progress.js';
 import * as live from './rules/live.js';
 import { SOURCES } from './training.js';
 import { BANDS } from './live.js';
@@ -58,6 +59,7 @@ export const SUBJECTS = [
   way,
   customers,
   social,
+  progress,
   calls,
   jobs,
   soon,
@@ -184,6 +186,7 @@ export class Sim {
     this.dropStudy();
     this.dropLive();
     this.dropTales();
+    this.dropProgress();
     this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
@@ -530,6 +533,7 @@ export class Sim {
     this.jobsTick();
     this.trainTick(min);
     this.nightTick();
+    this.progressTick();
     this.runSoon();
     const before = Math.floor(s.t / DAY),
       m0 = this.minuteOfDay;

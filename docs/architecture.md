@@ -44,6 +44,7 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 | `machines.js` | Vidya, what it sells, and what can break |
 | `laptop.js` | What is on the laptop screen: questions about your app, code, small AI models |
 | `live.js` | The people you record live: looks, places and words |
+| `progress.js` | The big moments that you can tell people about, the ready posts and the answers |
 | `night.js` | The training nights: what goes wrong, the fixes, what builders say, and how a good or a failed AI answers |
 | `training.js` | Training your own AI: where examples come from, what can be wrong with a recording, and its sounds |
 | `founder-posts.js` | What builders and investors from `builders.js` post on Social |
@@ -75,6 +76,10 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
 
 - `ui/laptop.js` draws the laptop screen, and `rules/laptop.js` decides what a click gives: `laptopClick` helps the work that goes on now, `startRun` and `trainTick` train a small model.
 - `ui/shop.js` lists what Vidya sells, and `ui/machines.js` shows one machine from close by. `machines.js` has their words, `shop` in `balance.json` their prices.
+
+### Telling people about your progress
+
+Each entry in `PROGRESS` (`progress.js`) has a `when`. `progressTick` (`rules/progress.js`) looks at it with the clock, and the first time it is true a card waits in `s.progress.wait`. To add a moment, add an entry there. The posts are normal posts in `s.feed` with `big` set, and those are never dropped when the feed is full. What the player types is only shown, always through `esc`.
 
 ### Training an AI
 
