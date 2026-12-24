@@ -1,6 +1,5 @@
 // What your team says in the group chat, and what you can answer.
 // {a} is the person who writes, {b} is the teammate they talk about. Only words and small settings live here.
-// All of it was written by Claude for Lugard to review.
 
 // Small talk, by the job of the person who writes.
 export const SMALL_TALK = {

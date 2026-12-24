@@ -1,5 +1,5 @@
 // Startup game art kit: people, furniture, office and animation, all built in code.
-// No downloads, no textures to load. Usage is in README.md next to this file.
+// No downloads, no textures to load.
 //   import { makeProp, makePerson, makeOffice, makeLights } from './art.js';
 // Units are metres, Y is up, every person and item faces +Z, origin is on the floor.
 

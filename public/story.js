@@ -1,8 +1,7 @@
 // The story: every line people say, what you can build, and who you sell to.
 // Only words and small settings live here, so it is safe to change. Prices and other numbers are in balance.json.
-// Lines marked PLACEHOLDER were written by Claude and wait for real ones from Lugard.
 
-// Messages that come by themselves in the morning. {grade} and {money} are filled in by the game. PLACEHOLDER lines.
+// Messages that come by themselves in the morning. {grade} and {money} are filled in by the game.
 export const NEWS = {
   notice: { title: 'The school wrote to your parents' },
   feesLate: {
@@ -350,7 +349,7 @@ export const FIRST_NAMES = [
 ];
 
 // ---- the phone ----
-// Everyone in your contacts who is not a customer. PLACEHOLDER lines, except names of roles.
+// Everyone in your contacts who is not a customer.
 export const CONTACTS = {
   mum: { name: 'Mum', job: 'Your mother' },
   dad: { name: 'Dad', job: 'Pays your room' },

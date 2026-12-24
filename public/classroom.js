@@ -1,6 +1,5 @@
 // Everything that can happen in any class: the room, your friends, and the register.
 // What belongs to one subject is in subject-tasks.js. Only words and small settings, so it is safe to change.
-// All of it was written by Claude for Lugard to review.
 //
 // An event: who speaks, what happens, and what you can do about it. {by} is the lecturer of today.
 // A choice: what you do, what comes of it, and what it changes (see give in rules/surprises.js).

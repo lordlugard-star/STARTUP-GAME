@@ -1,4 +1,4 @@
-// The Jobs app: who is hiring. Only words and small settings, so it is safe to change. All of it was written by Claude.
+// The Jobs app: who is hiring. Only words and small settings, so it is safe to change.
 // days: 0 is Monday. from and to are hours. at: the building where you work, or desk for work from your room.
 export const SHIFTS = {
   waiter: {

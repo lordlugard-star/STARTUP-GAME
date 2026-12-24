@@ -1,5 +1,5 @@
 // The story: five chapters. People remember what you did, and it comes back in a later chapter.
-// Only words and small settings live here. All of it was written by Claude for Lugard to review.
+// Only words and small settings live here.
 //
 // A scene works like a surprise in moments.js, with four more things:
 //   day    the earliest day of the chapter on which it can come

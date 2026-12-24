@@ -1,5 +1,4 @@
 // Money from home. The prouder Dad is of you, the more he sends, and the more often. Only words live here.
-// All of it was written by Claude for Lugard to review.
 // One entry for each level of pride, from the lowest. From which trust, and how much money, is under family in balance.json.
 // sunday: what Dad says with the money of the week. extra: what he writes when he sends some on another day.
 export const PRIDE = [

@@ -1,5 +1,5 @@
 // The opening of the game: the light goes, your family writes, your torch shows the room, and the light comes back.
-// Only words live here. All of it was written by Claude for Lugard to review. The windows are in ui/opening.js.
+// Only words live here. The windows are in ui/opening.js.
 
 export const FAMILY = { bea: 'Tantine Bea', paul: 'Tonton Paul', mum: 'Mum', dad: 'Dad', grace: 'Grace' };
 

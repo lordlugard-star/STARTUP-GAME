@@ -1,0 +1,138 @@
+# Architecture
+
+The game is a set of plain JavaScript modules in `public/`, served without a build step. It has four layers:
+
+| Layer | Where | What it does |
+|---|---|---|
+| Rules | `sim.js`, `rules/` | Time, money, school, the company. No DOM, no three.js. |
+| Content | `balance.json`, `story.js` and the other word files | Numbers, dialogue, events. |
+| World | `world.js`, `town.js`, the homes, `art/` | The 3D scene, camera, clicking and path finding. |
+| Screens | `ui/` | The phone, its apps and all other windows. |
+
+`main.js` connects them. It runs the main loop, saves the game, tracks the goals and routes every `data-do` button through `CLICKS`.
+
+## Rules
+
+The whole state is plain JSON in `sim.s`. The screens listen through `sim.on(kind, value)`.
+
+Each file in `rules/` covers one subject and exports `fields` (what it saves) and `rules` (methods and getters). `SUBJECTS` in `sim.js` joins them into one `Sim` class, so two rules may not share a name. `this.soon(minutes, 'ruleName', data)` runs a rule later, even if the game was closed in between.
+
+Some places are the single source for a question:
+
+- `planOf(day)` in `rules/courses.js`: what happens at school on a day.
+- `agenda(day)` in `rules/calendar.js`: everything known in advance about a day.
+- `boost(id)`: how much a university subject helps the startup now.
+- `founderLevel` in `rules/network.js`: who answers you and who can be hired.
+- `teamWork` in `rules/team.js`: staff work, added on every tick. `p.done` holds what a person did today, and pay, messages and reports all read it.
+
+Users come from known people first, through `sim.join` and the circles in `CIRCLES`. Growth without a conversation starts after `circles.spreadAt` people.
+
+### Notifications
+
+`this.alert({ kind, title, text, go, need })` adds a notification, and `this.tell(who, text, need)` does it for a message. Only those with `need` come up on the screen. Nothing that can wait should open a window or interrupt play. In `main.js`, things that appear by themselves go through `calm()` and `comes()`.
+
+## Content
+
+| File | Holds |
+|---|---|
+| `balance.json` | Every number |
+| `story.js` | Product ideas, customers, contacts and their lines |
+| `opening.js` | The opening scene |
+| `chapters.js` | The five-chapter story |
+| `moments.js` | Starting characters, surprises, class questions |
+| `lessons.js`, `schools.js` | Courses, subjects, lecturers, universities, classmates |
+| `classroom.js`, `subject-tasks.js` | What happens during a class, in general and for each subject |
+| `apps.js`, `projects.js` | Dashboard text, product features, big projects |
+| `teamwork.js`, `ways.js`, `family.js` | Team chat, working alone or in a team, money from home |
+| `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
+| `pitch.js`, `builders.js`, `tech-events.js` | Pitch Night, investors and builders, events at the hub |
+| `play.js` | Opponents at the game house |
+| `tracks.js` | Songs and where each one plays |
+
+Money is in FCFA, and day 1 is a Monday.
+
+In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `mark` is what people remember, and later scenes read it as `m`.
+
+## World
+
+One unit is one metre. The home lot is x 0 to 14 and z 0 to 9, with the street in front at larger z.
+
+`OFFICES` in `world.js` holds the plan of each home. Every home has its own file (`student-room.js`, `flat.js`, `studio.js`, `loft.js`, `villa.js`) with:
+
+- `LAYOUT`, its entry in `OFFICES`
+- `makeShell`, which builds walls, floor and windows
+- `addItems`, which adds its furniture to the art set
+
+Layout options:
+
+| Option | Meaning |
+|---|---|
+| `shell` | The home builds its own walls |
+| `sunAt` | Sun through the windows |
+| `bulbs` | Lights at night: x, y, z, strength, reach |
+| `models` | Replacements for standard furniture |
+| `desksWhenHired` | Staff desks appear only after hiring |
+| `estate` | The plot brings its own low walls |
+| `z0` | How far the plot goes behind z = 0 |
+| `view` | Centre and size for the camera |
+| `blocks` | Walls that people cannot walk through |
+| `up` | The upper floor: height, `route` up the stairs, `area`, `items` |
+
+The walking map is flat. `climb` adds the stairs, and upstairs people walk straight to their target, so the way there must be clear.
+
+Item names are shared by the whole game, so the furniture of a home starts with the name of that home.
+
+Other files:
+
+- `town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data and can be swapped for another town.
+- `interiors.js`: the inside of the public buildings. `world.enter(id)` and `world.leave()` swap the room.
+- `campus.js`, `lecture-hall.js`: the university. Its name and colours come from `schools.js`.
+- `setup.js` and `setup-*.js`: computer, screens, desk and chair. Each home's desk returns `desk: { w, d, y }`, and the setup is placed from that. `world.equip(own)` updates it without rebuilding the room.
+- `surface.js`: painted floors and walls joined into one mesh.
+- `pool.js`: rules and physics of the pool game, without drawing.
+- `art/art.js`, `props.js`, `props-basic.js`: people and furniture.
+
+## Screens
+
+`ui/state.js` holds what the screens share (`g`), `ui/windows.js` lists the windows and `ui/parts.js` has the common pieces. Each phone app has its own file. `ui/pool.js` and `ui/rush.js` bring their own 3D scene through `world.setShow`.
+
+`ui/tips.js` shows the first entry of `TIPS` that is true. `ui/todo.js` lists what can be done now: `when` says if it is possible and `go` does it.
+
+Text typed by the player must go through `esc` before it is put into HTML.
+
+## Saves
+
+Saves are in local storage under `garage-to-glory-save`. That is the game's first name, kept so that existing saves still open. A save that cannot be opened is moved to `garage-to-glory-save-broken`.
+
+Old saves must keep loading:
+
+- Give new fields a default in `storyFields` or `upgrade` in `sim.js`.
+- When something is removed from a content file, `dropGone` in `sim.js` must remove it from saves too.
+- `tests/old-save.json` is a save from before the school story. It has `school: null`.
+
+## Performance
+
+The target is a laptop with 8 GB of RAM and 128 MB of graphics memory. Join static shapes into one mesh and avoid large textures.
+
+## Adding things
+
+| To add | Do this |
+|---|---|
+| A subject of rules | A file in `rules/`, a line in `SUBJECTS`, numbers in `balance.json`, words in a content file, a test |
+| A window | An entry in `WINDOWS`, its buttons in `CLICKS` |
+| An action | `ACTIONS` in `sim.js`, `careActions` in `balance.json`, a pose in `POSE` in `main.js` |
+| A shop item | `shop` in `balance.json` with its `group`, `SHOP_TEXT` in `ui/parts.js`, `DRAW` in `ui/homes.js` |
+| Something for the desk | `shop` with `group: "tech"` and a `slot`, its shape in `setup.js`, words and drawing in `ui/tech.js` |
+| A home | Its own file as above, and a 640 by 400 picture at `public/homes/<id>.webp` |
+| A product idea | `IDEAS` in `story.js` with an `unlock` action, and at least one customer with `fit: 2` |
+| A surprise | `MOMENTS`. A `risk` with `later` tells its result the next morning |
+| A story scene | `chapters.js`. One answer must cost no money |
+| A class card | The content file. A new kind also needs an entry under `classroom.odds` in `balance.json` |
+| A Pitch Night question | `PITCH_QUESTIONS` in `pitch.js`, with one answer worth 2. `when` decides who gets it |
+| A song | `tools/music.py`, then its loop length in `tracks.js`. Keep `public/music/LICENSE.txt` with the files |
+
+## Tests
+
+`npm test` checks the content and plays whole games without a screen. `tests/story.test.js` plays 250 stories and fails if an answer can never happen. `tests/sim.test.js` plays with and without going to class, because both must be able to win.
+
+`npm run test:browser` runs `tests/browser/smoke.mjs`, which opens the real game in laptop and phone size. CI runs both, and the linter, on every pull request.

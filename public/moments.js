@@ -1,5 +1,5 @@
 // Who you can be, the surprises that find you during the day, and the questions asked in class.
-// Only words and small settings live here, so it is safe to change. All of it was written by Claude for Lugard to review.
+// Only words and small settings live here, so it is safe to change.
 
 // The choice on the opening screen. build, sell and study change how good you are at each.
 export const PATHS = {

@@ -1,5 +1,4 @@
 // Two ways to build your startup: alone, or with a team. You can change during the game. Only words live here.
-// All of it was written by Claude for Lugard to review.
 // steps: what people call you after a while. When is under ways in balance.json. says: who writes to you on that day.
 export const WAYS = {
   solo: {

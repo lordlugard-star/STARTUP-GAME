@@ -1,6 +1,6 @@
-# What we changed
+# Changelog
 
-The newest version is at the top. Each version is on the public site once it is merged into `main`.
+Newest version first. A version goes live when it is merged into `main`.
 
 ## 0.21.0, 23 December 2026: the startup world
 - A Calendar on your phone: class, exams, work, Pitch Night and tech events for the next two weeks. Tap "Remind me" and you hear about it on the day. The others stay quiet.
@@ -72,7 +72,7 @@ The newest version is at the top. Each version is on the public site once it is 
 - One song fades into the next, and each goes on from where it stopped. If you only pass by, the song does not change.
 - New app on your phone: Music. Let the songs follow you, or choose one that plays everywhere. The first tune of the game is still there. You can also turn the music off.
 - A song is only downloaded when it is needed, a bit less than 1 MB each.
-- New file `FEATURES.md`: every feature in the game, and what each one does to it.
+- New document with every feature in the game, and what each one does to it. It is now `docs/features.md`.
 
 ## 0.15.0, 22 December 2026: make your setup your own
 - The Tech setup page has two parts now: Get new things, and Make it yours. On the second one your desk stays on the screen while you choose, and every tap shows at once.
@@ -170,7 +170,7 @@ The newest version is at the top. Each version is on the public site once it is 
 - If your saved game cannot be opened, the game still starts, tells you, and keeps a copy. Before, it could stay on "Opening your room" or let a new game write over it.
 - If something breaks while you play, a message tells you to reload. Before, the game just stood still.
 - Changing the graphics and then turning the phone no longer causes a hidden error.
-- For whoever reads the code: GitHub now also opens the real game in laptop and phone size and looks at every app. This check finds the mistake that broke the phone in 0.8.0.
+- For developers: CI now also opens the real game in laptop and phone size and looks at every app. This check finds the mistake that broke the phone in 0.8.0.
 
 ## 0.8.1, 22 December 2026
 - Fixed the home screen of the phone, which 0.8.0 had broken.
@@ -207,9 +207,9 @@ The newest version is at the top. Each version is on the public site once it is 
 - You hire for a day, a week or a month. Longer is cheaper, but costs money to end early.
 - A team chat. People complain about each other, ask for more pay or a free day, and you decide. If you ignore them, they leave.
 - Your first room now has space for two people.
-- For whoever reads the code: it is split into small files, and GitHub tests every change.
+- For developers: the code is split into small files, and CI tests every change.
 
-## 0.5.0, 22 December 2026: online
+## 0.5.0, 22 December 2026: opening choice, surprises and a phone
 - An opening screen, then a choice: The Builder, The Hustler or The Bright One.
 - 11 surprises with real risk, like Fabrice and his 25,000 FCFA.
 - Three small games: lifting blocks at the chantier, questions in class, and bugs while you build.

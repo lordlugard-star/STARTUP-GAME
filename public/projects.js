@@ -1,5 +1,5 @@
 // Big projects: what a stronger computer lets you add to each product. The key is the idea's name in IDEAS (story.js).
-// Only words and small settings live here. All of it was written by Claude for Lugard to review.
+// Only words and small settings live here.
 // power: which computer it needs, see "slot": "computer" in balance.json. screen: it also needs a better screen.
 // on: the words on your screens while you work. help: the same as for features, see apps.js. done: what people say when it is ready.
 export const PROJECTS = {

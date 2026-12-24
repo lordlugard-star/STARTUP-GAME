@@ -1,13 +1,13 @@
-# Features, and what each one does to the game
+# Features
 
-Everything that is in Issa Startup now, by subject. "Since" is the version that brought it. `CHANGELOG.md` tells the same story by date.
+What is in the game, and what each part does to it. "Since" is the version that added it. The [changelog](../CHANGELOG.md) has the same history by date.
 
 **Impact** says what a feature changes for the player:
 - **Big**: it changes how you win, lose or plan your day.
 - **Medium**: it helps or hurts you, but you can play without it.
 - **Feel**: it changes how the game looks or sounds, not the rules.
 
-The numbers come from `public/balance.json`. When you change one there, change it here too.
+The numbers come from `public/balance.json`.
 
 ## Your life
 

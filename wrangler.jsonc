@@ -1,6 +1,6 @@
 {
-  // Settings for Cloudflare. "name" must match the project name you type in Cloudflare.
+  // Cloudflare Workers settings. "name" is the project name in the Cloudflare dashboard.
   "name": "issastartup",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
 }

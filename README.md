@@ -1,68 +1,65 @@
 # Issa Startup
 
-A 3D game where you live as a startup founder. It runs in a web browser. Everything it needs is in this folder, and it does not depend on Claude or any other service.
+[![Check](https://github.com/lordlugard-star/startup-game/actions/workflows/check.yml/badge.svg)](https://github.com/lordlugard-star/startup-game/actions/workflows/check.yml)
 
-To change the name, edit it in `public/index.html`, `public/main.js` and this file.
+A 3D life simulation that runs in the browser. You are a university student in a Cameroonian town, with 15,000 FCFA, a laptop and an idea for a startup. Get to 5,000 users and turn a profit before the money runs out.
 
-## Play it on your laptop
+![The city loft, one of five homes in the game](docs/screenshots/loft.jpg)
 
-1. Install **Node.js** (the LTS version) from https://nodejs.org. You only do this once.
-2. Open a terminal in this folder. On Windows, open the folder, click the address bar, type `cmd` and press Enter.
-3. Type `npm start` and press Enter.
-4. Open the address it shows, usually http://localhost:3000.
+Your founder has to eat, sleep and see people. School fees are due on the first Friday, lecturers give tests without warning, and Dad wants to know if this computer business is serious. You can go to class or skip it to build. Both can win the game, and both cost you something.
 
-Double-clicking `index.html` will not work, because browsers block games loaded that way.
+- **Build and sell.** Pick one of six products. Nobody finds it by themselves at first: you win early users one conversation at a time, among friends, classmates and market traders.
+- **Run the company.** Set prices, chase customers who owe you, hire people and deal with what they write in the team chat.
+- **Raise money.** Pitch to three investors on Saturday nights. They ask about your real numbers and notice when you inflate them.
+- **Stay in school, or don't.** Six invented universities, eight courses, an attendance register and exams.
+- **Earn a living.** Carry blocks on a building site, ride okada, freelance.
+- **Live with your choices.** The story has five chapters, and people remember how you treated them.
 
-## Put it online for free with Cloudflare
-
-1. Put this folder in a GitHub repository, so that `README.md` and `wrangler.jsonc` are at the top level.
-2. Make a free account at https://dash.cloudflare.com and open **Workers & Pages**.
-3. Choose **Create application**, then **GitHub**, and pick your repository.
-4. Name the project `issastartup`. It must match `name` in `wrangler.jsonc`.
-5. Leave the build command empty. Keep the deploy command as `npx wrangler deploy`.
-6. Choose **Save and Deploy**. You get a public link ending in `workers.dev`.
-
-After that, every change you push to GitHub goes online by itself. Cloudflare does not charge for serving files like these.
-
-## Change the game
-
-Open this folder in OpenCode, VS Code or any editor. Good first changes:
-
-| I want to change | Open |
+| | |
 |---|---|
-| Hunger, tiredness, prices, pay, rent, school fees, the goal | `public/balance.json` |
-| What people say, the ideas, the customers | `public/story.js` |
-| Who you can start as, the surprises, the class questions | `public/moments.js` |
-| The five chapters of the story and how it ends | `public/chapters.js` |
-| Your dashboard: customers' messages, features | `public/apps.js` |
-| What your team writes in the chat | `public/teamwork.js` |
-| Courses, subjects, lecturers, lessons and questions | `public/lessons.js` |
-| Money from Dad: the words | `public/family.js` |
-| Alone or with a team: the words | `public/ways.js` |
-| Universities and classmates: names, words and colours | `public/schools.js` |
-| Jobs, their hours and pay | `public/jobs.js` |
-| Posts, comments and private messages | `public/social.js` |
-| Calls with Mum and Dad | `public/calls.js` |
-| What the investors ask on Pitch Night, and the answers | `public/pitch.js` |
-| Homes and their prices, prices at the game house | `public/balance.json` |
-| The people you play pool against | `public/play.js` |
-| The phone, the dashboard and the other windows | `public/ui/` |
-| Inside the buildings: furniture, workers and what they say | `public/interiors.js` |
-| Town colours, building names, the people in the street | the top of `public/town.js` |
-| Size of each home and furniture places | the top of `public/world.js` |
-| Goals and buttons | `public/main.js` |
-| Colours and layout of the panels | `public/style.css` |
-| The rules themselves | `public/sim.js` and `public/rules/` |
-| How people and furniture look | `public/art/art.js` |
+| ![The university from the street](docs/screenshots/campus.jpg) | ![A marketing lecture](docs/screenshots/lecture-hall.jpg) |
+| ![Working at the desk at night](docs/screenshots/desk.jpg) | ![The villa in the evening](docs/screenshots/villa.jpg) |
 
-Save the file and reload the page. Run `npm test` to check that the rules still work.
+The full list is in [docs/features.md](docs/features.md).
 
-## What is in the game
+## Status
 
-`FEATURES.md` lists every feature and what it does to the game. `CHANGELOG.md` lists what changed, version by version.
+Version 0.21, in active development. It is single player. Progress is saved in the browser's local storage, so it stays on one device and is lost if you clear your browsing data. The game switches to low graphics by itself when it runs slowly.
 
-## Good to know
+## How it is made
 
-- The game saves by itself every few seconds in the browser you play in. Another browser, device or web address starts fresh. Clearing browsing data erases the save, and private windows do not keep it.
-- Playing with other people is not built yet. That needs a small server part, which can be added to the same Cloudflare project later.
-- `public/vendor` holds three.js 0.180.0 (MIT) and the Rubik font (Open Font License).
+Plain JavaScript modules and [three.js](https://threejs.org), with no framework and no build step. The browser runs the files in `public/` as they are.
+
+- The rules never touch the screen, so the tests play whole games in Node.
+- People, furniture and buildings are modelled in code. There are no 3D model files.
+- Prices, wages and odds are in one file, `public/balance.json`.
+- The music is original. It is written as notes in `tools/music.py` and rendered to MP3.
+
+[docs/architecture.md](docs/architecture.md) explains how the parts fit together.
+
+## Development
+
+Needs Node.js 22 or newer.
+
+```sh
+npm start        # serve the game, usually at http://localhost:3000
+npm test         # rules and content
+npm run lint
+npm run format
+```
+
+The browser test opens the game at laptop and phone size and goes through its windows. It needs Playwright:
+
+```sh
+npm install --no-save playwright@1.66.1
+npx playwright install chromium
+npm run test:browser
+```
+
+Pushing to `main` deploys to Cloudflare Workers, using the settings in `wrangler.jsonc`.
+
+## License
+
+Copyright © 2026 Lugard. All rights reserved. You are welcome to read the code, but not to copy, modify or reuse it. See [LICENSE](LICENSE).
+
+three.js (MIT), the Rubik font (SIL OFL 1.1) and the FluidR3 GM sound bank (MIT) keep their own licenses, which are included next to the files.

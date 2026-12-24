@@ -1,5 +1,5 @@
 // The people on Social who already built something, and the investors. Words and small settings only.
-// The rules are in rules/network.js and the numbers under network in balance.json. All invented by Claude for Lugard to review.
+// The rules are in rules/network.js and the numbers under network in balance.json.
 
 // How far you are as a founder. It decides who answers you, and who wants to work for you.
 export const LEVELS = [
