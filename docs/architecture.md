@@ -43,6 +43,7 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 | `frontier.js` | The frontier story: AI news, what AI cannot do, and its scenes |
 | `machines.js` | Vidya, what it sells, and what can break |
 | `laptop.js` | What is on the laptop screen: questions about your app, code, small AI models |
+| `training.js` | Training your own AI: where examples come from, what can be wrong with a recording, and its sounds |
 | `founder-posts.js` | What builders and investors from `builders.js` post on Social |
 | `world-stories.js` | The stories that run on Social by themselves, and what people write when something happens |
 | `world-people.js` | Names, jobs, towns, apps and comments that the game mixes into people |
@@ -72,6 +73,14 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
 
 - `ui/laptop.js` draws the laptop screen, and `rules/laptop.js` decides what a click gives: `laptopClick` helps the work that goes on now, `startRun` and `trainTick` train a small model.
 - `ui/shop.js` lists what Vidya sells, and `ui/machines.js` shows one machine from close by. `machines.js` has their words, `shop` in `balance.json` their prices.
+
+### Training an AI
+
+`rules/training.js` keeps everything in `s.study`, `ui/training.js` draws the pages inside the laptop screen, and `SOURCES` in `training.js` says what can be collected for each crack. A crack without an entry there cannot be trained yet.
+
+- A recording is only a seed. `hitsOf` turns it into sounds, always the same ones. `playTake` in `ui/audio.js` plays them, and the canvas shows them.
+- `scoreFor(plan)` is the one place that says how good a model gets. `forecast` adds how unsure that is, and `adviceFor` tries what would raise it the most.
+- `placeFor` in `sim.js` says where an action happens. For `record` that depends on what you record.
 
 ## World
 

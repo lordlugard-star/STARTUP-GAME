@@ -113,7 +113,7 @@ export function frontierPage(sim, id) {
       body: `<div class="crack"><p class="cannot">${esc(C.can)}</p><h3>Your idea</h3><p class="says">${esc(C.idea)}</p>
         <p class="from">${from ? `It began with ${esc(from.who)}.` : ''} ${how.choice ? `You: ${esc(how.choice)}` : ''}</p>
         <h3>Try the best AI there is</h3>${C.asks.length ? talk(id) : tapper()}
-        ${L.asked[id] ? `<p class="verdict">${esc(C.no)}</p><h3>What you need</h3><p>To teach a machine something new, you need compute. You have ${num(sim.compute)}. Get it ready: training your own model is the next part of this story.</p><button class="go" data-do="machines:">Your machines</button>` : ''}</div>`,
+        ${L.asked[id] ? `<p class="verdict">${esc(C.no)}</p><h3>Teach it yourself</h3><p>You need good examples and compute. You have ${num(sim.compute)} compute.</p>${teach(sim, id)}` : ''}</div>`,
     };
   }
   const left = Object.keys(CRACKS).length - L.open.length,
@@ -125,6 +125,13 @@ export function frontierPage(sim, id) {
       <button class="choice" data-do="social:ai">AI news<small>On Social. The best AI now is ${esc(best())}</small></button>`,
   };
 }
+const teach = (sim, id) => {
+  const { on } = sim.s.study,
+    why = sim.whyStudy(id);
+  if (on === id || !why)
+    return `<button class="go" data-do="${on === id ? 'train:examples' : `study:${id}`}">${on === id ? 'Go on with it' : 'Start'}</button>`;
+  return `<p>${esc(why)}.</p><button class="go" data-do="machines:">Your machines</button>`;
+};
 const redraw = () => g.modalOpen === 'phone' && g.ui.app === 'frontier' && g.samePlace('phone');
 // The pad must sound at the moment you touch it, so it does not wait for a click.
 document.getElementById('modal').addEventListener('pointerdown', e => e.target.closest('[data-tap]') && tap());

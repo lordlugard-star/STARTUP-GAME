@@ -32,6 +32,8 @@ import * as frontier from './rules/frontier.js';
 import * as machines from './rules/machines.js';
 import * as world from './rules/world.js';
 import * as laptop from './rules/laptop.js';
+import * as training from './rules/training.js';
+import { SOURCES } from './training.js';
 export { DAY, WEEK, money };
 
 // The subject that work at the desk teaches you, see BY_DOING in lessons.js.
@@ -66,6 +68,7 @@ export const SUBJECTS = [
   frontier,
   machines,
   laptop,
+  training,
   world,
 ];
 
@@ -93,6 +96,7 @@ export const ACTIONS = {
   lunch: { label: 'Have lunch', verb: 'Having lunch', at: 'cafe' },
   latte: { label: 'Coffee with a stranger', verb: 'Having coffee', at: 'cafe' },
   relax: { label: 'Sit on the bench', verb: 'Relaxing', at: 'park' },
+  record: { label: 'Record', verb: 'Recording' }, // where depends on what, see SOURCES in training.js
   network: { label: 'Go to the meetup', verb: 'Networking', at: 'hub' },
   meet: { label: 'Pitch in person', verb: 'Pitching', at: 'bank' },
   pitchnight: { label: 'Go on stage: Pitch Night', verb: 'Pitching', at: 'hub', panel: 'pitchnight' },
@@ -113,6 +117,10 @@ export const ACTIONS = {
   hire: { label: 'Hire someone', verb: 'Hiring', at: 'phone', panel: 'team' },
   move: { label: 'See the homes', verb: 'Looking at homes', at: 'agent', panel: 'office' },
 };
+
+// The place in town where an action happens.
+export const placeFor = (id, target) =>
+  id === 'record' ? Object.values(SOURCES).find(x => x[target])?.[target].at : ACTIONS[id]?.at;
 
 const s0 = n => `${n} idea${n === 1 ? '' : 's'}`;
 export class Sim {
@@ -167,6 +175,7 @@ export class Sim {
     this.dropLecture();
     this.dropMachines();
     this.dropRun();
+    this.dropStudy();
     this.dropTales();
     this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
@@ -294,6 +303,10 @@ export class Sim {
     }
     if (id === 'fees') return this.whyFees();
     if (id === 'homework') return this.whyHomework();
+    if (id === 'record') {
+      const why = this.whyRecord(target);
+      if (why) return why;
+    }
     if (id === 'shift') return this.whyShift();
     if (id === 'gig' && !s.gig) return 'No client is waiting for you';
     if (id === 'project' && !this.project) return 'Choose a big project on your dashboard first';
@@ -617,6 +630,7 @@ export class Sim {
     if (a.id === 'study') this.studyDone();
     if (a.id === 'lesson') this.lessonDone();
     if (a.id === 'homework') this.homeworkDone();
+    if (a.id === 'record') this.recorded(a.target);
     if (a.id === 'chat') this.on('hello', a.target);
     if (a.id === 'site') {
       const p = this.b.careActions.site.pays;
@@ -716,6 +730,7 @@ export class Sim {
     const M = this.b.moments;
     this.storyMorning();
     this.frontierMorning();
+    this.helpersRecord();
     if (!this.s.nextMoment && (this.sceneNow || this.ideaDue || (this.s.path && this.rnd() < M.chancePerDay)))
       this.s.nextMoment = this.s.t + (M.fromHour - 7 + this.rnd() * (M.toHour - M.fromHour)) * 60;
     for (const l of this.s.later.filter(l => l.day <= this.day)) {

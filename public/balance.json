@@ -115,6 +115,15 @@
    "fun": 10,
    "perDay": 2
   },
+  "record": {
+   "object": "park",
+   "minutes": 60,
+   "cost": 0,
+   "fun": 8,
+   "company": 8,
+   "energy": -5,
+   "perDay": 3
+  },
   "relax": {
    "object": "park",
    "minutes": 60,
@@ -1366,5 +1375,30 @@
       "points": 15,
       "fun": 10
     }
+  },
+  "training": {
+    "note": "Training an AI of your own, see training.js. hours: when you can record. takes: recordings from one trip, holds: examples in each, bad: the chance that something is wrong with it, flaws: what. waiting: how many can wait for you. helper: the chance a day, for each person who works with you, that they bring one. worth: how much the kinds teach, given out by chance. today: how good the best AI is at it. test: examples it needs, work: hours with compute 1, most: hours at the most. places: compute and price of a night. nights: at the most. A model gets top points with this many examples and this much compute (strength times nights), and with more up to over. variety: for each kind more. dirt: what bad examples take away. skill: what the subjects in skills add at the most. luck and unknown: how wrong the plan can be, unknown is for kinds that you did not test.",
+    "hours": [8, 20],
+    "takes": 5,
+    "holds": [14, 22],
+    "bad": 0.36,
+    "flaws": ["noise", "talk", "cut", "lost"],
+    "waiting": 20,
+    "helper": 0.2,
+    "worth": [1.6, 1.1, 0.8, 0.4],
+    "today": [48, 56],
+    "test": {"needs": 20, "work": 12, "most": 12},
+    "places": {"home": {}, "lab": {"compute": 10, "points": 2}, "cloud": {"compute": 40, "cost": 15000}},
+    "nights": 10,
+    "examples": 400,
+    "compute": 120,
+    "top": 75,
+    "over": 1.25,
+    "variety": 0.08,
+    "dirt": 0.8,
+    "skill": 0.3,
+    "skills": ["ai", "data", "physics"],
+    "luck": 0.12,
+    "unknown": 0.2
   }
 }
