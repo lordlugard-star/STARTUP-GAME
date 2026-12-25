@@ -9,7 +9,7 @@ import { jobsPage } from './jobs.js';
 import { shopPage } from './shop.js';
 import { socialPage, newSocial } from './social.js';
 import { callPage, ringPage } from './call.js';
-import { teamChat, unreadTeam } from './teamchat.js';
+import { teamPage, unreadTeam } from './teamchat.js';
 import { alertsPage } from './alerts.js';
 import { calendarPage } from './calendar.js';
 import { storyPage } from './story.js';
@@ -193,7 +193,7 @@ export function phoneView(sim, balance, ui) {
     ],
     story: () => storyPage(sim),
     frontier: () => frontierPage(sim, ui.person),
-    work: () => teamChat(sim),
+    work: () => teamPage(sim, ui.person),
     music: () => musicPage(),
     bank: () => {
       const c = sim.dailyCosts,
@@ -224,7 +224,7 @@ export function phoneView(sim, balance, ui) {
     const page = APP[ui.app](),
       [title, body, back] = Array.isArray(page) ? page : [page.title, page.body, page.back],
       talking = ui.app === 'call' || ui.app === 'ring'; // no way back to the other apps during a call
-    inner = `<div class="inapp app-${ui.app}"><header>${talking ? '' : `<button data-do="goback:${back || ''}" aria-label="Back">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>`}<h2>${esc(title)}</h2></header><div class="screen"${page.end ? ' data-end' : ''}>${body}</div>${page.foot || ''}</div>`;
+    inner = `<div class="inapp app-${ui.app}"><header>${talking ? '' : `<button data-do="goback:${back || ''}" aria-label="Back">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>`}<h2>${esc(title)}</h2></header>${page.top === undefined ? '' : `<div class="page-top">${page.top}</div>`}<div class="screen"${page.end ? ' data-end' : ''}>${body}</div>${page.foot === undefined ? '' : `<div class="page-foot">${page.foot}</div>`}</div>`;
   }
   return `<div class="handset${ui.app ? '' : ' at-home'}">${status}${inner}<button class="homebar" data-do="${{ call: 'hangup', ring: 'nocall' }[ui.app] || (ui.app ? 'home' : 'close')}" aria-label="${ui.app ? 'Home screen' : 'Put the phone away'}"><i></i></button></div>`;
 }

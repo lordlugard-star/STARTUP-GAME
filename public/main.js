@@ -24,7 +24,7 @@ import { networkClicks } from './ui/network.js';
 import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
 import { dashboardClicks } from './ui/dashboard.js';
-import { teamChatClicks } from './ui/teamchat.js';
+import { teamChatClicks, inTeamChat, chatTick } from './ui/teamchat.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
 import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
@@ -551,7 +551,7 @@ function syncStaff() {
   s.staff.forEach((p, i) => {
     const e = g.world.people.get(p.id),
       desk = g.world.deskFor(i),
-      working = office && p.off !== g.sim.day;
+      working = office && g.sim.isHere(p);
     if (working && !e) {
       const n = g.world.addPerson(p.id, lookOf(p.seed), door);
       g.world.walk(p.id, desk.spot, () => g.world.use(p.id, desk, 'type'));
@@ -1371,10 +1371,9 @@ function drawPanels() {
   // A new game starts with a quiet screen. The panels come when there is something in them.
   document.body.classList.toggle('first-hour', s.feesDue || s.feesCall);
   document.body.classList.toggle('no-startup', !!s.school && !s.idea && !g.sim.launched);
-  const busy = g.sim.atWork.filter(p => p.done).length,
-    home = m < balance.staff.fromHour * 60 || m >= balance.staff.toHour * 60;
+  const busy = g.sim.here.length;
   $('teamRow').hidden = !s.staff.length;
-  set('teamNow', home ? 'at home' : `${busy} working`);
+  set('teamNow', busy ? `${busy} working` : 'at home');
   floats();
   const sc = s.school;
   $('school').hidden = !sc;
@@ -1594,7 +1593,8 @@ function advance(dt) {
     return open(e);
   }
   const s = g.sim.s,
-    atLaptop = g.modalOpen === 'laptop', // the clock goes on, and everything else waits until you close it
+    chatting = inTeamChat(),
+    atLaptop = g.modalOpen === 'laptop' || chatting, // the clock goes on, and everything else waits until you close it
     running = g.started && (!g.modalOpen || atLaptop) && speed > 0 && !s.bust;
   if (running && !atLaptop) {
     rest += dt;
@@ -1675,7 +1675,7 @@ function advance(dt) {
       g.sim.step(
         dt *
           balance.time.gameMinutesPerRealSecond *
-          (fast ? Math.max(speed, 14) : a?.on ? speed * balance.time.busySpeedUp : speed),
+          (chatting ? 1 : fast ? Math.max(speed, 14) : a?.on ? speed * balance.time.busySpeedUp : speed),
       );
     // e.then: they arrive in this very moment. Changing the pose now would stop them for good.
     if (!s.queue.length && !e.path.length && !e.then) {
@@ -1723,6 +1723,7 @@ function frame(now) {
     drawAlert(panelT, free && calm() && $('hint').hidden);
     tips(panelT, free && $('alert').hidden);
     drawTodo(canChoose());
+    chatTick();
     panelT = 0;
     tune();
   }
