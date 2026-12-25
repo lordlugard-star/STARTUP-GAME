@@ -33,7 +33,7 @@ function answers(sim) {
     issue = sim.issueInfo,
     p = sim.stuckOne;
   if (issue) {
-    const full = s.staff.length >= sim.officeInfo.maxStaff ? 'No free desk now. A bigger home has more' : '';
+    const full = sim.noDesk;
     return `<div class="answer"><small>They are waiting for you</small>${issue.choices.map((c, i) => choice(`answer:${i}`, sim.fillIn(c.label), c.hire && full ? full : c.hint)).join('')}</div>`;
   }
   if (sim.whyQuiet) return `<div class="answer"><p class="none">${esc(sim.whyQuiet)}</p></div>`;

@@ -15,7 +15,7 @@ const team = (roles, { seed = 7, idea = 'past', skill = 1.2, stuck = {} } = {}) 
   sim.chooseIdea(idea);
   sim.addPoints(60);
   sim.s.cash = 900000;
-  sim.s.office = 'villa';
+  Object.assign(sim.s, { workplace: 'floor', paidUntil: 99 });
   sim.b.staff.life.stuck = stuck;
   sim.b.staff.issueChance = 0;
   sim.s.askedHands = 99;

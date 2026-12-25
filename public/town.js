@@ -33,7 +33,8 @@ export const PLACES = {
   hub: { label: 'Founders hub', x: 21.5, w: 8, h: 3.8, color: 0x13807b, trim: 0xffc83d, style: 'glass' },
   chantier: { label: 'Chantier', x: 31, w: 8, h: 3.6, color: 0xb9b1a3, trim: 0xf2b134, style: 'site' },
   gamehouse: { label: 'Game house', x: 51.5, w: 9, h: 4.6, color: 0x3b2a4a, trim: 0xff5fa2, style: 'neon' },
-  agent: { label: 'House agent', x: 41, w: 7.5, h: 5, color: 0xe58a74, trim: 0xffffff, style: 'awning' },
+  office: { label: 'Offices', x: 41, w: 8, h: 7.6, color: 0xc9724e, trim: 0xf4efe6, style: 'glass' },
+  agent: { label: 'House agent', x: 61.5, w: 7.5, h: 5, color: 0xe58a74, trim: 0xffffff, style: 'awning' },
   park: { label: 'Park', bench: [7, 23.2] },
 };
 export const PEOPLE = [
@@ -79,7 +80,7 @@ export const PEOPLE = [
   },
   { name: 'Grace', shirt: 0xf4efe6, skin: 0x8a5a34, hair: 0x1d1512, hairStyle: 'bob', top: 'blazer', under: 0x13807b },
 ];
-export const BOUNDS = { x0: -42, x1: 57, z0: -4, z1: 35 };
+export const BOUNDS = { x0: -42, x1: 67, z0: -4, z1: 35 };
 export const LOT = 14,
   FRONT = 10.2,
   STREET = { walk1: [10.4, 13], road: [13, 18.4], walk2: [18.4, 21] };
@@ -214,8 +215,7 @@ function behind(k, windows, T, kind) {
   if (kind === 'villas') for (let i = -56; i < 76; i += 4) k.box(3.9, 1.1, 0.5, 0x2f7d4f, i, 0, -4.6);
   for (const [x, w, h] of [
     [-48, 9, 6],
-    [63, 9, 6],
-    [74, 9, 10],
+    [73, 9, 10],
   ])
     house(x, w, kind === 'low' ? h * 0.6 : kind === 'villas' ? 4.8 : h, 9, 8);
 }
@@ -415,7 +415,7 @@ export function buildTown(low, area = 'centre', campus) {
   };
   // Street lamps, post box, bins
   const bulbs = [];
-  for (let x = -38; x < 57; x += 8.5)
+  for (let x = -38; x < 66; x += 8.5)
     for (const z of [12.6, 18.8]) {
       k.cyl(0.05, 0.08, 3, T.lamp, x, 0, z, 6).box(0.5, 0.08, 0.18, T.lamp, x, 3, z);
       bulbs.push([x, z]);

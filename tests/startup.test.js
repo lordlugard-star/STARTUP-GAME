@@ -20,7 +20,7 @@ const running = (idea = 'past', seed = 9) => {
 };
 const withTeam = (...contracts) => {
   const sim = running();
-  sim.s.office = 'studio';
+  Object.assign(sim.s, { workplace: 'floor', paidUntil: 99 });
   for (const c of contracts) assert.ok(sim.hire(0, c));
   for (const p of sim.s.staff) p.day = 0;
   return sim;

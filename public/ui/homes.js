@@ -1,12 +1,13 @@
-// The Homes window. Three tabs: the houses you can rent or buy, the setup on your desk, and the things for your home.
-// Each tab is its own window: 'office', 'tech' (see tech.js) and 'shop', which the gear shop in town opens too.
+// The Homes window. Four tabs: the houses you can rent or buy, the office of your team, the setup on your desk, and the
+// things for your home. Each tab is its own window: 'office' (the houses), 'workplace' (the office), 'tech' (see tech.js) and 'shop', which the gear shop in town opens too.
 import { money } from '../sim.js';
 import { AREAS } from '../town.js';
 import { g, balance } from './state.js';
 import { esc, num, svg, SHOP_TEXT, focusOn } from './parts.js';
 import { techPage } from './tech.js';
+import { WORKPLACES } from '../workplaces.js';
 
-const TABS = { office: 'Houses', tech: 'Tech setup', shop: 'For your home' };
+const TABS = { office: 'Houses', workplace: 'Team office', tech: 'Tech setup', shop: 'For your home' };
 // The groups of the second tab. Which thing is in which group is written in balance.json, under "shop".
 const GROUPS = {
   equipment: ['Equipment', 'To rest, work and play better'],
@@ -60,8 +61,7 @@ function house(sim, id) {
     o.price && !mine && ['Price to buy', money(o.price)],
   ].filter(Boolean);
   const facts = [
-    `${o.maxStaff} desk${o.maxStaff > 1 ? 's' : ''} for a team`,
-    o.workMultiplier > 1 && `Work goes ${percent(o.workMultiplier - 1)} faster`,
+    o.workMultiplier > 1 && `Your own work goes ${percent(o.workMultiplier - 1)} faster`,
     o.comfort < 1 && `You get tired ${percent(1 - o.comfort)} slower`,
     o.pitch && 'Better odds with investors',
   ].filter(Boolean);
@@ -77,7 +77,7 @@ function house(sim, id) {
     <div class="house-text"><div><small>Home ${step} of ${all.length}</small><h4>${esc(o.name)}</h4><p>${esc(o.about)}</p></div><dl class="costs">${costs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="facts">${facts.map(f => `<span>${f}</span>`).join('')}</p>${miss ? `<p class="missing">You still need <b>${miss}</b> to rent it.</p>` : ''}${buttons.length ? `<div class="deal">${buttons.join('')}</div>` : ''}</div></section>`;
 }
 const houses = sim =>
-  `<p>You live and work in the same place. A better home helps you work and rest.${sim.dadPaysRent ? ' If you leave your room, Dad stops paying the rent.' : ''}</p>${Object.entries(
+  `<p>This is where you live. A better home helps you work and rest. Your team gets its own place, under Team office.${sim.dadPaysRent ? ' If you leave your room, Dad stops paying the rent.' : ''}</p>${Object.entries(
     AREAS,
   )
     .map(
@@ -88,6 +88,35 @@ const houses = sim =>
           .join('')}`,
     )
     .join('')}`;
+
+// The offices in town. At the top: where your team is now.
+function floor(sim, id) {
+  const o = balance.workplaces.floors[id],
+    { name, about } = WORKPLACES[id],
+    here = sim.s.workplace === id,
+    why = sim.whyRent(id),
+    price = sim.rentPrice(id),
+    facts = [
+      `${o.desks} desks for your team`,
+      `They work ${percent(o.team - 1)} faster`,
+      `${percent(balance.workplaces.bossHere - 1)} more while you are there`,
+    ],
+    buttons = here
+      ? `<button class="go" data-do="visitoffice">Go there</button><button data-do="leaveoffice">Give it back<small>Your team comes to your home</small></button>`
+      : `<button class="go" data-do="rentoffice:${id}" ${why ? 'disabled' : ''}>${price < 0 ? 'Move here' : 'Rent'}<small>${why || (price < 0 ? `You get ${money(-price)} back` : `${money(price)} now`)}</small></button>`;
+  return `<section class="house${here ? ' here' : ''}"><div class="house-pic"><img src="offices/${id}.webp" width="640" height="400" loading="lazy" alt="${esc(name)}, seen from above"><div class="signs">${here ? '<b>Your office</b>' : ''}</div></div>
+    <div class="house-text"><div><h4>${esc(name)}</h4><p>${esc(about)}</p></div><dl class="costs"><div><dt>Rent</dt><dd>${money(o.rent)} a month</dd></div>${here ? `<div><dt>Paid until</dt><dd>${sim.dayName(sim.s.paidUntil)}</dd></div>` : ''}</dl><p class="facts">${facts.map(f => `<span>${f}</span>`).join('')}</p><div class="deal">${buttons}</div></div></section>`;
+}
+const offices = sim => {
+  const { floors, homeDesks, days } = balance.workplaces;
+  return `<p>${
+    sim.workplaceInfo
+      ? 'Your team works in your office in town.'
+      : `Now your team works in your home, and ${homeDesks} people fit there. With an office, more can come.`
+  } You pay for ${days} days at once. If you cannot pay, everybody is back in your home.</p>${Object.keys(floors)
+    .map(id => floor(sim, id))
+    .join('')}`;
+};
 
 function thing(sim, id) {
   const t = balance.shop[id],
@@ -108,7 +137,7 @@ const things = sim =>
 
 export function homesWindow(tab) {
   const sim = g.sim;
-  return `<div class="homes-top"><div><h2>Homes</h2><p><b>${money(sim.s.cash)}</b><small>${num(sim.s.users)} users</small></p><button class="quiet" data-do="close">Done</button></div><div class="tabs">${Object.entries(
+  return `<div class="homes-top"><div><h2>Homes</h2><p><b>${money(sim.s.cash)}</b><small>${num(sim.s.users)} users</small></p><button class="quiet" data-do="close">Done</button></div><div class="tabs four">${Object.entries(
     TABS,
   )
     .map(
@@ -117,7 +146,7 @@ export function homesWindow(tab) {
     )
     .join(
       '',
-    )}</div></div><div class="screen homes-list">${{ office: houses, tech: techPage, shop: things }[tab](sim)}</div>`;
+    )}</div></div><div class="screen homes-list">${{ office: houses, workplace: offices, tech: techPage, shop: things }[tab](sim)}</div>`;
 }
 const arrive = id => {
   g.close();
@@ -144,6 +173,27 @@ export const homesClicks = {
     g.sim.buyHome(id);
     g.cheer();
     arrive(id);
+  },
+  // The same name opens it from other windows.
+  workplace() {
+    g.open('workplace');
+  },
+  rentoffice(id) {
+    const first = !g.sim.s.did.office;
+    if (!g.sim.rentOffice(id)) return;
+    if (first) g.cheer();
+    g.samePlace('workplace');
+    g.toast('The key is yours. Tap Go there to see it.', 5000);
+    g.save();
+  },
+  leaveoffice() {
+    g.sim.leaveOffice();
+    g.samePlace('workplace');
+    g.save();
+  },
+  visitoffice() {
+    g.close();
+    if (g.world.inside !== 'office') g.act('enter', 'office');
   },
   sellhome(id) {
     g.sim.sellHome(id);

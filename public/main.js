@@ -4,10 +4,11 @@ import { Sim, ACTIONS, placeFor, WEEK, money as usd } from './sim.js';
 import { IDEAS, CUSTOMERS } from './story.js';
 import { SCHOOLS } from './schools.js';
 import { INTERIORS } from './interiors.js';
+import { AT_DESK } from './workplaces.js';
 import { World, OFFICES, LABELS } from './world.js';
 import { PLACES, PEOPLE } from './town.js';
 import { g, balance, store, load, setAside, KEY, SET } from './ui/state.js';
-import { esc, num, gainOf, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES } from './ui/parts.js';
+import { esc, num, gainOf, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES, ROLE } from './ui/parts.js';
 import { WINDOWS } from './ui/windows.js';
 import { GAMES, play, stopGame } from './ui/games.js';
 import { OUTSIDE } from './ui/phone.js';
@@ -158,6 +159,7 @@ function makeWorld() {
   g.world.onhover = tip;
   g.world.onmove = closeMenu;
   rebuild();
+  if (old?.inside && !g.world.inside) goInside(old.inside); // you stay in the building
   if (old) {
     g.world.yaw = old.yaw;
     g.world.pitch = old.pitch;
@@ -211,22 +213,38 @@ const goInside = id => {
           ? plan.exam
             ? `EXAM|${plan.subject.name}|No phones`
             : `${plan.subject.name}|${plan.lesson.title}`
-          : '';
+          : id === 'office'
+            ? g.sim.s.name
+            : '';
   // Your classmates went home after class.
   const after = id === 'school' && g.sim.s.today.class && g.sim.s.queue[0]?.id !== 'class' ? 14 : 0;
-  g.world.enter(id, Math.max(after, g.sim.minuteOfDay / 60), g.sim.weekday > 4, board, night, plan?.subject);
+  g.world.enter(
+    id,
+    Math.max(after, g.sim.minuteOfDay / 60),
+    g.sim.weekday > 4,
+    board,
+    night,
+    plan?.subject,
+    g.sim.s.workplace,
+  );
+  if (id === 'office') syncStaff(true);
   fade();
 };
 const fade = () => $('stage').animate([{ opacity: 0.15 }, { opacity: 1 }], 350);
 // Things you do on your phone, wherever you are.
 const onPhone = a => ['me', 'mum', 'dad'].includes(a.target);
+const isPublic = id => id === 'office' || !!INTERIORS[id];
 // Which building an action happens in, or null for outside and your own room.
 function placeOf(a) {
   if (onPhone(a)) return g.world.inside;
   if (a.id === 'enter') return a.target;
+  if (g.world.people.get(a.target)?.mate) return g.world.inside; // somebody of your team, right here
   if (String(a.target).startsWith('in:')) return a.target.split(':')[1];
   const at = ACTIONS[a.id]?.at;
-  return INTERIORS[at] ? at : null;
+  if (at === 'office') return null; // you look at the building
+  // In your office you have a desk and coffee too. Only what is not there makes you go home.
+  if (g.world.inside === 'office' && g.world.items[at]) return 'office';
+  return isPublic(at) ? at : null;
 }
 function walkOut(then) {
   g.world.walk('founder', g.world.exit, () => {
@@ -422,7 +440,8 @@ function wire() {
     }
     if (k === 'hello') {
       const e = g.world.people.get(v);
-      if (e?.staff) {
+      if (e?.mate) toast(`${e.name}: ${g.sim.atDesk(e.id, AT_DESK)}`, 7000);
+      else if (e?.staff) {
         toast(`${e.name}: ${e.staff.say[Math.floor(Math.random() * e.staff.say.length)]}`, 7000);
         g.sim.greet(e.name);
       }
@@ -463,7 +482,7 @@ function wire() {
       beep(523, 784, 1047);
       toast(`${v.name} said yes: ${usd(v.cash)} for ${v.ownershipGiven}% of the company`, 6000);
     }
-    if (k === 'staff') syncStaff(true);
+    if (k === 'staff') syncStaff();
     if (k === 'shop' || k === 'office') {
       if (k === 'office') g.world.endCloseUp(); // the desk of the old home
       const slot = k === 'shop' && balance.shop[v].slot;
@@ -471,6 +490,7 @@ function wire() {
       else if (k === 'office' || !g.world.inside) rebuild();
       beep(659, 880);
     }
+    if (k === 'workplace') newWorkplace();
     if (k === 'machines' && !g.world.inside) rebuild();
     // Another one of the things you own, or another colour. v: what changed, if it should jump out.
     if (k === 'setup') newSetup(v);
@@ -534,36 +554,42 @@ function drawGoHome() {
     !!(a?.on && ['class', 'shift', 'site', 'collapse'].includes(a.id));
 }
 
-function syncStaff() {
-  if (g.world.inside) return;
-  const s = g.sim.s,
-    h = g.sim.minuteOfDay / 60,
-    office = h >= balance.staff.fromHour && h < balance.staff.toHour,
-    door = { x: -5, z: 11.8 };
-  for (const id of [...g.world.people.keys()])
-    if (
-      !['founder', 'cand', 'guest'].includes(id) &&
-      !g.world.people.get(id).npc &&
-      !g.world.people.get(id).staff &&
-      !s.staff.some(p => p.id === id)
-    )
-      g.world.removePerson(id);
+// Your team comes in the morning and leaves in the evening: to your room, or to the office when you have one.
+// now: they are already at their desks, because you just came in.
+function syncStaff(now = false) {
+  const { sim, world } = g,
+    { s } = sim,
+    away = s.workplace ? world.inside !== 'office' : !!world.inside;
+  if (world.inside && !s.workplace) return;
+  for (const [id, e] of [...world.people]) if (e.mate && (away || !sim.person(id))) world.removePerson(id);
+  if (away) return;
+  const door = world.inside ? world.exit : { x: -5, z: 11.8 };
   s.staff.forEach((p, i) => {
-    const e = g.world.people.get(p.id),
-      desk = g.world.deskFor(i),
-      working = office && g.sim.isHere(p);
+    const e = world.people.get(p.id),
+      desk = world.deskFor(i),
+      working = sim.isHere(p),
+      sit = () => desk && world.use(p.id, desk, 'type'),
+      // Without a desk they stand in the middle, with their laptop in their hand.
+      go = () => (desk ? world.walk(p.id, desk.spot, sit) : world.walk(p.id, world.standing(i)));
     if (working && !e) {
-      const n = g.world.addPerson(p.id, lookOf(p.seed), door);
-      g.world.walk(p.id, desk.spot, () => g.world.use(p.id, desk, 'type'));
-      n.leaving = false;
+      const n = world.addPerson(p.id, lookOf(p.seed), now && !desk ? world.standing(i) : door);
+      Object.assign(n, { mate: true, name: p.name, job: ROLE[p.role][0] });
+      now && desk ? sit() : now || go();
     } else if (working && e.leaving) {
       e.leaving = false;
-      g.world.walk(p.id, desk.spot, () => g.world.use(p.id, desk, 'type'));
+      go();
     } else if (!working && e && !e.leaving) {
       e.leaving = true;
-      g.world.walk(p.id, door, () => g.world.removePerson(p.id));
+      world.walk(p.id, door, () => world.removePerson(p.id));
     }
   });
+}
+// You rent another office, or none any more. If you are in it, you see the new one at once.
+function newWorkplace() {
+  const { sim, world } = g;
+  if (world.inside !== 'office') return syncStaff();
+  world.leave();
+  sim.s.workplace ? goInside('office') : fade();
 }
 const lookOf = n => ({
   shirt: pickBy(SHIRTS, n),
@@ -616,13 +642,14 @@ function openMenu(hit, x, y) {
       gig: !g.sim.s.gig,
       project: !g.sim.project,
       homework: g.sim.whyHomework(),
+      check: !g.world.people.get(hit.npc)?.mate,
     },
     ids = Object.keys(ACTIONS).filter(a => ACTIONS[a].at === hit.type && !hide[a]);
   const work = g.sim.job && g.sim.shiftTarget;
   if (work && work.replace('in:', '') === hit.type) ids.unshift('shift');
   const src = !g.world.inside && Object.keys(g.sim.sources).find(k => g.sim.sources[k].at === hit.type);
   if (src) ids.unshift('record');
-  if (INTERIORS[hit.type] && g.world.inside !== hit.type) ids.push('enter');
+  if (isPublic(hit.type) && g.world.inside !== hit.type) ids.push('enter');
   $('tip').hidden = true;
   m.innerHTML =
     `<h3>${hit.npc ? esc(titleOf(hit.npc)) : g.world.inside && hit.type === 'door' ? 'Way out' : labelOf(hit.type)}</h3>` +
@@ -644,10 +671,12 @@ function openMenu(hit, x, y) {
 $('menu').onclick = e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
-  doAct(b.dataset.act, b.dataset.target);
+  const { act, target } = b.dataset;
+  doAct(act, g.world.people.get(+target)?.mate ? +target : target); // the people of your team have a number
 };
 function doAct(id, target) {
   closeMenu();
+  if (id === 'check') return g.follow(`teampage:${target}`);
   if (id === 'outside' && g.world.inside) {
     g.sim.s.did.outside = 1;
     for (const a of [...g.sim.s.queue]) g.sim.cancel(a.k);
@@ -710,9 +739,20 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeMenu();
     if (
-      ['shop', 'tech', 'team', 'office', 'help', 'town', 'ideas', 'phone', 'dash', 'machines', 'laptop'].includes(
-        g.modalOpen,
-      )
+      [
+        'shop',
+        'tech',
+        'team',
+        'office',
+        'help',
+        'town',
+        'ideas',
+        'phone',
+        'dash',
+        'machines',
+        'laptop',
+        'workplace',
+      ].includes(g.modalOpen)
     )
       close();
   }
@@ -854,7 +894,7 @@ function open(v) {
         ? 'hand'
         : v === 'dash'
           ? 'desk'
-          : ['office', 'tech', 'shop'].includes(v)
+          : ['office', 'workplace', 'tech', 'shop'].includes(v)
             ? 'homes'
             : SHOWS.includes(v)
               ? 'show'
@@ -1467,7 +1507,8 @@ function drawView() {
   document.body.classList.toggle('at-desk', live && !g.modalOpen);
   b.hidden = !(live || atSetup()) || !!g.modalOpen;
   const a = g.sim.s.queue[0];
-  $('view-lap').hidden = !(a?.on && ACTIONS[a.id]?.at === 'desk' && !g.world.inside) || !!g.modalOpen;
+  $('view-lap').hidden =
+    !(a?.on && ACTIONS[a.id]?.at === 'desk' && (!g.world.inside || g.world.inside === 'office')) || !!g.modalOpen;
   if (b.dataset.live !== String(live)) {
     b.dataset.live = live;
     b.textContent = live ? 'See the whole room' : 'Back to my desk';
@@ -1724,6 +1765,7 @@ function frame(now) {
     tips(panelT, free && $('alert').hidden);
     drawTodo(canChoose());
     chatTick();
+    g.sim.s.bossHere = g.world.inside === 'office';
     panelT = 0;
     tune();
   }

@@ -2,6 +2,21 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.30.0, 25 December 2026: an office for your team
+What you see
+- Your team works in your room only at the start, and two people fit there. When you have some money, you rent an office in town: one room, a whole floor, or the top floor, for 4, 8 or 14 people. It is in the Homes app under Team office.
+- The office is a building in the street, and you can go in. Your team sits there and works, comes in the morning and leaves at five. Tap somebody to say hello, or to see how the work goes.
+- You have your own desk there, and coffee. While you are there, the team works a little faster.
+- You pay for a month at once. Monsieur Paul writes to you before it is time, and the Calendar shows the day. If you cannot pay, you get three days. Then everybody is back in your home and shares the desks, until you find the money.
+- Homes are only for living now. A bigger home has no more desks for the team.
+
+Changed
+- The House agent moved to the end of the street, behind the Game house. The offices are where it was.
+- In a saved game with more than two people in the team, they get an office, with the first month paid.
+
+Fixed
+- When the game changed to low graphics while you were inside a building, you stood in your room again.
+
 ## 0.29.0, 25 December 2026: a team chat that is alive
 What you see
 - Every morning each person signs in, in the team chat, and says what they work on. Tap the list at the top to see who is here, who is late, and how far everybody is. Tap a name to see their days, what they finished, and to ask how it goes.

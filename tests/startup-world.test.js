@@ -174,7 +174,7 @@ test('a no is a no for a week', () => {
 test('three levels of people look for work, and your own level decides who comes', () => {
   const sim = founder(5),
     hire = tier => sim.hire(sim.s.candidates.findIndex(c => c.tier === tier));
-  sim.s.office = 'studio';
+  Object.assign(sim.s, { workplace: 'floor', paidUntil: 99 });
   sim.s.candidates = sim.newCandidates();
   assert.equal(sim.s.candidates.length, 9);
   const of = tier => sim.s.candidates.filter(c => c.tier === tier && c.role === 'builder')[0];
@@ -190,7 +190,7 @@ test('three levels of people look for work, and your own level decides who comes
 test('skill shows in the work: more done, fewer mistakes', () => {
   const work = tier => {
     const sim = founder(300);
-    Object.assign(sim.s, { office: 'studio', bugs: 0 });
+    Object.assign(sim.s, { workplace: 'floor', paidUntil: 99, bugs: 0 });
     sim.s.candidates = sim.newCandidates().map(c => ({ ...c, flaky: false }));
     const p = sim.hire(sim.s.candidates.findIndex(c => c.tier === tier && c.role === 'builder'));
     sim.workOf(p, 1);

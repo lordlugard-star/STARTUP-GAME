@@ -102,6 +102,16 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
 - `unused(key, list)` picks a line that was not said yet, and `fill` puts the real names and numbers in. To add talk, add a line to `team-life.js`; `LIVE_TALK` has a `when`.
 - The clock runs while the chat is open, as on the laptop. `chatTick` draws only what changed.
 
+### Home and office
+
+`s.office` is the home you live in (an old name that saves need), `s.workplace` the office you rent for the team, or `''`.
+
+- `rules/workplace.js` has the rent, the desks and what happens when you cannot pay. `workplaces.js` has the words, `office-rooms.js` the rooms, `workplaces` in `balance.json` the numbers.
+- `desks`, `noDesk` and `placeSpeed` are the only places that say how many people fit, why nobody more can come, and how fast a team works there.
+- `syncStaff` in `main.js` puts the team where it works: in the home, or in the office while you are in it. These people have `mate` set.
+- In the office you use what stands there (`placeOf` in `main.js`): a `desk` or a `coffee` in the room works as at home.
+- To add an office, add it to `floors`, `WORKPLACES` and `OFFICE_ROOMS`, with a 640 by 400 picture at `public/offices/<id>.webp`.
+
 ### Telling people about your progress
 
 Each entry in `PROGRESS` (`progress.js`) has a `when`. `progressTick` (`rules/progress.js`) looks at it with the clock, and the first time it is true a card waits in `s.progress.wait`. To add a moment, add an entry there. The posts are normal posts in `s.feed` with `big` set, and those are never dropped when the feed is full. What the player types is only shown, always through `esc`.

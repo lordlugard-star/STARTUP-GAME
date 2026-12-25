@@ -248,6 +248,20 @@ const THINGS = [
     go: act('outside'),
   },
   { id: 'dash', text: 'Look at your numbers', note: 'My startup', when: s => s.launched, go: () => g.open('dash') },
+  {
+    id: 'workplace',
+    text: 'Rent an office for your team',
+    note: 'Your home is full',
+    when: s => !s.s.workplace && !!s.noDesk,
+    go: () => g.open('workplace'),
+  },
+  {
+    id: 'visit',
+    text: 'See your team in the office',
+    note: 'They work faster while you are there',
+    when: s => !!s.s.workplace && s.here.length > 0 && g.world.inside !== 'office',
+    go: () => g.act('enter', 'office'),
+  },
   { id: 'homes', text: 'Look at better homes', note: 'Homes app', when: s => s.day > 3, go: () => g.open('office') },
   // Everybody who may need what you build.
   ...Object.values(CUSTOMERS).map(c => ({

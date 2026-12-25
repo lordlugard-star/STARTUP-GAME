@@ -118,6 +118,20 @@ export const PROGRESS = {
     },
     said: ['When do we eat there?', 'That room could tell stories.', 'I can carry. Is there fish with the rice?'],
   },
+  office: {
+    when: sim => !!sim.s.workplace,
+    what: 'You have an office',
+    say: {
+      honest: '{app} has a door of its own now. I opened it three times, only to open it.',
+      proud: 'The office of {app}. Second building after the chantier. You cannot miss it.',
+      help: 'We have an office and four chairs. Who sells a table that does not shake?',
+    },
+    said: [
+      'Is there a chair for visitors?',
+      'From your room to this. Respect.',
+      'I passed there today. The light was on at seven!',
+    ],
+  },
   train: {
     when: sim => !!sim.s.study.night,
     what: 'Your own AI is learning',

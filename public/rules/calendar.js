@@ -1,6 +1,6 @@
 // The calendar: what happens on a day, and the tech events at the Founders hub. The words are in tech-events.js.
 import { TECH_EVENTS, EVENT_DAYS } from '../tech-events.js';
-import { DAY, WEEK } from './common.js';
+import { DAY, WEEK, money } from './common.js';
 
 const CYCLE = 28, // days until the events start again
   FRIDAY = 5;
@@ -164,6 +164,8 @@ export const rules = {
       out.push({ kind: 'work', text: job.name, note: `${job.firm}, ${job.from}:00 to ${job.to}:00` });
     if (s.gig && Math.floor(s.gig.due / DAY) + 1 === day)
       out.push({ kind: 'work', text: 'Work for your client', note: `Ready by ${this.dueText(s.gig.due)}` });
+    if (s.workplace && day === s.paidUntil + 1)
+      out.push({ kind: 'work', text: 'Rent of the office', note: money(this.workplaceInfo.rent) });
     if (e) out.push({ kind: 'tech', text: e.name, note: `Founders hub, from ${e.from}:00`, event: e });
     if (wd === FRIDAY)
       out.push({ kind: 'tech', text: 'Pitch Night', note: `Founders hub, ${N.fromHour}:00 to ${N.untilHour}:00` });
