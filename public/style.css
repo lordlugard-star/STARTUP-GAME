@@ -5214,6 +5214,7 @@ body.no-startup #school hr {
 }
 .browser > .wk-app {
   flex: 1;
+  order: 0;
   margin-top: 8px;
   padding: 0;
   background: none;
@@ -5235,6 +5236,9 @@ body.no-startup #school hr {
   .wk-app .ph {
     flex: 1.4;
     min-height: 170px;
+  }
+  .wk .ph p:nth-of-type(3) {
+    display: none;
   }
   .wk-app .ph:has(.move) {
     min-height: 210px;
