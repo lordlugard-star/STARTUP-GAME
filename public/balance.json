@@ -485,6 +485,18 @@
    "pitch": 0.12,
    "minUsers": 3000,
    "about": "No straight wall in the house. An olive tree grows in the living room, and your desk stands between the pool and the bedroom."
+  },
+  "penthouse": {
+   "name": "Sky penthouse",
+   "area": "centre",
+   "moveCost": 5000000,
+   "rentPerDay": 150000,
+   "price": 25000000,
+   "workMultiplier": 1.5,
+   "comfort": 0.7,
+   "pitch": 0.15,
+   "minUsers": 6000,
+   "about": "Two floors on top of a tower. A fire in the living room, a pool on the roof, and the whole city under your desk."
   }
  },
  "workplaces": {
@@ -1393,7 +1405,7 @@
       "slate": {"cost": 1700000, "compute": 60, "room": 3, "watts": 2000},
       "monolith": {"cost": 5500000, "compute": 200, "room": 6, "watts": 5500}
     },
-    "room": {"garage": 2, "flat": 5, "studio": 6, "loft": 12, "villa": 26, "dune": 26},
+    "room": {"garage": 2, "flat": 5, "studio": 6, "loft": 12, "villa": 26, "dune": 26, "penthouse": 32},
     "modes": {
       "quiet": {"compute": 0.7, "watts": 0.5, "fuse": 0},
       "normal": {"compute": 1, "watts": 1, "fuse": 0},

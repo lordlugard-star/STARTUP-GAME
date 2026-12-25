@@ -302,7 +302,7 @@ export const PITCH_QUESTIONS = [
   {
     id: 'villa',
     by: 'chantal',
-    when: f => ['villa', 'dune'].includes(f.home),
+    when: f => ['villa', 'dune', 'penthouse'].includes(f.home),
     ask: 'You live in the GRA. Why do you need our money?',
     answers: [
       ['For the garden, and a small pool behind the house', 0, 'Next question.'],

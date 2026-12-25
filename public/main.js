@@ -1354,7 +1354,7 @@ const GOALS = [
   [
     'Move to the GRA',
     'Open Homes on your phone. Rent the villa, or buy it.',
-    s => balance.offices[s.office].area === 'gra',
+    s => balance.offices[s.office].area === 'gra' || s.office === 'penthouse',
     s => s.users / balance.offices.villa.minUsers,
   ],
   ['Keep growing', 'You already won. See how big it can get.', () => false],
@@ -1578,7 +1578,7 @@ function drawLabels() {
   for (const b of $('labels').children) {
     const n = b.dataset.npc,
       p = n ? g.world.people.get(n)?.g.position : g.world.items[b.dataset.place];
-    if (!p || g.world.inside) {
+    if (!p || g.world.inside || g.world.high) {
       b.hidden = true;
       continue;
     }

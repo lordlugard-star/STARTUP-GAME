@@ -51,6 +51,15 @@ const GRAIN = `
     else if (m == 14) k = -.2 * step(.5, fract(p.x / .12)); // ribs
     return c * (1. + k) + s;
   }`;
+// The windows of the towers around a home that is high up. At night there is light behind some of them.
+const WINDOWS = `
+  float some(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+  vec3 windows(vec3 c, vec2 p, float side) {
+    vec2 q = p / vec2(.8, 1.1), i = floor(q), f = fract(q);
+    float on = step(.18, f.x) * step(f.x, .82) * step(.22, f.y) * step(f.y, .82), t = some(i + side);
+    c *= 1. - on * (.2 - t * .12) * (1. - dark);
+    return mix(c, t < .55 ? vec3(1., .78, .45) : vec3(.8, .9, 1.), on * step(.7, some(i * 1.7 + 5.)) * dark * .6);
+  }`;
 const VERTEX = `
   attribute vec4 day;
   attribute vec4 night;
@@ -80,6 +89,7 @@ const FRAGMENT = `
   varying vec3 place;
   varying float shine;
   varying float kind;
+  ${WINDOWS}
   #ifdef FINE
   ${GRAIN}
   #endif
@@ -89,10 +99,10 @@ const FRAGMENT = `
       vec2 f = mix(cameraPosition, place, cameraPosition.y / (cameraPosition.y - place.y)).xz;
       if (f.x < 0. || f.y < 0. || f.x > size.x || f.y > size.y) discard;
     #endif
-    vec3 c = tone;
+    vec3 c = tone, n = normalize(cross(dFdx(at), dFdy(at))), b = abs(n);
     float a = 1.;
+    if (kind > 12.5 && kind < 13.5 && b.y < .6) c = windows(c, b.x > b.z ? at.zy : at.xy, floor(at.x * .2));
     #ifdef FINE
-      vec3 n = normalize(cross(dFdx(at), dFdy(at))), b = abs(n);
       bool up = b.y > .6;
       c = grain(c, int(kind + .5), up ? at.xz : b.x > b.z ? at.zy : at.xy, up);
       vec3 e = normalize(cameraPosition - place);

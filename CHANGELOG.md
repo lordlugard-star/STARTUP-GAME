@@ -2,6 +2,15 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.40.0, 25 December 2026: Sky penthouse
+What you see
+- A new home in the centre, in the Homes app: Sky penthouse, two floors on top of a tower. A fire in the living room, the bedroom upstairs, a pool and a red car on the roof, and the city around you, with lights at night.
+- From the street you see the tower. You go up when you walk in at its door.
+- You need 6,000 users. It costs 25,000,000 FCFA, or 150,000 FCFA a day in rent. Your own work goes 50% faster there.
+- The goal "Move to the GRA" also counts when you live in the penthouse.
+
+Saves that you already have still work.
+
 ## 0.39.0, 25 December 2026: Dune villa
 What you see
 - A new home in the GRA, in the Homes app: Dune villa. A round house of sand plaster with an olive tree in the living room, a pool, a round bedroom, and your desk under the sky.

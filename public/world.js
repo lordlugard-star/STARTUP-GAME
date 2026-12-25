@@ -13,10 +13,11 @@ import { LAYOUT as flat } from './flat.js';
 import { LAYOUT as studio } from './studio.js';
 import { LAYOUT as loft } from './loft.js';
 import { LAYOUT as villa } from './villa.js';
-import { dune } from './baked-homes.js';
+import { dune, penthouse } from './baked-homes.js';
+import { makeTower } from './tower.js';
 
 // r = quarter turns. 0 faces the camera, 1 faces right.
-export const OFFICES = { garage: studentRoom, flat, studio, loft, villa, dune };
+export const OFFICES = { garage: studentRoom, flat, studio, loft, villa, dune, penthouse };
 // When the light goes: until which second, and how much light is left. It comes back the other way round.
 const FLICKER = [
   [0.08, 0.3],
@@ -216,6 +217,7 @@ export class World {
     this.inside = null;
     this.town.group.visible = true;
     this.ground.visible = false;
+    for (const e of this.people.values()) if (!e.away) e.g.visible = true; // see lift
     this.makeRoom(OFFICES[officeId], upgrades);
   }
   makeRoom(o, upgrades = [], id = null) {
@@ -224,6 +226,7 @@ export class World {
     this.setup = null;
     this.machines?.dispose();
     this.machines = null;
+    this.high = false;
     if (this.room) {
       this.scene.remove(this.room);
       this.giveBack(this.room);
@@ -246,7 +249,9 @@ export class World {
     else this.plainShell(o, box);
     if (!o.estate && !o.baked) this.lowWalls(o, box);
     const doorX = o.doorX ?? DOOR;
-    if (!id) box(1.3, 0.02, FRONT + 0.3 - o.d, 0xe6d3ae, doorX, -0.02, (FRONT + 0.3 + o.d) / 2);
+    this.tower = o.tower ? makeTower(o) : null;
+    if (this.tower) room.add(this.tower);
+    else if (!id) box(1.3, 0.02, FRONT + 0.3 - o.d, 0xe6d3ae, doorX, -0.02, (FRONT + 0.3 + o.d) / 2);
     this.decorate(o, upgrades, id);
     // Walking map
     this.gw = Math.round((BOUNDS.x1 - BOUNDS.x0) / CELL);
@@ -264,7 +269,10 @@ export class World {
       if (o.ghosts?.includes(type)) g.visible = false;
     }
     for (const s of o.solids || []) this.solid(...s.slice(0, 5), s[5] === 1 ? id : s[5], s[6]);
-    for (const [type, x, z, r] of o.up?.items || []) this.place(type, x, z, r, upgrades, null, o.up.y);
+    for (const [type, x, z, r] of o.up?.items || []) {
+      const { g } = this.place(type, x, z, r, upgrades, null, o.up.y);
+      if (o.ghosts?.includes(type)) g.visible = false;
+    }
     // Before you buy the soft sofa, a home can have an older one in the same place.
     if (o.sofa && (upgrades.includes('sofa') || o.models?.oldSofa))
       this.place(upgrades.includes('sofa') ? 'sofa' : 'oldSofa', ...o.sofa);
@@ -1040,6 +1048,19 @@ export class World {
     }
   }
 
+  // A home with a tower is high up. At home you see the city around you and not the street. In the street you see the tower.
+  lift() {
+    if (!this.tower) return;
+    const f = this.people.get('founder'),
+      high = !f || this.indoors(f.g.position);
+    for (const e of this.people.values())
+      if (e !== f && !e.away && !String(e.id).startsWith('st:')) e.g.visible = this.indoors(e.g.position) === high;
+    if (high === this.high && this.shell.visible === high) return;
+    this.high = this.shell.visible = high;
+    this.town.group.visible = this.tower.visible = !high;
+    this.focus = null; // the camera does not fly from one to the other
+  }
+
   /* ---- camera and pointer ---- */
   controls() {
     const c = this.canvas,
@@ -1138,7 +1159,7 @@ export class World {
   pick(x, y) {
     const box = this.canvas.getBoundingClientRect();
     for (const e of this.people.values())
-      if ((e.npc || e.staff || e.mate) && !e.away) {
+      if ((e.npc || e.staff || e.mate) && !e.away && e.g.visible) {
         const [a, b] = this.screen(new THREE.Vector3(e.g.position.x, 0.9, e.g.position.z));
         if (Math.abs(a - x + box.left) < 20 && Math.abs(b - y + box.top) < 34)
           return {
@@ -1152,9 +1173,15 @@ export class World {
       new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2),
       this.cam,
     );
-    let hit = this.ray.intersectObjects(this.targets)[0],
+    // From the street you can only go in at the door of a tower, and from the top of it you cannot reach the street.
+    const { places } = this.town,
+      targets = this.tower
+        ? this.targets.filter(({ userData: { type } }) => (type === 'door' ? true : !places[type] === this.high))
+        : this.targets;
+    let hit = this.ray.intersectObjects(targets)[0],
       p = this.ray.ray.intersectPlane(this.plane, new THREE.Vector3());
     if (p && !(p.x > BOUNDS.x0 && p.z > (this.o.z0 ?? 0) && p.x < BOUNDS.x1 && p.z < BOUNDS.z1)) p = null;
+    if (p && this.high && !this.indoors(p)) p = null;
     const up = this.o.up;
     if (up) {
       // The upper floor hides what is under it.
@@ -1199,6 +1226,7 @@ export class World {
   // Looks at the office while the founder is in, and follows along outside.
   aim(ease = 1) {
     if (!this.o) return;
+    this.lift();
     const { w, d } = this.o,
       a = this.cam.aspect,
       f = this.people.get('founder')?.g.position,
@@ -1351,7 +1379,8 @@ export class World {
   setHour(h) {
     this.hour = h;
     if (!this.inside)
-      for (const [k, e] of this.people) if (e.staff && String(k).startsWith('st:')) e.g.visible = h > 6 && h < 17.5;
+      for (const [k, e] of this.people)
+        if (e.staff && String(k).startsWith('st:')) e.g.visible = !this.high && h > 6 && h < 17.5;
     const K = [
       [0, 0x16233f, 0.75, 0.35, 0x9db4ff],
       [5.5, 0x24365c, 0.8, 0.4, 0xa9b8ff],
@@ -1384,7 +1413,8 @@ export class World {
     if (!this.inside) this.homeLight(dark);
     else for (const b of this.bulbs) b.visible = false;
     this.shell?.userData.light?.(this.sunDir, dark);
-    const air = this.inside && this.o.air;
+    this.tower?.userData.light(dark);
+    const air = (this.inside || this.high) && this.o.air;
     if (air) this.scene.background.set(air[0]).lerp(c.set(air[1]), dark);
     // At your desk the room gets softer, so that the screens and the coloured light come out.
     this.ring.visible = !this.closeUp?.live && !this.frame; // the mark that shows where you are
