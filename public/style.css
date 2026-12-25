@@ -4989,6 +4989,287 @@ body.no-startup #school hr {
   }
 }
 
+/* Building the Pay button, see ui/pay-button.js */
+.wk {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 290px;
+}
+.wk-code {
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.wk-line {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 0;
+  padding: 3px 14px;
+  border-radius: 0;
+  text-align: left;
+}
+.wk-line span {
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 400;
+  text-align: right;
+  color: #7d88a3;
+}
+.wk-line code {
+  white-space: pre-wrap;
+  font:
+    500 14px/1.45 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.wk-line small {
+  grid-column: 2;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.wk-line.bad {
+  box-shadow: inset 4px 0 #ff8a70;
+  background: #3a2228;
+}
+.wk-line.typed code {
+  overflow: hidden;
+  animation: typed 0.7s steps(24);
+}
+@keyframes typed {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.wk-app {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #0b0d13;
+}
+.ph {
+  position: relative;
+  flex: 1;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: 14px;
+  color: #14313a;
+  background: #f4f1ea;
+}
+.ph header {
+  padding: 9px 12px;
+  font-weight: 700;
+  border-bottom: 1px solid #d8d2c4;
+}
+.ph header small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #4c5f66;
+}
+.ph p {
+  margin: 0;
+  padding: 7px 12px;
+  border-bottom: 1px solid #e4dfd3;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.ph-pay {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.ph-pay:is(button):active {
+  transform: translate(-50%, -46%);
+}
+.ph-pay.move {
+  outline: 2px dashed #14313a;
+  outline-offset: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+.ph-say {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 46%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 700;
+  color: #fff;
+  background: #14313a;
+}
+.wk-log {
+  min-height: 84px;
+  font:
+    500 12.5px/1.5 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  color: #b9c6dc;
+}
+.wk-log div::before {
+  content: '> ';
+  color: #7d88a3;
+}
+.wk-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.wk-row button:not(.go) {
+  background: #2a3146;
+}
+.wk-row button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px #dfe5f2;
+}
+.wk-row button small {
+  display: block;
+  font-weight: 400;
+}
+.wk-row .paint {
+  width: 44px;
+  padding: 0;
+  border: 2px solid #56607a;
+}
+.wk-down {
+  padding: 10px 60px 10px 16px;
+  color: #ffe3dc;
+  background: #4a1f1f;
+}
+.wk-down p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.laptop .wk-offer {
+  margin: 8px 16px 0;
+  color: #1b2a33;
+  background: #ffc83d;
+}
+.laptop .wk-offer:hover:not(:disabled) {
+  background: #ffd767;
+}
+.laptop .wk-offer.bad {
+  color: #fff;
+  background: #b3372a;
+}
+.wk-made {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 22px;
+  align-content: center;
+  padding: 16px 20px;
+}
+.wk-made > div:first-child {
+  display: flex;
+  min-height: 300px;
+}
+.wk-made blockquote {
+  margin: 10px 0;
+  padding-left: 12px;
+  border-left: 3px solid #ffc83d;
+}
+.wk-made blockquote small {
+  display: block;
+}
+.wk-made .cells {
+  grid-template-columns: 1fr 1fr;
+}
+.wk-made .yes {
+  color: #7ff0b0;
+}
+.wk-made .no {
+  color: #ff9f8f;
+}
+.shot {
+  display: flex;
+  max-width: 230px;
+  margin: 8px 0;
+  border: 1px solid #2f3336;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.shot .ph {
+  min-height: 210px;
+  border-radius: 0;
+}
+.browser > .wk-app {
+  flex: 1;
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+}
+.browser > .wk-app + .site {
+  flex: none;
+  max-height: 34%;
+}
+@media (max-width: 760px) {
+  .wk {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .wk-app {
+    order: -1;
+    flex-direction: row;
+    padding: 8px;
+  }
+  .wk-app .ph {
+    flex: 1.4;
+    min-height: 170px;
+  }
+  .wk-app .ph:has(.move) {
+    min-height: 210px;
+  }
+  .wk-down + .wk .wk-app {
+    display: none;
+  }
+  .wk-row button:not(.paint) {
+    flex: 1 1 40%;
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  .wk-app:has(.move) .wk-log {
+    display: none;
+  }
+  .wk-log {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .wk-line {
+    padding: 3px 8px;
+  }
+  .wk-line code {
+    font-size: 12.5px;
+  }
+  .wk-made {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .wk-made > div:first-child {
+    min-height: 200px;
+  }
+}
+
 /* The training program: flat, black on white, one colour for each kind of example, see ui/training.js */
 .tool {
   flex: 1;

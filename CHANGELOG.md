@@ -2,6 +2,22 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.28.0, 25 December 2026: build it with your own hands
+The first feature that you build yourself: the Pay button. It is one piece, to feel how building can be.
+- When your app has its first customer, your laptop lets you build a Pay button. Your code is on one side, your real app on the other.
+- Drag the button to its place, choose its color and its words. The code changes while you move it.
+- You decide what happens when somebody taps it, and in which order. Then you tap it yourself, and something is wrong. Every line says in plain words what it does: find the bad one.
+- Ship it at once, or test it first. What you did not test can come back later.
+- Then you see your first customer pay with it, and what it changed: how many people pay, and the money a day.
+
+Bugs that you feel
+- When you skipped a test, or your app has more than 8 bugs, your Pay button can break. A customer posts it on Social with a picture, nobody can pay, and you see what it costs until you find the line. A tester in your team finds it after some hours.
+
+Points that say what they are for
+- Next to your building points you read what the next level brings, for example "each user brings 25% more money". When you reach it, the game says what changed.
+
+Saves that you already have still work, and can build the button too. "I can code" hides the plain words here as well.
+
 ## 0.27.0, 25 December 2026: what broke the feeling
 Money
 - Every morning you see how much you have, how much you had yesterday morning, and one line for everything that came in or went out, with the reason. What you bought, food, fees, a collapse and the electricity of your machines are all in it.

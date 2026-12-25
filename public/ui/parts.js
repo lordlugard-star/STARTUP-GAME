@@ -13,6 +13,17 @@ export const ROLE = {
   tester: ['Tester', 'removes bugs'],
   promoter: ['Promoter', 'adds hype'],
 };
+// What the next level of your product brings, or the level that you have now, compared with the one before.
+export const gainOf = (sim, now = false) => {
+  const { levels } = sim.b.product,
+    i = sim.s.level - (now ? 1 : 0),
+    x = levels[i],
+    was = levels[i - 1];
+  if (!x) return '';
+  if (!was) return `At ${x.pointsToReach} your app is ready for its first customers.`;
+  const more = Math.round((x.incomePerUserPerDay / was.incomePerUserPerDay - 1) * 100);
+  return `${now ? 'Each' : `Next level, ${x.name}: each`} user brings ${more}% more money${sim.s.spread ? `, and more strangers find you: ${x.baseNewUsers} a day, not ${was.baseNewUsers}` : ''}.`;
+};
 export const effectText = f => {
   const L = {
     cash: 'cash',

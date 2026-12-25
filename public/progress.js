@@ -44,6 +44,20 @@ export const PROGRESS = {
     },
     said: ['The first one is the hardest.', 'Frame that message!', 'One today. Then two. That is how it goes.'],
   },
+  paybutton: {
+    when: sim => sim.s.payButton.since > 0,
+    what: 'You built a Pay button',
+    say: {
+      honest: 'I built the Pay button of {app} myself. One line was wrong. It took me long to see it.',
+      proud: 'You can pay in {app} now. One tap. I made that tap.',
+      help: '{app} has a Pay button now. Please try to break it, before somebody else does.',
+    },
+    said: [
+      'I tapped it. It really took my money. Congratulations?',
+      'You wrote that code yourself?',
+      'Now my excuses are finished.',
+    ],
+  },
   hundred: {
     when: sim => sim.s.users >= 100,
     what: '100 people use your app',

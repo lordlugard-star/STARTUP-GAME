@@ -2,8 +2,19 @@
 // and your clicks help. The rules are in rules/laptop.js, the words in laptop.js.
 import { TINY, CHOICES, GAPS, PROGRAM } from '../laptop.js';
 import { g, balance, store, SET } from './state.js';
-import { esc, num, svg, clock } from './parts.js';
+import { esc, num, svg, clock, gainOf } from './parts.js';
 import { knock } from './audio.js';
+import {
+  payView,
+  payState,
+  payMove,
+  payDrags,
+  payClicks,
+  payOffer,
+  payHeld,
+  leavePay,
+  appScreen,
+} from './pay-button.js';
 import { trainView, trainState, trainMove, trainPage } from './training.js';
 
 const ICONS = {
@@ -37,6 +48,7 @@ const mix = () => {
     from = fresh.length ? fresh : all;
   ask = from[Math.floor(Math.random() * from.length)];
 };
+payDrags(code => paint(code));
 const program = () => PROGRAM.replaceAll('{App}', g.sim.s.name);
 // A little colour for the code.
 const paint = code =>
@@ -63,7 +75,7 @@ const goal = sim =>
 function moveGoal(el, sim) {
   const next = sim.nextLevel,
     { points } = sim.s,
-    text = next ? `${num(points)} of ${num(next.pointsToReach)} points. Next: ${next.name}` : 'Every level is done.',
+    text = next ? `${num(points)} of ${num(next.pointsToReach)} points. ${gainOf(sim)}` : 'Every level is done.',
     out = el.querySelector('[data-n="goal"]');
   if (!out || out.textContent === text) return;
   out.textContent = text;
@@ -96,7 +108,7 @@ const VIEW = {
       [line, parts] = GAPS[gap];
     if (!sim.idea)
       return `<div class="lp-middle"><b>An empty file</b><p>First choose what you want to build.</p><button class="go" data-do="ideas">Choose</button></div>`;
-    return `${goal(sim)}<pre class="editor${real ? '' : ' plain'}" aria-hidden="true"></pre><div class="lp-foot">${
+    return `${goal(sim)}${payOffer(sim)}<pre class="editor${real ? '' : ' plain'}" aria-hidden="true"></pre><div class="lp-foot">${
       !on
         ? `<p>${real ? 'Fill the gaps in the code.' : 'You decide what your app does, in plain words. The laptop writes the code.'}</p>${start('build', 'Start building')}`
         : !real
@@ -114,15 +126,16 @@ const VIEW = {
       (_, i) =>
         `<button class="lp-bug" data-do="squash" aria-label="Hit this bug" style="left:${8 + ((i * 37) % 70)}%;top:${10 + ((i * 53) % 66)}%;animation-delay:${-i * 0.9}s">${svg(ICONS.bugs[2])}</button>`,
     ).join('')}${n ? '' : '<div class="lp-middle"><b>No bugs</b><p>Enjoy it. It never lasts.</p></div>'}</div>
-      <div class="lp-foot"><p>${n} bug${n === 1 ? '' : 's'}. Bugs send your users away.</p>${on ? note() || '<p>Hit them when they stop.</p>' : n ? start('fix', 'Start fixing') : ''}</div>`;
+      <div class="lp-foot"><p>${n} bug${n === 1 ? '' : 's'}. Bugs send your users away.${sim.s.payButton.since ? ` With more than ${balance.payButton.safeBugs}, one can stop your payments.` : ''}</p>${on ? note() || '<p>Hit them when they stop.</p>' : n ? start('fix', 'Start fixing') : ''}</div>`;
   },
   app(sim) {
     const { s } = sim;
     if (!sim.idea) return VIEW.code(sim);
-    return `<div class="browser"><div class="url">${esc(s.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'my')}.app</div><div class="site"><h3>${esc(s.name)}</h3><p>${esc(sim.idea.name)}</p>${sim.launched ? '<span class="lp-cta">Join</span>' : '<span class="lp-cta">Coming soon</span>'}${s.appParts.length ? `<div class="can">${s.appParts.map(id => `<span>${svg(CHOICES[id].icon)}${esc(CHOICES[id].part)}</span>`).join('')}</div>` : ''}</div>
+    return `<div class="browser"><div class="url">${esc(s.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'my')}.app</div>${s.payButton.since ? `<div class="wk-app">${appScreen(sim)}</div>` : ''}<div class="site"><h3>${esc(s.name)}</h3><p>${esc(sim.idea.name)}</p>${sim.launched ? '<span class="lp-cta">Join</span>' : '<span class="lp-cta">Coming soon</span>'}${s.appParts.length ? `<div class="can">${s.appParts.map(id => `<span>${svg(CHOICES[id].icon)}${esc(CHOICES[id].part)}</span>`).join('')}</div>` : ''}</div>
       <div class="cells"><div><small>Users</small><b>${num(s.users)}</b></div><div><small>They pay</small><b>${num(sim.paying)}</b></div><div><small>Hype</small><b>${Math.round(s.hype)}</b></div><div><small>Bugs</small><b>${Math.ceil(s.bugs)}</b></div></div></div>
       <div class="lp-foot lp-row">${start('promote', 'Tell people about it')}<button class="quiet" data-do="dash">All the numbers</button></div>`;
   },
+  pay: sim => payView(sim, paint),
   ai: sim => trainView(sim, small),
 };
 function small(sim) {
@@ -144,11 +157,11 @@ function small(sim) {
 }
 const inside = () => {
   const { sim } = g;
-  return `<div class="lp-bar"><b>${ICONS[at][0]}</b><span></span>${at === 'code' && sim.idea ? `<button data-do="realcode">${g.settings.realCode ? 'Plain words' : 'I can code'}</button>` : ''}</div><div class="lp-body">${VIEW[at](sim)}</div>
+  return `<div class="lp-bar"><b>${at === 'pay' ? 'Pay button' : ICONS[at][0]}</b><span></span>${(at === 'code' || at === 'pay') && sim.idea ? `<button data-do="realcode">${g.settings.realCode ? 'Plain words' : 'I can code'}</button>` : ''}</div><div class="lp-body">${VIEW[at](sim)}</div>
     <nav class="lp-dock">${Object.entries(ICONS)
       .map(
         ([id, [name, color, d]]) =>
-          `<button data-do="laptop:${id}" aria-pressed="${id === at}"><span style="background:${color}">${svg(d)}</span>${name}</button>`,
+          `<button data-do="laptop:${id}" aria-pressed="${id === (at === 'pay' ? 'code' : at)}"><span style="background:${color}">${svg(d)}</span>${name}</button>`,
       )
       .join('')}</nav>`;
 };
@@ -158,22 +171,28 @@ export const laptopWindow = () =>
 /* ---- it moves ---- */
 let was = ''; // what the screen showed, to draw it again only when something changed
 const state = sim =>
-  [
-    at,
-    sim.laptopWork,
-    sim.laptopReady,
-    Math.ceil(sim.s.bugs),
-    !!sim.s.run,
-    sim.why('build'),
-    sim.why('fix'),
-    at === 'ai' && trainState(sim),
-    at === 'app' && Math.floor(sim.s.users + sim.s.hype),
-  ].join();
+  at === 'pay'
+    ? `pay,${payState(sim)}`
+    : [
+        at,
+        sim.laptopWork,
+        sim.laptopReady,
+        Math.ceil(sim.s.bugs),
+        !!sim.s.run,
+        sim.why('build'),
+        sim.why('fix'),
+        sim.payOpen,
+        !!sim.s.payButton.down,
+        at === 'ai' && trainState(sim),
+        at === 'app' && Math.floor(sim.s.users + sim.s.hype),
+      ].join();
 const redraw = () => {
   const el = document.getElementById('lp');
   if (!el) return;
+  const y = el.querySelector('.wk-code')?.scrollTop || 0;
   was = state(g.sim);
   el.innerHTML = inside();
+  if (y && el.querySelector('.wk-code')) el.querySelector('.wk-code').scrollTop = y;
   move(0);
 };
 // From 1, all wrong, down to almost nothing. It shakes, as it does in real life.
@@ -222,11 +241,13 @@ function move(dt) {
     el = document.getElementById('lp');
   if (!el) return;
   time += dt;
+  if (at === 'pay' && payHeld()) return;
   if (state(sim) !== was) {
     if (sim.laptopReady && at === 'code' && !answer && !was.includes('build,true')) mix();
     return redraw();
   }
   el.querySelector('.lp-bar span').textContent = clock(sim.minuteOfDay);
+  if (at === 'pay') return payMove(el, sim, dt);
   moveGoal(el, sim);
   const editor = el.querySelector('.editor');
   if (editor?.classList.contains('plain')) {
@@ -266,8 +287,18 @@ export const laptopStarts = {
   },
 };
 export const laptopClicks = {
+  ...Object.fromEntries(
+    Object.entries(payClicks).map(([name, click]) => [
+      name,
+      arg => {
+        click(arg);
+        redraw();
+      },
+    ]),
+  ),
   laptop(id) {
-    if (ICONS[id]) at = id;
+    if (at !== id) leavePay();
+    if (ICONS[id] || id === 'pay') at = id;
     last = null;
     g.modalOpen === 'laptop' ? redraw() : g.open('laptop');
   },

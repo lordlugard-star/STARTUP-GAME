@@ -36,6 +36,7 @@ export const rules = {
       0.05,
       this.priceInfo.share +
         this.boost('design') +
+        this.payButtonShare +
         C.featurePays * this.helps('pay') -
         Math.min(C.bugsHideMax, C.bugsHide * this.s.bugs),
     );

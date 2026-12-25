@@ -1,4 +1,5 @@
 // Ideas you can build, and the talk in which you sell them.
+import { freshPayButton } from './pay-button.js';
 import { IDEAS, CUSTOMERS, MOODS, WORDS, STEPS } from '../story.js';
 import { clamp } from './common.js';
 
@@ -40,6 +41,7 @@ export const rules = {
       s.people = {};
       s.dms = {};
       s.appParts = [];
+      s.payButton = freshPayButton();
       s.sales = 0;
       s.sold = {};
       Object.assign(s, {

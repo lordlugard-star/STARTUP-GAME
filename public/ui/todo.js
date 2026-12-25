@@ -81,6 +81,14 @@ const THINGS = [
     go: act('homework'),
   },
   {
+    id: 'pay',
+    first: 1,
+    text: 'Repair your Pay button',
+    note: 'Nobody can pay you now',
+    when: s => !!s.s.payButton.down,
+    go: () => g.follow('laptop:pay'),
+  },
+  {
     id: 'fix',
     first: 1,
     text: 'Fix the bugs',
