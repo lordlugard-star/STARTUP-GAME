@@ -2,6 +2,13 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.37.0, 25 December 2026: Launch hall
+What you see
+- The middle office, with 8 desks, is now Launch hall: wide wooden steps, a giant screen with the name of your startup, a round glass meeting room, phone booths, and an orange slide. Your team and you have your own desks there.
+- The rent is the same, 240,000 FCFA a month. If you already rent this office, you are in the new one.
+
+Saves that you already have still work.
+
 ## 0.36.0, 25 December 2026: the weekend café
 What you see
 - On Saturdays and Sundays the café is Glasshouse by day: a greenhouse full of plants, with a green tiled bar in the middle and tables in the sun. In the evening it is Night Shift, like every day.

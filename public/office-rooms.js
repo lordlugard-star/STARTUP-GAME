@@ -43,38 +43,41 @@ export const OFFICE_ROOMS = {
     ],
   },
   floor: {
-    w: 13,
-    d: 8.4,
-    floor: 0xb98352,
-    tile: 0xa87444,
-    wall: 0xe9e2d2,
-    band: 0xc65a35,
-    trim: 0x5a3622,
-    look: 'wood',
-    windows: 2,
-    back: [4.6, 6.4],
-    hang: [
-      ['frame', 5.6, 1.6, 'left'],
-      ['chart', 9.1, 1.35],
+    // Launch hall, a baked room like the game house in interiors.js. desks and chairs are seats that the file shows.
+    w: 17,
+    d: 10,
+    baked: 'launch',
+    air: [0xd3dfe8, 0x1c1730],
+    doorX: 6,
+    view: [8.3, 0.8, 5.2, 18.6],
+    signs: [['{board}', 7.3, 3.5, { w: 3.4, h: 0.4, ink: '#ffd873', lit: true, out: 0.45 }]],
+    items: [],
+    solids: [
+      [0, 0, 4.4, 5.6, 1.6], // the steps
+      [5.2, 0, 9.4, 0.5, 3.9], // under the screen
+      [1.35, 6.25, 4.85, 9.75, 2.4], // the round meeting room
+      [7.3, 4.25, 10.55, 5.75, 1.1], // the desks of the team
+      [7.3, 7.15, 10.55, 8.65, 1.1],
+      [11.55, 7.1, 12.45, 8.9, 1.2, 'desk'],
+      [10.9, 3.4, 13.5, 6.3, 2.6], // the slide
+      [14.1, 3.4, 14.3, 3.6, 2.6],
+      [16.7, 3.4, 16.9, 3.6, 2.6],
+      [11.7, 0, 15.3, 1.4, 2.2], // phone booths
+      [15.4, 0.2, 17, 1, 1.4, 'coffee'],
+      [13.8, 5.7, 14.8, 6.7, 0.8],
+      [14.4, 7, 15.4, 8, 0.5],
+      [15.8, 6.2, 17, 8.8, 0.8],
+      [15.8, 4.8, 16.6, 5.6, 2.5],
+      [16, 8.9, 16.8, 9.6, 2],
+      [0.2, 9.1, 1, 9.9, 1.5],
     ],
-    signs: [['{board}', 2.2, 2.05, { w: 2.6, h: 0.6, ink: '#c65a35' }]],
-    lamps: [
-      ['lamp1', 10.1, 5.9],
-      ['lamp1', 11.3, 5.9],
-    ],
-    light: [[10.7, 5.9, 2, 0xffd98a, 0.18]],
-    items: [
-      ['desk', 11.6, 0.8, 0],
-      ['meeting', 10.7, 5.9, 0],
-      ['whiteboard', 7.6, 0.4, 0],
-      ['coffee', 0.55, 4.5, 1],
-      ['sofa', 4.6, 7.5, 2],
-      ['plant', 6.3, 7.7, 0],
-      ['plant', 0.6, 0.6, 0],
-      ['bookshelf', 2.2, 0.35, 0],
-    ],
-    chairs: around(10.7, 5.9),
-    desks: pod([2.9, 4.25, 5.6, 6.95], 3),
+    chairs: { desk: [12.72, 8, 3] },
+    desks: [5, 7.9].flatMap(z =>
+      [8.1, 9.75].flatMap(x => [
+        [x, z - 1.03, 0],
+        [x, z + 1.03, 2],
+      ]),
+    ),
   },
   top: {
     w: 16,
