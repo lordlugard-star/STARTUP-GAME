@@ -23,7 +23,7 @@ export const rules = {
   },
   startPool(rival, stake) {
     if (!RIVALS[rival].stakes.includes(stake) || this.whyStake(rival, stake)) return false;
-    this.s.cash -= this.b.play.cost.pool + stake;
+    this.book(-this.b.play.cost.pool - stake, 'games');
     this.s.match = { rival, stake };
     return true;
   },
@@ -34,7 +34,7 @@ export const rules = {
     if (!m) return null;
     s.match = null;
     s.poolGames++;
-    s.cash += won ? m.stake * 2 : 0;
+    this.book(won ? m.stake * 2 : 0, 'games');
     const first = won && !s.beaten[m.rival] ? FIRST_WIN[m.rival] : null;
     if (won) s.beaten[m.rival] = (s.beaten[m.rival] || 0) + 1;
     if (first) this.give(first.fx);
@@ -43,7 +43,7 @@ export const rules = {
     return { cash: won ? m.stake * 2 : 0, lost: won ? 0 : m.stake, first: first?.text };
   },
   payGame(game) {
-    this.s.cash -= this.b.play.cost[game];
+    this.book(-this.b.play.cost[game], 'games');
   },
   // points: 0 to 150.
   dartsDone(points) {
@@ -52,7 +52,7 @@ export const rules = {
       record = points > s.best.darts,
       prize = points >= P.dartsPrizeFrom ? P.dartsPrize : 0;
     if (record) s.best.darts = points;
-    s.cash += prize;
+    this.book(prize, 'games');
     this.give({ fun: 18, company: 8 });
     this.leaveGames(P.minutes.darts);
     return { record, prize };
@@ -88,7 +88,7 @@ export const rules = {
       own = this.has('bike'),
       pay = Math.round((Math.min(P.okadaMax, metres * P.okadaPerMetre) * (own ? P.okadaOwnBike : 1)) / 100) * 100,
       repair = metres < P.okadaCrashUnder ? P.okadaRepair : 0;
-    this.s.cash += pay - repair;
+    this.book(pay - repair, 'okada');
     this.give({ energy: -12, food: -5, fun: 5, company: 8 });
     this.step(P.minutes.okada);
     return { pay, repair };

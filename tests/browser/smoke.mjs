@@ -102,6 +102,18 @@ const look = async () => {
     W.equip({ ...setup, [slot]: id });
     if (!W.setup.group.getObjectByName(slot)?.children.length) bad.push(`tech: ${id} has no shape`);
   }
+  // The student room has a front wall: you leave it through the door, from everywhere.
+  W.build('garage', [], game.sim.deskSetup);
+  for (const [id, it] of Object.entries(W.items)) {
+    if (!it.spot || it.spot.z > 5.5 || id === 'door') continue;
+    let a = it.spot;
+    for (const b of W.climb(a, { x: 5, y: 0, z: 9.5 })) {
+      const x = a.x + ((b.x - a.x) * (5.5 - a.z)) / (b.z - a.z);
+      if (a.z < 5.5 && b.z >= 5.5 && Math.abs(x - W.items.door.x) > 0.6)
+        bad.push(`you walk through the wall from ${id}`);
+      a = b;
+    }
+  }
   W.build(s.office, s.shop, game.sim.deskSetup);
   // The opening: the family chat, your photo, the torch, and Dad who rings on the first morning.
   const until = async (ok, what) => {
@@ -362,7 +374,7 @@ const look = async () => {
   if (document.getElementById('oops') || !modal.textContent.includes(mark))
     bad.push('Social: your own words are not safe');
   if (s.progress.wait.length) bad.push('Social: it asks again');
-  click('social:mine');
+  game.follow('social:mine');
   while (!s.feed.some(p => p.by)) game.sim.founderPost();
   click('social:');
   const { id: postId, by } = s.feed.findLast(p => p.by);
@@ -401,6 +413,57 @@ const look = async () => {
   game.close();
   s.t = clock;
   Object.assign(s, save, { soon: [], prizes: 0 });
+  // You write to one person after the other under the same post, and Back takes you one step back, to the same place.
+  const mine = game.sim.feed({ who: 'me', kind: 'story', text: 'Look at this', likes: 3 });
+  mine.comments = ['Awa', 'Boris', 'Clarisse', 'Doris'].map(who => ({ who, kind: 'praise', text: 'Nice.' }));
+  document.getElementById('phone').click();
+  click('app:social');
+  click('social:mine');
+  click(`social:${mine.id}`);
+  for (const who of ['Awa', 'Boris']) {
+    click(`writeto:${who}`);
+    check('writing under a comment');
+    click(`reach:${who},link`);
+    if (s.dms[who] !== 'wait' || !button(`writeto:Clarisse`)) bad.push('Social: sending a link takes you away');
+  }
+  const back = () => modal.querySelector('header [data-do^="goback"]').click(),
+    title = () => modal.querySelector('.inapp h2')?.textContent;
+  back();
+  if (title() !== s.name) bad.push(`phone: Back from a post goes to ${title()}`);
+  back();
+  back();
+  if (title()) bad.push(`phone: the third Back goes to ${title()}`);
+  click('app:startup');
+  click('close');
+  if (game.modalOpen !== 'phone') bad.push('phone: closing My startup does not take you back to it');
+  click('close');
+  if (game.modalOpen) bad.push('phone: you cannot put it away');
+  // The laptop, opened for the first time in the middle of your work. This once froze the game.
+  s.queue = [{ id: 'build', on: true, m: 5, k: 1 }];
+  s.laptopNext = 0;
+  game.follow('laptop:code');
+  if (game.modalOpen !== 'laptop' || !modal.querySelector('.picks'))
+    bad.push('the laptop does not open while you build');
+  check('the laptop');
+  game.close();
+  s.queue = [];
+  // The list of your money, in the morning and in the Money app.
+  game.sim.book(-180000, 'bought', 'Gaming PC');
+  game.sim.midnight();
+  game.sim.morning();
+  s.moment = s.ringing = null;
+  await until(() => game.modalOpen === 'report', 'the list of the morning');
+  check('the money of yesterday');
+  if (!modal.textContent.includes('Gaming PC')) bad.push('the morning list does not say what you bought');
+  game.close();
+  document.getElementById('phone').click();
+  click('app:bank');
+  check('the Money app');
+  game.close();
+  s.news = [];
+  s.pendingEvent = null;
+  s.t = clock;
+  Object.assign(s, save, { soon: [] });
   // Notifications: the important one comes up, the other one only waits in the list.
   const box = document.getElementById('alert');
   Object.assign(s, { alerts: [], alertAt: 0, queue: [] });
@@ -417,7 +480,8 @@ const look = async () => {
   click(`alert:${s.alerts.at(-1).k}`);
   check('a chat, from the notifications');
   if (game.sim.openAlerts.length) bad.push('notifications: opening it does not mark it as read');
-  click('app:messages');
+  click('goback:app:messages');
+  if (!modal.textContent.includes('Notifications')) bad.push('phone: Back does not go to the notifications');
   click('home');
   click('app:alerts');
   click('allread');

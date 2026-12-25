@@ -36,7 +36,10 @@ export const rules = {
       s.points = 0;
       s.level = 0;
       s.bugs = 0;
-      s.users = Math.floor(s.users / 2);
+      s.users = 0; // nobody uses what does not exist yet
+      s.people = {};
+      s.dms = {};
+      s.appParts = [];
       s.sales = 0;
       s.sold = {};
       Object.assign(s, {
@@ -49,7 +52,6 @@ export const rules = {
         project: null,
         projects: [],
       });
-      for (const k in s.people) s.people[k] = Math.floor(s.people[k] / 2);
     } // starting something else
     s.idea = id;
   },
@@ -137,7 +139,7 @@ export const rules = {
       t.result = 'yes';
       t.cash = Math.round((this.idea.pays * (1 + this.boost('crypto'))) / 100) * 100;
       s.sales++;
-      s.cash += t.cash;
+      this.book(t.cash, 'sale', CUSTOMERS[t.who].name);
       this.addBuyer(t.who);
       t.users = this.join(
         CUSTOMERS[t.who].circle,

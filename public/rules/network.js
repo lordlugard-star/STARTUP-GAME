@@ -131,7 +131,7 @@ export const rules = {
     l.day = this.day;
     l.text = ANSWERS[yes ? 'deal' : 'refused'];
     if (!yes) return;
-    s.cash += l.offer.cash;
+    this.book(l.offer.cash, 'investor', INVESTORS_ONLINE[id].name);
     s.own = Math.max(1, s.own - l.offer.own);
     this.feed({
       who: INVESTORS_ONLINE[id].name,

@@ -216,7 +216,13 @@ test('changing idea starts the product again', () => {
   s.unlock('class');
   s.chooseIdea('past');
   assert.equal(s.s.level, 0);
-  assert.equal(s.s.users, 20);
+  assert.equal(s.s.users, 0);
+  assert.equal(s.joined, 0);
+  // Saves from when half of the users came along.
+  const old = JSON.parse(JSON.stringify(s.s));
+  old.users = 12;
+  delete old.book;
+  assert.equal(new Sim(balance, old).s.users, 0);
 });
 test('clicking something while collapsed does not break', () => {
   const s = fresh();

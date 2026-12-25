@@ -47,7 +47,7 @@ export const rules = {
     const { live: L, bands } = this.s,
       { cost } = this.b.live;
     if (L.met || (tip && this.s.cash < cost)) return;
-    if (tip) this.give({ cash: -cost });
+    if (tip) this.book(-cost, 'street');
     L.met = true;
     L.tip = !!tip;
     bands[L.kind] = { tip: L.tip };

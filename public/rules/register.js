@@ -117,7 +117,7 @@ export const rules = {
     list.wants = false;
     list.asked.head = 1;
     if (!pay) return;
-    this.s.cash -= cost;
+    this.book(-cost, 'school', 'the class head');
     signs.warm++;
     this.headSigns(SAYS.paid);
   },

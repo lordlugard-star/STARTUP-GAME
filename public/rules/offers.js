@@ -521,14 +521,14 @@ export const rules = {
     O.after = true;
     for (const x of this.openLetters) x.state = x === l ? 'signed' : 'gone';
     for (const a of s.alerts) if (a.go.startsWith('offers')) a.read = 1;
-    if (M) this.give({ cash: M.now });
+    if (M) this.book(M.now, 'labs', LABS[l.lab].lab);
     this.give(B.gives[road]);
     if (left.includes('team') || l?.out.includes('team')) for (const p of s.staff) p.mood = clamp(p.mood + stays);
     if (M?.weekly) this.soon(7 * 1440, 'offerPays', { lab: l.lab, each: M.weekly });
     this.soon(20 * HOUR, 'afterNews', 0);
   },
   offerPays({ lab, each }) {
-    this.give({ cash: each });
+    this.book(each, 'labs', LABS[lab].lab);
     this.tell(LABS[lab].lab, `${money(each)} for this week.`);
     this.soon(7 * 1440, 'offerPays', { lab, each });
   },

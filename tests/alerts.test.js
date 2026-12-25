@@ -60,3 +60,12 @@ test('the list does not grow forever, keeps what is important, and is saved', ()
   const again = game(JSON.parse(JSON.stringify(sim.s)));
   assert.equal(again.nextAlert.text, 'Important.');
 });
+test('what you saw does not come up again, however you got there', () => {
+  const sim = quiet();
+  const post = () => sim.alert({ kind: 'frontier', title: 'News', text: 'Something', go: 'social:77', need: true });
+  post();
+  post();
+  assert.equal(sim.s.alerts.length, 1); // the same thing waits only once
+  sim.sawPage('social:77');
+  assert.equal(sim.nextAlert, null);
+});

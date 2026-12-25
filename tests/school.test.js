@@ -439,3 +439,15 @@ test('a team does more the longer it stays together, and sending somebody away h
   assert.equal(s.way.days, 7, 'an empty team does not grow');
   assert.equal(sim.whyWay('solo'), '');
 });
+test('the school closes in the evening and at the weekend', () => {
+  const sim = new Sim(structuredClone(balance), null, dice(3)),
+    at = (day, hour) => (sim.s.t = (day - 1) * 1440 + hour * 60);
+  at(1, 10);
+  assert.ok(sim.schoolOpen && !sim.why('enter', 'school'));
+  at(1, balance.school.closesAt);
+  assert.ok(!sim.schoolOpen);
+  assert.match(sim.why('enter', 'school'), /Closed/);
+  assert.equal(sim.why('enter', 'cafe'), '');
+  at(6, 10);
+  assert.ok(!sim.schoolOpen);
+});

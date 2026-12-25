@@ -117,7 +117,7 @@ export const rules = {
       }
     }
     v.end.fx = this.realFx(v.end.fx);
-    this.give(v.end.fx);
+    this.give(v.end.fx, 'prize');
   },
   leaveTechEvent() {
     const v = this.s.visit;

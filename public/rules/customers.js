@@ -10,6 +10,7 @@ export const fields = () => ({
   toShip: 0,
   inbox: [],
   seenAsks: [],
+  askedBy: {}, // who asked each question the last time
   strict: 0,
 });
 
@@ -128,7 +129,7 @@ export const rules = {
   },
   settleAccount(a) {
     const got = a.owes;
-    this.s.cash += got;
+    this.book(got, 'bills', a.name);
     Object.assign(a, { owes: 0, missed: 0, paid: a.paid + 1, trusted: false });
     return got;
   },
@@ -175,7 +176,7 @@ export const rules = {
       c = m && this.app?.asks[m.n]?.choices[i];
     if (!c || m.answer !== undefined || (c.need && s.cash < c.need)) return;
     m.answer = i;
-    this.give(c.fx);
+    this.give(c.fx, 'customers', m.who);
   },
   get openAsks() {
     return this.s.inbox.filter(m => m.answer === undefined);
@@ -230,10 +231,14 @@ export const rules = {
     if (!free.length) return;
     const n = this.pick(free);
     s.seenAsks.push(n);
-    s.inbox.push({ k: s.nid++, n, who: this.pick(s.accounts).name, day: this.day });
+    // Somebody else asks it the next time. The same words from the same person look like an old message.
+    const others = s.accounts.filter(a => s.askedBy[n] !== a.name),
+      who = this.pick(others.length ? others : s.accounts).name;
+    s.askedBy[n] = who;
+    s.inbox.push({ k: s.nid++, n, who, day: this.day });
     this.alert({
       kind: 'startup',
-      title: `${s.inbox.at(-1).who}, a customer`,
+      title: `${who}, a customer`,
       text: this.app.asks[n].text,
       go: 'dash:inbox',
       need: true,

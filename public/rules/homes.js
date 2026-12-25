@@ -44,7 +44,7 @@ export const rules = {
   },
   move(id) {
     if (id === this.s.office || this.whyMove(id)) return;
-    if (!this.owns(id)) this.s.cash -= this.b.offices[id].moveCost;
+    if (!this.owns(id)) this.book(-this.b.offices[id].moveCost, 'home', this.b.offices[id].name);
     this.goTo(id);
   },
   whyBuyHome(id) {
@@ -53,7 +53,7 @@ export const rules = {
   },
   buyHome(id) {
     if (this.whyBuyHome(id)) return;
-    this.s.cash -= this.b.offices[id].price;
+    this.book(-this.b.offices[id].price, 'home', this.b.offices[id].name);
     this.s.bought.push(id);
     this.addTrust(this.b.homes.trustOwner);
     this.goTo(id);
@@ -67,6 +67,6 @@ export const rules = {
   sellHome(id) {
     if (!this.owns(id) || this.whySellHome(id)) return;
     this.s.bought = this.s.bought.filter(x => x !== id);
-    this.s.cash += this.sellPrice(id);
+    this.book(this.sellPrice(id), 'sold', this.b.offices[id].name);
   },
 };

@@ -22,6 +22,7 @@ import * as calls from './rules/calls.js';
 import * as jobs from './rules/jobs.js';
 import * as soon from './rules/soon.js';
 import * as homes from './rules/homes.js';
+import * as book from './rules/book.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
 import * as calendar from './rules/calendar.js';
@@ -38,6 +39,7 @@ import * as progress from './rules/progress.js';
 import * as offers from './rules/offers.js';
 import * as live from './rules/live.js';
 import { SOURCES } from './training.js';
+import { EATEN } from './money-book.js';
 import { BANDS } from './live.js';
 export { DAY, WEEK, money };
 
@@ -65,6 +67,7 @@ export const SUBJECTS = [
   jobs,
   soon,
   homes,
+  book,
   play,
   pitch,
   calendar,
@@ -153,6 +156,7 @@ export class Sim {
       for (const h of s.history || []) h[0] *= 100;
     }
     const older = !s.log,
+      noBook = !s.book,
       noChapters = !s.story,
       out = Object.assign(s, { ...this.storyFields(), school: null, ...s });
     delete s.scene; // from when Dad brought the fees to your room
@@ -173,6 +177,9 @@ export class Sim {
     this.upgradeSchool();
     this.upgradeSocial();
     this.upgradeStory(noChapters);
+    this.upgradeBook(noBook);
+    // An idea that is not built yet has no users. Until 0.27.0 half of them came along.
+    if (noBook && s.school && s.idea && !s.level) Object.assign(s, { users: 0, people: {} });
     this.nameUsers();
     this.dropGone();
     return out;
@@ -313,6 +320,8 @@ export class Sim {
       const w = this.whyClass();
       if (w) return w;
     }
+    if (id === 'enter' && target === 'school' && !this.schoolOpen)
+      return `Closed. Open Monday to Friday, ${S.classFromHour}:00 to ${S.closesAt}:00`;
     if (id === 'fees') return this.whyFees();
     if (id === 'homework') return this.whyHomework();
     if (id === 'watch') return this.whyWatch();
@@ -475,7 +484,8 @@ export class Sim {
       this.startLive(a.target);
       return this.finish();
     }
-    if (c?.cost && !(a.id === 'coffee' && this.has('coffeeMachine'))) this.s.cash -= c.cost;
+    if (c?.cost && !(a.id === 'coffee' && this.has('coffeeMachine')))
+      this.book(-c.cost, EATEN[a.id] ? 'food' : 'meetup', EATEN[a.id]);
     if (a.id === 'class') {
       a.sleepy = this.s.needs.energy < this.b.school.sleepyBelowEnergy;
       a.late = this.noSeat;
@@ -583,7 +593,7 @@ export class Sim {
       if (p.bugs)
         s.bugs = Math.max(0, s.bugs + p.bugs * v * (p.bugs > 0 ? 1 - this.boost('physics') : 1 + this.boost('ai')));
       if (p.hype) s.hype = clamp(s.hype + p.hype * v * (1 + this.boost('marketing')));
-      if (p.cash) s.cash += p.cash * v;
+      if (p.cash) this.book(p.cash * v, 'freelance');
       if (p.gig) {
         this.gigWork(p.gig * v * (1 + this.boost('maths')));
         if (!s.gig) return;
@@ -647,7 +657,10 @@ export class Sim {
   }
   // What school, home and the hustles give you when they are finished.
   done(a) {
-    if (a.id === 'class') this.classDone(a.sleepy, a.late);
+    if (a.id === 'class') {
+      this.classDone(a.sleepy, a.late);
+      this.on('classOver');
+    }
     if (a.id === 'study') this.studyDone();
     if (a.id === 'lesson') this.lessonDone();
     if (a.id === 'homework') this.homeworkDone();
@@ -655,7 +668,7 @@ export class Sim {
     if (a.id === 'chat') this.on('hello', a.target);
     if (a.id === 'site') {
       const p = this.b.careActions.site.pays;
-      this.s.cash += p;
+      this.book(p, 'site');
       this.on('toast', `Chef Talla counts ${money(p)} into your hand.`);
     }
     this.unlock(a.id);
@@ -669,7 +682,7 @@ export class Sim {
       d = this.b.investors.deals.find(d => !s.deals.includes(d.name));
     if (this.rnd() < this.chanceOf(id)) {
       s.deals.push(d.name);
-      s.cash += d.cash;
+      this.book(d.cash, 'investor', d.name);
       s.own -= d.ownershipGiven;
       this.on('deal', d);
       if (INVESTORS[d.name]) this.tell(d.name, INVESTORS[d.name].hello);
@@ -686,7 +699,7 @@ export class Sim {
   }
   collapse() {
     const s = this.s;
-    s.cash -= this.b.needs.collapse.cost;
+    this.book(-this.b.needs.collapse.cost, 'collapse');
     s.queue = [{ id: 'collapse', on: true, m: 0, k: s.nid++ }];
     this.on('collapse');
   }
@@ -716,7 +729,10 @@ export class Sim {
     costs.total += this.teamPay - costs.pay; // people who came late or had a day off cost less
     costs.pay = this.teamPay;
     const team = this.closeDay();
-    s.cash += income - costs.total;
+    this.book(income, 'users');
+    this.book(-costs.rent, 'rent');
+    for (const p of team) this.book(-p.pay, 'team', p.name);
+    this.book(-costs.servers, 'servers');
     this.customersNight();
     this.teamNight(today);
     this.wayNight();
@@ -755,7 +771,7 @@ export class Sim {
     if (!this.s.nextMoment && (this.sceneNow || this.ideaDue || (this.s.path && this.rnd() < M.chancePerDay)))
       this.s.nextMoment = this.s.t + (M.fromHour - 7 + this.rnd() * (M.toHour - M.fromHour)) * 60;
     for (const l of this.s.later.filter(l => l.day <= this.day)) {
-      this.give(l.fx);
+      this.give(l.fx, 'event', this.nameOf(l.who));
       this.tell(l.who, l.text);
     }
     this.s.later = this.s.later.filter(l => l.day > this.day);
@@ -781,6 +797,7 @@ export class Sim {
     this.customersMorning();
     this.teamMorning();
     this.pitchMorning();
+    this.bookMorning();
     this.on('morning');
   }
 
@@ -790,7 +807,7 @@ export class Sim {
   }
   buy(id) {
     if (this.whyBuy(id)) return;
-    this.s.cash -= this.b.shop[id].cost;
+    this.book(-this.b.shop[id].cost, 'bought', this.b.shop[id].name);
     this.s.shop.push(id);
     this.s.did.bought = 1;
     this.placeTech(id);

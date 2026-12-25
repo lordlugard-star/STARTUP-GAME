@@ -14,6 +14,7 @@ export const rules = {
     s.path = id;
     s.points += g.points || 0;
     s.cash += g.cash || 0;
+    s.book.from = s.cash;
     if (g.grade) s.school.grade = g.grade;
     if (g.trust) s.school.trust = g.trust;
     for (const c of g.met || []) (s.met ||= {})[c] = 1;
@@ -25,11 +26,12 @@ export const rules = {
   },
 
   // Things that can change in one go: money, needs, marks, trust, product, people.
-  give(f = {}) {
+  // why and name: how money from it stands on the list, see book.js.
+  give(f = {}, why = 'event', name = '') {
     const s = this.s;
     for (const [k, v] of Object.entries(f)) {
       if (k in s.needs) s.needs[k] = clamp(s.needs[k] + v, 1);
-      else if (k === 'cash') s.cash += v;
+      else if (k === 'cash') this.book(v, why, name);
       else if (k === 'trust') this.addTrust(v);
       else if (k === 'grade') this.addGrade(v);
       else if (k === 'hype') s.hype = clamp(s.hype + v);
@@ -89,7 +91,7 @@ export const rules = {
       m = this.moment,
       c = m?.choices[i];
     if (!c || s.moment.result || this.whyMoment(i)) return;
-    this.give(c.fx);
+    this.give(c.fx, 'event', m.who);
     let text = c.text || '',
       good = null,
       fx = c.fx || {},
@@ -109,7 +111,7 @@ export const rules = {
         good = won;
         end = r;
         fx = { ...fx, ...r.fx };
-        this.give(r.fx);
+        this.give(r.fx, 'event', m.who);
       }
     }
     s.moment.result = { label: c.label, text, good, fx, later: !!c.risk?.later, remember: this.remember(m, c, end) };
@@ -132,7 +134,7 @@ export const rules = {
     if (!this.canPlay(kind)) return 0;
     s.today['game:' + kind] = 1;
     score = Math.max(0, Math.min(5, score));
-    if (kind === 'site') s.cash += score * G.siteCashPerPoint;
+    if (kind === 'site') this.book(score * G.siteCashPerPoint, 'site');
     if (kind === 'build') this.addPoints(score * G.buildPointsPerPoint);
     return score;
   },
@@ -144,7 +146,7 @@ export const rules = {
     const f = e?.choices[i].effect || {};
     for (const k in f) {
       if (k in s.needs) s.needs[k] = clamp(s.needs[k] + f[k], 1);
-      else if (k === 'cash') s.cash += f[k];
+      else if (k === 'cash') this.book(f[k], 'event');
       else if (k === 'bugs') s.bugs = Math.max(0, s.bugs + f[k]);
       else if (k === 'hype') s.hype = clamp(s.hype + f[k]);
       else if (k === 'buildPoints') this.addPoints(f[k]);

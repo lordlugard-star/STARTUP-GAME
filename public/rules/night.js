@@ -20,7 +20,7 @@ export const rules = {
       plan = { kinds: kinds.filter(k => S.have[k] > 0), place, nights };
     if (this.whyPlan(plan)) return;
     const { cash, points } = this.trainPrice(plan);
-    this.s.cash -= cash;
+    this.book(-cash, 'training');
     this.s.campus.points -= points;
     S.plan = plan;
     S.night = {

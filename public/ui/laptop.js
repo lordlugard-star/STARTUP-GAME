@@ -74,6 +74,7 @@ function moveGoal(el, sim) {
 const ownCode = parts =>
   [`// ${g.sim.s.name}`, ...parts.map(id => `\n// ${CHOICES[id].picks[0][2]}\n${CHOICES[id].picks[0][1]}`)].join('\n');
 const plainFoot = sim => {
+  if (!ask) mix(); // the first time that you open it
   if (answer)
     return `<p class="${answer.good ? 'yes' : 'no'}">${esc(answer.text)}${answer.good ? `. ${esc(CHOICES[ask].part)}` : ''}</p><p><small>What this code means</small><br />${esc(answer.means)}</p>${sim.laptopReady ? '<button class="go" data-do="nextask">Next question</button>' : '<div class="bar wait"><i></i></div>'}`;
   if (!sim.laptopReady)
