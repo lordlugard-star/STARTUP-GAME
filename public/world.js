@@ -106,9 +106,11 @@ const prop = name => {
   return g.userData.kind ? g : (cache[name] = bake(g)).clone();
 };
 
-// The café is another place in the evening, and at the weekend.
-const roomOf = (id, hour, weekend) =>
-  INTERIORS[id !== 'cafe' ? id : hour >= 19 || hour < 6 ? 'nightshift' : weekend ? 'glasshouse' : 'cafe'];
+// The café is another place in the evening, and at the weekend. The office is the floor that you rent.
+const roomOf = (id, hour, weekend, floor) =>
+  id === 'office'
+    ? OFFICE_ROOMS[floor]
+    : INTERIORS[id !== 'cafe' ? id : hour >= 19 || hour < 6 ? 'nightshift' : weekend ? 'glasshouse' : 'cafe'];
 
 export class World {
   constructor(canvas, low) {
@@ -257,7 +259,7 @@ export class World {
     if (id) this.fill(o.w - 0.1, 0, BOUNDS.x1, FRONT, 1);
     if (!id) for (const b of [...this.town.blocks, ...(o.blocks || [])]) this.fill(...b, 1);
     for (const [type, x, z, r, tap] of o.items) this.place(type, x, z, r, upgrades, tap && id);
-    for (const s of o.solids || []) this.solid(...s.slice(0, 5), s[5] && id, s[6]);
+    for (const s of o.solids || []) this.solid(...s.slice(0, 5), s[5] === 1 ? id : s[5], s[6]);
     for (const [type, x, z, r] of o.up?.items || []) this.place(type, x, z, r, upgrades, null, o.up.y);
     // Before you buy the soft sofa, a home can have an older one in the same place.
     if (o.sofa && (upgrades.includes('sofa') || o.models?.oldSofa))
@@ -265,13 +267,16 @@ export class World {
     if (!id && upgrades.includes('bike')) this.place('moto', ...(o.bike || [11.5, 9.85, 0]));
     this.seats = {};
     if (id) {
-      for (const [k, [x, z, r, y = 0.05]] of Object.entries(o.chairs)) {
-        // In a baked room the chair is in the file, a bit higher than ours. Ours only says where to sit.
+      // In a baked room the chairs and desks are in the file, a bit higher than ours. Ours only say where to sit.
+      for (const [k, [x, z, r, y = 0.05]] of Object.entries(o.baked ? { ...o.chairs, ...o.desks } : o.chairs)) {
         this.seats[k] = this.place('chair', x, z, r, [], null, o.baked ? y : 0);
         if (o.baked) this.seats[k].g.visible = false;
       }
-      for (const [k, [x, z, r, tap]] of Object.entries(o.desks))
-        this.seats[k] = this.place('staffdesk', x, z, r, [], tap && id);
+      if (!o.baked)
+        for (const [k, [x, z, r, tap]] of Object.entries(o.desks))
+          this.seats[k] = this.place('staffdesk', x, z, r, [], tap && id);
+      // You sit down at your own desk, on the seat of the same name.
+      if (o.baked && this.seats.desk) this.items.desk = { ...this.seats.desk, top: 1.3 };
     } else if (!o.desksWhenHired) o.desks.forEach((d, i) => this.deskFor(i));
     if (!id && this.home[3].length) this.addMachines(o.machines);
     this.place('door', doorX, o.d - (o.estate ? 0.08 : 0.02), 0, upgrades);
@@ -485,7 +490,7 @@ export class World {
     }
     return item;
   }
-  // Something that is part of a baked room: you walk around it, and with tap you can click it. flat: you walk on it.
+  // Something that is part of a baked room: you walk around it, and with tap you can click it as the thing of that name. flat: you walk on it.
   solid(x0, z0, x1, z1, tall, tap, flat) {
     if (!flat) this.fill(x0, z0, x1, z1, 1);
     if (!tap) return;
@@ -593,11 +598,7 @@ export class World {
   enter(id, hour = 12, weekend = false, board = '', night = false, course = null, floor = 'small') {
     // The hall of your university has its colours.
     const o =
-      id === 'school'
-        ? { ...INTERIORS[id], shell: makeHall, ...this.campus }
-        : id === 'office'
-          ? OFFICE_ROOMS[floor]
-          : roomOf(id, hour, weekend);
+      id === 'school' ? { ...INTERIORS[id], shell: makeHall, ...this.campus } : roomOf(id, hour, weekend, floor);
     this.board = board;
     this.inside = id;
     this.night = night;
@@ -636,8 +637,8 @@ export class World {
     this.aim(1);
   }
   // The room will be needed soon.
-  expect(id, hour, weekend) {
-    const name = roomOf(id, hour, weekend)?.baked;
+  expect(id, hour, weekend, floor) {
+    const name = roomOf(id, hour, weekend, floor)?.baked;
     if (name) fetchRoom(name).catch(() => {});
   }
   // The people in this building walk out of the door. who: which of them. Returns if there was anybody.

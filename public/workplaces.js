@@ -6,8 +6,9 @@ export const WORKPLACES = {
     about: 'Over the shop that sells phone credit. Two fans, one window, and a door with your name on it.',
   },
   floor: {
-    name: 'The second floor',
-    about: 'A big table to argue at, a corner for coffee, and a wall that you can write on.',
+    name: 'Launch hall',
+    about:
+      'Wide steps to sit on, a giant screen, a round room of glass, and an orange slide. Nobody admits who used it first.',
   },
   top: {
     name: 'The whole top floor',
