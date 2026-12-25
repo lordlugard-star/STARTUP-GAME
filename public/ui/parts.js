@@ -11,7 +11,7 @@ export const hex = c => '#' + c.toString(16).padStart(6, '0');
 export const ROLE = {
   builder: ['Builder', 'builds the product'],
   tester: ['Tester', 'removes bugs'],
-  promoter: ['Promoter', 'adds hype'],
+  promoter: ['Promoter', 'brings people and hype'],
 };
 // What the next level of your product brings, or the level that you have now, compared with the one before.
 export const gainOf = (sim, now = false) => {

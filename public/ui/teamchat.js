@@ -1,5 +1,5 @@
 // The team chat on your phone: the chat, the page that says who is here and on what, and a page for each person.
-// People write by themselves, also while you look: the clock goes on in here, see chatTick.
+// People write by themselves, also while you look: the clock goes on in here, see livepage.js.
 import { SAY } from '../teamwork.js';
 import { STUCK_SAY } from '../team-life.js';
 import { g } from './state.js';
@@ -115,31 +115,6 @@ function person(sim, p) {
     foot: `<div class="answer acts">${button(`askhow:${p.id}`, 'How is it going?', 'They answer in the chat', sim.whyTalk(p, 'how'))}${button(`praise:${p.id}`, 'Good work!', p.last ? 'For what they finished' : '', sim.whyTalk(p, 'praise'))}</div>`,
     back: 'teampage:today',
   };
-}
-
-/* ---- while you look ---- */
-export const inTeamChat = () => g.modalOpen === 'phone' && g.ui.app === 'work';
-let shown = {};
-// Called a few times a second. Only what changed is drawn again, so a tap is never lost.
-export function chatTick() {
-  if (!inTeamChat()) return;
-  const page = teamPage(g.sim, g.ui.person),
-    screen = document.querySelector('#modal .screen'),
-    time = document.querySelector('#modal .status b'),
-    now = clock(g.sim.minuteOfDay);
-  if (!screen) return;
-  if (shown.screen !== screen) shown = { screen, body: page.body, top: page.top, foot: page.foot };
-  if (time.textContent !== now) time.textContent = now;
-  // At the newest message you stay there, also when the buttons below get higher. If you scrolled up to read, nothing moves.
-  const atEnd = page.end && screen.scrollHeight - screen.scrollTop - screen.clientHeight < 60;
-  for (const part of ['top', 'foot'])
-    if (shown[part] !== page[part]) {
-      document.querySelector(`#modal .page-${part}`).innerHTML = shown[part] = page[part];
-    }
-  if (shown.body !== page.body) {
-    screen.innerHTML = shown.body = page.body;
-  }
-  if (atEnd) screen.scrollTop = screen.scrollHeight;
 }
 
 const again = () => {

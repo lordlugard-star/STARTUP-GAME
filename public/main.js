@@ -25,7 +25,9 @@ import { networkClicks } from './ui/network.js';
 import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
 import { dashboardClicks } from './ui/dashboard.js';
-import { teamChatClicks, inTeamChat, chatTick } from './ui/teamchat.js';
+import { teamChatClicks } from './ui/teamchat.js';
+import { inLivePage, livePageTick } from './ui/livepage.js';
+import { adsClicks } from './ui/ads.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
 import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
@@ -1226,6 +1228,7 @@ const CLICKS = {
 for (const clicks of [
   dashboardClicks,
   teamChatClicks,
+  adsClicks,
   socialClicks,
   schoolClicks,
   classroomClicks,
@@ -1634,8 +1637,8 @@ function advance(dt) {
     return open(e);
   }
   const s = g.sim.s,
-    chatting = inTeamChat(),
-    atLaptop = g.modalOpen === 'laptop' || chatting, // the clock goes on, and everything else waits until you close it
+    watching = inLivePage(),
+    atLaptop = g.modalOpen === 'laptop' || watching, // the clock goes on, and everything else waits until you close it
     running = g.started && (!g.modalOpen || atLaptop) && speed > 0 && !s.bust;
   if (running && !atLaptop) {
     rest += dt;
@@ -1716,7 +1719,7 @@ function advance(dt) {
       g.sim.step(
         dt *
           balance.time.gameMinutesPerRealSecond *
-          (chatting ? 1 : fast ? Math.max(speed, 14) : a?.on ? speed * balance.time.busySpeedUp : speed),
+          (watching ? 1 : fast ? Math.max(speed, 14) : a?.on ? speed * balance.time.busySpeedUp : speed),
       );
     // e.then: they arrive in this very moment. Changing the pose now would stop them for good.
     if (!s.queue.length && !e.path.length && !e.then) {
@@ -1764,7 +1767,7 @@ function frame(now) {
     drawAlert(panelT, free && calm() && $('hint').hidden);
     tips(panelT, free && $('alert').hidden);
     drawTodo(canChoose());
-    chatTick();
+    livePageTick();
     g.sim.s.bossHere = g.world.inside === 'office';
     panelT = 0;
     tune();

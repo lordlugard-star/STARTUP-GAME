@@ -44,9 +44,10 @@ export const rules = {
       } else if (k === 'own') s.own = Math.max(1, s.own + v);
       else if (k === 'people') {
         s.users = Math.max(0, s.users + (this.launched ? v : 0));
+        if (this.launched) this.came('events', v);
         this.milestones();
       } else if (k === 'users') {
-        if (this.launched && s.idea) this.join(v[0], v[1]);
+        if (this.launched && s.idea) this.join(v[0], v[1], 'events');
       }
     }
   },

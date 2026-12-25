@@ -30,13 +30,26 @@ Some places are the single source for a question:
 
 - `here` in `rules/team-life.js`: who is in the office at this moment. `atWork` in `rules/team.js` is everybody who works today.
 
-Users come from known people first, through `sim.join` and the circles in `CIRCLES`. Growth without a conversation starts after `circles.spreadAt` people.
+Users come from known people first, through `sim.join` and the circles in `CIRCLES`. Strangers come through `sim.arrive`. Growth by itself starts after `circles.spreadAt` people.
+
+### Where people come from
+
+`rules/traffic.js` keeps who came from where in `s.traffic`, `traffic.js` has the words.
+
+- Every rule that brings people names a source from `SOURCES`: `join(circle, n, source)` or `arrive(n, source)`. A new way to get users needs an entry there.
+- `aboutN(n)` turns "about n people" into a number that surprises: often nobody, now and then a crowd. Mentions, posts and hype use it.
+- `luckOf(p)` in `rules/team.js` is the same for the day of a promoter.
+- `FLOODS` are the days when many come at once (spoilers). `trafficMorning` decides, `floodTick` lets them in, `floodKnown` tells where they came from. To add one, add an entry to `FLOODS`.
+
+### Ads
+
+`rules/ads.js` runs the ads in `s.ads`, `ads.js` has the audiences and the ready words, `ui/ads.js` the app. `adTick` spends the money with the clock and turns it into people who saw it, tapped and stayed. `adTaste` says which words work for whom, mixed once for each game. How much a group needs the idea comes from `fit` in `story.js`. An ad is also a post in `s.feed` with `ad` set. A new idea needs a line in `LINES` for every angle.
 
 ### Notifications
 
 Every tap goes to `sawPage`, which marks the notifications of that page as read, whichever way the player got there.
 
-`this.alert({ kind, title, text, go, need })` adds a notification, and `this.tell(who, text, need)` does it for a message. Only those with `need` come up on the screen. Nothing that can wait should open a window or interrupt play. In `main.js`, things that appear by themselves go through `calm()` and `comes()`.
+`this.alert({ kind, title, text, go, need })` adds a notification, and `this.tell(who, text, need)` does it for a message. Only those with `need` come up on the screen. One with `once` comes up soon, takes the place of an older one about the same page, and never comes back. Nothing that can wait should open a window or interrupt play. In `main.js`, things that appear by themselves go through `calm()` and `comes()`.
 
 ## Content
 
@@ -53,6 +66,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `progress.js` | The big moments that you can tell people about, the ready posts and the answers |
 | `offers.js` | Showing your AI, the letters of the labs with their small print, and every ending of that story. Spoilers |
 | `night.js` | The training nights: what goes wrong, the fixes, what builders say, and how a good or a failed AI answers |
+| `ads.js`, `traffic.js` | Ads: who sees them and what they say. Where people come from, and what a promoter tells you. Spoilers |
 | `pay-button.js` | The Pay button that you build by hand: its code in plain words, what can be wrong, the tests |
 | `training.js` | Training your own AI: where examples come from, what can be wrong with a recording, and its sounds |
 | `founder-posts.js` | What builders and investors from `builders.js` post on Social |
@@ -100,7 +114,7 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
 - `getStuck` starts a problem. `mateHelps`, `solved` and `findsOut` run later through `soon`, and `stillStuck` stops them when it was solved in the meantime.
 - `handsNeeded` says which job is missing. The entry with `hands` in `ISSUES` asks for it.
 - `unused(key, list)` picks a line that was not said yet, and `fill` puts the real names and numbers in. To add talk, add a line to `team-life.js`; `LIVE_TALK` has a `when`.
-- The clock runs while the chat is open, as on the laptop. `chatTick` draws only what changed.
+- The clock runs while the chat is open, as on the laptop. `ui/livepage.js` lists the phone pages that do this, and draws only what changed.
 
 ### Home and office
 

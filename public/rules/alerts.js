@@ -19,16 +19,29 @@ const KIND_OF = { mum: 'family', dad: 'family', school: 'school', teacher: 'scho
 export const kindOf = who => (who === HEAD.name ? 'school' : KIND_OF[who] || (FIRMS.has(who) ? 'work' : 'people'));
 
 // alerts: { k, t, kind, title, text, go, need, at, read }. go: the button that opens it, as in data-do.
-// need: it is important. at: it does not come up before that time. alertAt: nothing at all comes up before that time.
-export const fields = () => ({ alerts: [], alertAt: 0, alertId: 1 });
+// need: it is important. once: it comes up soon, but only once, and then it waits in the list. A new one about the same
+// page takes the place of the old one. at: it does not come up before that time. alertAt: nothing at all comes up before that time.
+// quickAt: nothing with once comes up before that time.
+export const fields = () => ({ alerts: [], alertAt: 0, quickAt: 0, alertId: 1 });
 
 export const rules = {
-  alert({ kind, title, text, go, need = false }) {
+  alert({ kind, title, text, go, need = false, once = false }) {
     const s = this.s,
       { keep } = this.b.alerts,
       same = s.alerts.find(a => !a.read && a.go === go && a.title === title && a.text === text && s.t - a.t < 1440);
     if (same) return; // it already waits for you since today
-    s.alerts.push({ k: s.alertId++, t: Math.floor(s.t), kind, title, text, go, need, at: s.t });
+    if (once) s.alerts = s.alerts.filter(a => a.read || !a.once || a.go !== go);
+    s.alerts.push({
+      k: s.alertId++,
+      t: Math.floor(s.t),
+      kind,
+      title,
+      text,
+      go,
+      need: need || once,
+      at: s.t,
+      ...(once && { once }),
+    });
     // Too many: first the ones that you do not need any more go away.
     while (s.alerts.length > keep) {
       const old = s.alerts.findIndex(a => a.read || !a.need);
@@ -46,14 +59,19 @@ export const rules = {
   get nextAlert() {
     const s = this.s,
       fresh = s.t - this.b.alerts.days * 1440;
-    return s.t < s.alertAt ? null : this.openAlerts.find(a => a.at <= s.t && a.t >= fresh) || null;
+    return this.openAlerts.find(a => a.at <= s.t && a.t >= fresh && s.t >= (a.once ? s.quickAt : s.alertAt)) || null;
   },
   // It is on the screen now. Then it is quiet for a while.
   alertShown(k) {
-    const { gap, again } = this.b.alerts,
+    const { gap, again, quick } = this.b.alerts,
       s = this.s,
       a = s.alerts.find(x => x.k === k);
     if (!a) return;
+    s.quickAt = s.t + quick;
+    if (a.once) {
+      a.need = false;
+      return;
+    }
     a.at = s.t + again;
     s.alertAt = s.t + gap;
   },

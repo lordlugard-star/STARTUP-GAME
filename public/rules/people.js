@@ -36,13 +36,15 @@ export const rules = {
   },
 
   // n people from a group start using the product. Returns how many really joined.
-  join(circle, n) {
+  // source: how they came, a name in SOURCES (traffic.js).
+  join(circle, n, source = 'known') {
     const s = this.s,
       have = s.people[circle] || 0,
       k = Math.max(0, Math.min(n, CIRCLES[circle].size - have)),
       extra = s.spread ? n - k : 0;
     s.people[circle] = have + k;
     s.users += k + extra;
+    this.came(source, k + extra);
     this.addAccounts(circle, k + extra);
     this.milestones();
     return k + extra;

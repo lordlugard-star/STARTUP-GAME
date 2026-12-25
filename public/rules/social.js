@@ -78,6 +78,7 @@ export const rules = {
     });
     const n = Math.round((B.comments[0] + this.rnd() * (B.comments[1] - B.comments[0])) * f);
     for (let i = 0; i < n; i++) this.soon(10 + this.rnd() * B.commentsWithin, 'commentComes', p.id);
+    this.postWorks(p, f);
   },
   othersPost() {
     if (this.rnd() < 0.4) {
@@ -106,7 +107,15 @@ export const rules = {
   commentOn(p, c) {
     const who = c.who || this.pick(FIRST_NAMES.filter(n => !p.comments.some(x => x.who === n)));
     p.comments.push({ who, ...c, t: Math.floor(this.s.t), fresh: 1 });
-    this.alert({ kind: 'social', title: `${who} on Social`, text: c.text, go: `social:${p.id}` });
+    // Several of them are one notification, with the newest words.
+    const n = p.comments.filter(x => x.fresh).length;
+    this.alert({
+      kind: 'social',
+      title: n > 1 ? `${n} new comments on your post` : `${who} commented on your post`,
+      text: n > 1 ? `${who}: ${c.text}` : c.text,
+      go: `social:${p.id}`,
+      once: true,
+    });
   },
   answerComment(id, n, i) {
     const p = this.postOf(id),
@@ -132,7 +141,8 @@ export const rules = {
     p.comments.push({ who: back, text: kind === 'plug' ? R.back[yes ? 0 : 1] : this.pick(R.back) });
     if (kind === 'kind') this.give({ company: 6, fans: 1 });
     if (kind === 'joke') this.give({ fun: 6, fans: 2 });
-    if (kind === 'plug') yes ? this.signUp(back, 1) : this.give({ fans: -3 });
+    if (kind === 'plug') yes ? this.signUp(back, 1, 'mentions') : this.give({ fans: -3 });
+    if (kind === 'plug') this.mentionWorks(p);
   },
 
   /* ---- private messages ---- */
@@ -143,8 +153,8 @@ export const rules = {
       room = Object.keys(CIRCLES).filter(c => (s.people[c] || 0) < CIRCLES[c].size);
     return room.includes(known) ? known : this.pick(room.length ? room : Object.keys(CIRCLES));
   },
-  signUp(name, n) {
-    return this.join(this.groupOf(name), n);
+  signUp(name, n, source = 'talks') {
+    return this.join(this.groupOf(name), n, source);
   },
   whyReach(name) {
     if (!this.launched || !this.idea) return 'Build something first';

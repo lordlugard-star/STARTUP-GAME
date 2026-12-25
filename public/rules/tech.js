@@ -92,7 +92,7 @@ export const rules = {
   crowd(n) {
     const before = Math.floor(this.s.users);
     if (this.s.spread) this.give({ people: n });
-    else for (const circle of Object.keys(CIRCLES)) n -= this.join(circle, n);
+    else for (const circle of Object.keys(CIRCLES)) n -= this.join(circle, n, 'events');
     return Math.floor(this.s.users) - before;
   },
   projectWork(hours) {

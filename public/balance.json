@@ -253,6 +253,7 @@
   }
  },
  "product": {
+  "note": "hypeFullAt: hype brings strangers at full strength from this many users on. With few users, few people talk.",
   "levels": [
    {
     "level": 1,
@@ -296,6 +297,7 @@
    }
   ],
   "newUsersPerHypePerLevel": 1,
+  "hypeFullAt": 600,
   "hypeMax": 100,
   "hypeKeptOvernight": 0.8,
   "baseUsersLostPerDay": 0.02,
@@ -304,7 +306,7 @@
   "serverCostPerUserPerDay": 1
  },
  "staff": {
-  "note": "tiers: how good people are, what they ask for (times skill), how many mistakes they make, how often they are careless, and how far you must be as a founder. Per full day at skill 1. Pay is multiplied by skill, and only the hours they worked are paid. spareBuildPoints: a tester with no bugs left helps to build. peopleBeforeSpread: people a promoter brings until strangers come, see circles.",
+  "note": "tiers: how good people are, what they ask for (times skill), how many mistakes they make, how often they are careless, and how far you must be as a founder. Per full day at skill 1. Pay is multiplied by skill, and only the hours they worked are paid. spareBuildPoints: a tester with no bugs left helps to build. people: how many a promoter brings on a normal day. days: how their day goes, chance and factor from and to.",
   "fromHour": 9,
   "toHour": 17,
   "roles": {
@@ -326,8 +328,9 @@
     "payPerDay": 5000,
     "perDay": {
      "hype": 20,
-     "peopleBeforeSpread": 2
-    }
+     "people": 2.4
+    },
+    "days": [[0.22, 0, 0], [0.45, 0.4, 1.3], [0.24, 1.5, 3], [0.09, 4.5, 9]]
    }
   },
   "tiers": {
@@ -404,6 +407,7 @@
    "wishBroken": -9,
    "talkDays": 7,
    "liveTalk": 0.75,
+   "crowdFrom": 7,
    "dots": 9
   }
  },
@@ -1167,17 +1171,14 @@
  "social": {
   "kinds": {
    "story": {
-    "hype": 10,
-    "join": 2
+    "hype": 10
    },
    "joke": {
     "hype": 6,
-    "fun": 10,
-    "join": 1
+    "fun": 10
    },
    "advert": {
-    "hype": 12,
-    "join": 2
+    "hype": 12
    }
   },
   "sameAgain": 0.4,
@@ -1303,8 +1304,8 @@
   }
  },
  "alerts": {
-  "note": "Notifications. gap: minutes of the game between two that come up. again: when one that you did not read comes back. days: how long it comes back. keep: how many stay in the list.",
-  "gap": 240,
+  "note": "Notifications. gap: minutes of the game between two that come up. again: when one that you did not read comes back. days: how long it comes back. keep: how many stay in the list. quick: minutes between two of the kind that comes up at once and only once, such as comments.",
+  "gap": 240, "quick": 180,
   "again": 480,
   "days": 2,
   "keep": 60
@@ -1542,5 +1543,56 @@
     "skills": ["ai", "data", "physics"],
     "luck": 0.12,
     "unknown": 0.2
-  }
+  },
+ "ads": {
+  "note": "Ads that you pay for, see rules/ads.js. budgets: FCFA a day. days: how long. review: minutes until it is allowed. seen: how many people see it for 1 FCFA. tap: the part of them who tap when the words are normal for them. words: how well the five ways of saying it work, mixed for each audience in every game. join: the part of those who tapped that stays, by how much they need your idea (fit 0, 1, 2). luck: how a day goes, chance and factor. tired: the part of the money of before that people still remember each morning. refuse: the chance that big promises are not allowed. most: how many run at once. keep: how many old ones stay in the list. hours: how many people look at their phone, from which hour.",
+  "budgets": [1000, 3000, 10000, 30000, 100000],
+  "days": [1, 3, 7],
+  "review": [25, 70],
+  "seen": 1,
+  "tap": 0.035,
+  "words": [1.9, 1.3, 0.9, 0.6, 0.35],
+  "join": [0.03, 0.08, 0.13],
+  "luck": [[0.25, 0.55], [0.45, 1], [0.22, 1.5], [0.08, 2.6]],
+  "tired": 0.7,
+  "refuse": 0.35,
+  "most": 3,
+  "keep": 12,
+  "comments": [1, 4],
+  "letters": 90,
+  "hours": [[0, 0.25], [6, 1], [17, 1.9], [22, 0.8]]
+ },
+ "traffic": {
+  "note": "Where people come from, see rules/traffic.js. crowd: how much a normal thing brings: nobody, about as many as you think, or many more. mention: people from a comment under somebody's post, plus a part for its likes. again: each mention on the same day is worth less. post: people from your own post, plus a part for your followers. night: people for each point of hype a night, before strangers come. days: how many days are kept.",
+  "crowd": {"none": 0.3, "many": 0.1, "normal": [0.6, 1.5], "lots": [4, 9]},
+  "mention": 0.3,
+  "mentionLikes": 0.03,
+  "mentionMost": 4,
+  "again": 0.3,
+  "mentionLoud": 6,
+  "post": 0.4,
+  "postFans": 0.025,
+  "advert": 1.6,
+  "within": [25, 300],
+  "night": 0.045,
+  "days": 14
+ },
+ "flood": {
+  "note": "SPOILERS. The day when many come at once, see rules/traffic.js. quiet: days without one, first and later. chance: more for each day after that, and for each thing you did (seed). people: how many, plus a part of your users. most: the most people. hours: how long. full: the part that stays while the server is full. bug: each bug sends a part away. server: price, plus a part for each person. ask: minutes until somebody answers. after: hours until you know it for sure. show: people before you hear about it.",
+  "quiet": [4, 9],
+  "chance": 0.05,
+  "seed": 0.012,
+  "most": 1500,
+  "people": [30, 75],
+  "part": [0.15, 0.5],
+  "hours": [4, 8],
+  "full": 0.55,
+  "bug": 0.012,
+  "server": 4000,
+  "serverEach": 40,
+  "ask": [15, 40],
+  "after": [1, 4],
+  "show": 6,
+  "hype": 8
+ }
 }

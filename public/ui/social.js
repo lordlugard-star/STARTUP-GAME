@@ -13,6 +13,7 @@ import { inbox, personBody, levelLine } from './network.js';
 import { esc, num, svg, face, when, fxChips } from './parts.js';
 import { answerTo } from '../night.js';
 import { playTake } from './audio.js';
+import { FROM_MENTION } from '../traffic.js';
 
 const HEART =
     '<path d="M12 20S3.500 14.500 3.500 8.800A4.600 4.600 0 0 1 12 6.300a4.600 4.600 0 0 1 8.500 2.500C20.500 14.500 12 20 12 20z"/>',
@@ -65,12 +66,15 @@ function beatCard(p) {
     .map((h, i) => `<i class="${i < p.beat.length ? '' : 'ai'}" style="left:${(h.t / long) * 96}%"></i>`)
     .join('')}</span><b>Play</b></button>`;
 }
+// The picture of an ad: your words, big, in your color.
+export const adPicture = a =>
+  `<div class="ad-pic" style="--c:${esc(a.color)}"><b>${esc(a.text)}</b><span>${esc(g.sim.s.name)}<i>Try it</i></span></div>`;
 // One post as everybody sees it. p.ai: it is from a lab or the press. p.by: you can open their page. under: the row of buttons.
 export function tweet(p, time, under = '', cls = '') {
   const name = p.name || p.who,
     page = p.by ? `b,${p.by}` : p.person ? `p,${p.person}` : '',
     link = x => (page ? `<button class="to-page" data-do="social:${page}">${x}</button>` : x);
-  return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}<p>${esc(p.text)}</p>${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.beat ? beatCard(p) : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${p.shot ? `<div class="shot">${appScreen(g.sim, { sees: FAULTS[p.shot]?.sees })}</div>` : ''}${p.quote ? `<div class="quoted"><b>${esc(p.quote.who)}</b><p>${esc(p.quote.text)}</p></div>` : ''}${under}</div></article>`;
+  return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}${p.ad ? adPicture(p) : `<p>${esc(p.text)}</p>`}${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.beat ? beatCard(p) : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${p.shot ? `<div class="shot">${appScreen(g.sim, { sees: FAULTS[p.shot]?.sees })}</div>` : ''}${p.quote ? `<div class="quoted"><b>${esc(p.quote.who)}</b><p>${esc(p.quote.text)}</p></div>` : ''}${under}</div></article>`;
 }
 
 // Writing to somebody, right here under their comment, so that you can go on with the next one. writing: whose buttons are open.
@@ -98,7 +102,7 @@ function article(sim, p, open) {
     act = (what, on, icon, label, count, cls = '') =>
       `<button class="like ${cls}${on ? ' on' : ''}" data-do="${what}:${p.id}" ${what === 'social' ? '' : `aria-pressed="${!!on}"`} aria-label="${label}">${svg(icon)}${count}</button>`;
   return tweet(
-    mine ? { ...p, name: sim.s.name, title: p.big && PROGRESS[p.big]?.what } : p,
+    mine ? { ...p, name: sim.s.name, job: p.ad ? 'Ad' : '', title: p.big && PROGRESS[p.big]?.what } : p,
     p.big ? `Day ${p.day}` : when(sim, p.t),
     `${!open && sim.taleChoices(p).length ? `<button class="can-act" data-do="social:${p.id}">You can do something here</button>` : ''}<div class="under-post">${act('social', 0, BUBBLE, 'Comments', `${short(p.comments.length + (p.ai ? Math.round(p.likes / 30) : 0))}${n ? `<em>${n} new</em>` : ''}`)}${act('share', p.shared, SHARE, 'Share it', short(shares), 'share')}${act('like', p.liked, HEART, 'Like', short(likes))}<span class="like">${svg(VIEWS)}${short(p.likes * 23 + 40)}</span></div>`,
     open ? 'open' : '',
@@ -109,7 +113,8 @@ function comment(sim, p, c, n) {
     name = mine ? sim.s.name : c.who,
     K = COMMENTS[c.kind],
     a = K?.answers[c.answer];
-  return `<div class="comment">${face(name)}<div><p><b>${esc(name)}</b> ${esc(c.text)}</p>
+  return `<div class="comment${c.fresh ? ' new' : ''}">${face(name)}<div><p><b>${esc(name)}</b> ${esc(c.text)}</p>
+    ${mine && p.brought ? `<p class="notes"><b class="yes">${esc(FROM_MENTION(p.brought))}</b></p>` : ''}
     ${a ? `<p class="mine">You: ${esc(a.label)}</p><p><b>${esc(name)}</b> ${esc(c.back)}</p><p class="notes">${c.joined ? `<b class="yes">+${c.joined} user${c.joined > 1 ? 's' : ''}</b>` : ''}${fxChips(a.fx)}</p>` : ''}
     ${K && !a ? `<div class="answers">${K.answers.map((x, i) => `<button data-do="comment:${p.id},${n},${i}">${esc(x.label)}</button>`).join('')}</div>` : ''}
     ${mine || c.lab || (K && !a) ? '' : reach(sim, c.who)}</div></div>`;
@@ -118,7 +123,7 @@ function onePost(sim, p) {
   const mine = p.who === 'me';
   const can = sim.taleChoices(p),
     copy = p.copy && sim.s.offers.copy?.heard && !sim.s.offers.copy.did && !sim.s.offers.end;
-  const body = `${article(sim, p, true)}${mine && p.fx ? `<p class="notes">${fxChips(p.fx)}</p>` : ''}${can.length ? `<h3>What do you do?</h3>${can.map((label, i) => `<button class="choice" data-do="taledo:${p.id},${i}">${esc(label)}</button>`).join('')}` : ''}${
+  const body = `${article(sim, p, true)}${mine && p.brought ? `<p class="notes"><b class="yes">${esc(FROM_MENTION(p.brought))}</b></p>` : ''}${p.ad && sim.adOfId(p.ad) ? `<button class="link" data-do="ad:${p.ad}">See how this ad does</button>` : ''}${mine && p.fx ? `<p class="notes">${fxChips(p.fx)}</p>` : ''}${can.length ? `<h3>What do you do?</h3>${can.map((label, i) => `<button class="choice" data-do="taledo:${p.id},${i}">${esc(label)}</button>`).join('')}` : ''}${
     copy
       ? `<h3>What do you do?</h3>${Object.entries(COPY.does)
           .map(([id, [label]]) => `<button class="choice" data-do="copydo:${p.id},${id}">${esc(label)}</button>`)
@@ -183,7 +188,7 @@ const writer = sim => {
             return `<button data-do="post:${k}" ${why ? 'disabled' : ''}>${l}<small>${why || (s.lastPost === k ? 'Same as last time' : 'Post it')}</small></button>`;
           })
           .join('')
-  }</div></div>`;
+  }${sim.launched ? '<button data-do="app:ads">Ads<small>People you do not know</small></button>' : ''}</div></div>`;
 };
 // Something big happened: what do you say about it?
 function tellPage(sim, id) {
@@ -282,6 +287,8 @@ export const socialClicks = {
   social(at) {
     g.ui = { app: 'social', person: at };
     g.open('phone');
+    // A new comment: you see it at once, also when there are many.
+    document.querySelector('#modal .comment.new')?.scrollIntoView({ block: 'center' });
   },
   like(id) {
     const p = g.sim.postOf(id);

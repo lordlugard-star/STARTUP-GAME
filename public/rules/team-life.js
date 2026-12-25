@@ -81,7 +81,7 @@ export const rules = {
   workKind(p) {
     if (p.role === 'builder') return this.nextLevel ? 'build' : 'idle';
     if (p.role === 'tester') return this.s.bugs >= 1 ? 'test' : this.nextLevel ? 'help' : 'idle';
-    return !this.launched || this.needsSale ? 'wait' : this.canBring ? 'bring' : 'hype';
+    return !this.launched || this.needsSale ? 'wait' : this.canBring && this.openCircles.length ? 'bring' : 'hype';
   },
   nextTask(p) {
     const kind = this.workKind(p),
