@@ -11,8 +11,9 @@ export const WORKPLACES = {
       'Wide steps to sit on, a giant screen, a round room of glass, and an orange slide. Nobody admits who used it first.',
   },
   top: {
-    name: 'The whole top floor',
-    about: 'You see all the roofs of the town from here. People take their shoes seriously before they come up.',
+    name: 'Founders floor',
+    about:
+      'The whole top floor. Walnut, green marble, and a long table over the roofs of the town. Somebody put golf in the corner.',
   },
 };
 export const AGENT = 'Monsieur Paul'; // he has the keys

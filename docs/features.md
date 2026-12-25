@@ -97,6 +97,7 @@ The numbers come from `public/balance.json`.
 | Rib café and Night Shift | 0.35.0 | Feel | The café looks different by day and from 19:00, with other guests and other things to hear. |
 | Glasshouse | 0.36.0 | Feel | The café at the weekend, by day. Saturday and Sunday look different from a school day. |
 | Launch hall | 0.37.0 | Feel | The office for 8 people looks like a real tech headquarters. Growing out of your first room feels like something. |
+| Founders floor | 0.38.0 | Feel | The office for 14 people is the one that you dream of. It gives a reason to grow the team that far. |
 | 8 Ball on the phone | 0.32.0 | Small | Fun wherever you are, for 20 minutes of the day. No money, but it trains your eye for the game house. |
 | Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
 | Ads | 0.31.0 | Big | From 1,000 FCFA a day. The right people with the right words cost about 100 to 400 FCFA each, the wrong ones 1,000 and more. One user brings about 20 FCFA a day at level 1, so a good ad pays for itself in two or three weeks and a bad one never does. |
