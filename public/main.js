@@ -1703,8 +1703,10 @@ function advance(dt) {
     if (a && !a.on && !e.then) {
       const want = placeOf(a);
       if (g.world.inside && g.world.inside !== want) walkOut();
-      else if (want && !g.world.inside) g.world.walk('founder', g.world.items[want].spot, () => goInside(want));
-      else {
+      else if (want && !g.world.inside) {
+        g.world.expect(want);
+        g.world.walk('founder', g.world.items[want].spot, () => goInside(want));
+      } else {
         const it = itemOf(a);
         if (!it) return g.sim.finish();
         if (toPerson(a)) g.world.hold(a.target);
@@ -1778,6 +1780,9 @@ function frame(now) {
     tips(panelT, free && $('alert').hidden);
     drawTodo(canChoose());
     livePageTick();
+    const wait = g.world.shell?.userData.wait?.() || '';
+    $('wait').textContent = wait;
+    $('wait').hidden = !wait;
     g.sim.s.bossHere = g.world.inside === 'office';
     panelT = 0;
     tune();

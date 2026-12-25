@@ -6507,3 +6507,16 @@ body.no-startup #school hr {
 .under-post em {
   white-space: nowrap;
 }
+
+/* A place that is still on its way */
+#wait {
+  position: fixed;
+  z-index: 5;
+  top: 45%;
+  left: 50%;
+  width: max-content;
+  max-width: min(320px, 86vw);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}

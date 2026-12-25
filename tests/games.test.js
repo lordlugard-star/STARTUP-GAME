@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { Sim } from '../public/sim.js';
 import { RIVALS } from '../public/play.js';
 import { INTERIORS } from '../public/interiors.js';
@@ -137,4 +138,21 @@ test('every rival stands in the game house', () => {
       INTERIORS.gamehouse.staff.some(p => p.name === r.name),
       r.name,
     );
+});
+
+test('the file of every baked room is there, and you can stand where you play', () => {
+  for (const [id, o] of Object.entries(INTERIORS)) {
+    if (!o.baked) continue;
+    const file = gunzipSync(fs.readFileSync(new URL(`../public/places/${o.baked}.bin`, import.meta.url))),
+      size = file.readUInt32LE(0),
+      { v, t, glass } = JSON.parse(file.subarray(4, 4 + size));
+    assert.equal(file.length, 4 + size + t * 12 + glass * 28 + v * 16, `${id}: the file is cut off`);
+    assert.ok(t < 100000, `${id}: too heavy for a small laptop`);
+    for (const [act, at] of Object.entries(o.me)) {
+      if (typeof at === 'string') continue;
+      const [x, z] = at;
+      assert.ok(x > 0 && x < o.w && z > 0 && z < o.d, `${id} ${act}: outside of the room`);
+      assert.ok(!o.solids.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1), `${id} ${act}: in a thing`);
+    }
+  }
 });

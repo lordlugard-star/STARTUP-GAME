@@ -5,6 +5,7 @@ import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
 import { OFFICE_ROOMS } from './office-rooms.js';
 import { makeHall } from './lecture-hall.js';
+import { fetchRoom, makeBaked } from './baked-room.js';
 import { makeSetup } from './setup.js';
 import { Machines } from './machine-models.js';
 import { LAYOUT as studentRoom } from './student-room.js';
@@ -233,10 +234,10 @@ export class World {
       room.add(m);
       return m;
     };
-    this.shell = o.shell ? o.shell(o, this.low, this.winMat) : null;
+    this.shell = o.baked ? makeBaked(o, this.low) : o.shell ? o.shell(o, this.low, this.winMat) : null;
     if (this.shell) room.add(this.shell);
     else this.plainShell(o, box);
-    if (!o.estate) this.lowWalls(o, box);
+    if (!o.estate && !o.baked) this.lowWalls(o, box);
     const doorX = o.doorX ?? DOOR;
     if (!id) box(1.3, 0.02, FRONT + 0.3 - o.d, 0xe6d3ae, doorX, -0.02, (FRONT + 0.3 + o.d) / 2);
     this.decorate(o, upgrades, id);
@@ -252,6 +253,7 @@ export class World {
     if (id) this.fill(o.w - 0.1, 0, BOUNDS.x1, FRONT, 1);
     if (!id) for (const b of [...this.town.blocks, ...(o.blocks || [])]) this.fill(...b, 1);
     for (const [type, x, z, r, tap] of o.items) this.place(type, x, z, r, upgrades, tap && id);
+    for (const s of o.solids || []) this.solid(...s.slice(0, 5), s[5] && id);
     for (const [type, x, z, r] of o.up?.items || []) this.place(type, x, z, r, upgrades, null, o.up.y);
     // Before you buy the soft sofa, a home can have an older one in the same place.
     if (o.sofa && (upgrades.includes('sofa') || o.models?.oldSofa))
@@ -475,6 +477,21 @@ export class World {
     }
     return item;
   }
+  // Something that is part of a baked room: you walk around it, and with tap you can click it.
+  solid(x0, z0, x1, z1, tall, tap) {
+    this.fill(x0, z0, x1, z1, 1);
+    if (!tap) return;
+    const foot = new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, tall, z1)),
+      hit = new THREE.Mesh(
+        new THREE.BoxGeometry(x1 - x0, tall, z1 - z0),
+        new THREE.MeshBasicMaterial({ visible: false }),
+      );
+    foot.getCenter(hit.position);
+    hit.userData = { type: tap, own: true, foot };
+    this.room.add(hit);
+    this.targets.push(hit);
+    this.items[tap] = { type: tap, x: (x0 + x1) / 2, z: (z0 + z1) / 2, r: 0, top: tall, spot: this.beside(foot) };
+  }
   // The Halo and the servers, in the places that this home has for them. You walk up to the first one.
   addMachines(spots) {
     this.machines = new Machines(this.home[3], spots);
@@ -577,7 +594,7 @@ export class World {
     this.inside = id;
     this.night = night;
     this.town.group.visible = false;
-    this.ground.visible = true;
+    this.ground.visible = !o.baked;
     this.makeRoom(o, [], id);
     for (const e of this.people.values())
       if (e.id !== 'founder') {
@@ -607,8 +624,13 @@ export class World {
     f.path = [];
     f.then = null;
     f.pose = 'idle';
-    f.g.position.set(DOOR, 0, o.d - 0.8);
+    f.g.position.set(o.doorX ?? DOOR, 0, o.d - 0.8);
     this.aim(1);
+  }
+  // The room will be needed soon.
+  expect(id) {
+    const name = INTERIORS[id]?.baked;
+    if (name) fetchRoom(name).catch(() => {});
   }
   // The people in this building walk out of the door. who: which of them. Returns if there was anybody.
   sendOut(who = () => true) {
@@ -620,7 +642,7 @@ export class World {
     return list.length > 0;
   }
   get exit() {
-    return { x: DOOR, z: this.o.d - 0.6 };
+    return { x: this.o.doorX ?? DOOR, z: this.o.d - 0.6 };
   }
   leave() {
     const id = this.inside,
@@ -1337,6 +1359,8 @@ export class World {
     if (!this.inside) this.homeLight(dark);
     else for (const b of this.bulbs) b.visible = false;
     this.shell?.userData.light?.(this.sunDir, dark);
+    const air = this.inside && this.o.air;
+    if (air) this.scene.background.set(air[0]).lerp(c.set(air[1]), dark);
     // At your desk the room gets softer, so that the screens and the coloured light come out.
     this.ring.visible = !this.closeUp?.live && !this.frame; // the mark that shows where you are
     this.mood = (this.mood || 0) + ((this.closeUp?.live ? 1 : 0) - (this.mood || 0)) * 0.05;

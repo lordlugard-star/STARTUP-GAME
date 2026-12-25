@@ -5,7 +5,7 @@ export default [
     languageOptions: {
       globals: Object.fromEntries(
         (
-          'window document navigator localStorage performance requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout ' +
+          'window document navigator localStorage performance TextDecoder DecompressionStream TransformStream Response requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout ' +
           'setInterval clearInterval addEventListener removeEventListener innerWidth innerHeight devicePixelRatio AudioContext fetch console process structuredClone URL location'
         )
           .split(' ')
