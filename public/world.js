@@ -106,8 +106,9 @@ const prop = name => {
   return g.userData.kind ? g : (cache[name] = bake(g)).clone();
 };
 
-// The café is another place in the evening.
-const roomOf = (id, hour) => INTERIORS[id === 'cafe' && (hour >= 19 || hour < 6) ? 'nightshift' : id];
+// The café is another place in the evening, and at the weekend.
+const roomOf = (id, hour, weekend) =>
+  INTERIORS[id !== 'cafe' ? id : hour >= 19 || hour < 6 ? 'nightshift' : weekend ? 'glasshouse' : 'cafe'];
 
 export class World {
   constructor(canvas, low) {
@@ -596,7 +597,7 @@ export class World {
         ? { ...INTERIORS[id], shell: makeHall, ...this.campus }
         : id === 'office'
           ? OFFICE_ROOMS[floor]
-          : roomOf(id, hour);
+          : roomOf(id, hour, weekend);
     this.board = board;
     this.inside = id;
     this.night = night;
@@ -635,8 +636,8 @@ export class World {
     this.aim(1);
   }
   // The room will be needed soon.
-  expect(id, hour) {
-    const name = roomOf(id, hour)?.baked;
+  expect(id, hour, weekend) {
+    const name = roomOf(id, hour, weekend)?.baked;
     if (name) fetchRoom(name).catch(() => {});
   }
   // The people in this building walk out of the door. who: which of them. Returns if there was anybody.

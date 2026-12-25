@@ -2,6 +2,13 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.36.0, 25 December 2026: the weekend café
+What you see
+- On Saturdays and Sundays the café is Glasshouse by day: a greenhouse full of plants, with a green tiled bar in the middle and tables in the sun. In the evening it is Night Shift, like every day.
+- The guests have other things to say at the weekend.
+
+Saves that you already have still work.
+
 ## 0.35.0, 25 December 2026: a café for the day and one for the night
 What you see
 - The café has a new inside, Rib café: wooden ribs along the wall, a stone bar that glows, a long bench that waves and a round corner with soft chairs.
