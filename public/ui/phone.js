@@ -2,6 +2,7 @@
 import { WEEK, money } from '../sim.js';
 import { CUSTOMERS, CIRCLES, INVESTORS } from '../story.js';
 import { esc, num, svg, face, clock, line, when } from './parts.js';
+import { bookLines } from './book.js';
 import { registerPage } from './classroom.js';
 import { schoolPage } from './school.js';
 import { jobsPage } from './jobs.js';
@@ -201,7 +202,8 @@ export function phoneView(sim, balance, ui) {
         top = Math.max(1, ...h);
       return [
         'Money',
-        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}${line(`${num(sim.paying)} people pay you, a day`, money(inc))}${sim.owed ? line('Customers owe you', money(sim.owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${sim.job ? line('Your job, each shift', money(sim.job.pay)) : ''}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.machines.last ? line('Your machines, last night', money(s.machines.last.earned - s.machines.last.light), s.machines.last.earned < s.machines.last.light) : ''}${s.own < 100 ? line('Your part of the company', s.own + '%') : ''}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
+        // First what happened to your money, then what comes next.
+        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}<h2>Since this morning</h2>${s.book.lines.length ? bookLines(sim.bookNow) : '<p class="none">Nothing yet.</p>'}${s.report?.book ? `<h2>The day before</h2>${bookLines(s.report.book)}` : ''}<h2>Every day</h2>${line(`${num(sim.paying)} people pay you, a day`, money(inc))}${sim.owed ? line('Customers owe you', money(sim.owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${sim.job ? line('Your job, each shift', money(sim.job.pay)) : ''}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.machines.last ? line('Your machines, last night', money(s.machines.last.earned - s.machines.last.light), s.machines.last.earned < s.machines.last.light) : ''}${s.own < 100 ? line('Your part of the company', s.own + '%') : ''}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
       ];
     },
   };
@@ -222,7 +224,7 @@ export function phoneView(sim, balance, ui) {
     const page = APP[ui.app](),
       [title, body, back] = Array.isArray(page) ? page : [page.title, page.body, page.back],
       talking = ui.app === 'call' || ui.app === 'ring'; // no way back to the other apps during a call
-    inner = `<div class="inapp app-${ui.app}"><header>${talking ? '' : `<button data-do="${back || 'home'}" aria-label="Back">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>`}<h2>${esc(title)}</h2></header><div class="screen"${page.end ? ' data-end' : ''}>${body}</div>${page.foot || ''}</div>`;
+    inner = `<div class="inapp app-${ui.app}"><header>${talking ? '' : `<button data-do="goback:${back || ''}" aria-label="Back">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>`}<h2>${esc(title)}</h2></header><div class="screen"${page.end ? ' data-end' : ''}>${body}</div>${page.foot || ''}</div>`;
   }
   return `<div class="handset${ui.app ? '' : ' at-home'}">${status}${inner}<button class="homebar" data-do="${{ call: 'hangup', ring: 'nocall' }[ui.app] || (ui.app ? 'home' : 'close')}" aria-label="${ui.app ? 'Home screen' : 'Put the phone away'}"><i></i></button></div>`;
 }

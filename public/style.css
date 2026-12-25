@@ -5724,3 +5724,46 @@ body.no-startup #school hr {
     500 17px/1.35 Rubik,
     sans-serif;
 }
+
+/* The list of your money, every morning and in the Money app */
+.book {
+  margin: 4px 0 14px;
+}
+#modal .book h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.book .line {
+  padding: 9px 0;
+}
+.book .line small {
+  display: block;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.book :is(.line, h3) > b {
+  flex: none;
+  white-space: nowrap;
+}
+.app-bank .screen h2 {
+  margin: 18px 0 0;
+  font-size: 20px;
+}
+.book .yes {
+  color: var(--teal);
+}
+.openers {
+  margin: 4px 0 8px;
+}
+/* On a phone the row with the speed has no room for a third button. */
+@media (max-width: 760px) {
+  #dock #go-home {
+    position: fixed;
+    right: 8px;
+    bottom: 220px;
+  }
+  :is(#classCall, #jobCall, #lecture, #hint):not([hidden]) ~ #dock #go-home {
+    bottom: 318px;
+  }
+}

@@ -25,7 +25,9 @@ export const fields = () => ({ alerts: [], alertAt: 0, alertId: 1 });
 export const rules = {
   alert({ kind, title, text, go, need = false }) {
     const s = this.s,
-      { keep } = this.b.alerts;
+      { keep } = this.b.alerts,
+      same = s.alerts.find(a => !a.read && a.go === go && a.title === title && a.text === text && s.t - a.t < 1440);
+    if (same) return; // it already waits for you since today
     s.alerts.push({ k: s.alertId++, t: Math.floor(s.t), kind, title, text, go, need, at: s.t });
     // Too many: first the ones that you do not need any more go away.
     while (s.alerts.length > keep) {
@@ -63,7 +65,8 @@ export const rules = {
   readAllAlerts() {
     for (const a of this.s.alerts) if (!a.read) this.sawPage(a.go);
   },
-  // You looked at a page, so all that it had to tell you is read.
+  // You looked at a page, so all that it had to tell you is read. Every button that you tap comes here too, see main.js.
+  // It does not matter how you got there: what you saw does not come up again.
   sawPage(go) {
     const s = this.s,
       [name, arg] = go.split(':');

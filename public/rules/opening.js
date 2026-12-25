@@ -26,7 +26,7 @@ export const rules = {
     if (!s.feesDue) return;
     s.feesDue = false;
     s.feesCall = true;
-    s.cash += this.b.school.fees;
+    this.book(this.b.school.fees, 'family', 'Dad, for the fees');
     this.tell('dad', `I sent you ${money(this.b.school.fees)}. Count it.`, false);
     this.dadRings();
   },

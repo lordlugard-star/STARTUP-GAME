@@ -19,6 +19,7 @@ The numbers come from `public/balance.json`.
 | Small tips when you sit still | 0.18.0 | Medium | Tells you one useful thing at a time, and the clock waits. You can turn them off. |
 | Things to do now | 0.19.0 | Medium | Four things you can do with one tap, so you always know what is possible. What cannot wait comes first, the others change by chance. |
 | Notifications that wait | 0.20.0 | Big | Only important ones come up, one at a time, and come back until you read them. The rest waits in one list on your phone, so you decide when to look. |
+| Go home button | 0.27.0 | Medium | One tap brings you home from anywhere in town, so you lose less time finding your way. |
 | Slower days, and time between surprises | 0.20.0 | Big | A day takes about five minutes. Surprises, calls and news leave you time to play. |
 | Quiet screen at the start | 0.18.0 | Feel | Panels appear when there is something in them. |
 | Choose who you are: Builder, Hustler or Bright One | 0.5.0 | Medium | The Builder builds 50% faster but sells less well. The Hustler sells better and has 20,000 FCFA more, but class helps less. |
@@ -37,6 +38,7 @@ The numbers come from `public/balance.json`.
 | Good at a subject | 0.17.0 | Big | Up to 10 in each of 17 subjects. Each helps one part of your startup, and twice as much when it fits what you build. |
 | Skip class and just build | 0.17.0 | Big | The other way to win. You work 25% faster on that day and learn by doing, but lose marks, Dad's trust and your room. |
 | Class button and timetable | 0.17.0 | Medium | Every school day you decide with one tap: class, or a faster day at your desk. |
+| School closes | 0.27.0 | Medium | When class ends everybody leaves, and the building is closed after 18:00 and at the weekend. Only the fees can be paid at any hour. |
 | Money from Dad | 0.17.0 | Medium | Up to 24,000 FCFA every Sunday, and surprises on other days. The prouder he is, the more and the more often. |
 | Attendance register | 0.17.0 | Big | Your name on the list is worth 10 of the 100 marks in each subject. If it is never there, you cannot sit the exam. |
 | Sign, beg the class head, or ask a friend | 0.19.0 | Big | Since 0.19.0 you sign the list yourself. Until 18:00 Clarisse or a friend can write your name when you were not there. It saves your marks for being present and stops the letters home, but you can be caught, and you do not learn the lesson. |
@@ -53,6 +55,7 @@ The numbers come from `public/balance.json`.
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
 | Six ideas to build | 0.3.0 | Big | Each idea fits some customers better, so it decides who you can sell to. |
+| Changing your idea | 0.3.0 | Big | The new one starts from zero, with no users (since 0.27.0). You keep your money, your team and your followers. |
 | Selling by talking | 0.3.0 | Big | Building alone brings nobody at the start. You must choose the right words for each person. |
 | First 100 users from people you know | 0.4.0 | Big | Strangers only come after 50 users. Before that, every user is somebody you asked. |
 | Dashboard, prices, and customers who owe you | 0.6.0 | Big | The price decides how many people pay and how many leave. You must also collect your money. |
@@ -78,6 +81,7 @@ The numbers come from `public/balance.json`.
 | Jobs app and freelancing | 0.7.0 | Medium | Steady money between classes. Some ads are traps. |
 | Riding okada | 0.8.0 | Medium | Up to 9,000 FCFA a day before the extra for your own motorbike. A crash costs money. |
 | Going broke | 0.1.0 | Big | Three midnights in a row below zero and the startup is over. |
+| Your money every morning | 0.27.0 | Big | One line for everything that came in or went out since yesterday, and why. You see what makes you poor before it is too late. The Money app shows it for today too. |
 
 ## Town and fun
 
@@ -86,6 +90,7 @@ The numbers come from `public/balance.json`.
 | Buildings you can enter | 0.4.0 | Feel | The town feels like a real place with people in it. |
 | Game house: pool, darts, Okada Rush | 0.8.0 | Medium | Fun and small prizes. The first win against each person brings something. In class time somebody may tell Dad. |
 | Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
+| Writing to people under their comment | 0.27.0 | Medium | You answer everybody under your post one by one without leaving it, so a good post is worth more. |
 
 ## The frontier
 

@@ -23,7 +23,7 @@ export const rules = {
     if (this.atSchool) this.addTrust(c.grade >= S.passGrade ? S.trustGoodWeek : S.trustBadWeek);
     const sent = this.weeklyMoney,
       dad = PRIDE[this.pride].sunday;
-    s.cash += sent;
+    this.book(sent, 'family', 'Dad');
     if (this.atSchool) this.news({ id: 'sunday', grade: +c.grade.toFixed(1), money: sent, dad });
     else if (sent) this.tell('dad', `${dad} ${money(sent)}.`, false);
   },
@@ -37,7 +37,7 @@ export const rules = {
     const [low, high] = this.b.family.extraPart,
       sent = Math.round((this.weeklyMoney * (low + this.rnd() * (high - low))) / 500) * 500;
     if (!sent) return;
-    this.s.cash += sent;
+    this.book(sent, 'family', 'Dad');
     this.tell('dad', put(this.pick(PRIDE[this.pride].extra), { money: money(sent) }), false);
   },
 };

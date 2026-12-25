@@ -24,11 +24,15 @@ Some places are the single source for a question:
 - `boost(id)`: how much a university subject helps the startup now.
 - `founderLevel` in `rules/network.js`: who answers you and who can be hired.
 - `compute` in `rules/machines.js`: how strong your desk and your machines are together. `plugged` says which machines have a socket.
+- `book(n, id, name)` in `rules/book.js`: the only way to change `s.cash`. It also writes the line that the player reads every morning. A new reason needs an entry in `BOOK` (`money-book.js`). Money that moved without it shows as "Other".
+- `schoolOpen` in `rules/school.js`: if you can go into the school now.
 - `teamWork` in `rules/team.js`: staff work, added on every tick. `p.done` holds what a person did today, and pay, messages and reports all read it.
 
 Users come from known people first, through `sim.join` and the circles in `CIRCLES`. Growth without a conversation starts after `circles.spreadAt` people.
 
 ### Notifications
+
+Every tap goes to `sawPage`, which marks the notifications of that page as read, whichever way the player got there.
 
 `this.alert({ kind, title, text, go, need })` adds a notification, and `this.tell(who, text, need)` does it for a message. Only those with `need` come up on the screen. Nothing that can wait should open a window or interrupt play. In `main.js`, things that appear by themselves go through `calm()` and `comes()`.
 
@@ -56,6 +60,7 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 | `classroom.js`, `subject-tasks.js` | What happens during a class, in general and for each subject |
 | `apps.js`, `projects.js` | Dashboard text, product features, big projects |
 | `teamwork.js`, `ways.js`, `family.js` | Team chat, working alone or in a team, money from home |
+| `money-book.js` | The name and the reason of every line in the money list |
 | `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
 | `pitch.js`, `builders.js`, `tech-events.js` | Pitch Night, investors and builders, events at the hub |
 | `play.js` | Opponents at the game house |
@@ -128,6 +133,8 @@ Layout options:
 | `blocks` | Walls that people cannot walk through |
 | `up` | The upper floor: height, `route` up the stairs, `area`, `items` |
 
+The front wall of a home is blocked in the walking map, except at the door. `world.sendOut` makes people walk out of a public building.
+
 The walking map is flat. `climb` adds the stairs, and upstairs people walk straight to their target, so the way there must be clear.
 
 Item names are shared by the whole game, so the furniture of a home starts with the name of that home.
@@ -146,6 +153,8 @@ Other files:
 ## Screens
 
 `ui/state.js` holds what the screens share (`g`), `ui/windows.js` lists the windows and `ui/parts.js` has the common pieces. Each phone app has its own file. `ui/pool.js` and `ui/rush.js` bring their own 3D scene through `world.setShow`.
+
+`g.trail` in `main.js` remembers the pages of the phone and how far each was scrolled. Its Back button is `goback:<page>`, and the page is only used when the trail is empty. `open` closes a window that throws an error, so a broken window cannot block the game.
 
 `ui/tips.js` shows the first entry of `TIPS` that is true. `ui/todo.js` lists what can be done now: `when` says if it is possible and `go` does it.
 

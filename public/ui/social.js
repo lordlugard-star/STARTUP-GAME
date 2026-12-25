@@ -1,5 +1,6 @@
 // The Social app: everybody's posts, your own posts with their comments, and private messages.
 import { SOCIAL, COMMENTS, REMARKS, OPENERS } from '../social.js';
+import { WAITS } from '../rules/social.js';
 import { PROGRESS, TONES } from '../progress.js';
 import { LABS, PRESS } from '../frontier.js';
 import { COPY } from '../offers.js';
@@ -70,12 +71,22 @@ export function tweet(p, time, under = '', cls = '') {
   return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}<p>${esc(p.text)}</p>${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.beat ? beatCard(p) : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${p.quote ? `<div class="quoted"><b>${esc(p.quote.who)}</b><p>${esc(p.quote.text)}</p></div>` : ''}${under}</div></article>`;
 }
 
-// The button that starts a private message, with the reason when it cannot.
+// Writing to somebody, right here under their comment, so that you can go on with the next one. writing: whose buttons are open.
+let writing = '';
 function reach(sim, name) {
-  const why = sim.whyReach(name);
-  return why && !sim.launched
-    ? ''
-    : `<button class="link" data-do="social:dm,${esc(name)}" ${why ? 'disabled' : ''}>${why || `Message ${esc(name)}`}</button>`;
+  const why = sim.whyReach(name),
+    open = writing === name && !why;
+  if (why && !sim.launched) return '';
+  return `<button class="link" data-do="writeto:${esc(name)}" aria-expanded="${open}" ${why ? 'disabled' : ''}>${why === WAITS ? 'Sent. Waiting for an answer' : why || `Message ${esc(name)}`}</button>${
+    open
+      ? `<div class="openers">${Object.entries(OPENERS)
+          .map(([k, o]) => {
+            const poor = o.cost && sim.s.cash < o.cost;
+            return `<button class="choice" data-do="reach:${esc(name)},${k}" ${poor ? 'disabled' : ''}>${o.label}<small>“${esc(o.say.replace('{name}', name).replace('{it}', sim.idea?.short || 'my app'))}”${o.cost ? ` ${poor ? 'You need' : 'Costs'} ${money(o.cost)}.` : ''}</small></button>`;
+          })
+          .join('')}</div>`
+      : ''
+  }`;
 }
 function article(sim, p, open) {
   const mine = p.who === 'me',
@@ -132,20 +143,6 @@ function onePost(sim, p) {
   p.comments.forEach(c => delete c.fresh);
   p.seen = 1;
   return { title: mine ? 'Your post' : 'Post', body, back: `social:${mine ? 'mine' : p.ai ? 'ai' : ''}` };
-}
-function privateMessage(sim, name) {
-  return {
-    title: name,
-    body: `<div class="card-of">${face(name)}<h3>${esc(name)}</h3><p>Not a user yet. How do you start?</p></div>${Object.entries(
-      OPENERS,
-    )
-      .map(
-        ([k, o]) =>
-          `<button class="choice" data-do="reach:${esc(name)},${k}">${o.label}<small>“${esc(o.say.replace('{name}', name).replace('{it}', sim.idea?.short || 'my app'))}”${o.cost ? ` Costs ${money(o.cost)}.` : ''}</small></button>`,
-      )
-      .join('')}`,
-    back: 'social:',
-  };
 }
 const LETTER = '<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>',
   HOUSE = '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
@@ -236,7 +233,6 @@ function personPage(sim, id) {
 }
 export function socialPage(sim, at) {
   const { s } = sim;
-  if (at.startsWith('dm,')) return privateMessage(sim, at.slice(3));
   if (at.startsWith('b,')) return personPage(sim, at.slice(2));
   if (at.startsWith('p,')) return strangerPage(sim, at.slice(2));
   if (at.startsWith('tell,') && s.progress.wait.includes(at.slice(5))) return tellPage(sim, at.slice(5));
@@ -263,6 +259,7 @@ export function socialPage(sim, at) {
         ? `<div class="trend"><small>Best AI right now</small><b>${esc(sim.modelOf(best))}</b><small>by ${esc(LABS[best].lab)}</small></div>`
         : writer(sim)
     }${posts(sim, list, ai ? 'Quiet today. The labs are sleeping, or they say so.' : 'Nothing yet. People post in the morning.')}${every.length > list.length && !ai ? '<button class="link" data-do="social:all">Older posts</button>' : ''}`;
+  list.forEach(p => sim.sawPage(`social:${p.id}`));
   every.forEach(p => (p.seen = 1));
   return { title: SOCIAL.name, body, foot };
 }
@@ -276,6 +273,7 @@ const posted = p => {
   if (!p) return;
   g.beep(523, 784);
   socialClicks.social(String(p.id));
+  g.trail.pop(); // Back does not go to the page where you wrote it
   g.save();
 };
 export const socialClicks = {
@@ -347,8 +345,12 @@ export const socialClicks = {
   reach(arg) {
     const [name, how] = arg.split(',');
     g.sim.reach(name, how);
-    g.ui = { app: 'messages', person: name };
-    g.open('phone');
-    g.save();
+    writing = '';
+    g.beep(523, 784);
+    after(); // you stay where you are, and can write to the next person
+  },
+  writeto(name) {
+    writing = writing === name ? '' : name;
+    after();
   },
 };

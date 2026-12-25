@@ -5,6 +5,7 @@ import { POSTS, SAID } from '../founder-posts.js';
 import { BUILDERS, INVESTORS_ONLINE } from '../builders.js';
 import { clamp } from './common.js';
 
+export const WAITS = 'Waiting for an answer';
 // dms: people you wrote to, by name: wait (no answer yet), yes or no.
 export const fields = () => ({ feed: [], fans: 0, lastPost: '', dms: {} });
 
@@ -148,14 +149,14 @@ export const rules = {
   whyReach(name) {
     if (!this.launched || !this.idea) return 'Build something first';
     const d = this.s.dms[name];
-    return d === 'wait' ? 'Waiting for an answer' : d === 'yes' ? 'Uses your product' : d === 'no' ? 'Said no' : '';
+    return d === 'wait' ? WAITS : d === 'yes' ? 'Uses your product' : d === 'no' ? 'Said no' : '';
   },
   reach(name, how) {
     if (this.whyReach(name)) return;
     const o = OPENERS[how],
       s = this.s;
     s.dms[name] = 'wait';
-    s.cash -= o.cost || 0;
+    this.book(-(o.cost || 0), 'customers', name);
     s.log.push({
       t: Math.floor(s.t),
       who: name,

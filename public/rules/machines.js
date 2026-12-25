@@ -1,7 +1,7 @@
 // Your own compute: graphics cards and servers from Vidya, what they earn while you sleep, and what breaks. The words are in
 // machines.js, the numbers under machines in balance.json. Laptops and workstations are in the shop, see rules/tech.js.
 import { money } from './common.js';
-import { FAULTS } from '../machines.js';
+import { FAULTS, MACHINES } from '../machines.js';
 
 // own: how many you have of each, { id: number }. on: the switch. mode: quiet, normal or turbo. last: what the last night gave.
 // dust: from 0 to 100, it makes them hot. faults: what is broken now, [{ kind, id, n }]: the n-th machine of this kind.
@@ -73,7 +73,7 @@ export const rules = {
   },
   buyMachine(id) {
     if (this.whyMachine(id)) return;
-    this.s.cash -= this.machinePrice(id);
+    this.book(-this.machinePrice(id), 'bought', MACHINES[id].name);
     this.s.machines.own[id] = this.machineCount(id) + 1;
     this.on('machines', id);
   },
@@ -91,7 +91,7 @@ export const rules = {
     if (this.whySellMachine(id)) return;
     this.s.machines.own[id]--;
     this.dropFaults();
-    this.s.cash += this.secondHand(id);
+    this.book(this.secondHand(id), 'sold', MACHINES[id].name);
     this.on('machines');
   },
   switchMachines() {
@@ -137,7 +137,7 @@ export const rules = {
     if (!f) return '';
     if (f.kind === 'disk') {
       if (this.s.cash < this.b.machines.diskCost) return `A new disk is ${money(this.b.machines.diskCost)}`;
-      this.s.cash -= this.b.machines.diskCost;
+      this.book(-this.b.machines.diskCost, 'repair', 'a disk');
     }
     if (f.kind === 'hot') M.dust = 0;
     M.faults = M.faults.filter(x => x !== f);
@@ -177,7 +177,7 @@ export const rules = {
       return;
     }
     if (this.rnd() < fuse) {
-      s.cash -= this.b.machines.fuseCost;
+      this.book(-this.b.machines.fuseCost, 'repair', 'the fuse');
       M.on = false;
       M.last = { earned: 0, light: this.b.machines.fuseCost, note: 'The fuse burned. Everything is off.' };
       this.alert({
@@ -189,7 +189,8 @@ export const rules = {
       });
       return;
     }
-    s.cash += night.earned - night.light;
+    this.book(night.earned, 'machines');
+    this.book(-night.light, 'light');
     M.last = { ...night, note: '' };
   },
   // Something in the save that is not sold any more.

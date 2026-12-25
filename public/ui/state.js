@@ -33,6 +33,7 @@ export const g = {
   started: false, // false on the opening screens
   modalOpen: null, // the name of the open window, see windows.js
   ui: { app: '', person: '' }, // where you are on the phone
+  trail: [], // the pages before this one, for the Back button: { app, person, y: how far down you were }
   dark: false, // the light is gone, on the opening screens
   course: '', // the course you are choosing now
   extra: [], // and the subjects you add to it

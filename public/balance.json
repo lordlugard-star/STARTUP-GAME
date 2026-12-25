@@ -954,6 +954,7 @@
   "sleepyBelowEnergy": 35,
   "classFromHour": 7,
   "classUntilHour": 14,
+  "closesAt": 18,
   "siteFromHour": 6,
   "siteUntilHour": 14,
   "startTrust": 50,

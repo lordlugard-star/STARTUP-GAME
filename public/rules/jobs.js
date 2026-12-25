@@ -76,7 +76,7 @@ export const rules = {
     if (this.whyApply(id)) return;
     const ad = adOf(id);
     this.s.board.find(x => x.id === id).state = 'wait';
-    this.s.cash -= ad.asks || 0;
+    this.book(-(ad.asks || 0), 'apply', ad.firm);
     this.soon(this.b.jobs.answerMinutes * (0.5 + this.rnd()), 'jobAnswer', id);
   },
   jobAnswer(id) {
@@ -153,7 +153,7 @@ export const rules = {
     const s = this.s,
       j = this.job;
     s.today.shift = 'done';
-    s.cash += j.pay;
+    this.book(j.pay, 'shift', j.firm);
     s.jobsDone++;
     this.addStars(0.1);
     this.tell(j.firm, put(SAYS.paid, { pay: money(j.pay) }), false);
@@ -187,12 +187,12 @@ export const rules = {
       this.tell(ad.firm, SAYS.gigSlow);
       this.soon((1 + Math.floor(this.rnd() * 3)) * DAY, 'gigPaid', { firm: ad.firm, pay: ad.pay });
     } else {
-      s.cash += ad.pay;
+      this.book(ad.pay, 'gig', ad.firm);
       this.tell(ad.firm, put(this.pick(SAYS.gigDone), { pay }), false);
     }
   },
   gigPaid({ firm, pay }) {
-    this.s.cash += pay;
+    this.book(pay, 'gig', firm);
     this.tell(firm, put(SAYS.gigPaid, { pay: money(pay) }), false);
   },
 

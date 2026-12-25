@@ -101,6 +101,7 @@ const WINDOW_STARTS = {
   ...liveStarts,
   tech: lookAtSetup,
 }; // what runs once a window is on the screen
+const COVERED = ['phone', 'dash', 'team', 'town', 'help', 'ideas', 'report']; // nothing moves behind these windows, see frame
 const SHOWS = ['table', 'ride', 'machines']; // windows that lie over their own 3D scene, see setShow in world.js
 const labelOf = type => LABELS[type] || PLACES[type]?.label || '';
 
@@ -211,7 +212,9 @@ const goInside = id => {
             ? `EXAM|${plan.subject.name}|No phones`
             : `${plan.subject.name}|${plan.lesson.title}`
           : '';
-  g.world.enter(id, g.sim.minuteOfDay / 60, g.sim.weekday > 4, board, night, plan?.subject);
+  // Your classmates went home after class.
+  const after = id === 'school' && g.sim.s.today.class && g.sim.s.queue[0]?.id !== 'class' ? 14 : 0;
+  g.world.enter(id, Math.max(after, g.sim.minuteOfDay / 60), g.sim.weekday > 4, board, night, plan?.subject);
   fade();
 };
 const fade = () => $('stage').animate([{ opacity: 0.15 }, { opacity: 1 }], 350);
@@ -467,6 +470,7 @@ function wire() {
     // Another one of the things you own, or another colour. v: what changed, if it should jump out.
     if (k === 'setup') newSetup(v);
     if (k === 'morning') morning = true;
+    if (k === 'classOver') classOver = true;
     if (k === 'chapter') chapterNews = true;
     if (k === 'win') ending = 'win';
     if (k === 'bust') {
@@ -478,7 +482,52 @@ function wire() {
 let morning = false,
   chapterNews = false,
   launchNews = false,
+  classOver = false,
   ending = null;
+
+/* ---- going out and coming home ---- */
+// After class the others pack their things and leave, and so do you if you have nothing else to do there.
+// In the evening the school closes, for everybody.
+function schoolEnds() {
+  const { sim, world } = g,
+    over = classOver;
+  classOver = false;
+  if (world.inside !== 'school') return;
+  const closed = !sim.schoolOpen,
+    a = sim.s.queue[0],
+    me = world.people.get('founder');
+  if (over) world.sendOut(e => !!e.staff.seat);
+  if ((a && placeOf(a) === 'school') || !(over || closed)) return;
+  if (closed && world.sendOut()) toast('The school is closing. Everybody goes home.', 5000);
+  if (!a && (over || !me.path.length)) walkOut();
+}
+let homeward = false; // you are on your way
+function goHome() {
+  const { sim, world } = g,
+    walk = () => {
+      const o = OFFICES[sim.s.office];
+      world.walk('founder', { x: o.w * 0.5, z: o.d * 0.72 });
+    };
+  closeMenu();
+  for (const a of [...sim.s.queue]) sim.cancel(a.k);
+  homeward = true;
+  if (!speed) setSpeed(lastSpeed || 1);
+  world.inside ? walkOut(walk) : walk();
+  drawPanels();
+}
+$('go-home').onclick = goHome;
+// It does not show while you are paid, in class or on a stage. Stop that first, with a tap on it.
+function drawGoHome() {
+  const { sim, world } = g,
+    a = sim.s.queue[0];
+  if (!world.people.get('founder').path.length) homeward = false;
+  $('go-home').hidden =
+    !g.started ||
+    homeward ||
+    !!sim.s.live ||
+    (!world.inside && atHome()) ||
+    !!(a?.on && ['class', 'shift', 'site', 'collapse'].includes(a.id));
+}
 
 function syncStaff() {
   if (g.world.inside) return;
@@ -747,8 +796,34 @@ $('phone').onclick = () => {
   g.ui = { app: '', person: '' };
   open('phone');
 };
+// The pages of the phone that you came from, so that Back takes you one step back, to the same place on the page.
+let page = null, // the one on the screen
+  goingBack = false,
+  fromPhone = null; // where the phone was when it opened another window, such as My startup
+const samePage = (a, b) => a.app === b.app && a.person === b.person;
+const pageNow = () => ({ ...page, y: document.querySelector('#modal .screen')?.scrollTop || 0 });
+function turnPage(again) {
+  fromPhone = null;
+  if (!again && !goingBack) g.trail = [];
+  else if (!goingBack && !samePage(page, g.ui)) {
+    g.trail.push(pageNow());
+    const before = g.trail.findIndex(p => samePage(p, g.ui)); // you were here already
+    if (before >= 0) g.trail.length = before;
+  }
+  page = { ...g.ui };
+}
+function showPage({ y, ...ui }) {
+  g.ui = ui;
+  goingBack = true;
+  open('phone');
+  goingBack = false;
+  const e = document.querySelector('#modal .screen');
+  if (e) e.scrollTop = y;
+}
 function open(v) {
   const again = v === 'phone' && g.modalOpen === 'phone';
+  if (v === 'phone') turnPage(again);
+  else if (g.modalOpen === 'phone' && v !== 'help') fromPhone = { page: pageNow(), trail: g.trail };
   g.play = null;
   if (!SHOWS.includes(v)) g.world.setShow(null);
   g.modalOpen = v;
@@ -789,7 +864,14 @@ function open(v) {
   document.body.classList.toggle('showing', SHOWS.includes(v));
   document.body.classList.toggle('pitching', v === 'pitchnight');
   closeMenu();
-  $('modal').innerHTML = WINDOWS[v]();
+  // A window that breaks must not leave you with a game that does not answer.
+  try {
+    $('modal').innerHTML = WINDOWS[v]();
+  } catch (e) {
+    console.error(e);
+    close();
+    return toast('This could not open. Try it again. If it happens twice, reload the page.', 8000);
+  }
   if (again) $('modal').firstElementChild.classList.add('still');
   $('veil').hidden = false;
   $('modal').scrollTop = 0;
@@ -829,6 +911,7 @@ function endMini(n) {
 function close() {
   if (g.modalOpen === 'tech') g.world.endCloseUp();
   g.modalOpen = null;
+  fromPhone = null;
   g.play = null;
   g.world.setShow(null);
   stopGame();
@@ -851,14 +934,29 @@ $('modal').onclick = e => {
   }
   const b = e.target.closest('[data-do]');
   if (!b) return;
-  const [name, arg] = b.dataset.do.split(':');
+  const [name, ...rest] = b.dataset.do.split(':'),
+    arg = rest.length ? rest.join(':') : undefined;
   beep(523);
   CLICKS[name](arg);
+  g.sim.sawPage(b.dataset.do); // you saw it now, so its notification does not come back
 };
 // What each button in a window does. A button says which one it is with data-do="name" or data-do="name:something".
 const CLICKS = {
   close() {
+    const back = fromPhone;
     close();
+    if (!back) return;
+    showPage(back.page);
+    g.trail = back.trail;
+  },
+  // other: where to go when you did not come from another page, for example from a notification.
+  goback(...other) {
+    const last = g.trail.pop(),
+      [name, arg] = other.join(':') ? other.join(':').split(':') : ['home'];
+    if (last) return showPage(last);
+    goingBack = true;
+    CLICKS[name](arg);
+    goingBack = false;
   },
   title() {
     open('title');
@@ -1299,6 +1397,7 @@ function drawPanels() {
   drawClassCall(set);
   drawJobCall(set);
   drawLecture(set);
+  drawGoHome();
 }
 // Every school day, from the first hour until the doors close: go to class, or not.
 function drawClassCall(set) {
@@ -1464,6 +1563,7 @@ let last = performance.now(),
   panelT = 0,
   saveT = 0,
   frames = 0,
+  skipped = 0,
   slowT = 0;
 // Things that come by themselves (a surprise, a call, news, a notification) leave you time to play in between.
 // They also wait while you are in class, at work or asleep.
@@ -1497,15 +1597,8 @@ function advance(dt) {
       morning = false;
       if (s.report && !s.reportSeen) {
         s.reportSeen = true;
-        const r = s.report;
-        if (s.debt) {
-          drawPanels();
-          return open('report');
-        }
-        banner(
-          WEEK[g.sim.weekday],
-          `Day ${g.sim.day}. ${r.users ? num(r.users) + ' people use it. ' : ''}${r.profit ? (r.profit > 0 ? '+' : '-') + usd(Math.abs(r.profit)) + ' yesterday' : ''}`,
-        );
+        drawPanels();
+        if (s.report.book) return open('report');
       }
     }
     if (s.story.show) {
@@ -1547,6 +1640,7 @@ function advance(dt) {
     if (s.news.length && calm()) return comes('news');
     if (s.pendingEvent && $('banner').hidden && calm()) return comes('event');
     if (g.ready) return open('ready');
+    schoolEnds();
     if (launchNews) {
       launchNews = false;
       return open('launch');
@@ -1578,7 +1672,8 @@ function advance(dt) {
           balance.time.gameMinutesPerRealSecond *
           (fast ? Math.max(speed, 14) : a?.on ? speed * balance.time.busySpeedUp : speed),
       );
-    if (!s.queue.length && !e.path.length) {
+    // e.then: they arrive in this very moment. Changing the pose now would stop them for good.
+    if (!s.queue.length && !e.path.length && !e.then) {
       e.pose = performance.now() < partyUntil ? 'cheer' : g.sim.mood < 25 ? 'sad' : 'idle';
     }
     e.p && g.world.ring.material.color.set(g.sim.mood > 55 ? 0x49c46b : g.sim.mood > 30 ? 0xffc83d : 0xe5533d);
@@ -1607,10 +1702,12 @@ function frame(now) {
       ((keys.has('a') || keys.has('arrowleft')) - (keys.has('d') || keys.has('arrowright'))) * 14,
       ((keys.has('w') || keys.has('arrowup')) - (keys.has('s') || keys.has('arrowdown'))) * 14,
     );
+  // Behind the phone and other windows nothing moves. A small laptop has more power for the window this way.
+  const draw = !COVERED.includes(g.modalOpen) || ++skipped % 4 === 0;
   g.world.aim(Math.min(1, dt * 5));
   g.world.setHour(INTRO.includes(g.modalOpen) ? EVENING : g.sim.minuteOfDay / 60);
   g.world.live(dt, onScreens(), g.sim.s.machines);
-  g.world.render();
+  if (draw) g.world.render();
   drawSetup();
   drawView();
   drawBubble();
@@ -1709,7 +1806,7 @@ function newGame(saved) {
       hairStyle: 'short',
       top: 'hoodie',
     };
-  morning = launchNews = false;
+  morning = launchNews = classOver = false;
   g.ready = null;
   ending = null;
   queueKey = 'x';
@@ -1775,6 +1872,7 @@ Object.assign(g, {
   follow(go) {
     const [name, arg] = go.split(':');
     CLICKS[name](arg);
+    g.sim.sawPage(go);
   },
 }); // for the windows that have their own file
 // If something breaks while you play, say so. Without this the game would just stand still.

@@ -231,7 +231,7 @@ export const rules = {
       p = s.pitch,
       o = p?.offer;
     if (p?.step !== 'offer') return;
-    s.cash += o.cash;
+    this.book(o.cash, 'investor', JUDGES[o.by].name);
     s.own = Math.max(1, s.own - o.own);
     s.raised.push({ round: p.round, by: o.by, cash: o.cash, own: o.own, day: this.day });
     p.step = 'end';

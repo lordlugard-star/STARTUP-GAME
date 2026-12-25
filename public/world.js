@@ -245,7 +245,8 @@ export class World {
     this.grid = new Uint8Array(this.gw * this.gd);
     this.fill(BOUNDS.x0, BOUNDS.z0, BOUNDS.x1, FRONT, 1);
     this.fill(0.1, (o.z0 ?? 0) + 0.1, o.w - 0.1, o.d - 0.15, 0);
-    if (!id) this.fill(0.2, o.d + 0.2, o.w, FRONT, 0);
+    // A simple room has a front wall: the row of the map just outside stays closed, and only the door below opens it.
+    if (!id) this.fill(0.2, o.d + (o.estate ? 0.2 : 0.3), o.w, FRONT, 0);
     else this.fill(BOUNDS.x0, FRONT, BOUNDS.x1, BOUNDS.z1, 1);
     if (id) this.fill(o.w - 0.1, 0, BOUNDS.x1, FRONT, 1);
     if (!id) for (const b of [...this.town.blocks, ...(o.blocks || [])]) this.fill(...b, 1);
@@ -594,6 +595,15 @@ export class World {
     f.pose = 'idle';
     f.g.position.set(DOOR, 0, o.d - 0.8);
     this.aim(1);
+  }
+  // The people in this building walk out of the door. who: which of them. Returns if there was anybody.
+  sendOut(who = () => true) {
+    const list = [...this.people.values()].filter(e => String(e.id).startsWith('in:') && !e.leaving && who(e));
+    for (const e of list) {
+      e.leaving = true;
+      this.walk(e.id, this.exit, () => this.removePerson(e.id));
+    }
+    return list.length > 0;
   }
   get exit() {
     return { x: DOOR, z: this.o.d - 0.6 };

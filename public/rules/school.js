@@ -84,7 +84,7 @@ export const rules = {
   payFees() {
     const s = this.s;
     if (this.whyFees()) return;
-    s.cash -= this.feesNow;
+    this.book(-this.feesNow, 'fees');
     s.school.paid = true;
     s.school.late = false;
     this.addTrust(this.b.school.trustFeesPaid);
@@ -104,6 +104,12 @@ export const rules = {
   },
 
   /* ---- class ---- */
+  // At the end of the day everybody goes home, and the doors close.
+  get schoolOpen() {
+    const { classFromHour, closesAt } = this.b.school,
+      hour = this.minuteOfDay / 60;
+    return this.weekday <= FRIDAY && hour >= classFromHour && hour < closesAt;
+  },
   get onLeave() {
     return this.s.school?.leave === this.day;
   },
@@ -209,7 +215,7 @@ export const rules = {
   getNotes(day) {
     if (this.whyNotes(day)) return;
     const cost = this.b.school.notesCost;
-    this.s.cash -= cost;
+    this.book(-cost, 'school', 'notes');
     this.s.school.notes[day] = 1;
     this.tell('junior', put(SAYS.notes, { title: this.planOf(day).lesson.title, cost: money(cost) }));
   },
@@ -238,7 +244,7 @@ export const rules = {
     const c = this.s.school,
       S = this.b.school;
     if (!c.out || this.whyBack()) return;
-    this.s.cash -= this.backCost;
+    this.book(-this.backCost, 'fees');
     Object.assign(c, records(), {
       grade: Math.max(c.grade, S.startGrade),
       paid: true,

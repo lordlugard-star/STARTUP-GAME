@@ -107,7 +107,7 @@ export const rules = {
         until: this.day + C.days - (fullDay ? 1 : 0),
         mood: this.b.staff.mood.start,
       };
-    s.cash -= C.fee;
+    this.book(-C.fee, 'hire', p.name);
     s.staff.push(p);
     this.joinedBy();
     s.did.hired = 1;
@@ -121,7 +121,7 @@ export const rules = {
       p = this.person(id),
       C = this.b.staff.contracts[contract];
     if (!p || !C || s.cash < C.fee) return;
-    s.cash -= C.fee;
+    this.book(-C.fee, 'hire', p.name);
     Object.assign(p, { contract, pay: this.payFor(p, contract), until: this.day + C.days, mood: clamp(p.mood + 8) });
     this.write(p, 'I am staying! Thank you.');
   },
@@ -134,7 +134,7 @@ export const rules = {
     const p = this.person(id);
     if (!p) return;
     this.s.way.days = Math.max(0, this.s.way.days - this.b.ways.lostByFiring);
-    this.s.cash -= this.endCost(p);
+    this.book(-this.endCost(p), 'fired', p.name);
     this.write(null, GOODBYE.fired.replace('{a}', p.name));
     for (const x of this.s.staff) if (x !== p) x.mood = clamp(x.mood - 5);
     this.leaves(p);
@@ -393,9 +393,9 @@ export const rules = {
     this.write('me', this.fillIn(c.label, issue));
     if (c.raise) a.pay = Math.round((a.pay * (1 + c.raise)) / 10) * 10;
     if (c.raise) a.base = Math.round(a.base * (1 + c.raise));
-    if (c.bonus) s.cash -= a.pay * c.bonus;
+    if (c.bonus) this.book(-a.pay * c.bonus, 'treat', a.name);
     if (c.off) a.off = this.day + 1;
-    this.give(c.fx);
+    this.give(c.fx, 'event', a.name);
     this.cheer(a.id, c.a || 0);
     if (b) this.cheer(b.id, c.b || 0);
     if (c.say[0]) this.write(a, c.say[0]);
@@ -415,7 +415,7 @@ export const rules = {
       here = this.atWork;
     s.today['team:' + kind] = 1;
     this.write('me', x.text);
-    if (kind === 'food') s.cash -= here.length * this.b.staff.mood.foodEach;
+    if (kind === 'food') this.book(-here.length * this.b.staff.mood.foodEach, 'treat');
     here.forEach((p, i) => {
       this.cheer(p.id, x.mood);
       if (kind === 'report') this.write(p, this.reportOf(p));

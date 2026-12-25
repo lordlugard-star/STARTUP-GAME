@@ -2,6 +2,27 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.27.0, 25 December 2026: what broke the feeling
+Money
+- Every morning you see how much you have, how much you had yesterday morning, and one line for everything that came in or went out, with the reason. What you bought, food, fees, a collapse and the electricity of your machines are all in it.
+- The Money app shows the same list for today so far, and for the day before.
+
+Fixed
+- The laptop opens while you build. Before, it could stop with an error, and then the phone did not open either.
+- If a window ever has an error, it closes and the game goes on.
+- You could get stuck when you were already standing where you had to go. That is gone.
+- In the student room, people walked through the front wall. Now they use the door.
+- A notification that you already looked at does not come back, and one customer does not ask the same thing again and again.
+
+Changed
+- Social: you write to people right under their comment, one after the other, and you stay in the comments.
+- Back on the phone goes one step back, to the same place on the page. This works in every app.
+- When you change your idea, the new one starts with 0 users. Before, you kept half of them. Your money, your team and your followers stay.
+- When class ends, everybody leaves the hall, and you too. The school closes at 18:00 and at the weekend. You can still pay your fees at any hour.
+- New button: Go home. It shows when you are out in town.
+
+Saves that you already have still work. If you changed your idea before and have not built the new one yet, its users go to 0 once.
+
 ## 0.26.0, 24 December 2026: the big labs come to you
 The last piece of the AI story. No spoilers: there are surprises in it, and this list does not tell them.
 - When your AI works, you can show it to the world. You make one video: you tap, it answers, and you write what stands under it.

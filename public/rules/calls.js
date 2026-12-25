@@ -99,7 +99,7 @@ export const rules = {
     c.lines.push(['me', a.label]);
     this.they((ok ? a.back : a.no).replace('{money}', money(a.fx?.cash || 0)));
     c.fx = (ok ? a.fx : a.noFx) || {};
-    this.give(c.fx);
+    this.give(c.fx, 'family');
     this.they(CALLS[c.who].bye);
     c.done = true;
   },
@@ -108,7 +108,7 @@ export const rules = {
       c = this.b.careActions.home;
     if (!s.call) return;
     s.needs.company = Math.min(100, s.needs.company + c.company);
-    s.cash -= c.cost;
+    this.book(-c.cost, 'phone');
     s.call = null;
   },
   // Mum rings by herself when you have been silent for some days.
