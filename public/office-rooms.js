@@ -1,15 +1,6 @@
 // The inside of the offices that you can rent, one for each entry in WORKPLACES (workplaces.js). They are rooms like the
 // ones in interiors.js. desks: one for each person in your team, in the order in which they came. The thing called 'desk'
 // is yours: you can work there as at home.
-const pod = (xs, z) => [...xs.map(x => [x, z, 2]), ...xs.map(x => [x, z + 0.65, 0])]; // two rows, face to face
-
-const around = (x, z) =>
-  Object.fromEntries(
-    [-1, 0, 1].flatMap(i => [
-      [`n${i}`, [x + i * 0.95, z - 1, 0]],
-      [`s${i}`, [x + i * 0.95, z + 1, 2]],
-    ]),
-  ); // six chairs at the big table
 
 export const OFFICE_ROOMS = {
   small: {
@@ -80,42 +71,45 @@ export const OFFICE_ROOMS = {
     ),
   },
   top: {
-    w: 16,
-    d: 9.8,
-    floor: 0xe6e8e6,
-    tile: 0xd6dbda,
-    wall: 0x1f4a5c,
-    band: 0x163745,
-    trim: 0xf2b134,
-    look: 'marble',
-    windows: 3,
-    back: [5.2, 7.4, 9.6],
-    hang: [['chart', 11.9, 1.4]],
-    signs: [['{board}', 2.4, 1.9, { w: 3.2, h: 0.7, ink: '#ffd873', lit: true }]],
-    lamps: [
-      ['lamp1', 11.6, 7.2],
-      ['lamp1', 13, 7.2],
+    // Founders floor, a baked room too: a long row of ten desks, and four more near the coffee.
+    w: 18,
+    d: 10,
+    baked: 'founders',
+    air: [0xdccfca, 0x1c1628],
+    doorX: 5.2,
+    view: [9, 0.3, 5.2, 19.6],
+    signs: [['{board}', 16.1, 2.4, { w: 3, h: 0.6, ink: '#ffd873', lit: true }]],
+    items: [],
+    solids: [
+      [1.3, 1.35, 4.1, 2.85, 1.2, 'desk'],
+      [1.6, 3, 2.45, 3.8, 0.8], // who comes to see you sits here
+      [2.95, 3, 3.8, 3.8, 0.8],
+      [5.25, 0, 5.35, 5.2, 2.6], // a wall of glass
+      [5.4, 1.2, 10.1, 4.2, 1.1], // the long table
+      [10.7, 0, 14.3, 0.5, 3],
+      [16.1, 0, 18, 0.75, 1.4, 'coffee'],
+      [6.5, 6.55, 14.7, 8.05, 1.1], // the desks of the team
+      [15.35, 2.75, 16.85, 6.05, 1.1],
+      [0.2, 5, 1.3, 7.8, 0.8],
+      [0.3, 4.4, 0.7, 4.8, 2],
+      [1.7, 5.8, 2.9, 7, 0.5],
+      [3.35, 5.35, 4.25, 6.25, 0.8],
+      [3.15, 6.85, 4.05, 7.75, 0.8],
+      [9.5, 0.5, 10.3, 1.3, 2.9],
+      [5.55, 5.35, 6.25, 6.05, 1.5],
+      [0.2, 9, 1, 9.8, 1.6],
     ],
-    light: [
-      [12.3, 7.2, 2.2, 0xffd98a, 0.2],
-      [2.4, 1.4, 1.6, 0xffd23f, 0.16],
+    chairs: { desk: [2.7, 1.05, 0] },
+    desks: [
+      ...[7.3, 8.95, 10.6, 12.25, 13.9].flatMap(x => [
+        [x, 6.26, 0],
+        [x, 8.34, 2],
+      ]),
+      ...[3.58, 5.22].flatMap(z => [
+        [15.06, z, 1],
+        [17.14, z, 3],
+      ]),
     ],
-    items: [
-      ['desk', 14.4, 0.8, 0],
-      ['meeting', 12.3, 7.2, 0],
-      ['whiteboard', 9.6, 0.4, 0],
-      ['coffee', 0.55, 4.4, 1],
-      ['pingpong', 12.6, 3.7, 0],
-      ['beanbag', 1.2, 6.2, 1],
-      ['beanbag2', 1.3, 7.2, 1],
-      ['sofa', 8.8, 8.9, 2],
-      ['plant', 0.6, 0.6, 0],
-      ['plant', 15.4, 9.1, 0],
-      ['plant', 10.4, 9.1, 0],
-    ],
-    chairs: around(12.3, 7.2),
-    models: { staffdesk: 'desk2', chair: 'darkChair' },
-    desks: [...pod([3.6, 4.95, 6.3, 7.65], 2.7), ...pod([3.6, 4.95, 6.3], 6)],
   },
 };
 // What every room needs that has nobody of its own in it.

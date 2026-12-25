@@ -2,6 +2,13 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.38.0, 25 December 2026: Founders floor
+What you see
+- The biggest office, with 14 desks, is now Founders floor: walnut and green marble, your own corner behind a wall of glass, a long table for meetings, and a bit of golf.
+- The rent is the same, 600,000 FCFA a month. If you already rent this office, you are in the new one.
+
+Saves that you already have still work.
+
 ## 0.37.0, 25 December 2026: Launch hall
 What you see
 - The middle office, with 8 desks, is now Launch hall: wide wooden steps, a giant screen with the name of your startup, a round glass meeting room, phone booths, and an orange slide. Your team and you have your own desks there.
