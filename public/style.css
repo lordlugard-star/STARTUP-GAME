@@ -5756,3 +5756,14 @@ body.no-startup #school hr {
 .openers {
   margin: 4px 0 8px;
 }
+/* On a phone the row with the speed has no room for a third button. */
+@media (max-width: 760px) {
+  #dock #go-home {
+    position: fixed;
+    right: 8px;
+    bottom: 220px;
+  }
+  :is(#classCall, #jobCall, #lecture, #hint):not([hidden]) ~ #dock #go-home {
+    bottom: 318px;
+  }
+}
