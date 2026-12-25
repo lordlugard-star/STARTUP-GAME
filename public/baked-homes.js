@@ -91,3 +91,82 @@ export const dune = {
     [13.45, 8],
   ],
 };
+
+const PIT = [4.75, 0.35],
+  UP = 3.15;
+export const penthouse = {
+  // Sky penthouse: two floors on top of a tower, with a fire, a pool and a car on the roof. From the street you see the tower.
+  area: 'centre',
+  baked: 'penthouse',
+  tower: 'SKY TOWER',
+  estate: true,
+  air: [0xb9d3e6, 0x0b0e1f],
+  w: 14,
+  d: 10,
+  z0: -4,
+  view: [7, 1.2, 3.2, 18.8],
+  doorX: 7.5,
+  bike: [6.1, 7.6, 0],
+  models: {
+    bed: 'kingBed',
+    bed2: 'kingBed',
+    arcade: 'arcade2',
+    phone: 'console',
+    desk: 'bossDesk',
+    desk2: 'bossDesk',
+    staffdesk: 'studioDesk',
+    chair: 'darkChair',
+    chair2: 'darkChair',
+    door: 'liftDoor',
+  },
+  ghosts: ['bed'],
+  items: [
+    ['desk', 0.65, 2.9, 1],
+    ['arcade', 0.6, -1.5, 1],
+    ['phone', 0.35, 0.35, 1],
+  ],
+  up: {
+    y: UP,
+    route: [
+      [7.85, 0, 4.5],
+      [7.85, UP, -0.5],
+      [8.9, UP, -1.1],
+    ],
+    area: [7.35, -4, 14, 0.1],
+    items: [['bed', 11.4, -2.75, 0]],
+  },
+  art: [[9.2, 5.25, -3.94]],
+  desks: [
+    [9.9, 3.1, 0],
+    [11.9, 3.1, 0],
+  ],
+  solids: [
+    ...curve(PIT, 2.3, 0, 2, 0.2, 0.3),
+    [PIT[0] - 1.8, PIT[1] - 1.8, PIT[0] + 1.8, PIT[1] + 1.8, 0.3],
+    [0.5, -3.5, 1.4, -2.6, 2], // the tree
+    [7.3, -0.4, 8.4, 4.2, 2], // the stairs
+    [6.6, -3.7, 7.2, -3.1, 1],
+    [9.2, -4, 12.8, -3.3, 2],
+    [9.3, 0.05, 11.6, 1.05, 0.95, 'kitchen'],
+    [11.6, 0.05, 12.5, 1.05, 1.45, 'coffee'],
+    [13.05, 0.2, 13.75, 0.9, 1.9, 'fridge'],
+    [9.5, 1.05, 10, 1.6, 1],
+    [0.3, 6.5, 5.4, 9.7, 0.1], // the pool
+    [0.4, 5.2, 4.1, 5.9, 0.5],
+    [9.2, 6.7, 13.8, 9.3, 1.1], // the car
+    [5.8, 9.1, 6.3, 9.7, 1.3],
+    [13.1, 5.5, 13.7, 6, 1.3],
+  ],
+  bulbs: [
+    [4.75, 1.4, 0.4, 12, 8],
+    [11, 2.4, 3.4, 9, 7],
+  ],
+  machines: [
+    [9.2, 5.6],
+    [13.45, 1.6],
+    [13.45, 2.45],
+    [13.45, 3.3],
+    [13.45, 4.15],
+    [13.45, 5],
+  ],
+};

@@ -10,6 +10,7 @@ const NEWS = {
   loft: ['mum', 'Your father shows the photos of your place to everybody. Do not say that I told you.'],
   villa: ['dad', 'The GRA. I built walls there, thirty years ago. Now my child lives behind one.'],
   dune: ['mum', 'A tree inside the house? Who sweeps the leaves? I am coming on Saturday, with a broom.'],
+  penthouse: ['dad', 'They say that one can see your light from the main road. I went to look. I counted the floors.'],
 };
 
 export const rules = {

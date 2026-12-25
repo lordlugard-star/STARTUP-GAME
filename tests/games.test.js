@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { Sim } from '../public/sim.js';
 import { RIVALS } from '../public/play.js';
 import { INTERIORS } from '../public/interiors.js';
+import * as BAKED from '../public/baked-homes.js';
 
 const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', import.meta.url)));
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -157,5 +158,17 @@ test('the file of every baked room is there, and you can stand where you play', 
         `${id} ${act}: in a thing`,
       );
     }
+  }
+});
+
+test('the file and the picture of every baked home are there', () => {
+  for (const [id, o] of Object.entries(BAKED)) {
+    const file = gunzipSync(fs.readFileSync(new URL(`../public/places/${o.baked}.bin`, import.meta.url))),
+      size = file.readUInt32LE(0),
+      { v, t, glass } = JSON.parse(file.subarray(4, 4 + size));
+    assert.equal(file.length, 4 + size + t * 12 + glass * 28 + v * 16, `${id}: the file is cut off`);
+    assert.ok(t < 100000, `${id}: too heavy for a small laptop`);
+    assert.ok(fs.existsSync(new URL(`../public/homes/${id}.webp`, import.meta.url)), `${id}: no picture`);
+    assert.ok(balance.offices[id].price && balance.machines.room[id], `${id}: no numbers`);
   }
 });
