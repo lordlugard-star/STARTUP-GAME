@@ -23,7 +23,7 @@ import { RIVALS, FOULS } from '../play.js';
 import { makePerson } from '../props.js';
 import { INTERIORS } from '../interiors.js';
 import { knock } from './audio.js';
-import { g } from './state.js';
+import { g, store, SET } from './state.js';
 import { BALL_COLORS, makeTable, makeBalls, makeStick, makeLine, makeRing } from './pool-table.js';
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -35,6 +35,13 @@ const spinName = (x, y) => {
     side = x > 0.2 ? 'Right English' : x < -0.2 ? 'Left English' : '';
   return [up, side].filter(Boolean).join(' + ') || 'Nearly the middle';
 };
+// How much the lines show. Short: only up to the ball you hit, and a little of its way. Off: you aim with your eyes.
+const LINES = ['long', 'short', 'off'];
+export const linesNow = () => (LINES.includes(g.settings.lines) ? g.settings.lines : 'long');
+export function nextLines() {
+  g.settings.lines = LINES[(LINES.indexOf(linesNow()) + 1) % LINES.length];
+  store.set(SET, g.settings);
+}
 const TIPS = [
   'Drag to aim. Then pull the bar and let go.',
   'Tap the white ball in the corner. Low brings it back, high makes it follow.',
@@ -101,7 +108,7 @@ export function openTable({ rival, alone, each, steady, practice, fresh, app }, 
     clock = 0,
     size = '';
   el.innerHTML = `<div class="hud-top${alone ? ' solo' : ''}"><div class="side-you"${alone ? ' hidden' : ''}><b>You</b><span></span></div><p class="call" aria-live="polite"></p>${who ? `<div class="side-them"><b>${who.name}</b><span></span></div>` : ''}</div>
-    <div class="hud-left"><button class="english" aria-label="Where to hit the white ball"><i></i></button><button class="quiet leave">${who ? 'Give up' : 'Leave'}</button></div>
+    <div class="hud-left"><button class="aim-lines"></button><button class="english" aria-label="Where to hit the white ball"><i></i></button><button class="quiet leave">${who ? 'Give up' : 'Leave'}</button></div>
     ${alone ? '<div class="redo"><button class="same" disabled>Same shot again</button><button class="rack">New balls</button></div>' : ''}
     <div class="fine"><button aria-label="Aim a little to the left">‹</button><small>Aim</small><button aria-label="Aim a little to the right">›</button></div>
     <div class="puller" role="slider" aria-label="Pull the stick" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i><b></b><small>Pull</small></div>
@@ -328,6 +335,15 @@ export function openTable({ rival, alone, each, steady, practice, fresh, app }, 
     spinner.hidden = !spinner.hidden;
     if (!spinner.hidden) pad.focus({ preventScroll: true });
   };
+  const showLines = () => {
+    $('.aim-lines').textContent = `Lines: ${linesNow()}`;
+    seen = '';
+  };
+  $('.aim-lines').onclick = () => {
+    nextLines();
+    showLines();
+  };
+  showLines();
   $('.okay').onclick = () => (spinner.hidden = true);
   $('.middle').onclick = () => setSpin(0, 0);
   const keys = new Set(),
@@ -401,16 +417,17 @@ export function openTable({ rival, alone, each, steady, practice, fresh, app }, 
       now = [a.toFixed(4), pull.toFixed(2), spin.x, spin.y, w.x, w.y, chose].join();
     if (now === seen) return;
     seen = now;
-    const p = preview(
+    const long = linesNow() === 'long',
+      p = preview(
         game,
         { angle: a, power: pull > 0.04 ? pull : 0.45, right: spin.x, up: spin.y },
-        { object: 2 + practice * 4, after: 1.5 + practice * 3.5 },
+        long ? { object: 2 + practice * 4, after: 1.5 + practice * 3.5 } : { object: 1.2, after: 0 },
       ),
       ok = p.on == null || allowed(game, p.on),
       end = p.white.at(-1);
     ray.draw(p.white);
     push.draw(ok ? p.object : []);
-    after.draw(ok ? p.after : []);
+    after.draw(ok && long ? p.after : []);
     ghost.position.set(end[0], 0.04, end[1]);
     ghost.material.color.set(ok ? 0xffffff : 0xff5a3d);
     if (alone || target(game) !== 'eight' || chose) return;
@@ -475,7 +492,7 @@ export function openTable({ rival, alone, each, steady, practice, fresh, app }, 
     const w = game.balls[0],
       a = aim + (mine() ? shake() : 0);
     stick.visible = mine() || phase === 'turn' || phase === 'pull';
-    for (const m of [ray.mesh, push.mesh, after.mesh, ghost]) m.visible = mine();
+    for (const m of [ray.mesh, push.mesh, after.mesh, ghost]) m.visible = mine() && linesNow() !== 'off';
     if (mine()) lines(a);
     else seen = '';
     hold.visible = mine() && !!game.hand && !drag?.stick;

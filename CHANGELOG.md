@@ -7,7 +7,7 @@ What you see
 - The pool table plays 8-ball: fifteen balls with numbers, solids and stripes, a break, and the 8 at the end in the pocket that you choose.
 - You decide where to hit the white ball. High makes it follow, low brings it back, left and right give it English. Tap the white ball in the corner.
 - The balls slide, roll and spin like real ones. A cushion sends them back at the right angle, and English changes that angle.
-- Three lines help you aim: where the white ball goes, where the ball that you hit goes, and in blue where the white ball goes after that. They get longer when you play more.
+- Three lines help you aim: where the white ball goes, where the ball that you hit goes, and in blue where the white ball goes after that. They get longer when you play more. The button Lines at the table, or Pool lines in Settings, makes them short or turns them off.
 - The real fouls: the wrong ball first, no ball that reaches a cushion, or the white ball in a pocket. Then the other one has the white ball in hand and puts it where they want.
 - Bobo, Mama Joe and Old Sam play by the same rules. Bobo sees little, Old Sam thinks about his next shot.
 - 8 Ball is an app on your phone: play them for fun, without money, or practise alone and play the same shot again as often as you like.

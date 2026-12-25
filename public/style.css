@@ -2623,6 +2623,14 @@ body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner, #clas
   text-wrap: balance;
   padding-top: 8px;
 }
+.aim-lines {
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 14px;
+  white-space: nowrap;
+  background: rgba(18, 12, 34, 0.72);
+  color: #fff;
+}
 .hud-left {
   position: absolute;
   left: 12px;
@@ -2828,6 +2836,16 @@ body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner, #clas
   .fine {
     left: 128px;
     transform: none;
+  }
+  .hud-left {
+    grid-template-columns: auto auto;
+    align-items: center;
+  }
+  .aim-lines {
+    order: 1;
+  }
+  .hud-left .leave {
+    order: 2;
   }
   .fine small {
     display: none;

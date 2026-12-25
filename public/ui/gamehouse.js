@@ -3,7 +3,7 @@ import { RIVALS } from '../play.js';
 import { money } from '../sim.js';
 import { g, balance } from './state.js';
 import { esc, face } from './parts.js';
-import { openTable } from './pool.js';
+import { nextLines, openTable } from './pool.js';
 import { openRide } from './rush.js';
 import { knock } from './audio.js';
 
@@ -78,7 +78,7 @@ export const poolHelp = `<details><summary>How to play</summary><ul>
   <li>Hit your own ball first, and a ball must go in or touch a cushion after that. Otherwise it is a foul. The white ball in a pocket is a foul too.</li>
   <li>After a foul, the other one puts the white ball where they want.</li>
   <li>The 8 must fall in the pocket that you chose. Too early, in another pocket or with a foul, and you lose.</li>
-  <li>The more you play, the longer the lines get.</li></ul></details>`;
+  <li>The more you play, the longer the lines get. The button Lines makes them short, or turns them off.</li></ul></details>`;
 export const gameWindows = {
   pool: () => {
     const sim = g.sim,
@@ -166,6 +166,11 @@ function ride(work) {
   );
 }
 export const gameClicks = {
+  // In Settings. The table has its own button.
+  aimlines() {
+    nextLines();
+    g.open('help');
+  },
   poollength(v) {
     setLong(!!v);
     g.open('pool');

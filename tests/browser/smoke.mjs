@@ -560,6 +560,19 @@ const look = async () => {
       press = type => dispatchEvent(new KeyboardEvent(type, { key: ' ' }));
     for (let i = 0; i < 10; i++) show.tick(0.03);
     check(start);
+    const lines = modal.querySelector('.aim-lines'),
+      white = () => show.scene.children.filter(m => m.isInstancedMesh && m.visible && m.count).length;
+    for (const [name, most] of [
+      ['short', 2],
+      ['off', 0],
+      ['long', 3],
+    ]) {
+      lines.click();
+      show.tick(0.03);
+      if (!lines.textContent.includes(name) || white() > most || (name !== 'off' && !white()))
+        bad.push(`${start}: the lines are wrong when they are ${name}`);
+      check(`${start}, lines ${name}`);
+    }
     modal.querySelector('.english').click();
     check(`${start}, where to hit the white ball`);
     modal.querySelector('.okay').click();
