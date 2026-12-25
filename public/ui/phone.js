@@ -16,6 +16,7 @@ import { storyPage } from './story.js';
 import { frontierPage } from './frontier.js';
 import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
+import { poolPage } from './pool-app.js';
 import { adsPage, trafficPage } from './ads.js';
 
 const APPS = {
@@ -65,6 +66,11 @@ const APPS = {
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
   office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
+  pool: [
+    '8 Ball',
+    '#15181b',
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="1.8"/><circle cx="12" cy="13.900" r="2.100"/>',
+  ],
   music: [
     'Music',
     '#c2410c',
@@ -94,7 +100,7 @@ const GROUPS = {
     Startup: ['startup', 'first', 'ads', 'team', 'work'],
     Tech: ['shop', 'frontier'],
     School: ['school', 'calendar'],
-    Life: ['bank', 'office', 'jobs', 'story'],
+    Life: ['bank', 'office', 'jobs', 'story', 'pool'],
   },
   DOCK = ['town', 'music', 'help'];
 // These apps open as their own window: app name, then window name.
@@ -198,6 +204,7 @@ export function phoneView(sim, balance, ui) {
     work: () => teamPage(sim, ui.person),
     ads: () => adsPage(sim, ui.person),
     traffic: () => trafficPage(sim),
+    pool: () => poolPage(sim),
     music: () => musicPage(),
     bank: () => {
       const c = sim.dailyCosts,

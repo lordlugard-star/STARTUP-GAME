@@ -110,14 +110,21 @@ export const copy = game => ({
 export function attempt(game, shot) {
   const g = copy(game);
   shoot(g, shot);
-  while (moving(g.balls)) step(g.balls, touch(g, () => {}));
+  while (moving(g.balls))
+    step(
+      g.balls,
+      touch(g, () => {}),
+    );
   return { game: g, end: settle(g) };
 }
 
 const free = (game, x, y, skip) => game.balls.every(b => b === skip || b.in || Math.hypot(b.x - x, b.y - y) >= 2 * R);
 export function canPlace(game, x, y) {
   return (
-    Math.abs(x) <= LONG - R && Math.abs(y) <= WIDE - R && (game.hand !== 'head' || x <= HEAD) && free(game, x, y, game.balls[0])
+    Math.abs(x) <= LONG - R &&
+    Math.abs(y) <= WIDE - R &&
+    (game.hand !== 'head' || x <= HEAD) &&
+    free(game, x, y, game.balls[0])
   );
 }
 export function place(game, x, y) {
@@ -179,9 +186,7 @@ export function settle(game) {
     const hole = potted.find(([n]) => n === 8)[1],
       good = must === 'eight' && !why && (called == null || called === hole);
     game.winner = good ? me : 1 - me;
-    return good
-      ? { what: 'win' }
-      : { what: 'lose', why: must !== 'eight' ? 'early' : why ? 'foul8' : 'pocket' };
+    return good ? { what: 'win' } : { what: 'lose', why: must !== 'eight' ? 'early' : why ? 'foul8' : 'pocket' };
   }
   if (why) return foul(breaking ? 'head' : 'any');
   if (breaking) {

@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Sim } from '../public/sim.js';
-import { newGame, shoot, run, settle, moving, look, left, target, think, LONG, WIDE } from '../public/pool.js';
 import { RIVALS } from '../public/play.js';
 import { INTERIORS } from '../public/interiors.js';
 
@@ -16,82 +15,7 @@ const fresh = () => {
   sim.s.needs = { energy: 90, food: 90, fun: 50, company: 50 };
   return sim;
 };
-const roll = game => {
-  for (let i = 0; i < 4000 && moving(game); i++) run(game, 1 / 60);
-  assert.ok(!moving(game));
-};
-// Leaves only these balls on the table.
-const set = (game, places) => {
-  for (const b of game.balls) b.in = true;
-  for (const [c, x, y] of places)
-    Object.assign(
-      game.balls.find(b => b.c === c && b.in),
-      { x, y, in: false },
-    );
-};
 
-test('pool: whole games end, and no ball leaves the table', () => {
-  for (const [each, seed] of [
-    [3, 5],
-    [3, 77],
-    [7, 11],
-  ]) {
-    const rnd = dice(seed),
-      game = newGame(each, rnd);
-    let shots = 0;
-    while (game.winner == null && shots++ < 300) {
-      const p = think(game, 0.02, rnd);
-      shoot(game, p.angle, p.power);
-      roll(game);
-      settle(game);
-      for (const b of game.balls)
-        if (!b.in) assert.ok(Math.abs(b.x) <= LONG + 0.5 && Math.abs(b.y) <= WIDE + 0.7, `${b.x}, ${b.y}`);
-    }
-    assert.ok(game.winner === 0 || game.winner === 1);
-  }
-});
-test('pool: a straight shot goes in and you play again', () => {
-  const game = newGame(3);
-  set(game, [
-    ['white', 4, 2.4],
-    ['red', 7, 3.7],
-    ['red', -5, 0],
-    ['black', -8, 0],
-  ]);
-  const s = Math.atan2(5.1 - 3.7, 10.1 - 7);
-  game.balls[0].x = 7 - Math.cos(s) * 3;
-  game.balls[0].y = 3.7 - Math.sin(s) * 3;
-  assert.equal(look(game, s).ball.c, 'red');
-  shoot(game, s, 0.35);
-  roll(game);
-  assert.equal(settle(game), 'again');
-  assert.equal(left(game, 0), 1);
-  assert.equal(game.turn, 0);
-});
-test('pool: hitting nothing is a foul, and the black too early loses', () => {
-  const game = newGame(3);
-  set(game, [
-    ['white', -5, 0],
-    ['red', 5, 4],
-    ['black', 9.2, 0],
-  ]);
-  shoot(game, Math.PI / 2, 0.1);
-  roll(game);
-  assert.equal(settle(game), 'foul');
-  assert.equal(game.turn, 1);
-  const early = newGame(3);
-  set(early, [
-    ['white', 5, 0],
-    ['red', -5, 4],
-    ['black', 9.4, 4.4],
-  ]);
-  const w = early.balls[0];
-  shoot(early, Math.atan2(4.4 - w.y, 9.4 - w.x), 0.5);
-  roll(early);
-  assert.equal(settle(early), 'lose');
-  assert.equal(early.winner, 1);
-  assert.equal(target(early, 0), 'red');
-});
 test('playing pool: the stake, the first win and practice', () => {
   for (const id of Object.keys(RIVALS))
     for (const stake of RIVALS[id].stakes)
@@ -111,6 +35,26 @@ test('playing pool: the stake, the first win and practice', () => {
   assert.ok(!sim.startPool('bobo', 99999));
   sim.s.cash = 600;
   assert.ok(sim.whyStake('bobo', 500));
+});
+test('pool on the phone costs nothing, and a table that breaks gives the money back', () => {
+  const sim = fresh();
+  sim.step(60 * 9);
+  const { cash } = sim.s,
+    { fun } = sim.s.needs;
+  assert.equal(sim.whyPhonePool(), '');
+  sim.phonePoolDone(true);
+  assert.equal(sim.s.poolGames, 0);
+  sim.phonePoolDone(false);
+  assert.equal(sim.s.poolGames, 1);
+  assert.equal(sim.s.cash, cash);
+  assert.ok(sim.s.needs.fun > fun);
+  sim.s.queue = [{ id: 'class', on: true }];
+  assert.ok(sim.whyPhonePool());
+  sim.s.queue = [];
+  sim.startPool('sam', 5000);
+  sim.poolBroke();
+  assert.equal(sim.s.cash, cash);
+  assert.equal(sim.s.match, null);
 });
 test('a tired hand shakes, and class time at the game house can reach Dad', () => {
   const sim = fresh();

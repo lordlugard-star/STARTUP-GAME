@@ -19,8 +19,8 @@ export const POCKETS = [-1, 1].flatMap(sy => [
   ...[-1, 1].map(sx => [sx * (LONG + 0.28), sy * (WIDE + 0.28), 0.62]),
   [0, sy * (WIDE + 0.62), 0.6],
 ]);
-const CORNER = 0.9, // from the corner to the end of the cushion
-  SIDE = 0.71, // half the mouth of a side pocket
+const CORNER = 0.97, // from the corner to the end of the cushion
+  SIDE = 0.76, // half the mouth of a side pocket
   turned = (deg, len) => [Math.cos((deg * Math.PI) / 180) * len, Math.sin((deg * Math.PI) / 180) * len],
   [CX, CY] = turned(38, 0.9), // how the cushion turns into a corner pocket
   [SX, SY] = turned(76, 0.6); // and into a side pocket

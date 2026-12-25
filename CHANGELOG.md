@@ -2,6 +2,26 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.32.0, 25 December 2026: real pool
+What you see
+- The pool table plays 8-ball: fifteen balls with numbers, solids and stripes, a break, and the 8 at the end in the pocket that you choose.
+- You decide where to hit the white ball. High makes it follow, low brings it back, left and right give it English. Tap the white ball in the corner.
+- The balls slide, roll and spin like real ones. A cushion sends them back at the right angle, and English changes that angle.
+- Three lines help you aim: where the white ball goes, where the ball that you hit goes, and in blue where the white ball goes after that. They get longer when you play more.
+- The real fouls: the wrong ball first, no ball that reaches a cushion, or the white ball in a pocket. Then the other one has the white ball in hand and puts it where they want.
+- Bobo, Mama Joe and Old Sam play by the same rules. Bobo sees little, Old Sam thinks about his next shot.
+- 8 Ball is an app on your phone: play them for fun, without money, or practise alone and play the same shot again as often as you like.
+
+Changed
+- A full game with seven balls each is what you get first. The short one with three is still there.
+- The buttons do not lie over the table any more, and a slow finger aims more finely.
+
+Fixed
+- A message about your class could stay in front of the pool table and the okada ride.
+- If a small game breaks, it closes, and you get your money back.
+
+Saves that you already have still work.
+
 ## 0.31.0, 25 December 2026: getting users
 Ads
 - A new app on your phone: Ads. You choose who sees it, what it says, the color, how much a day and for how long. You can write your own words, and you see the ad as others will see it.

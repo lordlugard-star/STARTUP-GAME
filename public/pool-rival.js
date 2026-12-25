@@ -4,7 +4,13 @@ import { LONG, WIDE, R, POCKETS, FOOT, allowed, attempt, canPlace, copy, place, 
 
 const far = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 // Where a ball has to go for a pocket: the middle of its mouth.
-const MOUTHS = POCKETS.map(([x, y]) => ({ x: x && Math.sign(x) * (LONG - 0.12), y: Math.sign(y) * (WIDE + (x ? -0.12 : 0.05)) }));
+const MOUTHS = POCKETS.map(([x, y]) => ({
+  x: x && Math.sign(x) * (LONG - 0.12),
+  y: Math.sign(y) * (WIDE + (x ? -0.12 : 0.05)),
+}));
+
+// A ball that already hangs in the mouth only needs a push into the hole.
+const goal = (b, hole) => (far(b, MOUTHS[hole]) < 1 ? { x: POCKETS[hole][0], y: POCKETS[hole][1] } : MOUTHS[hole]);
 
 const clear = (game, a, b, skip) => {
   const L = far(a, b) || 1;
@@ -21,12 +27,13 @@ export function chances(game) {
     list = [];
   for (const b of game.balls) {
     if (b.in || !b.n || !allowed(game, b.n)) continue;
-    MOUTHS.forEach((m, hole) => {
-      const d2 = far(b, m),
+    MOUTHS.forEach((_, hole) => {
+      const m = goal(b, hole),
+        d2 = far(b, m),
         ghost = { x: b.x - ((m.x - b.x) / d2) * 2 * R, y: b.y - ((m.y - b.y) / d2) * 2 * R },
         d1 = far(w, ghost),
         cut = ((ghost.x - w.x) * (m.x - b.x) + (ghost.y - w.y) * (m.y - b.y)) / (d1 * d2),
-        open = m.x ? 1 : Math.abs(m.y - b.y) / d2; // a side pocket is narrow from the side
+        open = POCKETS[hole][0] ? 1 : Math.abs(m.y - b.y) / d2; // a side pocket is narrow from the side
       if (!(cut > 0.2) || open < 0.55 || !clear(game, w, ghost, [w, b]) || !clear(game, b, m, [w, b])) return;
       const start = 1.45 * Math.sqrt(3.2 * d2 + 12); // how fast that ball has to leave
       list.push({
@@ -41,13 +48,14 @@ export function chances(game) {
   return list.sort((a, b) => b.score - a.score);
 }
 // With the white ball in hand: behind the easiest ball, straight to its pocket.
-function put(game) {
+function put(game, rnd) {
   let best = null;
   for (const b of game.balls) {
     if (b.in || !b.n || !allowed(game, b.n)) continue;
-    for (const m of MOUTHS)
+    for (const hole of MOUTHS.keys())
       for (const back of [2, 3, 4.5]) {
-        const d = far(b, m),
+        const m = goal(b, hole),
+          d = far(b, m),
           x = b.x - ((m.x - b.x) / d) * back,
           y = b.y - ((m.y - b.y) / d) * back,
           score = 1 / (d + back * 0.3);
@@ -55,7 +63,8 @@ function put(game) {
           best = { score, x, y };
       }
   }
-  if (best) place(game, best.x, best.y);
+  if (best) return place(game, best.x, best.y);
+  for (let i = 0; i < 60 && !chances(game).length; i++) place(game, (rnd() - 0.5) * 2 * LONG, (rnd() - 0.5) * 2 * WIDE);
 }
 
 // Finds a shot: { angle, power, right, up, called, x, y }, with x, y where the white ball lies then.
@@ -75,7 +84,7 @@ export function* think(game, who, rnd = Math.random) {
     place(game, w.x, (rnd() - 0.5) * 4);
     return ready({ angle: Math.atan2(-w.y, FOOT - w.x), power: 0.97, up: 0.1 });
   }
-  if (game.hand === 'any') put(game);
+  if (game.hand === 'any') put(game, rnd);
   if (game.hand === 'head' && !chances(game).length)
     for (let y = 1 - WIDE; y < WIDE && !chances(game).length; y += 1) place(game, w.x, y);
 
@@ -105,7 +114,14 @@ export function* think(game, who, rnd = Math.random) {
           [1, 0, 0],
           [1.4, 0, 0],
         ]) {
-      trial({ angle: c.angle, power: powerOf(c.speed * push), up, right, easy: c.score, called: eight ? c.hole : null });
+      trial({
+        angle: c.angle,
+        power: powerOf(c.speed * push),
+        up,
+        right,
+        easy: c.score,
+        called: eight ? c.hole : null,
+      });
       yield;
     }
   // Nothing goes in: at least hit the right ball, also over a cushion.
@@ -113,7 +129,8 @@ export function* think(game, who, rnd = Math.random) {
     const own = game.balls.filter(b => !b.in && b.n && allowed(game, b.n)).sort((a, b) => far(w, a) - far(w, b)),
       seen = own.filter(b => clear(game, w, b, [w, b]));
     for (const b of seen.slice(0, 3)) {
-      for (const power of [0.35, 0.5]) trial({ angle: Math.atan2(b.y - w.y, b.x - w.x), power, called: eight ? 0 : null });
+      for (const power of [0.35, 0.5])
+        trial({ angle: Math.atan2(b.y - w.y, b.x - w.x), power, called: eight ? 0 : null });
       yield;
     }
     if (who.tries > 2)
