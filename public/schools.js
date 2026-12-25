@@ -2,7 +2,7 @@
 // The numbers are under schools and campus.mates in balance.json.
 // The schools are invented. They are not real places.
 
-// look: the colours of its buildings, see campus.js and lecture-hall.js.
+// look: the colours of its buildings, see campus.js.
 // favour: what this school can do for your startup, once a semester.
 export const SCHOOLS = {
   kolemba: {

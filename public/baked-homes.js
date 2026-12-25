@@ -1,18 +1,8 @@
 // Homes that are a file, like the rooms in interiors.js. Their walls and furniture are in public/places/<name>.bin, and
 // each fills the whole plot, back to z = -4. What you use or buy is still a thing of its own, such as the desk.
 // ghosts: things that the file already shows. Ours is there only to say where you lie or stand.
-const PI = Math.PI;
-// Something round that you walk around, as a row of small solids. [x, z] is its middle, r how far out, from a0 to a1 in
-// half turns: 0 is the front, 0.5 the right side, 1 the back.
-const curve = ([x, z], r, a0, a1, half = 0.2, tall = 1, tap) => {
-  const n = Math.ceil(((a1 - a0) * PI * r) / 0.25);
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const a = (a0 + ((a1 - a0) * i) / n) * PI,
-      u = x + Math.sin(a) * r,
-      v = z + Math.cos(a) * r;
-    return [u - half, v - half, u + half, v + half, tall, tap];
-  });
-};
+import { curve } from './curve.js';
+
 const LIVING = [4.25, 0.35],
   BEDROOM = [11.05, -0.85];
 

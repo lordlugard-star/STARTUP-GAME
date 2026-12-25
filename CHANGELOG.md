@@ -2,6 +2,17 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.41.0, 25 December 2026: The Circle
+What you see
+- The school is new inside: a round lecture hall with three rows of seats that go up, a stage for the lecturer and a ring of screens above it. Next to it are a library, a round sofa under a tree, and the desk where you pay your fees.
+- You sit at the end of the first row. Today's lesson is on the screen next to the stage.
+- All six universities have this hall. From the street they keep their own colours.
+
+What changed in the code
+- `lecture-hall.js` is gone. The clock and the fan of the small office are in `office-things.js`.
+
+Saves that you already have still work.
+
 ## 0.40.0, 25 December 2026: Sky penthouse
 What you see
 - A new home in the centre, in the Homes app: Sky penthouse, two floors on top of a tower. A fire in the living room, the bedroom upstairs, a pool and a red car on the roof, and the city around you, with lights at night.
