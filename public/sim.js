@@ -42,6 +42,8 @@ import * as night from './rules/night.js';
 import * as progress from './rules/progress.js';
 import * as offers from './rules/offers.js';
 import * as live from './rules/live.js';
+import * as traffic from './rules/traffic.js';
+import * as ads from './rules/ads.js';
 import { SOURCES } from './training.js';
 import { EATEN } from './money-book.js';
 import { BANDS } from './live.js';
@@ -89,6 +91,8 @@ export const SUBJECTS = [
   offers,
   live,
   world,
+  traffic,
+  ads,
 ];
 
 export const ACTIONS = {
@@ -208,6 +212,8 @@ export class Sim {
     this.dropLive();
     this.dropTales();
     this.dropProgress();
+    this.dropTraffic();
+    this.dropAds();
     this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
@@ -562,6 +568,8 @@ export class Sim {
     this.trainTick(min);
     this.nightTick();
     this.payTick(min);
+    this.adTick(min);
+    this.floodTick(min);
     this.progressTick();
     this.runSoon();
     const before = Math.floor(s.t / DAY),
@@ -666,6 +674,7 @@ export class Sim {
       if (c?.newUsers && this.launched && !this.needsSale && !this.person(a.target)) {
         const n = 1 + Math.floor(this.rnd() * c.newUsers);
         s.users += n;
+        this.came('known', n);
         this.milestones();
         this.on('toast', n > 1 ? `They signed up and told friends: +${n} users` : 'They signed up: +1 user');
       }
@@ -725,6 +734,7 @@ export class Sim {
       P = this.b.product,
       before = Math.floor(s.users),
       today = this.day - 1;
+    this.hypeNight();
     if (s.spread)
       s.users -=
         s.users *
@@ -733,14 +743,17 @@ export class Sim {
           (P.baseUsersLostPerDay + P.extraLostPerBug * s.bugs * (1 - this.boost('databases'))) * this.lossBoost,
         );
     // Growth slows as you run out of people to reach (only matters long after the win).
-    if (this.launched && s.spread)
-      s.users +=
+    if (this.launched && s.spread) {
+      const n =
         Math.max(0, 1 - s.users / 2e6) *
         (this.idea?.growth ?? 1) *
         this.growthBoost *
         (this.levelInfo.baseNewUsers +
           s.users * this.levelInfo.wordOfMouth +
-          s.hype * s.level * P.newUsersPerHypePerLevel);
+          s.hype * s.level * P.newUsersPerHypePerLevel * clamp(s.users / P.hypeFullAt, 0.1, 1)); // few people can only tell a few
+      s.users += n;
+      this.came('alone', n, today);
+    }
     const income = Math.round(this.dailyIncome * this.payPart),
       costs = this.dailyCosts;
     costs.total += this.teamPay - costs.pay; // people who came late or had a day off cost less
@@ -754,6 +767,7 @@ export class Sim {
     this.customersNight();
     this.officeNight();
     this.teamNight(today);
+    this.adsNight();
     this.wayNight();
     s.hype *= P.hypeKeptOvernight;
     this.schoolNight();
@@ -817,6 +831,7 @@ export class Sim {
     this.payMorning();
     this.teamMorning();
     this.pitchMorning();
+    this.trafficMorning();
     this.bookMorning();
     this.on('morning');
   }

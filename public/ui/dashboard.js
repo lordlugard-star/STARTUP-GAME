@@ -31,11 +31,20 @@ const PAGES = {
       top = Math.max(1, ...days),
       [label, each] = A.now,
       names = s.accounts.length ? s.accounts.map(a => a.name) : FIRST_NAMES,
+      from = sim.cameFrom(),
       hour = Math.floor(s.t / 60); // the list changes every hour
     return `<div class="stats">${stat(A.people, num(s.users))}${stat('They pay', num(sim.paying))}${stat('Income a day', money(sim.dailyIncome))}${stat('Owed to you', money(sim.owed), sim.owed)}</div>
       ${s.toShip ? `<button class="tip" data-do="dash:product">You can add a new feature. Choose one.</button>` : ''}${sim.openAsks.length ? `<button class="tip" data-do="dash:inbox">${sim.openAsks.length === 1 ? 'A customer is' : sim.openAsks.length + ' customers are'} waiting for your answer.</button>` : ''}
       ${!s.project && startable(sim) ? `<button class="tip" data-do="dash:big">Your computer is strong enough for something big: ${esc(startable(sim).name)}.</button>` : ''}
       ${days.length > 1 ? `<h3>${A.people}, last ${days.length} days</h3><div class="hist" role="img" aria-label="From ${num(days[0])} to ${num(days.at(-1))}">${days.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}
+      ${
+        from.length
+          ? `<h3>Where new people came from, last 7 days</h3><p>${from
+              .slice(0, 3)
+              .map(([name, n]) => `${esc(name)}: <b>${num(n)}</b>`)
+              .join('<br />')}</p><button class="quiet" data-do="app:traffic">See all of it</button>`
+          : ''
+      }
       <h3>Right now</h3><p>${label}: <b>${num(Math.round(s.users * each))}</b></p>
       ${
         s.users >= 1

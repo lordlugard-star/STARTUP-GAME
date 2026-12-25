@@ -16,6 +16,7 @@ import { storyPage } from './story.js';
 import { frontierPage } from './frontier.js';
 import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
+import { adsPage, trafficPage } from './ads.js';
 
 const APPS = {
   calendar: [
@@ -60,6 +61,7 @@ const APPS = {
     '<path d="M3 19c4-9 14-9 18 0M12 3v5M5 6l3 4M19 6l-3 4"/><circle cx="12" cy="16" r="1.5"/>',
   ],
   shop: ['Shop', '#1f7a4d', '<path d="M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/>'],
+  ads: ['Ads', '#d6336c', '<path d="M3 10v4h4l9 5V5l-9 5zM7 14l1.500 6h3L10 15.700M19 9.500a4 4 0 0 1 0 5"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
   office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
@@ -89,7 +91,7 @@ const APPS = {
 // The home screen: each group has a name, so that you know where to look.
 const GROUPS = {
     Social: ['social', 'messages', 'contacts', 'alerts'],
-    Startup: ['startup', 'first', 'team', 'work'],
+    Startup: ['startup', 'first', 'ads', 'team', 'work'],
     Tech: ['shop', 'frontier'],
     School: ['school', 'calendar'],
     Life: ['bank', 'office', 'jobs', 'story'],
@@ -194,6 +196,8 @@ export function phoneView(sim, balance, ui) {
     story: () => storyPage(sim),
     frontier: () => frontierPage(sim, ui.person),
     work: () => teamPage(sim, ui.person),
+    ads: () => adsPage(sim, ui.person),
+    traffic: () => trafficPage(sim),
     music: () => musicPage(),
     bank: () => {
       const c = sim.dailyCosts,
@@ -214,7 +218,7 @@ export function phoneView(sim, balance, ui) {
     )
       .map(
         ([name, ids]) =>
-          `<section class="apps${ids.length < 3 ? ' half' : ''}"><h3>${name}</h3>${ids
+          `<section class="apps${ids.length < 3 ? ' half' : ids.length > 4 ? ' five' : ''}"><h3>${name}</h3>${ids
             .filter(id => s.lab.began || !LATER.includes(id))
             .map(icon)
             .join('')}</section>`,

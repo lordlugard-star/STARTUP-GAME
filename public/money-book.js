@@ -24,6 +24,8 @@ export const BOOK = {
   hire: ['Contracts', 'You pay this once, when they sign. Their daily pay comes on top'],
   fired: ['Sending somebody away', 'The rest of their contract'],
   treat: ['Treats for your team', 'You paid for everybody'],
+  ads: ['Your ads', 'They take a part of the day’s money every hour'],
+  crowd: ['A bigger server', 'For the day when everybody came at once'],
   servers: ['Servers', 'The computers that run your app. More people cost more, every night'],
   light: ['Electricity', 'Your machines use it all night'],
   repair: ['Repairs', 'Something broke'],

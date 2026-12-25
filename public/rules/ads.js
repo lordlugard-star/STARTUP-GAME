@@ -1,0 +1,181 @@
+// Ads that you pay for. You choose who sees it, what it says and how much a day. It spends your money by the hour, and you
+// see what comes back. Which words work for whom is mixed in every game. The words are in ads.js, the numbers under ads in
+// balance.json.
+import { AUDIENCES, ANGLES, LINES, COLORS, REFUSED, NO_MONEY } from '../ads.js';
+import { IDEAS } from '../story.js';
+import { DAY } from './common.js';
+
+// list: { id, aud, angle, text, color, perDay, days, state, from, until, spent, seen, taps, came, part, post }.
+// state: check (they look at it first), on, done, stopped, refused, broke. taste: { audience: { angle: factor } }.
+// tired: how much money each audience has seen already. luck: how today goes. told: you know that ads can bring somebody.
+export const fields = () => ({ ads: { list: [], taste: null, tired: {}, luck: { day: 0, x: 1 }, told: false } });
+
+export const rules = {
+  adOfId(id) {
+    return this.s.ads.list.find(a => a.id === +id);
+  },
+  get adsOn() {
+    return this.s.ads.list.filter(a => a.state === 'on' || a.state === 'check');
+  },
+  adLine(angle) {
+    return LINES[this.s.idea]?.[angle] || '';
+  },
+  get adTaste() {
+    const A = this.s.ads;
+    return (A.taste ||= Object.fromEntries(
+      Object.keys(AUDIENCES).map(id => {
+        const words = this.shuffled(this.b.ads.words);
+        return [id, Object.fromEntries(Object.keys(ANGLES).map((k, i) => [k, words[i]]))];
+      }),
+    ));
+  },
+  // How many of the people who tapped stay, by how much this group needs what you build.
+  adJoin(aud) {
+    const { join } = this.b.ads,
+      { leads } = AUDIENCES[aud];
+    return leads.reduce((a, who) => a + join[IDEAS[this.s.idea].fit[who]], 0) / leads.length;
+  },
+  whyAd(perDay = 0) {
+    return !this.launched || !this.idea
+      ? 'Build something first'
+      : this.adsOn.length >= this.b.ads.most
+        ? `${this.b.ads.most} ads at once is the most`
+        : this.s.cash < perDay
+          ? 'Not enough cash'
+          : '';
+  },
+  startAd({ aud, angle, text, color, perDay, days }) {
+    const A = this.b.ads,
+      words = String(text || '')
+        .trim()
+        .slice(0, A.letters);
+    if (!AUDIENCES[aud] || !ANGLES[angle] || !A.budgets.includes(perDay) || !A.days.includes(days)) return;
+    if (!words || this.whyAd(perDay)) return;
+    const ad = {
+        id: this.s.nid++,
+        aud,
+        angle,
+        text: words,
+        color: COLORS.includes(color) ? color : COLORS[0],
+        perDay,
+        days,
+        state: 'check',
+        t: this.s.t,
+        spent: 0,
+        seen: 0,
+        taps: 0,
+        came: 0,
+        part: 0,
+      },
+      { list } = this.s.ads;
+    list.push(ad);
+    if (list.length > A.keep)
+      list.splice(
+        list.findIndex(a => !this.adsOn.includes(a)),
+        1,
+      );
+    this.soon(this.between(A.review), 'adChecked', ad.id);
+    return ad;
+  },
+  adChecked(id) {
+    const a = this.adOfId(id),
+      A = this.b.ads;
+    if (a?.state !== 'check') return;
+    if (a.angle === 'big' && a.text === this.adLine('big') && this.rnd() < A.refuse) {
+      a.state = 'refused';
+      return this.alert({ kind: 'startup', title: 'Your ad', text: REFUSED, go: `ad:${id}`, once: true });
+    }
+    Object.assign(a, { state: 'on', from: this.s.t, until: this.s.t + a.days * DAY });
+    this.s.traffic.seeds++;
+    a.post = this.feed({ who: 'me', kind: 'advert', ad: id, color: a.color, text: a.text, likes: 0 }).id;
+    const n = Math.round(this.between(A.comments));
+    for (let i = 0; i < n; i++) this.soon(60 + this.rnd() * Math.min(2, a.days) * 1000, 'commentComes', a.post);
+  },
+  // How many people look at their phone in this hour, compared with a normal one.
+  get phoneHour() {
+    const { hours } = this.b.ads,
+      h = this.minuteOfDay / 60,
+      day = hours.reduce((a, [from, x], i) => a + x * ((hours[i + 1]?.[0] ?? 24) - from), 0) / 24;
+    return hours.findLast(([from]) => h >= from)[1] / day;
+  },
+  get adLuck() {
+    const L = this.s.ads.luck;
+    if (L.day !== this.day) {
+      let roll = this.rnd();
+      const day = this.b.ads.luck.find(([p]) => (roll -= p) < 0) || this.b.ads.luck[1];
+      Object.assign(L, { day: this.day, x: day[1] });
+    }
+    return L.x;
+  },
+  // Every step of the clock.
+  adTick(min) {
+    const s = this.s,
+      A = this.b.ads;
+    for (const a of s.ads.list) {
+      if (a.state !== 'on') continue;
+      const X = AUDIENCES[a.aud],
+        cost = Math.min((a.perDay / DAY) * this.phoneHour * min, a.perDay * a.days - a.spent);
+      if (s.cash < cost) {
+        a.state = 'broke';
+        this.alert({ kind: 'startup', title: 'Your ad', text: NO_MONEY, go: `ad:${a.id}`, once: true });
+        continue;
+      }
+      this.book(-cost, 'ads');
+      a.spent += cost;
+      const seen = cost * A.seen * X.reach,
+        old = (s.ads.tired[a.aud] || 0) / X.size,
+        taps = (seen * A.tap * this.adTaste[a.aud][a.angle] * this.adLuck * (0.4 + 1.2 * this.rnd())) / (1 + old);
+      s.ads.tired[a.aud] = (s.ads.tired[a.aud] || 0) + cost;
+      a.seen += seen;
+      a.taps += taps;
+      a.part += taps * this.adJoin(a.aud) * this.firstLook;
+      const n = Math.floor(a.part);
+      if (n) {
+        a.part -= n;
+        a.came += this.arrive(n, 'ads');
+        if (!s.ads.told) {
+          s.ads.told = true;
+          this.alert({
+            kind: 'startup',
+            title: 'Somebody came from your ad',
+            text: 'You do not know them, and they do not know you. They just came.',
+            go: `ad:${a.id}`,
+            once: true,
+          });
+        }
+      }
+      const p = this.postOf(a.post);
+      if (p) p.likes = Math.round(a.taps * 0.4);
+      if (s.t >= a.until || a.spent >= a.perDay * a.days - 1e-6) this.endAd(a.id, 'done');
+    }
+  },
+  endAd(id, state = 'stopped') {
+    const a = this.adOfId(id);
+    if (!a || !this.adsOn.includes(a)) return;
+    a.state = state;
+    if (state === 'done')
+      this.alert({
+        kind: 'startup',
+        title: 'Your ad is finished',
+        text: a.came ? `${a.came === 1 ? '1 person' : `${a.came} people`} came from it.` : 'Nobody came from it.',
+        go: `ad:${id}`,
+      });
+  },
+  stopAds() {
+    for (const a of this.adsOn) this.endAd(a.id);
+  },
+  adsNight() {
+    const { tired } = this.s.ads;
+    for (const k in tired) tired[k] *= this.b.ads.tired;
+  },
+  // What one new person cost.
+  costOf(a) {
+    return a.came ? a.spent / a.came : 0;
+  },
+  // Groups and words that do not exist any more.
+  dropAds() {
+    const A = this.s.ads;
+    A.list = A.list.filter(a => AUDIENCES[a.aud] && ANGLES[a.angle]);
+    if (A.taste && Object.keys(AUDIENCES).some(id => Object.keys(ANGLES).some(k => !A.taste[id]?.[k]))) A.taste = null;
+  },
+};

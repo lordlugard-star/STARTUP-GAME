@@ -34,6 +34,8 @@ export const rules = {
     const s = this.s;
     if (!s.ideas.includes(id) || s.idea === id) return;
     if (s.idea) {
+      this.stopAds();
+      this.stopTraffic();
       s.points = 0;
       s.level = 0;
       s.bugs = 0;

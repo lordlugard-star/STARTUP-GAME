@@ -227,7 +227,7 @@ test('a one day contract is one day of work', () => {
     assert.equal(sim.person(p.id), undefined);
   }
 });
-test('a promoter brings people before strangers come, then hype does it', () => {
+test('a promoter brings people and hype, also after strangers come', () => {
   const [sim, p] = oneOf('promoter');
   sim.s.sales = 1;
   sim.rnd = () => 0.5;
@@ -238,7 +238,7 @@ test('a promoter brings people before strangers come, then hype does it', () => 
   sim.s.spread = true;
   const now = sim.s.users;
   sim.workOf(p, 1);
-  assert.equal(sim.s.users, now);
+  assert.ok(sim.s.users > now);
   assert.ok(sim.s.hype > 0);
 });
 test('a promoter cannot make the first sale for you', () => {

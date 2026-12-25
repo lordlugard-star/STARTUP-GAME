@@ -2,6 +2,7 @@
 import { SMALL_TALK, WELCOME, GOODBYE, ISSUES, SAY } from '../teamwork.js';
 import { CIRCLES } from '../story.js';
 import { LEVELS } from '../builders.js';
+import { PROMOTER_DAY } from '../traffic.js';
 import { money, clamp } from './common.js';
 
 const NAMES = [
@@ -217,15 +218,26 @@ export const rules = {
       s.hype = clamp(s.hype + o.hype * k);
       d.hype += s.hype - was;
     }
-    if (o.peopleBeforeSpread && this.canBring) {
-      p.reach = (p.reach || 0) + o.peopleBeforeSpread * k;
-      for (; p.reach >= 1; p.reach--) d.users += this.join(this.pick(this.openCircles), 1);
+    if (o.people && this.canBring) {
+      p.reach = (p.reach || 0) + o.people * k * this.luckOf(p);
+      for (; p.reach >= 1; p.reach--)
+        d.users += this.openCircles.length ? this.join(this.pick(this.openCircles), 1, 'team') : this.arrive(1, 'team');
     }
     this.taskWork(p, part * this.speedOf(p));
   },
-  // Before strangers come, hype does nothing. A promoter then brings people from the groups you know.
+  // How the day of a promoter goes: nobody, a few, or a crowd. It is rolled once a day.
+  luckOf(p) {
+    if (p.luck?.day !== this.day) {
+      const { days } = this.b.staff.roles[p.role];
+      let roll = this.rnd();
+      const [, from, to] = days.find(([part]) => (roll -= part) < 0) || days[1];
+      p.luck = { day: this.day, x: this.between([from, to]) };
+    }
+    return p.luck.x;
+  },
+  // A promoter brings people when somebody has bought it: first from the groups you know, then strangers.
   get canBring() {
-    return this.launched && !!this.idea && !this.needsSale && !this.s.spread && this.openCircles.length > 0;
+    return this.launched && !!this.idea && !this.needsSale;
   },
   get openCircles() {
     return Object.keys(CIRCLES).filter(c => (this.s.people[c] || 0) < CIRCLES[c].size);
@@ -240,9 +252,15 @@ export const rules = {
     const counts = worked.filter(p => Object.entries(p.done).some(([k, n]) => k !== 'part' && Math.round(n)));
     if (counts.length)
       this.write(null, 'Done today. ' + counts.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
+    for (const p of worked) if (p.role === 'promoter' && this.canBring) this.tellsOfDay(p);
     const sum = { points: 0, bugs: 0, hype: 0, users: 0 };
     for (const p of worked) for (const k in sum) sum[k] += p.done[k];
     this.alert({ kind: 'team', title: 'Your team finished for today', text: this.doneText(sum), go: 'app:team' });
+  },
+  tellsOfDay(p) {
+    const n = p.done.users,
+      kind = !n && p.luck?.x === 0 ? 'none' : n >= this.b.staff.life.crowdFrom ? 'lots' : '';
+    if (kind) this.write(p, this.unused(`day:${kind}`, PROMOTER_DAY[kind]).replace('{n}', n));
   },
   doneText(d) {
     const say = (n, one, many = one) => {
@@ -279,7 +297,7 @@ export const rules = {
     else if (p.role === 'promoter' && !this.launched) now = 'Cannot help much until your product is ready.';
     else if (p.role === 'promoter' && this.needsSale) now = 'Make your first sale. Then they can bring people.';
     else if (p.role === 'promoter' && this.canBring)
-      now = `Brings people you know. After ${this.b.circles.spreadAt} users, hype brings strangers every night.`;
+      now = 'Brings people and hype. Some days nobody, some days a crowd.';
     return [now, slow].filter(Boolean).join(' ');
   },
   // They are paid for the part of the day they worked.

@@ -159,7 +159,8 @@ export const rules = {
       did.hype = clamp(s.hype + G.hype * more) - s.hype;
       s.hype += did.hype;
     }
-    if (G.people && this.canBring) did.users = this.join(this.pick(this.openCircles), G.people);
+    if (G.people && this.canBring && !s.spread && this.openCircles.length)
+      did.users = this.join(this.pick(this.openCircles), G.people, 'events');
     const late = G.collects && s.accounts.find(a => a.owes);
     if (late && this.rnd() < this.b.campus.collectChance)
       Object.assign(did, { money: this.settleAccount(late), from: late.name });
