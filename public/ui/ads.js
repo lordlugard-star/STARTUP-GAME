@@ -157,7 +157,7 @@ export function trafficPage(sim) {
       }`,
     foot: `<div class="ad-foot">${
       on && shown
-        ? `<button class="go" data-do="moreserver" ${why ? 'disabled' : ''}>${f.server ? 'The bigger server runs' : `Bigger server for today<small>${money(sim.serverPrice)}</small>`}</button>`
+        ? `<button class="go" data-do="moreserver" ${why ? 'disabled' : ''}>${f.server ? 'The bigger server runs' : `Bigger server<small>${money(sim.serverPrice)}</small>`}</button>`
         : '<button class="go" data-do="app:ads">Ads</button>'
     }${shown && !f.known ? `<button class="quiet" data-do="asknew" ${ask ? 'disabled' : ''}>${esc(ask || 'Ask one of them')}</button>` : ''}${shown && f.known && sim.postOf(f.post) ? `<button class="quiet" data-do="social:${f.post}">See the post</button>` : ''}</div>`,
   };

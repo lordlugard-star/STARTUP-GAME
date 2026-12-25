@@ -2,6 +2,27 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.31.0, 25 December 2026: getting users
+Ads
+- A new app on your phone: Ads. You choose who sees it, what it says, the color, how much a day and for how long. You can write your own words, and you see the ad as others will see it.
+- It takes your money hour by hour, and the clock goes on while you look at the numbers: how many saw it, tapped and stayed, and what one new person cost you. Stop it whenever you like.
+- Every group likes other words, and that is different in every game, so you have to try. People who do not need your idea cost much more. Not every ad is allowed.
+- People write comments under your ad, and you can win them there.
+
+People come from what you do
+- When you mention your app under somebody's post, the people who read that post may come too: often nobody, sometimes a few, now and then many. Under your comment you see how many it brought.
+- Your own posts bring people as well, more when more people follow you.
+- When somebody comments on your post, you know it soon. One tap opens the post at that comment. Comments that come together are one notification, and it does not come back.
+- A promoter has good days and bad days: nobody, a few, or a crowd. They tell you when it was one of those. They go on bringing people after your first 50.
+- My startup shows where new people came from in the last 7 days. "See all of it" shows them hour by hour.
+- Something can happen that you did not plan.
+
+Changed
+- It was easy to get stuck before 50 users, because nobody came by themselves and hype did nothing. Now hype brings one or two people a night, and everything above helps too.
+- After 50 users strangers come more slowly at first, and faster the more people you have. Winning takes about as many days as before.
+
+Saves that you already have still work.
+
 ## 0.30.0, 25 December 2026: an office for your team
 What you see
 - Your team works in your room only at the start, and two people fit there. When you have some money, you rent an office in town: one room, a whole floor, or the top floor, for 4, 8 or 14 people. It is in the Homes app under Team office.

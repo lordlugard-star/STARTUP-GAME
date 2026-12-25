@@ -6150,6 +6150,10 @@ body.no-startup #school hr {
 .apps.five {
   grid-template-columns: repeat(5, 1fr);
 }
+.apps.five .app {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
 .ad-pic {
   display: grid;
   gap: 18px;
@@ -6223,6 +6227,7 @@ body.no-startup #school hr {
 }
 .ad-foot small {
   display: block;
+  color: inherit;
   font-weight: 500;
 }
 .ad-picks {
@@ -6343,4 +6348,10 @@ body.no-startup #school hr {
 }
 .comment.new {
   background: #0f2233;
+}
+.app-social .comment {
+  padding-right: 14px;
+}
+.under-post em {
+  white-space: nowrap;
 }

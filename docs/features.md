@@ -92,6 +92,12 @@ The numbers come from `public/balance.json`.
 | Buildings you can enter | 0.4.0 | Feel | The town feels like a real place with people in it. |
 | Game house: pool, darts, Okada Rush | 0.8.0 | Medium | Fun and small prizes. The first win against each person brings something. In class time somebody may tell Dad. |
 | Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
+| Ads | 0.31.0 | Big | From 1,000 FCFA a day. The right people with the right words cost about 100 to 400 FCFA each, the wrong ones 1,000 and more. One user brings about 20 FCFA a day at level 1, so a good ad pays for itself in two or three weeks and a bad one never does. |
+| Mentions that bring people | 0.31.0 | Medium | About one person for each comment under somebody's post, sometimes ten. Each more on the same day brings less. |
+| Comments that you hear about | 0.31.0 | Medium | One notification for all new comments on a post, at most every three hours of the game. One tap opens it. |
+| A promoter's good and bad days | 0.31.0 | Medium | About 1 day in 5 brings nobody, 1 in 10 brings a crowd. Also after your first 50 users. |
+| Where people come from | 0.31.0 | Medium | You see what works, and can do more of it. |
+| Slow start, no dead end | 0.31.0 | Big | Before 50 users hype brings one or two people a night, so you never stand still. After 50 it grows step by step and not all at once. |
 | Writing to people under their comment | 0.27.0 | Medium | You answer everybody under your post one by one without leaving it, so a good post is worth more. |
 
 ## The frontier
