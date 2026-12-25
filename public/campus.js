@@ -1,5 +1,5 @@
 // Your university, seen from the street: a gate with its name, a courtyard with a mango tree, two floors of classrooms
-// with open galleries, a clock tower, and the round lecture hall. The inside is in lecture-hall.js.
+// with open galleries, a clock tower, and the round lecture hall. The inside is the school in interiors.js.
 import * as THREE from 'three';
 import { makeSign } from './props-basic.js';
 

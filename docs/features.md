@@ -47,7 +47,7 @@ The numbers come from `public/balance.json`.
 | CA and exam | 0.17.0 | Big | The CA (with the register) is 30 marks and comes without a warning. The exam is 70. You need 50 on average, so skipping class to build is a real risk. |
 | School points and favours | 0.17.0 | Medium | 10 or 15 points buy hype, cash, code or people for your startup, once a semester each. |
 | Classmates in your team | 0.17.0 | Big | Up to three, each with one role. They work every evening without pay, for 3% to 5% of your company each. |
-| The school building | 0.17.0 | Feel | A campus and a lecture hall in the colours of your university. |
+| The school building | 0.17.0 | Feel | A campus in the colours of your university. The hall inside is new since 0.41.0. |
 | Dad's trust | 0.3.0 | Big | While he trusts you, he pays the rent of your first room. |
 
 ## Your startup
@@ -100,6 +100,7 @@ The numbers come from `public/balance.json`.
 | Founders floor | 0.38.0 | Feel | The office for 14 people is the one that you dream of. It gives a reason to grow the team that far. |
 | Dune villa | 0.39.0 | Big | A luxury home after the villa, for 12 million FCFA. Money has something new to go to when the startup does well. |
 | Sky penthouse | 0.40.0 | Big | The top home, for 25 million FCFA, above the city. The dream to work for after the villas. |
+| The Circle | 0.41.0 | Feel | Every university has a round lecture hall now, with a library, a place to sit with friends, and a desk for the fees. |
 | 8 Ball on the phone | 0.32.0 | Small | Fun wherever you are, for 20 minutes of the day. No money, but it trains your eye for the game house. |
 | Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
 | Ads | 0.31.0 | Big | From 1,000 FCFA a day. The right people with the right words cost about 100 to 400 FCFA each, the wrong ones 1,000 and more. One user brings about 20 FCFA a day at level 1, so a good ad pays for itself in two or three weeks and a bad one never does. |

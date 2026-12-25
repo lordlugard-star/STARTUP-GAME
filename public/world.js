@@ -4,7 +4,7 @@ import { makeProp, makePerson, makeSign, spotWorld } from './props.js';
 import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
 import { OFFICE_ROOMS } from './office-rooms.js';
-import { makeHall } from './lecture-hall.js';
+import './office-things.js';
 import { fetchRoom, makeBaked } from './baked-room.js';
 import { makeSetup } from './setup.js';
 import { Machines } from './machine-models.js';
@@ -613,9 +613,7 @@ export class World {
   // course: what is taught at school today, see lessons.js. Its lecturer stands at the board.
   // floor: which office you rent, see office-rooms.js.
   enter(id, hour = 12, weekend = false, board = '', night = false, course = null, floor = 'small') {
-    // The hall of your university has its colours.
-    const o =
-      id === 'school' ? { ...INTERIORS[id], shell: makeHall, ...this.campus } : roomOf(id, hour, weekend, floor);
+    const o = roomOf(id, hour, weekend, floor);
     this.board = board;
     this.inside = id;
     this.night = night;

@@ -5,6 +5,8 @@
 // hang: things on the walls, signs: words on the walls, lamps: from above, light: coloured light on the floor. See decorate() in world.js.
 // night: what is different for a person on Pitch Night. false: not here then. 'only': here only then.
 // chairs and desks are places to sit. me says where you go for each action: a chair, or a spot to stand and what to look at.
+import { curve } from './curve.js';
+
 const S = { a: 0x5c3a24, b: 0x8a5a34, c: 0x4a2c1a },
   H = 0x1d1512;
 const P = (name, job, shirt, hairStyle, extra) => ({
@@ -40,10 +42,13 @@ const INVESTORS = [
 ];
 
 // The lecture hall. Three rows of two long desks. Every desk has three places.
-const ROWS = [3.1, 4.9, 6.7],
-  DESKS = [3.1, 7.3],
-  PLACE = 1.12,
-  seat = (row, desk, n) => [DESKS[desk] + (n - 1) * PLACE, ROWS[row] + 0.62, 2];
+// The Circle: the seats of the lecture hall stand in half circles, each row higher than the one in front of it.
+const HALL = [6.05, 5.95], // its middle, where the lecturer stands
+  seat = (row, n) => {
+    const a = 0.93 + ((n + 0.5) / (5 + row)) * 0.75, // in half turns, 1 is the back
+      r = 3.16 + row * 0.95;
+    return [HALL[0] + Math.sin(a * Math.PI) * r, HALL[1] + Math.cos(a * Math.PI) * r, 2 * a + 2, 0.17 + row * 0.4];
+  };
 
 export const INTERIORS = {
   cafe: {
@@ -263,65 +268,71 @@ export const INTERIORS = {
     ],
   },
   school: {
-    // Its walls and floor are in lecture-hall.js. The colours are those of your university.
-    w: 12.2,
-    d: 9.3,
-    wall: 0xe0a458,
-    trim: 0x9c4a2e,
-    models: { chair: 'lectureBench' },
-    hang: [
-      ['noticeBoard', 9.35, 1.05],
-      ['hallClock', 5.4, 2.42],
-    ],
+    // The Circle, a baked room like the game house: a round lecture hall, a library, and the desk where you pay your fees.
+    w: 18,
+    d: 10,
+    baked: 'circle',
+    air: [0xc4dbe8, 0x0f1428],
+    doorX: 9.6,
+    view: [9, 0.6, 5, 19.2],
+    rise: [...HALL, 1.75, 1.75, 0.14], // the stage
     signs: [
-      ['{board}', 5.4, 1.5, { w: 2.6, h: 1.05, ink: '#f4efe6', out: 0.03 }],
-      ['FEES', 11.4, 2.05, { w: 1.1, h: 0.42, back: '#5b2f77' }],
+      ['{board}', 9.25, 1.58, { w: 2.1, h: 1.1, ink: '#f4efe6', out: 3.36 }],
+      ['FEES', 16.4, 2.6, { w: 1.1, h: 0.42, back: '#22386b', out: 9.3 }],
     ],
-    lamps: [
-      ['ceilingFan', 3.1, 4.6],
-      ['ceilingFan', 7.3, 4.6],
+    items: [],
+    solids: [
+      ...[2.75, 3.2, 3.65, 4.1, 4.55, 5, 5.45, 5.75].flatMap(r => curve(HALL, r, 0.92, 1.69, 0.24)),
+      ...curve(HALL, 5.72, 0.86, 1.72),
+      [0, 8.7, 0.7, 10, 0.1], // outside of the round floor
+      [0.7, 9.4, 1.4, 10, 0.1],
+      [4.3, 4.2, 7.8, 7.7, 0.14, 1, 1], // the stage: you can walk on it
+      [5.95, 5.7, 7, 6.6, 1.1, 1], // the lecturer's table
+      [6.8, 6.3, 7.3, 6.8, 0.9],
+      [8.15, 3.1, 10.35, 3.6, 2.2, 1], // the board
+      [9.8, 0, 17.9, 0.45, 4.2],
+      [13.2, 0.4, 14.7, 0.7, 1],
+      [12, 1.9, 15.8, 4.3, 0.8], // the long table
+      [10.3, 6.2, 11.2, 7.1, 2], // the tree
+      [11.5, 5.3, 14.9, 7.5, 0.8], // the round sofa
+      [11.5, 7.5, 12.6, 8.5, 0.8],
+      [15.9, 6.1, 16.9, 9.4, 1.4, 1], // where you pay
+      [17.2, 1, 17.8, 1.6, 1.6],
     ],
-    items: [
-      ['lecturerDesk', 5, 1.15, 0, 1],
-      ['copier', 9.35, 0.55, 0],
-      ['feesWindow', 10.75, 2.7, 3, 1],
-      ['waterTank', 11.6, 8.5, 0],
-      ...ROWS.flatMap((z, row) => DESKS.map((x, i) => ['lectureDesk', x, z, 0, row === 2 && i === 0 ? 1 : 0])),
-    ],
-    // me is your place, in the last row.
+    // me is your place, at the end of the first row.
     chairs: {
-      a: seat(0, 0, 0),
-      b: seat(1, 1, 2),
-      c: seat(0, 1, 0),
-      d: seat(1, 0, 2),
-      e: seat(0, 0, 1),
-      f: seat(0, 1, 2),
-      g: seat(1, 0, 0),
-      h: seat(2, 1, 1),
-      me: seat(2, 0, 1),
-      x1: seat(0, 0, 2),
-      x2: seat(0, 1, 1),
-      x3: seat(1, 0, 1),
-      x4: seat(1, 1, 0),
-      x5: seat(1, 1, 1),
-      x6: seat(2, 0, 0),
-      x7: seat(2, 0, 2),
-      x8: seat(2, 1, 0),
-      x9: seat(2, 1, 2),
+      a: seat(0, 3),
+      b: seat(1, 5),
+      c: seat(0, 1),
+      d: seat(1, 3),
+      e: seat(0, 2),
+      f: seat(1, 1),
+      g: seat(0, 0),
+      h: seat(2, 5),
+      me: seat(0, 4),
+      x1: seat(1, 0),
+      x2: seat(1, 2),
+      x3: seat(1, 4),
+      x4: seat(2, 0),
+      x5: seat(2, 1),
+      x6: seat(2, 2),
+      x7: seat(2, 3),
+      x8: seat(2, 4),
+      x9: seat(2, 6),
     },
-    me: { class: 'me', lesson: [6, 2.1, 6.9, 1.2], fees: [9.9, 2.7, 11.6, 2.7], shift: [6, 2.1, 6.9, 1.2] },
+    me: { class: 'me', lesson: [5.3, 7.1, 5.5, 5.9], fees: [15.45, 8.5, 17.3, 8.1], shift: [5.3, 7.1, 5.5, 5.9] },
     desks: {},
     staff: [
       P('Mr Ndi', 'Lecturer', 0x2b4a7d, 'short', {
         teaches: true, // on a day of class, the lecturer of that course stands here instead
-        at: [6.9, 1.2, 0],
+        at: [5.5, 5.9, 2.61],
         open: [7, 17],
         pose: 'talk',
         look2: { glasses: 0x22303a, top: 'shirt', beard: true },
         say: ['You are not lazy. You are absent.', 'Sit in front. The back row is where marks go to die.'],
       }),
       P('Madame Bessong', 'Takes the school fees', 0x8a4fbf, 'bun', {
-        at: [11.6, 2.7, 3],
+        at: [17.35, 7.9, 3],
         open: [7, 17],
         say: ['Fees on this side. Exact money, please.', 'No receipt, no class. I did not make the rule.'],
       }),
