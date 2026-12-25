@@ -2,6 +2,17 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.35.0, 25 December 2026: a café for the day and one for the night
+What you see
+- The café has a new inside, Rib café: wooden ribs along the wall, a stone bar that glows, a long bench that waves and a round corner with soft chairs.
+- From 19:00 to 6:00 the same café is Night Shift: neon, a bar with a pink light, records on the wall, a mirror ball and booths. Come in after 19:00 to see it.
+- Paulette still brings your order, and Tonton Marcel still runs the place. In the evening Kiki plays the records.
+
+For developers
+- `roomOf` in `world.js` says which room a building has at which hour. The fourth number of a seat in `chairs` is its height.
+
+Saves that you already have still work.
+
 ## 0.34.0, 25 December 2026: Sunrise hub
 What you see
 - The founders hub has a new inside: Sunrise hub. A stage with a big sun and red curtains, rows of seats, four phone booths, a long table where founders work, a coffee bar, bean bags and ping pong behind a wall of red windows.

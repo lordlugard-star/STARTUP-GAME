@@ -106,6 +106,9 @@ const prop = name => {
   return g.userData.kind ? g : (cache[name] = bake(g)).clone();
 };
 
+// The café is another place in the evening.
+const roomOf = (id, hour) => INTERIORS[id === 'cafe' && (hour >= 19 || hour < 6) ? 'nightshift' : id];
+
 export class World {
   constructor(canvas, low) {
     this.low = low;
@@ -261,9 +264,9 @@ export class World {
     if (!id && upgrades.includes('bike')) this.place('moto', ...(o.bike || [11.5, 9.85, 0]));
     this.seats = {};
     if (id) {
-      for (const [k, [x, z, r]] of Object.entries(o.chairs)) {
+      for (const [k, [x, z, r, y = 0.05]] of Object.entries(o.chairs)) {
         // In a baked room the chair is in the file, a bit higher than ours. Ours only says where to sit.
-        this.seats[k] = this.place('chair', x, z, r, [], null, o.baked ? 0.05 : 0);
+        this.seats[k] = this.place('chair', x, z, r, [], null, o.baked ? y : 0);
         if (o.baked) this.seats[k].g.visible = false;
       }
       for (const [k, [x, z, r, tap]] of Object.entries(o.desks))
@@ -593,7 +596,7 @@ export class World {
         ? { ...INTERIORS[id], shell: makeHall, ...this.campus }
         : id === 'office'
           ? OFFICE_ROOMS[floor]
-          : INTERIORS[id];
+          : roomOf(id, hour);
     this.board = board;
     this.inside = id;
     this.night = night;
@@ -632,8 +635,8 @@ export class World {
     this.aim(1);
   }
   // The room will be needed soon.
-  expect(id) {
-    const name = INTERIORS[id]?.baked;
+  expect(id, hour) {
+    const name = roomOf(id, hour)?.baked;
     if (name) fetchRoom(name).catch(() => {});
   }
   // The people in this building walk out of the door. who: which of them. Returns if there was anybody.
@@ -1365,7 +1368,8 @@ export class World {
       this.sun.intensity = Math.max(1.3, this.sun.intensity) * dim;
       if (h < 6.5 || h > 19) this.sun.color.set(0xffdca8);
     } // lamps are on in the buildings
-    const dark = (this.dark = h < 6 || h > 19.5 ? 1 : h < 7 ? 7 - h : h > 18 ? (h - 18) / 1.5 : 0);
+    const dark = (this.dark =
+      (this.inside && this.o.late) || h < 6 || h > 19.5 ? 1 : h < 7 ? 7 - h : h > 18 ? (h - 18) / 1.5 : 0);
     if (!this.inside) this.homeLight(dark);
     else for (const b of this.bulbs) b.visible = false;
     this.shell?.userData.light?.(this.sunDir, dark);

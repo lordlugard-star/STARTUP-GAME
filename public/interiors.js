@@ -47,64 +47,46 @@ const ROWS = [3.1, 4.9, 6.7],
 
 export const INTERIORS = {
   cafe: {
-    w: 9,
-    d: 7,
-    floor: 0xe6c79a,
-    tile: 0xd9b583,
-    wall: 0xf4b860,
-    band: 0xc65a35,
-    trim: 0xe8492f,
-    look: 'wood',
-    windows: 1,
-    hang: [
-      ['bottles', 5.8, 1.35],
-      ['frame', 2.4, 1.55],
-      ['frame', 4.4, 1.6, 'left'],
-    ],
-    signs: [['MENU|Rice 800|Beans 500|Coffee 400', 3.6, 1.85, { w: 1.2, h: 0.95, back: '#22303a', ink: '#ffe9a8' }]],
-    lamps: [
-      ['lamp1', 2.5, 3],
-      ['lamp1', 6.5, 3.6],
-      ['lamp1', 3.9, 5.2],
-      ['lamp1', 7.3, 5.9],
-    ],
-    light: [
-      [2.5, 3, 1.3, 0xffd98a],
-      [6.5, 3.6, 1.3, 0xffd98a],
-      [3.9, 5.2, 1.3, 0xffd98a],
-      [7.3, 5.9, 1.3, 0xffd98a],
-    ],
-    items: [
-      ['stool', 4.8, 2.15, 0],
-      ['stool', 6.6, 2.15, 0],
-      ['counter', 5.6, 1.35, 0, 1],
-      ['coffee2', 7.9, 0.5, 0, 1],
-      ['fridge', 4, 0.5, 0],
-      ['cafetable', 2.5, 3, 0],
-      ['cafetable', 6.5, 3.6, 0],
-      ['cafetable', 3.9, 5.2, 0, 1],
-      ['cafetable', 7.3, 5.9, 0],
-      ['plant', 8.5, 2.6, 0],
+    // Rib café, a baked room like the game house. In the evening the café is nightshift, below.
+    w: 13,
+    d: 6.2,
+    baked: 'ribs',
+    air: [0xefe2d0, 0x1c1724],
+    doorX: 12.2,
+    view: [6.5, 0.7, 3.2, 13.6],
+    items: [],
+    solids: [
+      [3.5, 0, 9.8, 0.5, 0.9],
+      [3.5, 1.65, 9.7, 2.6, 1.05, 1], // the bar
+      [3.75, 2.7, 9, 3.1, 0.7],
+      [2.25, 4, 2.95, 5.2, 0.75], // the tables, each with a chair
+      [4.25, 4, 4.95, 5.2, 0.75],
+      [6.25, 4, 6.95, 5.2, 0.75],
+      [8.25, 4, 8.95, 5.2, 0.75, 1],
+      [10.25, 4, 10.95, 5.2, 0.75],
+      [1.6, 5.2, 11.7, 6.1, 0.8], // the long bench
+      [10.3, 1, 12.6, 3.5, 0.7],
+      [0.5, 0.7, 1.3, 1.5, 1.5],
+      [0.3, 5.2, 0.9, 5.8, 1.5],
     ],
     chairs: {
-      a: [1.75, 3, 1],
-      b: [3.25, 3, 3],
-      c: [5.75, 3.6, 1],
-      d: [7.25, 3.6, 3],
-      me: [3.15, 5.2, 1],
-      e: [8.05, 5.9, 3],
+      a: [2.65, 4.22, -0.13],
+      b: [2.55, 5.42, 2],
+      c: [6.65, 4.22, 0.09],
+      e: [10.6, 5.42, 2],
+      me: [8.65, 4.22, 0.08],
     },
     desks: {},
-    me: { lunch: 'me', latte: 'me', shift: [4.6, 3.9, 2.5, 3] },
+    me: { lunch: 'me', latte: 'me', shift: [5.6, 4.4, 4.6, 4.8] },
     staff: [
       P('Paulette', 'Waitress', 0xe8492f, 'bun', {
-        at: [3.4, 1.8, 0],
-        serves: [4.75, 5.35],
+        at: [9.9, 3.6, 3],
+        serves: [9.4, 4.5],
         rounds: [
-          [3.4, 1.8],
-          [5.2, 2.3],
-          [4.6, 3.9],
-          [6.3, 4.7],
+          [9.9, 3.6],
+          [7.6, 3.6],
+          [5.6, 3.6],
+          [3.4, 3.6],
         ],
         keep: 1,
         say: [
@@ -113,11 +95,12 @@ export const INTERIORS = {
         ],
       }),
       P('Tonton Marcel', 'Runs the café', 0xf4efe6, 'none', {
-        at: [5.6, 0.65, 0],
+        at: [6.6, 1.1, 0],
         keep: 1,
         say: [
           'I write every debt in this notebook. Half of it is coffee stains now.',
           'No credit. Even for future millionaires.',
+          'At seven in the evening I turn on the pink lights. Then it is another place.',
         ],
       }),
       P('Arnaud', 'Customer', 0x3b62c4, 'fade', {
@@ -136,6 +119,80 @@ export const INTERIORS = {
         say: ['The road is bad today. Eat first, then drive.'],
       }),
       P('Ines', 'Customer', 0xffc83d, 'afro', { seat: 'e', pose: 'drink', say: ['Shh. I have an exam.'] }),
+    ],
+  },
+  nightshift: {
+    // Night Shift: what the café is from 19:00 to 6:00, see roomOf in world.js.
+    w: 12.4,
+    d: 6.8,
+    baked: 'nightshift',
+    air: [0x2a1d3c, 0x150c24],
+    late: 1, // it is always night in here
+    dim: 0.85,
+    doorX: 8.8,
+    view: [6.2, 0.4, 3.6, 14.2],
+    items: [],
+    solids: [
+      [0.2, 0, 6.4, 0.5, 0.9],
+      [0.6, 1.65, 7, 2.82, 1.05, 1], // the bar
+      [0.9, 3, 6.3, 3.5, 0.7],
+      [8.1, 1, 11, 1.65, 0.95], // the decks
+      [7.3, 0.3, 7.9, 0.8, 1.4],
+      [11.3, 0.3, 11.9, 0.8, 1.4],
+      [6.8, 2.2, 9.2, 4.2, 1], // two booths
+      [9.7, 2.2, 12.1, 4.2, 1, 1],
+      [3, 4.8, 5.8, 6.5, 0.8],
+      [0.7, 5.3, 2.1, 6.1, 1],
+      [6.7, 5.3, 8.1, 6.1, 1],
+      [9.5, 5.3, 10.9, 6.1, 1],
+    ],
+    // The last number is how high the seat is, for the stools at the bar.
+    chairs: { a: [8, 2.8, 0], b: [2.15, 3.25, 2, 0.3], c: [5, 3.25, 2, 0.3], me: [10.9, 2.8, 0] },
+    desks: {},
+    me: { lunch: 'me', latte: 'me', shift: [7.4, 4.9, 7.4, 5.7] },
+    staff: [
+      P('Paulette', 'Waitress', 0xe8492f, 'bun', {
+        at: [7.2, 4.6, 0],
+        serves: [10.9, 4.6],
+        rounds: [
+          [6.4, 4.3],
+          [2.6, 4.2],
+          [8.8, 4.8],
+          [11.3, 4.8],
+        ],
+        keep: 1,
+        say: [
+          'In the day I carry rice. In the night I carry coffee. Same tray.',
+          'Sit. I know that face. Strong coffee?',
+        ],
+      }),
+      P('Tonton Marcel', 'Runs the café', 0xf4efe6, 'none', {
+        at: [3.8, 1.1, 0],
+        keep: 1,
+        say: ['My daughter chose the pink. I said no. Look at it now.', 'I sleep in the afternoon. Tell nobody.'],
+      }),
+      P('Kiki', 'Plays the records', 0xffc83d, 'afro', {
+        at: [9.55, 0.7, 0],
+        keep: 1,
+        pose: 'game',
+        say: [
+          'No requests. All right, one request.',
+          'Slow songs for people who debug. Fast songs for people who ship.',
+        ],
+      }),
+      P('Arnaud', 'Builds at night', 0x3b62c4, 'fade', {
+        seat: 'a',
+        keep: 1,
+        pose: 'type',
+        say: ['Here every table has a plug. I may never go home.'],
+      }),
+      P('Moussa', 'Taxi driver on a break', 0x13807b, 'short', {
+        seat: 'b',
+        keep: 1,
+        pose: 'drink',
+        say: ['The best customers are after midnight. They do not talk.'],
+      }),
+      P('Ines', 'Customer', 0x8a4fbf, 'afro', { seat: 'c', pose: 'drink', say: ['My exam was today. Do not ask.'] }),
     ],
   },
   school: {
