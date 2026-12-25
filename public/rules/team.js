@@ -85,8 +85,8 @@ export const rules = {
     const C = this.b.staff.contracts[contract];
     return this.s.way.id === 'solo'
       ? 'You build alone'
-      : this.s.staff.length >= this.officeInfo.maxStaff
-        ? 'No free desk. A bigger home has more.'
+      : this.noDesk
+        ? `${this.noDesk}.`
         : this.s.cash < C.fee
           ? `You need ${money(C.fee)}`
           : '';
@@ -195,7 +195,7 @@ export const rules = {
         part *
         this.outputOf(p) *
         this.speedOf(p) *
-        this.officeInfo.workMultiplier *
+        this.placeSpeed *
         (1 + this.boost('management')) *
         (1 + this.wayBoost('team')) *
         (s.today['team:push'] ? this.b.staff.mood.pushOutput : 1);

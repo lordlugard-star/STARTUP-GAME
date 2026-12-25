@@ -62,6 +62,7 @@ The numbers come from `public/balance.json`.
 | Alone or with a team | 0.17.0 | Big | Alone you work up to 36% faster and sell easier, but nobody helps. A team does up to 36% more the longer it stays together. |
 | Hiring, contracts and team chat | 0.6.0 | Big | People work for you from 9:00 to 17:00, but pay goes out every day. If you ignore them, they leave. |
 | A team chat that is alive | 0.29.0 | Big | They sign in, say what they work on, get stuck and help each other. Being stuck slows them to 40% until it is solved. They ask for the job that is missing, and remember a promise. Sunday is free, without pay. |
+| An office for the team | 0.30.0 | Big | At home only two people fit. To grow you rent an office for a month at a time, for 4, 8 or 14 people, who also work 5% to 30% faster there, and 10% more while you are with them. If you cannot pay, everybody is back in your home and shares two desks. |
 | Your team's work shows during the day | 0.9.1 | Medium | You see what you pay for, and you only pay the hours people worked. |
 | Pitch Night | 0.9.0 | Big | Up to 3 rounds of investor money (150,000, 800,000 and 3,000,000 FCFA for a full offer) for a part of your company. |
 | Investors on Social | 0.21.0 | Big | Three investors, 70,000 to 600,000 FCFA for 4 to 7% of your company. You need users, the right kind of message, and patience. |

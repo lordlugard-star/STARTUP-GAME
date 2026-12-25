@@ -419,7 +419,6 @@
    "name": "Your room",
    "moveCost": 0,
    "rentPerDay": 1000,
-   "maxStaff": 2,
    "workMultiplier": 1,
    "minUsers": 0,
    "area": "quartier",
@@ -432,7 +431,6 @@
    "moveCost": 45000,
    "rentPerDay": 3000,
    "price": 450000,
-   "maxStaff": 3,
    "workMultiplier": 1.05,
    "comfort": 0.95,
    "minUsers": 0,
@@ -442,7 +440,6 @@
    "name": "City studio",
    "moveCost": 120000,
    "rentPerDay": 6000,
-   "maxStaff": 3,
    "workMultiplier": 1.1,
    "minUsers": 200,
    "area": "centre",
@@ -454,13 +451,12 @@
    "name": "City loft",
    "moveCost": 400000,
    "rentPerDay": 15000,
-   "maxStaff": 6,
    "workMultiplier": 1.25,
    "minUsers": 1000,
    "area": "centre",
    "price": 2200000,
    "comfort": 0.88,
-   "about": "An old printing works with high brick walls. You sleep upstairs, your team works below."
+   "about": "An old printing works with high brick walls. You sleep upstairs, over a big open room."
   },
   "villa": {
    "name": "Villa in the GRA",
@@ -468,12 +464,24 @@
    "moveCost": 900000,
    "rentPerDay": 30000,
    "price": 4500000,
-   "maxStaff": 8,
    "workMultiplier": 1.35,
    "comfort": 0.78,
    "pitch": 0.1,
    "minUsers": 1500,
    "about": "Two floors, a garden and a car on the drive. Investors take you more seriously here."
+  }
+ },
+ "workplaces": {
+  "note": "Where the team works, see rules/workplace.js. homeDesks: how many people fit in your home, whichever home it is. rent: for a month of so many days. warn: the message so many days before. grace: days you get when you cannot pay. team: how much faster they work there. bossHere: and when you are in the office with them.",
+  "homeDesks": 2,
+  "days": 30,
+  "warn": 3,
+  "grace": 3,
+  "bossHere": 1.1,
+  "floors": {
+   "small": { "rent": 75000, "desks": 4, "team": 1.05 },
+   "floor": { "rent": 240000, "desks": 8, "team": 1.15 },
+   "top": { "rent": 600000, "desks": 14, "team": 1.3 }
   }
  },
  "shop": {

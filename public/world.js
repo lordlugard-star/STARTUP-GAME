@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { makeProp, makePerson, makeSign, spotWorld } from './props.js';
 import { buildTown, BOUNDS, FRONT, PEOPLE } from './town.js';
 import { INTERIORS, STREET_STAFF } from './interiors.js';
+import { OFFICE_ROOMS } from './office-rooms.js';
 import { makeHall } from './lecture-hall.js';
 import { makeSetup } from './setup.js';
 import { Machines } from './machine-models.js';
@@ -386,10 +387,17 @@ export class World {
       this.room.add(m);
     }
   }
-  // The desk of the i-th person in the team. In a small room it only appears once somebody needs it.
+  // The desk of the i-th person in the team, or null when there is none. At home it only appears once somebody needs it.
   deskFor(i) {
+    if (this.inside) return this.seats[i] || null;
+    if (!this.o.desks[i]) return null;
     const [x, z, r = 0] = this.o.desks[i];
     return (this.staffDesks[i] ||= this.place('staffdesk', x, z, r, this.home[1]));
+  }
+  // Where the i-th person waits when there are more people than desks.
+  standing(i) {
+    const [a, b] = this.freeNear(this.cell({ x: this.o.w * 0.4 + (i % 4) * 0.8, z: this.o.d * 0.6 + (i >> 2) * 0.7 }));
+    return this.middle(a, b);
   }
   fill(x0, z0, x1, z1, v) {
     const [a, b] = this.cell({ x: x0 + 0.01, z: z0 + 0.01 }),
@@ -556,9 +564,15 @@ export class World {
   /* ---- inside the buildings ---- */
   // board: the words on the school blackboard or the screen of the hub. night: it is Pitch Night, see night in interiors.js.
   // course: what is taught at school today, see lessons.js. Its lecturer stands at the board.
-  enter(id, hour = 12, weekend = false, board = '', night = false, course = null) {
+  // floor: which office you rent, see office-rooms.js.
+  enter(id, hour = 12, weekend = false, board = '', night = false, course = null, floor = 'small') {
     // The hall of your university has its colours.
-    const o = id === 'school' ? { ...INTERIORS[id], shell: makeHall, ...this.campus } : INTERIORS[id];
+    const o =
+      id === 'school'
+        ? { ...INTERIORS[id], shell: makeHall, ...this.campus }
+        : id === 'office'
+          ? OFFICE_ROOMS[floor]
+          : INTERIORS[id];
     this.board = board;
     this.inside = id;
     this.night = night;
@@ -612,7 +626,7 @@ export class World {
     const id = this.inside,
       f = this.people.get('founder');
     if (!id) return;
-    for (const k of [...this.people.keys()]) if (String(k).startsWith('in:')) this.removePerson(k);
+    for (const [k, e] of [...this.people]) if (e.mate || String(k).startsWith('in:')) this.removePerson(k);
     this.stand(f);
     f.path = [];
     f.then = null;
@@ -1078,7 +1092,7 @@ export class World {
   pick(x, y) {
     const box = this.canvas.getBoundingClientRect();
     for (const e of this.people.values())
-      if ((e.npc || e.staff) && !e.away) {
+      if ((e.npc || e.staff || e.mate) && !e.away) {
         const [a, b] = this.screen(new THREE.Vector3(e.g.position.x, 0.9, e.g.position.z));
         if (Math.abs(a - x + box.left) < 20 && Math.abs(b - y + box.top) < 34)
           return {

@@ -23,6 +23,8 @@ import * as calls from './rules/calls.js';
 import * as jobs from './rules/jobs.js';
 import * as soon from './rules/soon.js';
 import * as homes from './rules/homes.js';
+import { WORKPLACES } from './workplaces.js';
+import * as workplace from './rules/workplace.js';
 import * as book from './rules/book.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
@@ -70,6 +72,7 @@ export const SUBJECTS = [
   jobs,
   soon,
   homes,
+  workplace,
   book,
   play,
   pitch,
@@ -121,6 +124,7 @@ export const ACTIONS = {
   machines: { label: 'Look at your machines', verb: 'Looking at the machines', at: 'machines', panel: 'machines' },
   gear: { label: 'Look around', verb: 'Shopping', at: 'gear', panel: 'shop' },
   chat: { label: 'Say hello', verb: 'Chatting', at: 'npc' },
+  check: { label: 'See how the work goes', verb: 'Looking', at: 'npc', panel: 'none' }, // for your team, opens their page
   sell: { label: 'Sell to them', verb: 'Selling', at: 'npc', panel: 'talk' },
   class: { label: 'Go to class', verb: 'In class', at: 'school' },
   lesson: { label: 'Ask the lecturer for help', verb: 'Learning', at: 'school' },
@@ -132,6 +136,7 @@ export const ACTIONS = {
   darts: { label: 'Throw darts', verb: 'Throwing darts', at: 'gamehouse', panel: 'darts' },
   rush: { label: 'Play Okada Rush', verb: 'Playing', at: 'gamehouse', panel: 'rush' },
   hire: { label: 'Hire someone', verb: 'Hiring', at: 'phone', panel: 'team' },
+  offices: { label: 'See the offices for rent', verb: 'Looking at offices', at: 'office', panel: 'workplace' },
   move: { label: 'See the homes', verb: 'Looking at homes', at: 'agent', panel: 'office' },
 };
 
@@ -161,6 +166,7 @@ export class Sim {
     }
     const older = !s.log,
       noBook = !s.book,
+      noOffice = !('workplace' in s),
       noChapters = !s.story,
       out = Object.assign(s, { ...this.storyFields(), school: null, ...s });
     delete s.scene; // from when Dad brought the fees to your room
@@ -179,6 +185,7 @@ export class Sim {
     this.s = out;
     this.upgradeTeam();
     this.upgradeTeamLife();
+    this.upgradeWorkplace(noOffice);
     this.upgradeSchool();
     this.upgradeSocial();
     this.upgradeStory(noChapters);
@@ -327,6 +334,7 @@ export class Sim {
     }
     if (id === 'enter' && target === 'school' && !this.schoolOpen)
       return `Closed. Open Monday to Friday, ${S.classFromHour}:00 to ${S.closesAt}:00`;
+    if (id === 'enter' && target === 'office' && !s.workplace) return 'Rent it first';
     if (id === 'fees') return this.whyFees();
     if (id === 'homework') return this.whyHomework();
     if (id === 'watch') return this.whyWatch();
@@ -416,6 +424,9 @@ export class Sim {
     if (id === 'call') return `Company +${c.company}`;
     if (id === 'pitchnight') return 'Three investors, and questions you do not know';
     if (id === 'techevent') return `${this.techEvent.name}, about ${Math.round(this.techEvent.minutes / 60)} hours`;
+    if (id === 'check') return 'Opens their page';
+    if (id === 'offices')
+      return this.workplaceInfo ? `You have ${WORKPLACES[this.s.workplace].name.toLowerCase()}` : 'For your team';
     if (id === 'outside') return 'Walk around town';
     if (id === 'meet') return `${Math.round(this.chanceOf('meet') * 100)}% chance, better than by phone`;
     if (['lunch', 'latte', 'relax', 'network', 'chat'].includes(id))
@@ -426,7 +437,7 @@ export class Sim {
         c.cost ? money(c.cost) : 'free',
       ].join(', ');
     if (id === 'pitch') return `${Math.round(this.pitchChance * 100)}% chance`;
-    if (id === 'hire') return `${this.s.staff.length} of ${this.officeInfo.maxStaff} desks taken`;
+    if (id === 'hire') return `${this.s.staff.length} of ${this.desks} desks taken`;
     return '';
   }
   get pitchChance() {
@@ -652,7 +663,7 @@ export class Sim {
     if (a.m >= total - 1e-6) {
       if (a.id === 'pitch' || a.id === 'meet') this.pitchResult(a.id);
       this.done(a);
-      if (c?.newUsers && this.launched && !this.needsSale) {
+      if (c?.newUsers && this.launched && !this.needsSale && !this.person(a.target)) {
         const n = 1 + Math.floor(this.rnd() * c.newUsers);
         s.users += n;
         this.milestones();
@@ -741,6 +752,7 @@ export class Sim {
     this.book(-costs.servers, 'servers');
     this.payNight(income);
     this.customersNight();
+    this.officeNight();
     this.teamNight(today);
     this.wayNight();
     s.hype *= P.hypeKeptOvernight;

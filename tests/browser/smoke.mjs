@@ -874,6 +874,71 @@ const look = async () => {
   s.machines.mode = 'normal';
   s.t = saved.t;
   s.cash = saved.cash;
+  // The office of your team: rent it, walk there, and everybody who works now sits at a desk you can reach.
+  {
+    const was = { cash: s.cash, t: s.t, staff: s.staff, today: s.today };
+    s.staff = ['builder', 'tester', 'promoter'].map((role, i) => ({
+      ...{ id: 9001 + i, name: `Mate ${i}`, role, skill: 1, pay: 0, base: 0, seed: i, mood: 70, contract: 'month' },
+      until: game.sim.day + 30,
+    }));
+    s.cash = 5000000;
+    s.t = 7 * 1440 + 11 * 60; // a Monday
+    s.today = { 'game:build': 1 }; // no small game in between
+    for (const p of s.staff) p.signed = s.t;
+    game.open('workplace');
+    const shots = [...modal.querySelectorAll('.house img')];
+    if (shots.length !== 3) bad.push(`offices: ${shots.length}, not 3`);
+    for (const p of shots) {
+      p.loading = 'eager';
+      await p.decode().catch(() => bad.push(`offices: no picture at ${p.getAttribute('src')}`));
+    }
+    click('rentoffice:small');
+    if (s.workplace !== 'small') bad.push('offices: you cannot rent one');
+    check('workplace');
+    click('visitoffice');
+    game.setSpeed(3);
+    for (let i = 0; i < 900 && W.inside !== 'office'; i++) {
+      for (const k of ['moment', 'ringing', 'call', 'pendingEvent']) s[k] = null;
+      s.news = [];
+      if (game.modalOpen) game.close();
+      game.advance(0.1);
+    }
+    if (W.inside !== 'office') bad.push('offices: you do not get there');
+    const mates = [...W.people.values()].filter(e => e.mate);
+    if (mates.length !== 3 || mates.some(e => !e.seat)) bad.push(`offices: ${mates.length} people at work, not 3`);
+    // What you do in the office, you do there. You do not walk home for it.
+    for (const [id, target] of [
+      ['chat', 9001],
+      ['build', ''],
+      ['coffee', ''],
+    ]) {
+      s.queue = [];
+      Object.assign(s.needs, { energy: 80, food: 80 });
+      const no = game.sim.enqueue(id, target);
+      for (let i = 0; i < 200 && s.queue[0] && !s.queue[0].on; i++) game.advance(0.1);
+      if (no || W.inside !== 'office') bad.push(`offices: ${id} does not work there. ${no}`);
+      if (W.inside !== 'office') break;
+    }
+    s.queue = [];
+    for (const floor of ['small', 'floor', 'top']) {
+      W.leave();
+      W.enter('office', 11, false, s.name, false, null, floor);
+      const seats = Object.entries(W.seats).filter(([id]) => !isNaN(id));
+      if (seats.length !== game.sim.b.workplaces.floors[floor].desks)
+        bad.push(`offices: ${floor} has ${seats.length} desks`);
+      for (const [id, it] of [...seats, ...Object.entries(W.items)]) {
+        const end = W.climb(W.exit, it.spot)?.at(-1);
+        if (!end || Math.hypot(end.x - it.spot.x, end.z - it.spot.z) > 0.9)
+          bad.push(`offices: you cannot walk to ${id} in ${floor}`);
+      }
+    }
+    W.leave();
+    if ([...W.people.values()].some(e => e.mate)) bad.push('offices: the team follows you home');
+    s.workplace = '';
+    s.paidUntil = 0;
+    Object.assign(s, was, { queue: [], alerts: [] });
+    game.close();
+  }
   // The Homes app: five houses with a picture, everything in the shop, and buying one thing keeps you there.
   game.open('office');
   const pictures = [...modal.querySelectorAll('.house img')];

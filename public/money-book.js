@@ -19,6 +19,7 @@ export const BOOK = {
   sold: ['Things you sold', 'You do not have them any more'],
   // Money that goes out
   rent: ['Rent', 'Taken every night at midnight'],
+  office: ['The office', 'For a whole month. Your team works there'],
   team: ['Your team', 'You pay them for the hours they work, every day'],
   hire: ['Contracts', 'You pay this once, when they sign. Their daily pay comes on top'],
   fired: ['Sending somebody away', 'The rest of their contract'],

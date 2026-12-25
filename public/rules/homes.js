@@ -29,7 +29,6 @@ export const rules = {
     const o = this.b.offices[id],
       s = this.s;
     if (s.users < o.minUsers && !this.owns(id)) return `Needs ${o.minUsers.toLocaleString('en')} users`;
-    if (s.staff.length > o.maxStaff) return 'Too small for your team';
     return s.cash < cost ? `You need ${money(cost)}` : '';
   },
   goTo(id) {

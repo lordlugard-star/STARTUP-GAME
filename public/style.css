@@ -3059,7 +3059,7 @@ body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner) {
     padding: 14px 14px 0;
   }
   .homes-top .tabs button {
-    font-size: 15px;
+    font-size: 13.5px;
   }
   #modal .homes-list {
     padding: 14px 14px 20px;

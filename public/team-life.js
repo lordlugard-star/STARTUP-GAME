@@ -445,7 +445,7 @@ export const LIVE_TALK = [
   },
   {
     id: 'desk',
-    when: sim => sim.s.staff.length >= sim.officeInfo.maxStaff,
+    when: sim => !!sim.noDesk,
     text: 'We sit so close here that I know what everybody had for breakfast.',
     reply: 'You also had beans, do not talk.',
   },
