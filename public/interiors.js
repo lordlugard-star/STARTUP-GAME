@@ -47,7 +47,7 @@ const ROWS = [3.1, 4.9, 6.7],
 
 export const INTERIORS = {
   cafe: {
-    // Rib café, a baked room like the game house. In the evening the café is nightshift, below.
+    // Rib café, a baked room like the game house. At the weekend and in the evening the café is another room, see the next two.
     w: 13,
     d: 6.2,
     baked: 'ribs',
@@ -119,6 +119,73 @@ export const INTERIORS = {
         say: ['The road is bad today. Eat first, then drive.'],
       }),
       P('Ines', 'Customer', 0xffc83d, 'afro', { seat: 'e', pose: 'drink', say: ['Shh. I have an exam.'] }),
+    ],
+  },
+  glasshouse: {
+    // Glasshouse: the café on Saturdays and Sundays by day.
+    w: 11.6,
+    d: 7.4,
+    baked: 'glasshouse',
+    air: [0xd6e9e2, 0x14222a],
+    doorX: 6.2,
+    view: [6, 0.6, 4.1, 15.6],
+    items: [],
+    solids: [
+      [3.8, 1.75, 8.2, 3.5, 1.05, 1], // the bar
+      [4.2, 3.6, 7.9, 4.05, 0.7],
+      [0, 0, 11.6, 0.8, 1.4], // plants along the glass
+      [0, 0, 0.8, 6, 1.4],
+      [1.2, 1, 2.2, 2, 2],
+      [10.1, 0.9, 11.1, 1.9, 2],
+      [1.75, 4.6, 3.45, 6.15, 0.75], // the tables
+      [4.15, 4.65, 5.85, 6.2, 0.75],
+      [6.6, 4.75, 8.25, 6.35, 0.75, 1],
+      [8.85, 3.45, 10.35, 4.95, 0.75],
+      [9.3, 5.3, 11.3, 7.3, 0.7],
+    ],
+    chairs: {
+      a: [3.22, 4.84, 3.34],
+      b: [1.97, 4.85, 0.67],
+      c: [5.03, 4.88, 3.97],
+      e: [8.05, 5.1, 3.27],
+      me: [6.81, 4.99, 0.61],
+    },
+    desks: {},
+    me: { lunch: 'me', latte: 'me', shift: [3, 1.3, 3.3, 0.5] },
+    staff: [
+      P('Paulette', 'Waitress', 0xe8492f, 'bun', {
+        at: [8.7, 3, 3],
+        serves: [6.2, 4.4],
+        rounds: [
+          [8.7, 3],
+          [3.2, 4.2],
+          [6.2, 6.7],
+          [8.6, 6.6],
+        ],
+        keep: 1,
+        say: ['Weekend! Even the plants are slow today.', 'Sit in the sun. I will find you.'],
+      }),
+      P('Tonton Marcel', 'Runs the café', 0xf4efe6, 'none', {
+        at: [6, 2.6, 0],
+        keep: 1,
+        say: ['On Saturday I am a gardener who sells coffee.', 'Touch the leaves, pay for the leaves.'],
+      }),
+      P('Arnaud', 'Customer', 0x3b62c4, 'fade', {
+        seat: 'a',
+        pose: 'drink',
+        say: ['No laptop today. I promised. It is in my bag.'],
+      }),
+      P('Sylvie', 'Customer', 0x8a4fbf, 'bob', {
+        seat: 'b',
+        pose: 'talk',
+        say: ['He looks at his bag every two minutes.'],
+      }),
+      P('Moussa', 'Taxi driver, not today', 0x13807b, 'short', {
+        seat: 'c',
+        pose: 'eat',
+        say: ['On Sunday the car rests, and me too.'],
+      }),
+      P('Ines', 'Customer', 0xffc83d, 'afro', { seat: 'e', pose: 'drink', say: ['The exam can wait until Monday.'] }),
     ],
   },
   nightshift: {

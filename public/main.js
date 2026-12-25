@@ -1704,7 +1704,7 @@ function advance(dt) {
       const want = placeOf(a);
       if (g.world.inside && g.world.inside !== want) walkOut();
       else if (want && !g.world.inside) {
-        g.world.expect(want, g.sim.minuteOfDay / 60);
+        g.world.expect(want, g.sim.minuteOfDay / 60, g.sim.weekday > 4);
         g.world.walk('founder', g.world.items[want].spot, () => goInside(want));
       } else {
         const it = itemOf(a);
