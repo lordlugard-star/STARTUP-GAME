@@ -16,6 +16,9 @@ What changed
 - Some people come late, mostly careless or unhappy ones. You pay only the hours they are there.
 - Fewer notifications from the team: only when somebody waits for you. The number on the app shows the rest.
 
+Fixed
+- On a phone, zooming with two fingers could make the whole page bigger, so a part of the screen was cut off and you could not go there. Now only the room zooms, and it zooms to the place where your fingers are.
+
 Saves that you already have still work.
 
 ## 0.28.0, 25 December 2026: build it with your own hands

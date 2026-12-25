@@ -1008,7 +1008,7 @@ export class World {
       if (pts.size === 2) {
         const [a, b] = [...pts.values()],
           d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (pinch) this.zoomBy(pinch / d);
+        if (pinch) this.zoomBy(pinch / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
         pinch = d;
         if (!this.closeUp) this.slide(dx / 2, dy / 2);
         return;
@@ -1042,15 +1042,27 @@ export class World {
       'wheel',
       e => {
         e.preventDefault();
-        this.zoomBy(Math.exp(e.deltaY * 0.001));
+        this.zoomBy(Math.exp(e.deltaY * 0.001), e.clientX, e.clientY);
         this.onmove?.();
       },
       { passive: false },
     );
   }
-  zoomBy(k) {
+  // x and y: the place on the screen that you zoom into. It stays under your fingers.
+  zoomBy(k, x, y) {
     const c = this.closeUp;
-    if (!c) return this.setZoom(this.zoom * k);
+    if (!c) {
+      const was = this.zoom;
+      this.setZoom(was * k);
+      const { floor } = this.pick(x, y);
+      if (floor && this.focus) {
+        const part = 1 - this.zoom / was;
+        this.pan.x += (floor.x - this.focus.x) * part;
+        this.pan.z += (floor.z - this.focus.z) * part;
+        this.pan.clampLength(0, 45);
+      }
+      return;
+    }
     c.zoom = Math.max(0.65, Math.min(1.5, c.zoom * k));
     c.time = 0;
   }

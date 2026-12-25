@@ -25,6 +25,8 @@
 }
 html,
 body {
+  /* Two fingers zoom the room, never the page: a page that got bigger hides its sides, and you cannot move it. */
+  touch-action: pan-x pan-y;
   margin: 0;
   height: 100%;
   overflow: hidden;
