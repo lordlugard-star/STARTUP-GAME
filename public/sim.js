@@ -33,6 +33,7 @@ import * as frontier from './rules/frontier.js';
 import * as machines from './rules/machines.js';
 import * as world from './rules/world.js';
 import * as laptop from './rules/laptop.js';
+import * as payButton from './rules/pay-button.js';
 import * as training from './rules/training.js';
 import * as night from './rules/night.js';
 import * as progress from './rules/progress.js';
@@ -77,6 +78,7 @@ export const SUBJECTS = [
   frontier,
   machines,
   laptop,
+  payButton,
   training,
   night,
   offers,
@@ -545,6 +547,7 @@ export class Sim {
     this.jobsTick();
     this.trainTick(min);
     this.nightTick();
+    this.payTick(min);
     this.progressTick();
     this.runSoon();
     const before = Math.floor(s.t / DAY),
@@ -724,7 +727,7 @@ export class Sim {
         (this.levelInfo.baseNewUsers +
           s.users * this.levelInfo.wordOfMouth +
           s.hype * s.level * P.newUsersPerHypePerLevel);
-    const income = this.dailyIncome,
+    const income = Math.round(this.dailyIncome * this.payPart),
       costs = this.dailyCosts;
     costs.total += this.teamPay - costs.pay; // people who came late or had a day off cost less
     costs.pay = this.teamPay;
@@ -733,6 +736,7 @@ export class Sim {
     this.book(-costs.rent, 'rent');
     for (const p of team) this.book(-p.pay, 'team', p.name);
     this.book(-costs.servers, 'servers');
+    this.payNight(income);
     this.customersNight();
     this.teamNight(today);
     this.wayNight();
@@ -795,6 +799,7 @@ export class Sim {
       }
     }
     this.customersMorning();
+    this.payMorning();
     this.teamMorning();
     this.pitchMorning();
     this.bookMorning();

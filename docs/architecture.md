@@ -51,6 +51,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `progress.js` | The big moments that you can tell people about, the ready posts and the answers |
 | `offers.js` | Showing your AI, the letters of the labs with their small print, and every ending of that story. Spoilers |
 | `night.js` | The training nights: what goes wrong, the fixes, what builders say, and how a good or a failed AI answers |
+| `pay-button.js` | The Pay button that you build by hand: its code in plain words, what can be wrong, the tests |
 | `training.js` | Training your own AI: where examples come from, what can be wrong with a recording, and its sounds |
 | `founder-posts.js` | What builders and investors from `builders.js` post on Social |
 | `world-stories.js` | The stories that run on Social by themselves, and what people write when something happens |
@@ -81,6 +82,10 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
 ### The laptop and the Shop
 
 - `ui/laptop.js` draws the laptop screen, and `rules/laptop.js` decides what a click gives: `laptopClick` helps the work that goes on now, `startRun` and `trainTick` train a small model.
+- `ui/pay-button.js` draws the page where you build the Pay button, `rules/pay-button.js` has every step of it in `s.payButton`, and `pay-button.js` its code and its faults.
+  - `payCode` gives the code as it is now. A fault changes one line of it (`FAULTS`), so what you read is always what is wrong.
+  - `bug` is the fault you look for, `flaw` one that you do not know about yet. `payBites` turns a flaw, or many bugs, into a day without payments, and `payPart` takes it off the income.
+  - To add a fault, add an entry to `FAULTS`. One that a test finds also needs a `post` and a test in `CHECKS`.
 - `ui/shop.js` lists what Vidya sells, and `ui/machines.js` shows one machine from close by. `machines.js` has their words, `shop` in `balance.json` their prices.
 
 ### Telling people about your progress

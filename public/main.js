@@ -7,7 +7,7 @@ import { INTERIORS } from './interiors.js';
 import { World, OFFICES, LABELS } from './world.js';
 import { PLACES, PEOPLE } from './town.js';
 import { g, balance, store, load, setAside, KEY, SET } from './ui/state.js';
-import { esc, num, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES } from './ui/parts.js';
+import { esc, num, gainOf, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES } from './ui/parts.js';
 import { WINDOWS } from './ui/windows.js';
 import { GAMES, play, stopGame } from './ui/games.js';
 import { OUTSIDE } from './ui/phone.js';
@@ -442,7 +442,12 @@ function wire() {
       partyUntil = performance.now() + 2500;
       confetti();
       beep(523, 659, 784, 1047);
-      toast(g.sim.s.level === 1 ? 'Your product is live!' : `Product level ${v.level}: ${v.name}`);
+      toast(
+        g.sim.s.level === 1
+          ? 'Your product is live!'
+          : `Your app is ${v.name.toLowerCase()} now. ${gainOf(g.sim, true)}`,
+        7000,
+      );
       if (g.sim.s.level === 1) launchNews = true;
     }
     if (k === 'collapse') {
@@ -1360,8 +1365,8 @@ function drawPanels() {
   $('ptsBar').style.width = (nx ? Math.max(0, ((s.points - base) / (nx.pointsToReach - base)) * 100) : 100) + '%';
   set('hype', num(s.hype));
   $('hypeBar').style.width = s.hype + '%';
-  set('bugs', num(s.bugs));
-  $('bugs').classList.toggle('neg', s.bugs > 15);
+  set('bugs', s.payButton.down ? 'Nobody can pay' : num(s.bugs));
+  $('bugs').classList.toggle('neg', s.bugs > 15 || !!s.payButton.down);
   $('biz').classList.toggle('new', !g.sim.launched);
   // A new game starts with a quiet screen. The panels come when there is something in them.
   document.body.classList.toggle('first-hour', s.feesDue || s.feesCall);

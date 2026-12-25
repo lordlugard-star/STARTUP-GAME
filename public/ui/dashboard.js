@@ -2,7 +2,7 @@
 import { money } from '../sim.js';
 import { CIRCLES, FIRST_NAMES } from '../story.js';
 import { g, balance } from './state.js';
-import { esc, num, face, fxChips } from './parts.js';
+import { esc, num, face, fxChips, gainOf } from './parts.js';
 
 const TABS = { today: 'Today', people: 'Customers', inbox: 'Inbox', product: 'Product', big: 'Projects' };
 const HELP = {
@@ -81,7 +81,7 @@ const PAGES = {
   product(sim) {
     const s = sim.s,
       next = sim.nextLevel;
-    return `<h3>Level ${s.level}: ${sim.levelInfo.name}</h3><p>${next ? `${num(next.pointsToReach - s.points)} more building points to level ${next.level}. Each level lets you add one feature.` : 'You reached the top level.'}</p>
+    return `<h3>Level ${s.level}: ${sim.levelInfo.name}</h3><p>${next ? `${num(next.pointsToReach - s.points)} more building points to level ${next.level}. ${gainOf(sim)} Each level lets you add one feature.` : 'You reached the top level.'}</p>
       <h3>Price</h3><div class="prices">${Object.entries(balance.customers.prices)
         .map(([id, p]) => {
           const why = sim.whyPrice(id);

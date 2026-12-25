@@ -103,6 +103,9 @@ The numbers come from `public/balance.json`.
 | Renting out your machines | 0.22.0 | Medium | They earn money at night, minus the electricity. Turbo earns more, but the fuse can burn. |
 | Machines that get hot and break | 0.22.0 | Medium | Dust, heat, a loose cable or a broken disk makes them slower until you repair them. |
 | Laptop screen | 0.22.0 | Big | While you work, you decide in plain words what your app does, and the laptop writes the code. Good answers give building points and 12 things your app can do, bad ones a bug. "I can code" shows real gaps instead. |
+| Building the Pay button by hand | 0.28.0 | Big | You place it, order its steps, find the wrong line and ship it. 5% more of your users pay, 8% when it is easy to reach and clear. |
+| Payments that break | 0.28.0 | Big | A fault that you did not test shows after 4 to 12 hours. With more than 8 bugs it can happen any day, at most every 3 days. No money comes in until you repair it, and 5% of your users leave each night. |
+| What a level brings | 0.28.0 | Feel | Building points say what you get for them. |
 | Collecting examples for your own AI | 0.23.0 | Big | An hour in town brings 5 recordings. You listen, and keep or throw away: bad ones make your AI worse. How much each kind teaches is different in every game, until you test it. |
 | Recording people live | 0.23.0 | Big | The drummers play in front of you, with real sound. You choose the moment: longer is worth more and riskier. Saying hello lets you go closer, and 1,000 FCFA makes trouble rare. The other kinds come later. |
 | Small guide for the AI training | 0.23.0 | Feel | One bubble at a time next to the button you need. It shows once, and ? brings it back. |

@@ -1,4 +1,6 @@
 // The Social app: everybody's posts, your own posts with their comments, and private messages.
+import { FAULTS } from '../pay-button.js';
+import { appScreen } from './pay-button.js';
 import { SOCIAL, COMMENTS, REMARKS, OPENERS } from '../social.js';
 import { WAITS } from '../rules/social.js';
 import { PROGRESS, TONES } from '../progress.js';
@@ -68,7 +70,7 @@ export function tweet(p, time, under = '', cls = '') {
   const name = p.name || p.who,
     page = p.by ? `b,${p.by}` : p.person ? `p,${p.person}` : '',
     link = x => (page ? `<button class="to-page" data-do="social:${page}">${x}</button>` : x);
-  return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}<p>${esc(p.text)}</p>${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.beat ? beatCard(p) : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${p.quote ? `<div class="quoted"><b>${esc(p.quote.who)}</b><p>${esc(p.quote.text)}</p></div>` : ''}${under}</div></article>`;
+  return `<article class="tweet ${cls}">${link(picture(p))}<div><p class="by">${link(`<b>${esc(name)}</b>`)}${p.ai || p.by ? TICK : ''}<small>${esc(p.ai ? '@' + (LABS[p.ai] || PRESS).at : p.job || handle(name))} · ${time}</small></p>${p.title ? `<p><b>${esc(p.title)}</b></p>` : ''}<p>${esc(p.text)}</p>${p.mod ? '<p class="mod">This changes something for you, for some days.</p>' : ''}${p.beat ? beatCard(p) : ''}${p.chart ? chartCard(p.chart) : ''}${p.app ? appCard(p.app) : ''}${p.raised ? moneyCard(p.raised) : ''}${p.shot ? `<div class="shot">${appScreen(g.sim, { sees: FAULTS[p.shot]?.sees })}</div>` : ''}${p.quote ? `<div class="quoted"><b>${esc(p.quote.who)}</b><p>${esc(p.quote.text)}</p></div>` : ''}${under}</div></article>`;
 }
 
 // Writing to somebody, right here under their comment, so that you can go on with the next one. writing: whose buttons are open.

@@ -104,7 +104,7 @@ export const rules = {
   },
   // Somebody writes under your post.
   commentOn(p, c) {
-    const who = this.pick(FIRST_NAMES.filter(n => !p.comments.some(x => x.who === n)));
+    const who = c.who || this.pick(FIRST_NAMES.filter(n => !p.comments.some(x => x.who === n)));
     p.comments.push({ who, ...c, t: Math.floor(this.s.t), fresh: 1 });
     this.alert({ kind: 'social', title: `${who} on Social`, text: c.text, go: `social:${p.id}` });
   },

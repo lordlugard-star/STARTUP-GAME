@@ -1384,6 +1384,14 @@
       "fun": 10
     }
   },
+  "payButton": {
+ "note": "The Pay button that you build by hand, see pay-button.js. share: more of your users pay. goodLook: and more, when it is easy to reach and clear. thumbFrom: how far down that is, in percent. points: building points for each part. checkMinutes: how long a test takes. bugsPerSkipped: bugs for each test that you skip. biteAfter: hours until a fault that you did not test shows. safeBugs, chancePerBug, chanceMax: with more bugs than that, the chance every morning that it breaks. breaksAfter: hours after that morning. calmDays: no new trouble for so long. angry: when it breaks. leave: the part of your users who go every night while nobody can pay. testerHours: a tester finds it after that.",
+ "share": 0.05, "goodLook": 0.03, "thumbFrom": 55,
+ "points": { "look": 5, "steps": 8, "fix": 8, "check": 5, "ship": 15 },
+ "checkMinutes": 20, "bugsPerSkipped": 1.5, "biteAfter": [4, 12],
+ "safeBugs": 8, "chancePerBug": 0.03, "chanceMax": 0.45, "breaksAfter": [2, 9], "calmDays": 3,
+ "angry": { "people": -1, "hype": -6, "fun": -8 }, "leave": 0.05, "testerHours": 3
+},
   "progress": {
     "note": "Telling people about your progress, see progress.js. letters: how long your own words can be. answersWithin: minutes until people wrote under it. gives: what each way of saying it brings. boast: showing off when it went wrong.",
     "letters": 240,

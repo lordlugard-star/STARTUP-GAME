@@ -649,6 +649,53 @@ const look = async () => {
     click(`laptop:${at}`);
     check(`the laptop, ${at}`);
   }
+  // The Pay button, from an empty page to the first customer, and the day when it breaks.
+  const paid = { level: s.level, users: s.users, price: s.price, idea: s.idea };
+  Object.assign(s, { idea: 'past', price: 'fair', level: Math.max(1, s.level), users: Math.max(20, s.users) });
+  s.payButton = { ...s.payButton, stage: 'new', since: 0, order: [], checks: [], bug: '', flaw: '', down: null };
+  s.queue = [{ id: 'build', on: true, m: 1, k: s.nid++ }];
+  const W2 = s.payButton,
+    badLine = () => game.sim.payCode.find(l => game.sim.payLineIsWrong(l.id)).id,
+    repair = async () => {
+      click(`payline:${badLine()}`);
+      check('the Pay button, the bad line');
+      click('payfix:0');
+    };
+  game.follow('laptop:pay');
+  check('the Pay button, new');
+  click('paystart');
+  check('the Pay button, how it looks');
+  click('paylook:color,blue');
+  click('paylook:label,Pay {price}');
+  click('paynext');
+  for (const id of ['take', 'open', 'thank']) click(`paystep:${id}`);
+  check('the Pay button, written');
+  click('paytap');
+  await until(() => W2.stage === 'hunt' && button('payline:name'), 'the first tap');
+  check('the Pay button, it does not work');
+  await repair();
+  check('the Pay button, it works');
+  click('paycheck:twice');
+  await until(() => button(W2.bug ? 'payline:name' : 'payship'), 'the test');
+  check('the Pay button, a test');
+  if (W2.bug) await repair();
+  click('payship');
+  await until(() => button('paydone'), 'the first customer');
+  check('the Pay button, shipped');
+  click('paydone');
+  s.t = Math.floor(s.t / 1440) * 1440 + 11 * 60;
+  if (!s.queue[0]) s.queue = [{ id: 'build', on: true, m: 1, k: s.nid++ }];
+  game.sim.payBites({ since: W2.since, flaw: W2.flaw || undefined });
+  await until(() => button('payline:name'), 'the day it breaks');
+  check('the Pay button, broken');
+  game.follow(`social:${W2.down.post}`);
+  check('Social, somebody could not pay');
+  game.follow('laptop:pay');
+  await repair();
+  if (W2.down) bad.push('the Pay button is still broken');
+  game.follow('laptop:app');
+  check('your app with its Pay button');
+  Object.assign(s, paid);
   // Your own training: pick, record, listen, test and plan.
   s.lab.open = s.lab.open.filter(x => x !== 'rhythm');
   game.follow('train:examples');
