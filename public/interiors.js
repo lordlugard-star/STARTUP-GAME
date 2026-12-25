@@ -248,55 +248,54 @@ export const INTERIORS = {
     ],
   },
   hub: {
-    w: 13,
-    d: 8.4,
-    floor: 0xb7bfc4,
-    tile: 0xabb4ba,
-    wall: 0x13807b,
-    band: 0x0f5f5c,
-    trim: 0xffc83d,
-    look: 'marble',
-    windows: 2,
-    back: [11.7],
-    hang: [
-      ['screen', 3.2, 1.35],
-      ['frame', 6.2, 1.6, 'left'],
+    // Sunrise hub, a baked room like the game house.
+    w: 18,
+    d: 10,
+    baked: 'sunrise',
+    air: [0xd9e3ee, 0x1c1a38],
+    doorX: 8,
+    view: [9.2, 0.6, 5.3, 19.4],
+    rise: [3.5, 0, 3.1, 2.85, 0.2], // the stage: its middle, how far it goes to the side and to the front, its height
+    signs: [['{board}', 3.5, 2.1, { w: 1.9, h: 0.95, ink: '#22303a', out: 0.1 }]],
+    items: [],
+    solids: [
+      [0.4, 0, 6.6, 2.8, 0.3, 1, 1], // the stage: you can walk on it
+      [1.8, 0.2, 2.8, 1, 0.6],
+      [4.2, 1.5, 4.6, 1.9, 1.2],
+      [1.4, 3.3, 5.6, 4.6, 0.8], // the seats for the audience
+      [0.2, 4, 6.8, 6.2, 0.8],
+      [7.4, 0.2, 12.7, 1.35, 2.2, 1], // four phone booths
+      [6.9, 0.3, 7.4, 0.9, 1],
+      [13.6, 0.3, 14.2, 0.9, 1],
+      [14.3, 0, 17.6, 0.4, 2.4],
+      [14.3, 1.7, 17.5, 2.75, 1.1, 1], // the coffee bar
+      [14.6, 2.8, 17.2, 3.3, 0.7],
+      [8.4, 3.5, 13.4, 5.9, 0.8], // the long table
+      [13.6, 6.7, 16.2, 8.3, 0.9, 1], // ping pong
+      [16.9, 4.8, 17.7, 5.6, 1],
+      [9.4, 7, 11.9, 8.9, 0.5],
+      [0.4, 8.5, 1.2, 9.3, 1],
     ],
-    signs: [
-      ['TALK TO USERS', 8.6, 2.15, { w: 3.4, h: 0.6, ink: '#ffe45c', lit: true }],
-      ['{board}', 3.2, 1.95, { w: 1.9, h: 0.95, ink: '#22303a', out: 0.07 }],
-    ],
-    lamps: [
-      ['lamp1', 6.7, 3.4],
-      ['lamp1', 9.4, 3.4],
-    ],
-    light: [
-      [3.2, 1.6, 1.7, 0xffd23f, 0.3],
-      [10.9, 6.3, 1.7, 0x4fd8ff, 0.16],
-    ],
-    items: [
-      ['stage', 3.2, 1.05, 0, 1],
-      ['whiteboard', 6.6, 0.4, 0, 1],
-      ['coffee2', 11, 0.5, 0, 1],
-      ['booth', 12.2, 1, 0],
-      ['pingpong', 10.9, 6.3, 1],
-      ['beanbag', 6.4, 6.9, 2],
-      ['beanbag2', 7.6, 7.3, 2],
-      ['table', 5.2, 6.9, 0],
-      ['plant', 0.6, 6.4, 0],
-      ['plant', 12.4, 3, 0],
-    ],
-    chairs: { p: [2.2, 3.4, 2], q: [3.2, 3.7, 2], r: [4.2, 3.4, 2], s: [2.6, 4.7, 2], t: [3.8, 4.7, 2] },
-    desks: { a: [6.7, 3.1, 0], b: [9.4, 3.1, 0] },
+    // They sit on seats that are in the file. a and b are at the long table.
+    chairs: {
+      p: [1.91, 3.72, 1.74],
+      q: [3.5, 4.05, 2],
+      r: [5.09, 3.72, 2.26],
+      s: [2.65, 4.87, 1.89],
+      t: [4.35, 4.87, 2.11],
+      a: [9.67, 5.58, 2],
+      b: [12.13, 5.58, 2],
+    },
+    desks: {},
     me: {
-      network: [5.4, 5.2, 6.4, 4.9],
-      techevent: [5.4, 5.2, 6.4, 4.9],
-      pitchnight: [3.2, 2.1, 3.2, 3.7],
-      shift: [1.6, 6.4, 1.4, 7.6],
+      network: [7.5, 7.6, 7.5, 6.5],
+      techevent: [7.5, 7.6, 7.5, 6.5],
+      pitchnight: [3.6, 1.75, 3.6, 3.7],
+      shift: [1.7, 8.2, 0.8, 8.9],
     },
     staff: [
       P('Nadia', 'Runs the hub, helps founders', 0xe8492f, 'locs', {
-        at: [6.4, 4.9, 3],
+        at: [7.5, 6.5, 0],
         keep: 1,
         pose: 'talk',
         say: [
@@ -311,7 +310,7 @@ export const INTERIORS = {
         say: ['My first ten customers were all neighbours. Do not be shy.'],
       }),
       P('Jordan', 'Founder, on the stage', 0xffc83d, 'fade', {
-        at: [2.9, 1.95, 0],
+        at: [3.6, 1.75, 0],
         pose: 'talk',
         night: {
           at: null,
@@ -334,12 +333,12 @@ export const INTERIORS = {
         say: ['Goats with GPS. I should have thought of that.'],
       }),
       P('Tina', 'Designer on a break', 0xf08fb0, 'bob', {
-        at: [10.9, 4.75, 0],
+        at: [13.15, 7.5, 1],
         pose: 'game',
         say: ['Nine to two. He says that he lets me win.'],
       }),
       P('Oscar', 'Builder on a break', 0x13807b, 'fade', {
-        at: [10.9, 7.85, 2],
+        at: [16.65, 7.5, 3],
         pose: 'game',
         say: ['The table is my second office. My first office has no table.'],
       }),
