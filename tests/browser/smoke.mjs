@@ -1028,10 +1028,11 @@ const look = async () => {
     Object.assign(s, was, { queue: [], alerts: [] });
     game.close();
   }
-  // The Homes app: five houses with a picture, everything in the shop, and buying one thing keeps you there.
+  // The Homes app: every house with a picture, everything in the shop, and buying one thing keeps you there.
   game.open('office');
   const pictures = [...modal.querySelectorAll('.house img')];
-  if (pictures.length !== 5) bad.push(`homes: ${pictures.length} houses, not 5`);
+  const homes = Object.keys(game.sim.b.offices).length;
+  if (pictures.length !== homes) bad.push(`homes: ${pictures.length} houses, not ${homes}`);
   for (const p of pictures) {
     p.loading = 'eager';
     await p.decode().catch(() => bad.push(`homes: no picture at ${p.getAttribute('src')}`));

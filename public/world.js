@@ -13,9 +13,10 @@ import { LAYOUT as flat } from './flat.js';
 import { LAYOUT as studio } from './studio.js';
 import { LAYOUT as loft } from './loft.js';
 import { LAYOUT as villa } from './villa.js';
+import { dune } from './baked-homes.js';
 
 // r = quarter turns. 0 faces the camera, 1 faces right.
-export const OFFICES = { garage: studentRoom, flat, studio, loft, villa };
+export const OFFICES = { garage: studentRoom, flat, studio, loft, villa, dune };
 // When the light goes: until which second, and how much light is left. It comes back the other way round.
 const FLICKER = [
   [0.08, 0.3],
@@ -258,7 +259,10 @@ export class World {
     else this.fill(BOUNDS.x0, FRONT, BOUNDS.x1, BOUNDS.z1, 1);
     if (id) this.fill(o.w - 0.1, 0, BOUNDS.x1, FRONT, 1);
     if (!id) for (const b of [...this.town.blocks, ...(o.blocks || [])]) this.fill(...b, 1);
-    for (const [type, x, z, r, tap] of o.items) this.place(type, x, z, r, upgrades, tap && id);
+    for (const [type, x, z, r, tap] of o.items) {
+      const { g } = this.place(type, x, z, r, upgrades, tap && id);
+      if (o.ghosts?.includes(type)) g.visible = false;
+    }
     for (const s of o.solids || []) this.solid(...s.slice(0, 5), s[5] === 1 ? id : s[5], s[6]);
     for (const [type, x, z, r] of o.up?.items || []) this.place(type, x, z, r, upgrades, null, o.up.y);
     // Before you buy the soft sofa, a home can have an older one in the same place.
@@ -379,7 +383,12 @@ export class World {
       this.room.add(m);
     };
     for (const [type, along, y, side] of o.hang || []) hang(prop(type), along, y, side);
-    if (!id && upgrades.includes('art')) for (const [x, y] of o.art || []) hang(prop('frame'), x, y);
+    if (!id && upgrades.includes('art'))
+      for (const [x, y, z] of o.art || []) {
+        const m = prop('frame');
+        hang(m, x, y);
+        if (z !== undefined) m.position.z = z; // on a wall that is not the one at the back
+      }
     for (const [text, along, y, opts = {}] of o.signs || []) {
       const m = makeSign(text === '{board}' ? this.board || 'Welcome' : text, opts);
       m.userData.own = true;
@@ -559,7 +568,7 @@ export class World {
     g.getObjectByName('chair').visible = !own.chair;
     this.setup = makeSetup(own, body.userData.desk, {
       seat: body.userData.spots.work.at,
-      wall: r === 1 ? x : z - (this.o.z0 ?? 0),
+      wall: this.o.deskWall ?? (r === 1 ? x : z - (this.o.z0 ?? 0)),
       side: r === 1 ? -1 : 1,
       comb: this.o.comb,
       low: this.low,

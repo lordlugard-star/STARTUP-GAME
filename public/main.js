@@ -1354,7 +1354,7 @@ const GOALS = [
   [
     'Move to the GRA',
     'Open Homes on your phone. Rent the villa, or buy it.',
-    s => s.office === 'villa',
+    s => balance.offices[s.office].area === 'gra',
     s => s.users / balance.offices.villa.minUsers,
   ],
   ['Keep growing', 'You already won. See how big it can get.', () => false],
