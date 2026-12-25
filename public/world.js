@@ -253,7 +253,7 @@ export class World {
     if (id) this.fill(o.w - 0.1, 0, BOUNDS.x1, FRONT, 1);
     if (!id) for (const b of [...this.town.blocks, ...(o.blocks || [])]) this.fill(...b, 1);
     for (const [type, x, z, r, tap] of o.items) this.place(type, x, z, r, upgrades, tap && id);
-    for (const s of o.solids || []) this.solid(...s.slice(0, 5), s[5] && id);
+    for (const s of o.solids || []) this.solid(...s.slice(0, 5), s[5] && id, s[6]);
     for (const [type, x, z, r] of o.up?.items || []) this.place(type, x, z, r, upgrades, null, o.up.y);
     // Before you buy the soft sofa, a home can have an older one in the same place.
     if (o.sofa && (upgrades.includes('sofa') || o.models?.oldSofa))
@@ -261,7 +261,11 @@ export class World {
     if (!id && upgrades.includes('bike')) this.place('moto', ...(o.bike || [11.5, 9.85, 0]));
     this.seats = {};
     if (id) {
-      for (const [k, [x, z, r]] of Object.entries(o.chairs)) this.seats[k] = this.place('chair', x, z, r);
+      for (const [k, [x, z, r]] of Object.entries(o.chairs)) {
+        // In a baked room the chair is in the file, a bit higher than ours. Ours only says where to sit.
+        this.seats[k] = this.place('chair', x, z, r, [], null, o.baked ? 0.05 : 0);
+        if (o.baked) this.seats[k].g.visible = false;
+      }
       for (const [k, [x, z, r, tap]] of Object.entries(o.desks))
         this.seats[k] = this.place('staffdesk', x, z, r, [], tap && id);
     } else if (!o.desksWhenHired) o.desks.forEach((d, i) => this.deskFor(i));
@@ -477,9 +481,9 @@ export class World {
     }
     return item;
   }
-  // Something that is part of a baked room: you walk around it, and with tap you can click it.
-  solid(x0, z0, x1, z1, tall, tap) {
-    this.fill(x0, z0, x1, z1, 1);
+  // Something that is part of a baked room: you walk around it, and with tap you can click it. flat: you walk on it.
+  solid(x0, z0, x1, z1, tall, tap, flat) {
+    if (!flat) this.fill(x0, z0, x1, z1, 1);
     if (!tap) return;
     const foot = new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, tall, z1)),
       hit = new THREE.Mesh(
@@ -885,6 +889,11 @@ export class World {
   seatedPose(e, pose) {
     e.p.person.play(pose, pose === 'type' ? {} : { seated: true });
   }
+  // How high the floor is, in a room with a stage.
+  floorAt({ x, z }) {
+    const [cx, cz, side, front, y] = this.o.rise;
+    return Math.hypot((x - cx) / side, (z - cz) / front) < 1 ? y : 0;
+  }
   moveAll(dt, speed) {
     for (const e of this.people.values()) {
       if (e.away) continue;
@@ -920,6 +929,7 @@ export class World {
           }
         }
       }
+      if (this.o.rise && !e.seat) pos.y += (this.floorAt(pos) - pos.y) * Math.min(1, dt * 14);
       if (!e.path.length && e.pose === 'walk') {
         e.pose = 'idle';
         const f = e.then;

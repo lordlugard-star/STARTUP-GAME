@@ -152,7 +152,10 @@ test('the file of every baked room is there, and you can stand where you play', 
       if (typeof at === 'string') continue;
       const [x, z] = at;
       assert.ok(x > 0 && x < o.w && z > 0 && z < o.d, `${id} ${act}: outside of the room`);
-      assert.ok(!o.solids.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1), `${id} ${act}: in a thing`);
+      assert.ok(
+        !o.solids.some(([x0, z0, x1, z1, , , flat]) => !flat && x > x0 && x < x1 && z > z0 && z < z1),
+        `${id} ${act}: in a thing`,
+      );
     }
   }
 });

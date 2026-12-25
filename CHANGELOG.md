@@ -2,6 +2,17 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.34.0, 25 December 2026: Sunrise hub
+What you see
+- The founders hub has a new inside: Sunrise hub. A stage with a big sun and red curtains, rows of seats, four phone booths, a long table where founders work, a coffee bar, bean bags and ping pong behind a wall of red windows.
+- You stand on the stage on Pitch Night, and the three investors sit in the red chairs in front of you. The words on the wall behind you still change.
+- Everything that you could do there still works, and the same people are there.
+
+For developers
+- A room can have a stage (`rise` in `interiors.js`), and a baked room can have seats: `chairs` says where they are in the file.
+
+Saves that you already have still work.
+
 ## 0.33.0, 25 December 2026: Arcade planet
 What you see
 - The game house has a new inside: Arcade planet. Two bowling lanes under a tunnel of light, seven arcade machines, two pool tables on striped circles, a dartboard, table football, a big screen and a round bar.

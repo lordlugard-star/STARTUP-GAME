@@ -93,6 +93,7 @@ The numbers come from `public/balance.json`.
 | Game house: pool, darts, Okada Rush | 0.8.0 | Medium | Fun and small prizes. The first win against each person brings something. In class time somebody may tell Dad. |
 | Real 8-ball | 0.32.0 | Feel | Draw, follow and English, real cushions, fouls and ball in hand. Old Sam plans his next shot, so his stakes are a real risk. |
 | Arcade planet | 0.33.0 | Feel | The new inside of the game house, with its own light by day and by night. |
+| Sunrise hub | 0.34.0 | Feel | The new inside of the founders hub. You pitch from a real stage, with the investors in front of you. |
 | 8 Ball on the phone | 0.32.0 | Small | Fun wherever you are, for 20 minutes of the day. No money, but it trains your eye for the game house. |
 | Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
 | Ads | 0.31.0 | Big | From 1,000 FCFA a day. The right people with the right words cost about 100 to 400 FCFA each, the wrong ones 1,000 and more. One user brings about 20 FCFA a day at level 1, so a good ad pays for itself in two or three weeks and a bad one never does. |
