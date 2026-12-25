@@ -2631,6 +2631,9 @@ body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner, #clas
   background: rgba(18, 12, 34, 0.72);
   color: #fff;
 }
+.hud :is(.aim-lines, .fine button, .redo button):hover {
+  background: rgba(58, 44, 96, 0.92);
+}
 .hud-left {
   position: absolute;
   left: 12px;
