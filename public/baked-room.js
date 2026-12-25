@@ -109,6 +109,7 @@ const FRAGMENT = `
   }`;
 
 const files = {}; // what was fetched, by name
+const came = {}; // how many bytes are here, by name
 // Gets the file of a room. Call it early, so that the room is there when you walk in.
 export function fetchRoom(name) {
   return (files[name] ||= load(name, 3).catch(e => {
@@ -119,9 +120,17 @@ export function fetchRoom(name) {
 // The address starts at the page, not at this file: some hosts serve the scripts from another place.
 async function load(name, tries) {
   try {
+    came[name] = 0;
     const r = await fetch(`places/${name}.bin`);
     if (!r.ok) throw new Error(`${name}: ${r.status}`);
-    return read(await r.arrayBuffer());
+    const count = new TransformStream({
+      transform(part, out) {
+        came[name] += part.length;
+        out.enqueue(part);
+      },
+    });
+    const open = r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'));
+    return read(await new Response(open).arrayBuffer());
   } catch (e) {
     if (tries < 2) throw e;
     await new Promise(ok => setTimeout(ok, 700));
@@ -176,8 +185,17 @@ export function makeBaked(o, low) {
   slab.userData.own = true;
   group.add(slab);
   group.userData.light = (_, k) => (dark.value = k);
+  // What to tell the player as long as the room is not there.
+  let state = 'coming';
+  group.userData.wait = () =>
+    state === 'here'
+      ? ''
+      : state === 'failed'
+        ? 'This place did not load. Check your internet, go out and come in again.'
+        : `Opening this place… ${Math.round((came[o.baked] || 0) / 1000)} KB`;
   group.userData.ready = fetchRoom(o.baked).then(
     data => {
+      state = 'here';
       slab.visible = false;
       const g = new THREE.BufferGeometry(),
         part = (from, count, material) => {
@@ -203,7 +221,10 @@ export function makeBaked(o, low) {
       if (data.panes.length) group.add(glass(data.panes));
       if (!low) group.add(shade(o));
     },
-    e => console.warn('A room could not be loaded.', e),
+    e => {
+      state = 'failed';
+      console.warn('A room could not be loaded.', e);
+    },
   );
   return group;
 }

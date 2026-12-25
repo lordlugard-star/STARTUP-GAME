@@ -1780,6 +1780,9 @@ function frame(now) {
     tips(panelT, free && $('alert').hidden);
     drawTodo(canChoose());
     livePageTick();
+    const wait = g.world.shell?.userData.wait?.() || '';
+    $('wait').textContent = wait;
+    $('wait').hidden = !wait;
     g.sim.s.bossHere = g.world.inside === 'office';
     panelT = 0;
     tune();

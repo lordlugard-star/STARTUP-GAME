@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { Sim } from '../public/sim.js';
 import { RIVALS } from '../public/play.js';
 import { INTERIORS } from '../public/interiors.js';
@@ -142,7 +143,7 @@ test('every rival stands in the game house', () => {
 test('the file of every baked room is there, and you can stand where you play', () => {
   for (const [id, o] of Object.entries(INTERIORS)) {
     if (!o.baked) continue;
-    const file = fs.readFileSync(new URL(`../public/places/${o.baked}.bin`, import.meta.url)),
+    const file = gunzipSync(fs.readFileSync(new URL(`../public/places/${o.baked}.bin`, import.meta.url))),
       size = file.readUInt32LE(0),
       { v, t, glass } = JSON.parse(file.subarray(4, 4 + size));
     assert.equal(file.length, 4 + size + t * 12 + glass * 28 + v * 16, `${id}: the file is cut off`);
