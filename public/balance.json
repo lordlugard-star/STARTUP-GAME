@@ -473,6 +473,18 @@
    "pitch": 0.1,
    "minUsers": 1500,
    "about": "Two floors, a garden and a car on the drive. Investors take you more seriously here."
+  },
+  "dune": {
+   "name": "Dune villa",
+   "area": "gra",
+   "moveCost": 2400000,
+   "rentPerDay": 75000,
+   "price": 12000000,
+   "workMultiplier": 1.4,
+   "comfort": 0.74,
+   "pitch": 0.12,
+   "minUsers": 3000,
+   "about": "No straight wall in the house. An olive tree grows in the living room, and your desk stands between the pool and the bedroom."
   }
  },
  "workplaces": {
@@ -1381,7 +1393,7 @@
       "slate": {"cost": 1700000, "compute": 60, "room": 3, "watts": 2000},
       "monolith": {"cost": 5500000, "compute": 200, "room": 6, "watts": 5500}
     },
-    "room": {"garage": 2, "flat": 5, "studio": 6, "loft": 12, "villa": 26},
+    "room": {"garage": 2, "flat": 5, "studio": 6, "loft": 12, "villa": 26, "dune": 26},
     "modes": {
       "quiet": {"compute": 0.7, "watts": 0.5, "fuse": 0},
       "normal": {"compute": 1, "watts": 1, "fuse": 0},

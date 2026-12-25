@@ -2,6 +2,14 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.39.0, 25 December 2026: Dune villa
+What you see
+- A new home in the GRA, in the Homes app: Dune villa. A round house of sand plaster with an olive tree in the living room, a pool, a round bedroom, and your desk under the sky.
+- You need 3,000 users. It costs 12,000,000 FCFA, or 75,000 FCFA a day in rent. Your own work goes 40% faster there.
+- The goal "Move to the GRA" now counts for every home in the GRA.
+
+Saves that you already have still work.
+
 ## 0.38.0, 25 December 2026: Founders floor
 What you see
 - The biggest office, with 14 desks, is now Founders floor: walnut and green marble, your own corner behind a wall of glass, a long table for meetings, and a bit of golf.

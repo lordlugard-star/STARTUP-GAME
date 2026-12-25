@@ -198,6 +198,7 @@ Other files:
 - `town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data and can be swapped for another town.
 - `interiors.js`: the inside of the public buildings. `world.enter(id)` and `world.leave()` swap the room.
 - `baked-room.js`: rooms that are a file, `public/places/<name>.bin` (gzip). Until it is there, `shell.userData.wait()` says what `#wait` shows. The light of the day and of the night is already in their colors, and `dark` mixes the two. An entry in `INTERIORS` uses one with `baked` (the file), `air` (the color around it by day and by night) and `solids` (what you walk around, and what you can click). In a solid, 1 after the height makes it a thing of this building to click, and a name such as `'desk'` makes it that thing. A last 1 means that you can walk on it, `rise` is the height of a stage, and `chairs` and `desks` are seats that the file already shows. In an office, the seat called `desk` is yours. `roomOf` in `world.js` gives the café another room in the evening and at the weekend. `doorX` moves the door, and `world.expect(id)` gets the file early.
+- `baked-homes.js`: homes that are a file. The same fields as above, and `items`, `desks` and `machines` say where your own things stand, because you buy and change them. `ghosts` are things that the file already shows, `deskWall` is how far the wall is behind your desk, `art` is where a painting hangs, and `z0` is the back of the plot.
 - `campus.js`, `lecture-hall.js`: the university. Its name and colours come from `schools.js`.
 - `machine-models.js`: graphics cards, the open rig and servers. Each home says where they stand with `machines` in its `LAYOUT`: first the rig, then the servers. The machine room (`machine-room.js`, clicks in `ui/machines.js`) shows the same models through `world.setShow`.
 - `setup.js` and `setup-*.js`: computer, screens, desk and chair. Each home's desk returns `desk: { w, d, y }`, and the setup is placed from that. `world.equip(own)` updates it without rebuilding the room.
@@ -238,7 +239,7 @@ The target is a laptop with 8 GB of RAM and 128 MB of graphics memory. Join stat
 | An action | `ACTIONS` in `sim.js`, `careActions` in `balance.json`, a pose in `POSE` in `main.js` |
 | A shop item | `shop` in `balance.json` with its `group`, `SHOP_TEXT` in `ui/parts.js`, `DRAW` in `ui/homes.js` |
 | Something for the desk | `shop` with `group: "tech"` and a `slot`, its shape in `setup.js`, words and drawing in `ui/tech.js` |
-| A home | Its own file as above, and a 640 by 400 picture at `public/homes/<id>.webp` |
+| A home | Its own file as above, or an entry in `baked-homes.js` with a file in `public/places`. Numbers under `offices` and `machines.room` in `balance.json`, what a parent says in `rules/homes.js`, and a 640 by 400 picture at `public/homes/<id>.webp` |
 | A product idea | `IDEAS` in `story.js` with an `unlock` action, and at least one customer with `fit: 2` |
 | A surprise | `MOMENTS`. A `risk` with `later` tells its result the next morning |
 | A story scene | `chapters.js`. One answer must cost no money |

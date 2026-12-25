@@ -178,10 +178,10 @@ export function makeBaked(o, low) {
       });
   // Something to stand on while the file is on its way.
   const slab = new THREE.Mesh(
-    new THREE.PlaneGeometry(o.w, o.d).rotateX(-Math.PI / 2),
+    new THREE.PlaneGeometry(o.w, o.d - (o.z0 ?? 0)).rotateX(-Math.PI / 2),
     new THREE.MeshLambertMaterial({ color: o.air[1] }),
   );
-  slab.position.set(o.w / 2, -0.01, o.d / 2);
+  slab.position.set(o.w / 2, -0.01, (o.d + (o.z0 ?? 0)) / 2);
   slab.userData.own = true;
   group.add(slab);
   group.userData.light = (_, k) => (dark.value = k);
@@ -244,10 +244,10 @@ function glass(panes) {
 // Catches the shadows of the people. Everything else has its shadow in the colors.
 function shade(o) {
   const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(o.w, o.d).rotateX(-Math.PI / 2),
+    new THREE.PlaneGeometry(o.w, o.d - (o.z0 ?? 0)).rotateX(-Math.PI / 2),
     new THREE.ShadowMaterial({ opacity: 0.28, depthWrite: false }),
   );
-  m.position.set(o.w / 2, 0.05, o.d / 2);
+  m.position.set(o.w / 2, 0.05, (o.d + (o.z0 ?? 0)) / 2);
   m.receiveShadow = m.userData.own = true;
   m.renderOrder = 1;
   return m;
