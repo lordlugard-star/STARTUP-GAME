@@ -111,13 +111,22 @@ const FRAGMENT = `
 const files = {}; // what was fetched, by name
 // Gets the file of a room. Call it early, so that the room is there when you walk in.
 export function fetchRoom(name) {
-  return (files[name] ||= fetch(new URL(`./places/${name}.bin`, import.meta.url))
-    .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${name}: ${r.status}`))))
-    .then(read)
-    .catch(e => {
-      delete files[name]; // the next visit tries again
-      throw e;
-    }));
+  return (files[name] ||= load(name, 3).catch(e => {
+    delete files[name]; // the next visit tries again
+    throw e;
+  }));
+}
+// The address starts at the page, not at this file: some hosts serve the scripts from another place.
+async function load(name, tries) {
+  try {
+    const r = await fetch(`places/${name}.bin`);
+    if (!r.ok) throw new Error(`${name}: ${r.status}`);
+    return read(await r.arrayBuffer());
+  } catch (e) {
+    if (tries < 2) throw e;
+    await new Promise(ok => setTimeout(ok, 700));
+    return load(name, tries - 1);
+  }
 }
 // The file: the length of the head, the head as JSON, then the numbers in this order.
 function read(buf) {
