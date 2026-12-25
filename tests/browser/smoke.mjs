@@ -547,6 +547,46 @@ const look = async () => {
     check(w);
     game.close();
   }
+  // The pool table, in the game house and on the phone: the picture, a shot, and the way out.
+  for (const [start, back] of [
+    ['rack:sam,0', 'gamedone'],
+    ['phonepool:bobo', 'gamedone'],
+    ['phonepool:alone', 'phone'],
+  ]) {
+    s.needs.energy = 90;
+    s.queue = [];
+    game.follow(start);
+    const { show } = game.world,
+      press = type => dispatchEvent(new KeyboardEvent(type, { key: ' ' }));
+    for (let i = 0; i < 10; i++) show.tick(0.03);
+    check(start);
+    const lines = modal.querySelector('.aim-lines'),
+      white = () => show.scene.children.filter(m => m.isInstancedMesh && m.visible && m.count).length;
+    for (const [name, most] of [
+      ['short', 2],
+      ['off', 0],
+      ['long', 3],
+    ]) {
+      lines.click();
+      show.tick(0.03);
+      if (!lines.textContent.includes(name) || white() > most || (name !== 'off' && !white()))
+        bad.push(`${start}: the lines are wrong when they are ${name}`);
+      check(`${start}, lines ${name}`);
+    }
+    modal.querySelector('.english').click();
+    check(`${start}, where to hit the white ball`);
+    modal.querySelector('.okay').click();
+    modal.focus();
+    press('keydown');
+    for (let i = 0; i < 50; i++) show.tick(0.03);
+    press('keyup');
+    for (let i = 0; i < 500; i++) show.tick(0.05);
+    if (!show.game.balls.some(b => b.n && Math.abs(b.x - 5) > 2.6)) bad.push(`${start}: the break moves nothing`);
+    if (game.modalOpen === 'table') modal.querySelector('.leave').click();
+    if (game.modalOpen !== back) bad.push(`${start}: it ends in the window ${game.modalOpen}`);
+    check(`${start}, the end`);
+    game.close();
+  }
   // The first night, the Frontier app, and Obsidia.
   document.getElementById('phone').click();
   if (modal.querySelector('[data-do="app:frontier"]')) bad.push('frontier: the app is there before the first night');

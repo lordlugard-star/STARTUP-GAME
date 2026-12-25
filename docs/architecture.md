@@ -81,7 +81,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `money-book.js` | The name and the reason of every line in the money list |
 | `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
 | `pitch.js`, `builders.js`, `tech-events.js` | Pitch Night, investors and builders, events at the hub |
-| `play.js` | Opponents at the game house |
+| `play.js` | Opponents at the game house, and the words for fouls |
 | `tracks.js` | Songs and where each one plays |
 
 Money is in FCFA, and day 1 is a Monday.
@@ -115,6 +115,17 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
 - `handsNeeded` says which job is missing. The entry with `hands` in `ISSUES` asks for it.
 - `unused(key, list)` picks a line that was not said yet, and `fill` puts the real names and numbers in. To add talk, add a line to `team-life.js`; `LIVE_TALK` has a `when`.
 - The clock runs while the chat is open, as on the laptop. `ui/livepage.js` lists the phone pages that do this, and draws only what changed.
+
+### Pool
+
+Four files, and only the last one knows the screen:
+
+- `pool-physics.js` moves the balls. Each has a speed, a roll (`rx`, `ry`) and a side spin. `cloth` turns sliding into rolling, `rail` and `kiss` are the two kinds of contact. The cushions and pockets are data (`CUSHIONS`, `POCKETS`), and the table on the screen is built from the same data.
+- `pool.js` has the rules of 8-ball. `settle` is the only place that decides who plays next and who wins. The steps of `run` do not depend on the speed of the computer, so `attempt` and `preview` show exactly what a shot will do.
+- `pool-rival.js` is how the others think. `think` tries shots with `attempt` and stops after each one, so the screen never waits. `miss`, `tries`, `spin` and `plans` in `RIVALS` (`play.js`) make somebody better or worse.
+- `ui/pool.js` is the screen and your hands, `ui/pool-table.js` the shapes, `ui/pool-app.js` the app on the phone.
+
+A small game that throws an error is closed by `frame` in `main.js`, and `poolBroke` gives the money back.
 
 ### Home and office
 
@@ -190,7 +201,7 @@ Other files:
 - `machine-models.js`: graphics cards, the open rig and servers. Each home says where they stand with `machines` in its `LAYOUT`: first the rig, then the servers. The machine room (`machine-room.js`, clicks in `ui/machines.js`) shows the same models through `world.setShow`.
 - `setup.js` and `setup-*.js`: computer, screens, desk and chair. Each home's desk returns `desk: { w, d, y }`, and the setup is placed from that. `world.equip(own)` updates it without rebuilding the room.
 - `surface.js`: painted floors and walls joined into one mesh.
-- `pool.js`: rules and physics of the pool game, without drawing.
+- `pool-physics.js`, `pool.js`, `pool-rival.js`: the pool game without drawing, see below.
 - `art/art.js`, `props.js`, `props-basic.js`: people and furniture.
 
 ## Screens

@@ -2541,7 +2541,7 @@ article > div {
 }
 
 /* ---- the game house: pool, darts and the okada ride ---- */
-body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner) {
+body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner, #classCall, #alert, #todo, #hint) {
   visibility: hidden;
 }
 #veil.show {
@@ -2596,19 +2596,21 @@ body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner) {
   display: flex;
   gap: 3px;
   margin-top: 4px;
+  min-height: 14px;
 }
-.hud-top i {
-  width: 12px;
-  height: 12px;
+.hud-top small {
+  color: #cfc8e6;
+  font-size: 13px;
+}
+.ball {
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  background: #e5402a;
+  background: var(--c);
+  box-shadow: 0 0 0 1px #8a86a0;
 }
-.hud-top i.y {
-  background: #ffc21f;
-}
-.hud-top i.k {
-  background: #000;
-  box-shadow: 0 0 0 1.5px #8a86a0;
+.ball.half {
+  background: linear-gradient(#fbf6e6 24%, var(--c) 24% 76%, #fbf6e6 76%);
 }
 .hud .call {
   margin: 0;
@@ -2621,12 +2623,148 @@ body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner) {
   text-wrap: balance;
   padding-top: 8px;
 }
-.hud .leave {
+.aim-lines {
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 14px;
+  white-space: nowrap;
+  background: rgba(18, 12, 34, 0.72);
+  color: #fff;
+}
+.hud :is(.aim-lines, .fine button, .redo button):hover {
+  background: rgba(58, 44, 96, 0.92);
+}
+.hud-left {
   position: absolute;
   left: 12px;
   bottom: 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.hud .leave {
   min-height: 44px;
   padding: 0 14px;
+}
+.english,
+.cue-ball {
+  --x: 0;
+  --y: 0;
+  position: relative;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff, #f4ecd6 55%, #c9bd9f);
+}
+.english {
+  width: 62px;
+  height: 62px;
+  box-shadow:
+    0 0 0 3px #ffc83d,
+    0 3px 10px #0008;
+  opacity: 0;
+  pointer-events: none;
+}
+.mine .english {
+  opacity: 1;
+  pointer-events: auto;
+}
+.hud .english:hover {
+  background: radial-gradient(circle at 36% 30%, #fff, #f4ecd6 55%, #c9bd9f);
+}
+.english i,
+.cue-ball i {
+  position: absolute;
+  left: calc(50% + var(--x) * 40%);
+  top: calc(50% + var(--y) * 40%);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #d92b22;
+  transform: translate(-50%, -50%);
+}
+.spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: rgba(18, 12, 34, 0.94);
+}
+.spinner[hidden] {
+  display: none;
+}
+.spinner p {
+  margin: 0;
+  font-weight: 700;
+}
+.spinner > div:last-child {
+  display: flex;
+  gap: 10px;
+}
+.spinner > div:last-child button {
+  min-height: 44px;
+  padding: 0 18px;
+}
+.cue-ball {
+  width: min(216px, 44vh);
+  height: min(216px, 44vh);
+  cursor: crosshair;
+}
+.cue-ball i {
+  width: 26px;
+  height: 26px;
+}
+.cue-ball u {
+  position: absolute;
+  color: #6d654f;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  pointer-events: none;
+}
+.cue-ball u:nth-of-type(1) {
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cue-ball u:nth-of-type(2) {
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cue-ball u:nth-of-type(3) {
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.cue-ball u:nth-of-type(4) {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.hud-top.solo .call {
+  grid-column: 1 / -1;
+  max-width: calc(100% - 520px);
+}
+.redo {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  gap: 8px;
+}
+.redo button {
+  min-height: 40px;
+  padding: 0 12px;
+  background: rgba(18, 12, 34, 0.72);
+  color: #fff;
+}
+.redo button:disabled {
+  opacity: 0.45;
 }
 .fine {
   position: absolute;
@@ -2702,6 +2840,16 @@ body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner) {
     left: 128px;
     transform: none;
   }
+  .hud-left {
+    grid-template-columns: auto auto;
+    align-items: center;
+  }
+  .aim-lines {
+    order: 1;
+  }
+  .hud-left .leave {
+    order: 2;
+  }
   .fine small {
     display: none;
   }
@@ -2722,6 +2870,10 @@ body.showing :is(#top, #dock, #side, #biz, #me, #labels, #bubble, #banner) {
     grid-row: 2;
     grid-column: 1 / -1;
     padding: 0;
+  }
+  .hud-top.solo .call {
+    max-width: none;
+    margin-top: 50px;
   }
 }
 .ride-top {

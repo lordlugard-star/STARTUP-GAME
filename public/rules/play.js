@@ -42,6 +42,24 @@ export const rules = {
     this.leaveGames(this.b.play.minutes.pool);
     return { cash: won ? m.stake * 2 : 0, lost: won ? 0 : m.stake, first: first?.text };
   },
+  // The table closed by a mistake of ours: you get everything back.
+  poolBroke() {
+    const m = this.s.match;
+    this.s.match = null;
+    if (m) this.book(this.b.play.cost.pool + m.stake, 'games');
+  },
+  // Pool on your phone: no money, and nobody sees you.
+  whyPhonePool() {
+    const a = this.s.queue[0];
+    if (a?.on && ['class', 'shift', 'sleep', 'collapse'].includes(a.id)) return 'Not now. You are busy.';
+    return this.s.needs.energy < 8 ? 'You are too tired to see the balls.' : '';
+  },
+  phonePoolDone(alone) {
+    const P = this.b.play;
+    if (!alone) this.s.poolGames++;
+    this.give({ fun: P.phonePoolFun });
+    this.step(P.minutes.phonePool);
+  },
   payGame(game) {
     this.book(-this.b.play.cost[game], 'games');
   },

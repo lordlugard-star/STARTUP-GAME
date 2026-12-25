@@ -3,13 +3,13 @@ import { RIVALS } from '../play.js';
 import { money } from '../sim.js';
 import { g, balance } from './state.js';
 import { esc, face } from './parts.js';
-import { openTable } from './pool.js';
+import { nextLines, openTable } from './pool.js';
 import { openRide } from './rush.js';
 import { knock } from './audio.js';
 
-const arena = () => document.getElementById('arena');
+export const arena = () => document.getElementById('arena');
 const pct = v => Math.round(v * 100);
-let long = false, // three balls each, or seven
+let long = true, // seven balls each, or three
   last = null; // what the last window shows
 
 const RINGS = [
@@ -66,13 +66,26 @@ const strange = sim =>
   sim.atSchool && sim.weekday < 5 && sim.minuteOfDay > 420 && sim.minuteOfDay < 840 && !sim.s.today.class
     ? '<p class="warn">It is class time. Somebody may see you here and tell your parents.</p>'
     : '';
+// Pool, here and on your phone, see ui/pool-app.js.
+export const isLong = () => long;
+export const setLong = v => (long = v);
+export const lengths = click =>
+  `<div class="pickers" role="group" aria-label="How long"><button data-do="${click}:7" class="${long ? 'on' : ''}" aria-pressed="${long}">Full, 7 balls each</button><button data-do="${click}:" class="${long ? '' : 'on'}" aria-pressed="${!long}">Short, 3 balls each</button></div>`;
+export const poolHelp = `<details><summary>How to play</summary><ul>
+  <li>Drag to turn the stick, or tap where you want to aim. Pull the bar on the right, then let go. On a keyboard: arrows, and hold space.</li>
+  <li>Tap the white ball in the corner to choose where you hit it. High: it follows. Low: it comes back. Left and right: English, which changes how it leaves a cushion. The blue line shows where the white ball goes.</li>
+  <li>The first ball you put in after the break decides: solids (1 to 7) or stripes (9 to 15). Put all of yours in, then the 8.</li>
+  <li>Hit your own ball first, and a ball must go in or touch a cushion after that. Otherwise it is a foul. The white ball in a pocket is a foul too.</li>
+  <li>After a foul, the other one puts the white ball where they want.</li>
+  <li>The 8 must fall in the pocket that you chose. Too early, in another pocket or with a foul, and you lose.</li>
+  <li>The more you play, the longer the lines get. The button Lines makes them short, or turns them off.</li></ul></details>`;
 export const gameWindows = {
   pool: () => {
     const sim = g.sim,
       s = sim.s,
       fee = balance.play.cost.pool;
     return `<h2>Play pool</h2><p>The table is ${money(fee)} a game. You have ${money(s.cash)}.</p>${tired(sim)}${strange(sim)}
-      <div class="pickers" role="group" aria-label="How long"><button data-do="poollength:" class="${long ? '' : 'on'}" aria-pressed="${!long}">Short, 3 balls each</button><button data-do="poollength:7" class="${long ? 'on' : ''}" aria-pressed="${long}">Full, 7 balls each</button></div>
+      ${lengths('poollength')}
       ${Object.entries(RIVALS)
         .map(
           ([
@@ -87,7 +100,7 @@ export const gameWindows = {
             .join('')}</span></div></div>`,
         )
         .join('')}
-      <details><summary>How to play</summary><ul><li>Red balls are yours. Put all of them in the holes, then the black.</li><li>Drag to turn the stick, or tap where you want to aim. Pull the bar on the right, then let go. On a keyboard: arrows, and hold space.</li><li>Hit your own colour first. The white in a hole is a foul.</li><li>The black too early, and you lose.</li><li>The more you play, the longer your yellow line gets.</li></ul></details>
+      ${poolHelp}
       <div class="foot"><button class="quiet" data-do="close">Not now</button></div>`;
   },
   darts: () =>
@@ -116,7 +129,7 @@ export const gameStarts = {
     });
   },
 };
-function finish(title, lines, good, again) {
+export function finish(title, lines, good, again) {
   last = { title, lines: lines.filter(Boolean), again };
   if (good) g.cheer();
   g.open('gamedone');
@@ -153,8 +166,13 @@ function ride(work) {
   );
 }
 export const gameClicks = {
+  // In Settings. The table has its own button.
+  aimlines() {
+    nextLines();
+    g.open('help');
+  },
   poollength(v) {
-    long = !!v;
+    setLong(!!v);
     g.open('pool');
   },
   rack(arg) {
@@ -164,20 +182,24 @@ export const gameClicks = {
     g.save();
     g.open('table');
     g.world.setShow(
-      openTable({ rival, each: long ? 7 : 3, steady: sim.steady, practice: sim.practice }, arena(), (won, gaveUp) => {
-        const r = sim.endPool(won);
-        finish(
-          won ? 'You win!' : gaveUp ? 'You gave up' : `${RIVALS[rival].name} wins`,
-          [
-            gaveUp ? '' : `<b>${esc(RIVALS[rival].name)}:</b> “${esc(won ? RIVALS[rival].lose : RIVALS[rival].win)}”`,
-            r.cash ? `You take ${money(r.cash)} from the table.` : r.lost && `You lost ${money(r.lost)}.`,
-            r.first,
-            sim.practice < 1 && !gaveUp && `Your eye is getting better: ${pct(sim.practice)}%.`,
-          ],
-          won,
-          'pool',
-        );
-      }),
+      openTable(
+        { rival, each: long ? 7 : 3, steady: sim.steady, practice: sim.practice, fresh: !sim.s.poolGames },
+        arena(),
+        (won, gaveUp) => {
+          const r = sim.endPool(won);
+          finish(
+            won ? 'You win!' : gaveUp ? 'You gave up' : `${RIVALS[rival].name} wins`,
+            [
+              gaveUp ? '' : `<b>${esc(RIVALS[rival].name)}:</b> “${esc(won ? RIVALS[rival].lose : RIVALS[rival].win)}”`,
+              r.cash ? `You take ${money(r.cash)} from the table.` : r.lost && `You lost ${money(r.lost)}.`,
+              r.first,
+              sim.practice < 1 && !gaveUp && `Your eye is getting better: ${pct(sim.practice)}%.`,
+            ],
+            won,
+            'pool',
+          );
+        },
+      ),
     );
   },
   ride() {
@@ -191,6 +213,7 @@ export const gameClicks = {
   },
   // Another game: pay again.
   again(id) {
+    if (id === 'poolapp') return g.follow('app:pool');
     if (id === 'pool') return g.sim.whyPlay('pool') ? cannot('pool') : g.open('pool');
     if (g.sim.whyPlay(id)) return cannot(id);
     g.sim.payGame(id);

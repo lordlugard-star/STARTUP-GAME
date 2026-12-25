@@ -1340,8 +1340,10 @@
    "pool": 45,
    "darts": 20,
    "rush": 20,
-   "okada": 180
+   "okada": 180,
+   "phonePool": 20
   },
+  "phonePoolFun": 15,
   "dartsPrizeFrom": 120,
   "dartsPrize": 1000,
   "seenChance": 0.35,

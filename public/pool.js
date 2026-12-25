@@ -1,198 +1,252 @@
-// The rules and the physics of a pool game. No drawing here: ui/pool.js shows it.
-// The table is 20 long (x) and 10 wide (y), with its middle at 0, 0.
-export const LONG = 10,
-  WIDE = 5,
-  R = 0.34, // size of a ball
-  TOP_SPEED = 34;
-const STEP = 1 / 240,
-  SLOWS = 5.2, // how fast a rolling ball loses speed
-  BOUNCE = 0.78,
-  KISS = 0.96;
-export const POCKETS = [
-  [-LONG - 0.1, -WIDE - 0.1, 0.72],
-  [LONG + 0.1, -WIDE - 0.1, 0.72],
-  [-LONG - 0.1, WIDE + 0.1, 0.72],
-  [LONG + 0.1, WIDE + 0.1, 0.72],
-  [0, -WIDE - 0.3, 0.64],
-  [0, WIDE + 0.3, 0.64],
-];
-export const COLOURS = ['red', 'yellow']; // player 0 is you
-const START = [-LONG / 2, 0];
+// The rules of 8-ball, on top of the balls in pool-physics.js. No drawing here: ui/pool.js shows it.
+// They follow the world rules (WPA), as in a bar: only the pocket for the 8 is called.
+import { LONG, WIDE, R, POCKETS, makeBall, moving, step, strike } from './pool-physics.js';
+export * from './pool-physics.js';
 
-// each: how many balls every player has. rnd shakes the triangle a little, so that no two games are the same.
-export function newGame(each = 3, rnd = Math.random) {
-  const rows = each > 3 ? 5 : 3,
-    spots = [];
-  for (let i = 0; i < rows; i++) for (let j = 0; j <= i; j++) spots.push([4.5 + i * R * 1.76, (j - i / 2) * R * 2.03]);
-  if (each === 3) spots.push([4.5 + 3 * R * 1.76, 0]);
-  const colours = [];
-  for (let i = 0; i < each; i++) colours.push('red', 'yellow');
-  colours.splice(4, 0, 'black'); // the middle of the triangle
-  const ball = (c, x, y) => ({ c, x, y, vx: 0, vy: 0, in: false });
-  return {
+export const HEAD = -LONG / 2, // the white ball starts behind this line
+  FOOT = LONG / 2; // the first ball of the triangle lies here
+export const kindOf = n => (n === 0 ? 'white' : n === 8 ? 'eight' : n < 8 ? 'solid' : 'stripe');
+const OTHER = { solid: 'stripe', stripe: 'solid' };
+const shuffle = (list, rnd) => {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+};
+
+// each: how many balls every player has, 7 or 3. alone: you practise, without rules. Player 0 is you.
+export function newGame(each = 7, rnd = Math.random, alone = false) {
+  const game = {
     each,
+    alone,
     turn: 0,
     winner: null,
-    balls: [
-      ball('white', ...START),
-      ...colours.map((c, i) => ball(c, spots[i][0] + rnd() * 0.01, spots[i][1] + rnd() * 0.01)),
-    ],
+    groups: [null, null], // solid or stripe, once somebody has put one in
+    opening: true, // the first shot
+    hand: 'head', // you may place the white ball: behind the line, anywhere, or not at all ('')
+    called: null, // the pocket for the 8
+    balls: [makeBall(0, HEAD, 0)],
     shot: null,
+    clock: 0,
   };
+  rack(game, rnd);
+  return game;
 }
-export const left = (game, player) => game.balls.filter(b => b.c === COLOURS[player] && !b.in).length;
-// The colour this player has to hit now: their own, and the black at the end.
-export const target = (game, player) => (left(game, player) ? COLOURS[player] : 'black');
-export const moving = game => game.balls.some(b => !b.in && (b.vx || b.vy));
-
-// power is 0 to 1.
-export function shoot(game, angle, power) {
-  const w = game.balls[0],
-    v = TOP_SPEED * Math.max(0.04, Math.min(1, power));
-  w.vx = Math.cos(angle) * v;
-  w.vy = Math.sin(angle) * v;
-  game.shot = { must: target(game, game.turn), first: null, potted: [] };
+// The triangle: the 8 in the middle, and one of each kind in the two back corners.
+function rack(game, rnd) {
+  const { each } = game,
+    solids = shuffle([1, 2, 3, 4, 5, 6, 7], rnd).slice(0, each),
+    stripes = shuffle([9, 10, 11, 12, 13, 14, 15], rnd).slice(0, each),
+    corners = each === 7 ? shuffle([solids.pop(), stripes.pop()], rnd) : [],
+    rest = shuffle([...solids, ...stripes], rnd),
+    rows = each === 7 ? [1, 2, 3, 4, 5] : [1, 2, 1, 2, 1], // the short game has a small diamond
+    gap = 2 * R + 0.004;
+  rows.forEach((n, i) => {
+    for (let j = 0; j < n; j++) {
+      const corner = each === 7 && i === 4 && (j === 0 || j === 4),
+        middle = i === 2 && j === (n - 1) / 2,
+        id = middle ? 8 : corner ? corners.pop() : rest.pop();
+      game.balls.push(
+        makeBall(
+          id,
+          FOOT + i * gap * Math.sqrt(3) * 0.5 + rnd() * 0.002,
+          (j - (n - 1) / 2) * gap * 1.0005 + rnd() * 0.002,
+        ),
+      );
+    }
+  });
 }
 
-// Moves everything on by some seconds. hit(kind, strength) is called for sounds.
+export const left = (game, player) =>
+  game.balls.filter(b => !b.in && kindOf(b.n) === game.groups[player]).map(b => b.n);
+// What this player has to hit first: solid, stripe, eight, or any while nobody has a kind.
+export function target(game, player = game.turn) {
+  if (game.alone) return 'all';
+  if (!game.groups[player]) return 'any';
+  return left(game, player).length ? game.groups[player] : 'eight';
+}
+export const allowed = (game, n) => {
+  const t = target(game);
+  return game.opening || fits(t, n);
+};
+const fits = (must, n) => must === 'all' || (must === 'any' ? n !== 8 : kindOf(n) === must);
+
+// shot: { angle, power, right, up }, see strike. The pocket for the 8 is game.called.
+export function shoot(game, { angle, power, right = 0, up = 0 }) {
+  strike(game.balls[0], angle, power, right, up);
+  Object.assign(game, { hand: '', shot: { must: target(game), first: null, potted: [], rail: false, railed: [] } });
+}
+// Moves everything on by some seconds. The steps are always the same ones, whatever the seconds, so a trial of
+// a shot ends exactly like the shot. hit(kind, strength) is called for sounds.
 export function run(game, seconds, hit = () => {}) {
-  for (let t = 0; t < seconds; t += STEP) step(game, hit);
-}
-function step(game, hit) {
-  const live = game.balls.filter(b => !b.in);
-  for (const b of live) {
-    const v = Math.hypot(b.vx, b.vy);
-    if (!v) continue;
-    const k = Math.max(0, 1 - (SLOWS * STEP) / v);
-    b.vx *= k;
-    b.vy *= k;
-    b.x += b.vx * STEP;
-    b.y += b.vy * STEP;
-    const pocket = POCKETS.find(([x, y, r]) => Math.hypot(b.x - x, b.y - y) < r);
-    if (pocket || Math.abs(b.x) > LONG + 0.5 || Math.abs(b.y) > WIDE + 0.7) {
-      Object.assign(b, { in: true, vx: 0, vy: 0 });
-      game.shot?.potted.push(b.c);
-      hit('pocket', 1);
-      continue;
-    }
-    if (POCKETS.some(([x, y, r]) => Math.hypot(b.x - x, b.y - y) < r + 0.3)) continue; // rolling into the mouth
-    for (const [p, q, edge] of [
-      ['x', 'vx', LONG - R],
-      ['y', 'vy', WIDE - R],
-    ])
-      if (Math.abs(b[p]) > edge) {
-        b[p] = Math.sign(b[p]) * edge;
-        if (b[q] * b[p] > 0) {
-          hit('rail', Math.abs(b[q]) / TOP_SPEED);
-          b[q] *= -BOUNCE;
-        }
-      }
+  game.clock += seconds;
+  while (game.clock > 0 && moving(game.balls)) game.clock -= step(game.balls, touch(game, hit));
+  if (!moving(game.balls)) {
+    game.clock = 0;
+    for (const b of game.balls) b.side = 0;
   }
-  for (let i = 0; i < live.length; i++)
-    for (let j = i + 1; j < live.length; j++) {
-      const a = live[i],
-        b = live[j],
-        dx = b.x - a.x,
-        dy = b.y - a.y,
-        d = Math.hypot(dx, dy);
-      if (a.in || b.in || d >= 2 * R || !d) continue;
-      const nx = dx / d,
-        ny = dy / d,
-        push = (2 * R - d) / 2,
-        v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-      a.x -= nx * push;
-      a.y -= ny * push;
-      b.x += nx * push;
-      b.y += ny * push;
-      if (v <= 0) continue;
-      const k = (v * (1 + KISS)) / 2;
-      a.vx -= k * nx;
-      a.vy -= k * ny;
-      b.vx += k * nx;
-      b.vy += k * ny;
-      if (game.shot && !game.shot.first && a.c === 'white') game.shot.first = b.c;
-      hit('ball', v / TOP_SPEED);
-    }
+}
+const touch = (game, hit) => (kind, a, b, v) => {
+  const s = game.shot;
+  if (s && kind === 'ball') s.first ??= a.n === 0 ? b.n : null;
+  if (s && kind === 'rail') {
+    if (s.first != null) s.rail = true;
+    if (a.n && !s.railed.includes(a.n)) s.railed.push(a.n);
+  }
+  if (s && kind === 'pocket') s.potted.push([a.n, nearest(a)]);
+  hit(kind, kind === 'ball' ? v : b);
+};
+export const nearest = p =>
+  POCKETS.map(([x, y], i) => [Math.hypot(p.x - x, p.y - y), i]).reduce((a, b) => (b[0] < a[0] ? b : a))[1];
+export const copy = game => ({
+  ...game,
+  groups: [...game.groups],
+  balls: game.balls.map(b => ({ ...b })),
+  shot: null,
+  clock: 0,
+});
+// Plays a shot to its end on another table, and tells what happened there.
+export function attempt(game, shot) {
+  const g = copy(game);
+  shoot(g, shot);
+  while (moving(g.balls))
+    step(
+      g.balls,
+      touch(g, () => {}),
+    );
+  return { game: g, end: settle(g) };
 }
 
-// Everything stands still: who plays next? Returns what happened: win, lose, foul, again or next.
+const free = (game, x, y, skip) => game.balls.every(b => b === skip || b.in || Math.hypot(b.x - x, b.y - y) >= 2 * R);
+export function canPlace(game, x, y) {
+  return (
+    Math.abs(x) <= LONG - R &&
+    Math.abs(y) <= WIDE - R &&
+    (game.hand !== 'head' || x <= HEAD) &&
+    free(game, x, y, game.balls[0])
+  );
+}
+export function place(game, x, y) {
+  x = Math.max(R - LONG, Math.min(game.hand === 'head' ? HEAD : LONG - R, x));
+  y = Math.max(R - WIDE, Math.min(WIDE - R, y));
+  if (!canPlace(game, x, y)) return false;
+  Object.assign(game.balls[0], { x, y, in: false });
+  return true;
+}
+// Back on the table, as close as possible behind the spot.
+function spot(game, b, x) {
+  Object.assign(b, { in: false, side: 0 });
+  for (let i = 0; i < 400; i++) {
+    const at = x + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.05;
+    if (Math.abs(at) < LONG - R && free(game, at, 0, b)) return Object.assign(b, { x: at, y: 0 });
+  }
+}
+
+// Everything stands still: what happened, and who plays next?
+// Returns { what: win, lose, foul, again, next, rack, why, group, spotted }.
 export function settle(game) {
-  const { must, first, potted } = game.shot,
+  const { must, first, potted, rail, railed } = game.shot,
     me = game.turn,
-    foul = potted.includes('white') || first !== must;
-  game.shot = null;
-  if (potted.includes('white')) {
-    const w = game.balls[0];
-    Object.assign(w, { in: false, x: START[0], y: START[1] });
-    while (game.balls.some(b => b !== w && !b.in && Math.hypot(b.x - w.x, b.y - w.y) < 2.1 * R)) w.x -= 0.2;
+    breaking = game.opening,
+    [white, ...others] = game.balls,
+    eight = others.find(b => b.n === 8),
+    scratch = white.in,
+    kinds = potted.map(([n]) => kindOf(n)),
+    called = game.called,
+    wrong = first != null && !breaking && !fits(must, first);
+  Object.assign(game, { shot: null, opening: false, called: null });
+  const why = scratch
+    ? 'white'
+    : first == null
+      ? 'nothing'
+      : wrong
+        ? must === 'any'
+          ? 'eightfirst'
+          : 'wrong'
+        : !rail && !kinds.length
+          ? 'rail'
+          : '';
+  const foul = to => {
+    if (scratch) spot(game, white, HEAD);
+    game.hand = to;
+    if (!game.alone) game.turn = 1 - me;
+    return { what: 'foul', why };
+  };
+  if (game.alone) {
+    if (others.every(b => b.in)) return { what: 'rack' };
+    return scratch ? foul('any') : { what: kinds.length ? 'again' : 'next' };
   }
-  if (potted.includes('black')) {
-    game.winner = must === 'black' && !foul ? me : 1 - me;
-    return game.winner === me ? 'win' : 'lose';
+  if (eight.in) {
+    // On the break the 8 comes back. Later it ends the game.
+    if (breaking) {
+      spot(game, eight, FOOT);
+      return scratch ? { ...foul('head'), spotted: true } : { what: 'again', spotted: true };
+    }
+    const hole = potted.find(([n]) => n === 8)[1],
+      good = must === 'eight' && !why && (called == null || called === hole);
+    game.winner = good ? me : 1 - me;
+    return good ? { what: 'win' } : { what: 'lose', why: must !== 'eight' ? 'early' : why ? 'foul8' : 'pocket' };
   }
-  if (!foul && potted.includes(COLOURS[me])) return 'again';
+  if (why) return foul(breaking ? 'head' : 'any');
+  if (breaking) {
+    if (kinds.length) return { what: 'again' };
+    game.turn = 1 - me;
+    // A real break sends four balls to the cushions. After a soft one the other player gets a better start.
+    if (railed.length < (game.each > 3 ? 4 : 2)) {
+      game.hand = 'head';
+      return { what: 'foul', why: 'soft' };
+    }
+    return { what: 'next' };
+  }
+  let group = null;
+  if (must === 'any') {
+    group = kinds.find(k => OTHER[k]) || null;
+    if (group) {
+      game.groups[me] = group;
+      game.groups[1 - me] = OTHER[group];
+    }
+  }
+  if (group || kinds.includes(must)) return { what: 'again', group };
   game.turn = 1 - me;
-  return foul ? 'foul' : 'next';
+  return { what: 'next' };
 }
-
-// What the white ball hits first in this direction: { x, y } where it stops, and the ball if there is one.
-export function look(game, angle) {
-  const w = game.balls[0],
-    dx = Math.cos(angle),
-    dy = Math.sin(angle);
-  let far = Infinity,
-    ball = null;
-  if (dx) far = Math.min(far, (Math.sign(dx) * (LONG - R) - w.x) / dx);
-  if (dy) far = Math.min(far, (Math.sign(dy) * (WIDE - R) - w.y) / dy);
-  for (const b of game.balls) {
-    if (b === w || b.in) continue;
-    const along = (b.x - w.x) * dx + (b.y - w.y) * dy,
-      off = Math.abs((b.x - w.x) * dy - (b.y - w.y) * dx);
-    if (along <= 0 || off >= 2 * R) continue;
-    const d = along - Math.sqrt(4 * R * R - off * off);
-    if (d < far) {
-      far = d;
-      ball = b;
-    }
+// The lines that help you aim, from a trial of the first part of the shot. white: the way of the white ball up to
+// what it hits. on: that ball, and object the start of its way. after: where the white ball goes then, with your spin.
+// far: how long the last two are, { object, after }.
+export function preview(game, shot, far) {
+  const g = copy(game),
+    [w] = g.balls,
+    white = [[w.x, w.y]],
+    after = [],
+    object = [];
+  shoot(g, shot);
+  let on = null,
+    rails = 0;
+  const hear = (kind, a, b) => {
+    if (a !== w && (kind !== 'ball' || b !== w)) return;
+    if (kind === 'rail') rails++;
+    if (!on) white.push([w.x, w.y]);
+    else after.push([w.x, w.y]);
+    if (kind !== 'ball' || on) return;
+    on = a === w ? b : a;
+    after.push([w.x, w.y]);
+    object.push([on.x, on.y]);
+  };
+  // Adds where the ball is now. Returns if the line is long enough.
+  const draw = (line, b, most) => {
+    const [x, y] = line.at(-1);
+    if (b.in || most <= 0) return true;
+    if (Math.hypot(b.x - x, b.y - y) > 0.12) line.push([b.x, b.y]);
+    return line.length * 0.12 > most;
+  };
+  let done = [false, false];
+  for (let i = 0; i < 4000 && moving(g.balls) && !(done[0] && done[1]); i++) {
+    step(g.balls, hear);
+    if (on) done = [done[0] || draw(object, on, far.object), done[1] || draw(after, w, far.after)];
+    else if (w.in || rails > 2) break;
+    else if (rails) draw(white, w, Infinity);
   }
-  return { x: w.x + dx * far, y: w.y + dy * far, ball, d: far };
-}
-
-// The other player chooses a shot. miss: how far off they can be, in radians.
-export function think(game, miss, rnd = Math.random) {
-  const w = game.balls[0],
-    must = target(game, game.turn),
-    clear = (a, b, skip) =>
-      game.balls.every(o => {
-        if (o.in || skip.includes(o)) return true;
-        const L = Math.hypot(b.x - a.x, b.y - a.y) || 1,
-          along = ((o.x - a.x) * (b.x - a.x) + (o.y - a.y) * (b.y - a.y)) / L,
-          off = Math.abs((o.x - a.x) * (b.y - a.y) - (o.y - a.y) * (b.x - a.x)) / L;
-        return along < 0 || along > L || off > 2 * R;
-      });
-  let best = null;
-  for (const b of game.balls) {
-    if (b.in || b.c !== must) continue;
-    for (const [px, py] of POCKETS) {
-      const d2 = Math.hypot(px - b.x, py - b.y),
-        ghost = { x: b.x - ((px - b.x) / d2) * 2 * R, y: b.y - ((py - b.y) / d2) * 2 * R },
-        d1 = Math.hypot(ghost.x - w.x, ghost.y - w.y),
-        cut = ((ghost.x - w.x) * (px - b.x) + (ghost.y - w.y) * (py - b.y)) / (d1 * d2);
-      if (cut < 0.25 || !clear(w, ghost, [w, b]) || !clear(b, { x: px, y: py }, [w, b])) continue;
-      const score = cut / (d1 + 2 * d2 + 4);
-      if (best && best.score >= score) continue;
-      const need = Math.sqrt(2 * SLOWS * d2) * 1.35 + 3, // speed of the ball so that it reaches the pocket
-        v = Math.sqrt((need / cut) ** 2 + 2 * SLOWS * d1);
-      best = { score, angle: Math.atan2(ghost.y - w.y, ghost.x - w.x), power: v / TOP_SPEED };
-    }
-  }
-  if (!best) {
-    // no clean shot: hit one of the right colour, the nearest that can be seen
-    const own = game.balls
-        .filter(b => !b.in && b.c === must)
-        .sort((a, b) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y)),
-      b = own.find(b => clear(w, b, [w, b])) || own[0];
-    best = { angle: Math.atan2(b.y - w.y, b.x - w.x), power: 0.45 };
-  }
-  return { angle: best.angle + (rnd() + rnd() + rnd() - 1.5) * miss, power: Math.min(1, best.power) };
+  if (!on) white.push([w.x, w.y]);
+  return { white, object, after, on: on && on.n };
 }

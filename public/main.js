@@ -29,6 +29,7 @@ import { teamChatClicks } from './ui/teamchat.js';
 import { inLivePage, livePageTick } from './ui/livepage.js';
 import { adsClicks } from './ui/ads.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
+import { poolAppClicks } from './ui/pool-app.js';
 import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
 import { customizeClicks } from './ui/customize.js';
@@ -1239,6 +1240,7 @@ for (const clicks of [
   jobsClicks,
   callClicks,
   gameClicks,
+  poolAppClicks,
   homesClicks,
   techClicks,
   customizeClicks,
@@ -1740,7 +1742,15 @@ function frame(now) {
   last = now;
   g.play?.(dt); // a small game in a window, such as darts
   if (g.world.show) {
-    g.world.show?.tick(dt);
+    // A game that breaks, such as pool, closes. It must never stop the rest.
+    try {
+      g.world.show.tick(dt);
+    } catch (e) {
+      console.error(e);
+      close();
+      g.sim.poolBroke();
+      toast('Something went wrong in this game, so it closed. You have your money back.', 8000);
+    }
     return g.world.render();
   }
   advance(dt);
