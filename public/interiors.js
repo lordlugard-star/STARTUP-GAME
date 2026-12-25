@@ -452,80 +452,64 @@ export const INTERIORS = {
     ],
   },
   gamehouse: {
-    w: 13,
-    d: 8.6,
-    floor: 0x2a2340,
-    tile: 0x4a3a78,
-    wall: 0x3b2a5a,
-    band: 0x241a3a,
-    trim: 0xff5fa2,
+    // Arcade planet. The room is a file, see baked-room.js. solids: x0, z0, x1, z1, height, and 1 if you can click it.
+    w: 17,
+    d: 10,
+    baked: 'arcade',
+    air: [0xe3cbe8, 0x1d1038],
     dim: 0.82,
-    windows: 0,
-    hang: [
-      ['bottles', 2.9, 1.25, 'left'],
-      ['dartboard', 3.4, 1.7],
-      ['cues', 5.6, 0.9],
-    ],
-    signs: [
-      ['GAME HOUSE', 7.6, 2.2, { w: 3.6, h: 0.75, ink: '#ff7ab8', lit: true }],
-      ['No credit. No crying.', 5.6, 1.9, { side: 'left', w: 1.9, h: 0.4, ink: '#4fd8ff', lit: true }],
-    ],
-    lamps: [
-      ['lamp2', 5.3, 3.6],
-      ['lamp2', 9.1, 3.6],
-    ],
-    light: [
-      [5.3, 3.6, 2.1, 0xb8ffd9, 0.2],
-      [9.1, 3.6, 2.1, 0xb8ffd9, 0.2],
-      [11, 1.4, 1.7, 0xff5fa2, 0.25],
-      [1.6, 2.9, 1.7, 0x4fd8ff, 0.18],
-      [9.6, 7, 1.5, 0xffc83d, 0.18],
-    ],
-    items: [
-      ['pooltable', 5.3, 3.6, 0, 1],
-      ['pooltable', 9.1, 3.6, 0, 1],
-      ['arcade2', 9.9, 0.55, 0, 1],
-      ['arcade2', 11, 0.55, 0, 1],
-      ['arcade2', 12.1, 0.55, 0, 1],
-      ['bar', 1.3, 2.9, 1],
-      ['stool', 2.1, 2, 0],
-      ['stool', 2.1, 3.8, 0],
-      ['babyfoot', 9.6, 7, 0],
-      ['sofa', 5.2, 7.7, 2],
-      ['plant', 12.4, 8, 0],
+    doorX: 7.9,
+    view: [8.5, 0.8, 5, 17],
+    items: [],
+    solids: [
+      [0, 0, 4.2, 8.2, 0.4], // the bowling lanes
+      [4.6, 7.6, 5.7, 8.1, 0.8],
+      [0.5, 8.9, 4.3, 9.8, 0.7],
+      [5.2, 0, 11.1, 0.95, 1.9, 1], // seven machines
+      [11.35, 0, 12.15, 0.2, 2.1, 1], // darts
+      [12.5, 0, 16.7, 0.2, 3.2],
+      [13.1, 1.5, 14.1, 2.5, 0.5],
+      [14.1, 2, 15.1, 3, 0.5],
+      [15.1, 1.4, 16.1, 2.4, 0.5],
+      [6.75, 3.5, 9.25, 5.3, 0.9, 1], // the pool tables
+      [11.15, 3.7, 13.65, 5.5, 0.9, 1],
+      [8.65, 7.2, 10.15, 8.2, 0.9], // table football
+      [12.95, 6.35, 15.65, 9.05, 1.1], // the bar
+      [16.2, 5.3, 16.8, 5.9, 1.6],
+      [11.4, 9, 12, 9.6, 1.3],
     ],
     chairs: {},
     desks: {},
-    me: { pool: [5.3, 5.05, 5.3, 3.6], darts: [3.4, 2.6, 3.4, 0.2], rush: [9.9, 1.55, 9.9, 0.5] },
+    me: { pool: [8, 5.75, 8, 4.4], darts: [11.75, 2.5, 11.75, 0.2], rush: [5.55, 1.5, 5.55, 0.4] },
     staff: [
       P('Mama Joe', 'Owns the game house', 0xff7ab8, 'bun', {
-        at: [0.55, 2.9, 1],
+        at: [14.3, 7.7, 3],
         keep: 1,
         say: ['Money first, then the stick.', 'I closed at midnight once. People came to my house.'],
       }),
       P('Bobo', 'Plays every day', 0xffc83d, 'fade', {
-        at: [7.2, 3.9, 3],
+        at: [10.2, 4.3, 3],
         keep: 1,
         say: ['One game? I will be gentle.', 'I was nearly champion. Twice.'],
       }),
       P('Old Sam', 'Has three shops', 0xf4efe6, 'none', {
-        at: [10.9, 3.6, 3],
+        at: [14.4, 5, 3],
         open: [12, 24],
         look2: { top: 'blazer', under: 0x8f3b2c, beard: true },
         say: ['I do not play for fun. I play for the face you make.'],
       }),
       P('Petit Loic', 'Has the record on Okada Rush', 0x3b62c4, 'short', {
-        at: [11, 1.5, 2],
+        at: [7.27, 1.42, 2],
         pose: 'game',
         say: ['Do not talk to me, I am at 900 metres!'],
       }),
       P('Rita', 'Babyfoot', 0xe8492f, 'locs', {
-        at: [9.6, 7.8, 2],
+        at: [9.45, 8.55, 2],
         pose: 'game',
         say: ['No spinning! Spinning is for people without skill.'],
       }),
       P('Armand', 'Babyfoot', 0x13807b, 'afro', {
-        at: [9.6, 6.15, 0],
+        at: [9.3, 6.85, 0],
         pose: 'game',
         say: ['She says no spinning because I am good at spinning.'],
       }),

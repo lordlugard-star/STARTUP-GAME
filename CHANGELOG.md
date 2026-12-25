@@ -2,6 +2,17 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.33.0, 25 December 2026: Arcade planet
+What you see
+- The game house has a new inside: Arcade planet. Two bowling lanes under a tunnel of light, seven arcade machines, two pool tables on striped circles, a dartboard, table football, a big screen and a round bar.
+- It has its own light for the day and for the night.
+- Everything that you could do there still works: pool, darts and Okada Rush. The same people are there. The bowling lanes are only to look at for now.
+
+For developers
+- The room is a file with its light already in the colors (`public/places/arcade.bin`, shown by `baked-room.js`), so it needs no lamps and no shadows of its own. With low graphics it also leaves out the mirror image in the floor and the fine patterns.
+
+Saves that you already have still work.
+
 ## 0.32.0, 25 December 2026: real pool
 What you see
 - The pool table plays 8-ball: fifteen balls with numbers, solids and stripes, a break, and the 8 at the end in the pocket that you choose.

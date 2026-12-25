@@ -197,6 +197,7 @@ Other files:
 
 - `town.js`: the street. `THEME`, `PLACES` and `PEOPLE` are data and can be swapped for another town.
 - `interiors.js`: the inside of the public buildings. `world.enter(id)` and `world.leave()` swap the room.
+- `baked-room.js`: rooms that are a file, `public/places/<name>.bin`. The light of the day and of the night is already in their colors, and `dark` mixes the two. An entry in `INTERIORS` uses one with `baked` (the file), `air` (the color around it by day and by night) and `solids` (what you walk around, and what you can click). `doorX` moves the door, and `world.expect(id)` gets the file early.
 - `campus.js`, `lecture-hall.js`: the university. Its name and colours come from `schools.js`.
 - `machine-models.js`: graphics cards, the open rig and servers. Each home says where they stand with `machines` in its `LAYOUT`: first the rig, then the servers. The machine room (`machine-room.js`, clicks in `ui/machines.js`) shows the same models through `world.setShow`.
 - `setup.js` and `setup-*.js`: computer, screens, desk and chair. Each home's desk returns `desk: { w, d, y }`, and the setup is placed from that. `world.equip(own)` updates it without rebuilding the room.
