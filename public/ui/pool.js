@@ -201,7 +201,9 @@ export function openTable({ rival, alone, each, steady, practice, fresh, app }, 
       eight = !alone && target(game) === 'eight';
     let t = '';
     if (what === 'foul') {
-      t = alone ? `${FOULS[why][0].toUpperCase()}${FOULS[why].slice(1)}.` : `${wasMe ? 'Foul' : `Foul by ${who.name}`}: ${FOULS[why]}.`;
+      t = alone
+        ? `${FOULS[why][0].toUpperCase()}${FOULS[why].slice(1)}.`
+        : `${wasMe ? 'Foul' : `Foul by ${who.name}`}: ${FOULS[why]}.`;
       if (me && !alone)
         t += ` Drag the white ball where you want it${game.hand === 'head' ? ', behind the line' : ''}.`;
     } else if (group) t = wasMe ? `You have the ${group}s. Go again` : `${who.name} has the ${group}s`;
