@@ -2,6 +2,25 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.29.0, 25 December 2026: a team chat that is alive
+What you see
+- Every morning each person signs in, in the team chat, and says what they work on. Tap the list at the top to see who is here, who is late, and how far everybody is. Tap a name to see their days, what they finished, and to ask how it goes.
+- The clock goes on while you read the chat. You see who is writing, and the messages come one by one.
+- They work on real pieces of your idea. When one is finished, they say it and take the next one. It is the same work that gives you points.
+- Somebody gets stuck now and then, and works slowly until it is solved. A teammate helps, and somebody who is still learning can give bad help. You can solve it together, send a colleague, or tell them to leave it.
+- When the work is too much, they ask for the job that is missing, with the real numbers. If you say that you will hire somebody, they remember it.
+- They talk about what really happens: your bugs, your users, your money, your exam. Lines do not come back until the others were used.
+
+What changed
+- Sunday is free. Nobody works, nobody is paid, and nobody answers. The same after 17:00, so you cannot order food for an empty room any more.
+- Some people come late, mostly careless or unhappy ones. You pay only the hours they are there.
+- Fewer notifications from the team: only when somebody waits for you. The number on the app shows the rest.
+
+Fixed
+- On a phone, zooming with two fingers could make the whole page bigger, so a part of the screen was cut off and you could not go there. Now only the room zooms, and it zooms to the place where your fingers are.
+
+Saves that you already have still work.
+
 ## 0.28.0, 25 December 2026: build it with your own hands
 The first feature that you build yourself: the Pay button. It is one piece, to feel how building can be.
 - When your app has its first customer, your laptop lets you build a Pay button. Your code is on one side, your real app on the other.

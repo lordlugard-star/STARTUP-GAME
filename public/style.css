@@ -25,6 +25,8 @@
 }
 html,
 body {
+  /* Two fingers zoom the room, never the page: a page that got bigger hides its sides, and you cannot move it. */
+  touch-action: pan-x pan-y;
   margin: 0;
   height: 100%;
   overflow: hidden;
@@ -1917,6 +1919,97 @@ body.pitching #top .stat {
   background: #d9efed;
   border-radius: 14px 14px 4px 14px;
   max-width: 84%;
+}
+.page-top,
+.page-foot {
+  display: contents;
+}
+.who-today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 16px;
+  text-align: left;
+  color: #fff;
+  background: #472055;
+  border-radius: 0;
+}
+.who-today small {
+  display: block;
+  color: #e3cfeb;
+}
+.who-today em {
+  font-style: normal;
+  text-decoration: underline;
+}
+.sign-in {
+  margin: 4px 0;
+  padding: 6px 12px;
+  background: #f3edf5;
+  border-radius: 10px;
+}
+.sign-in span {
+  display: block;
+  font-weight: 400;
+}
+.app-work .writes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0 6px 46px;
+}
+.sheet {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 0;
+  text-align: left;
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.sheet > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.sheet small {
+  display: block;
+}
+.sheet p {
+  margin: 4px 0;
+  font-weight: 400;
+}
+.sheet .chip,
+.card-of .chip {
+  align-self: flex-start;
+  flex: none;
+  font-style: normal;
+}
+.card-of .chip {
+  align-self: center;
+}
+.last-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.last-days span {
+  padding: 6px 0;
+  text-align: center;
+  font-size: 13px;
+  background: #e8eef0;
+  border-radius: 8px;
+}
+.last-days b {
+  display: block;
+  font-size: 14px;
+}
+.last-days .in {
+  background: #d9efed;
+}
+.last-days .late {
+  background: #ffe9b0;
 }
 .note {
   text-align: center;

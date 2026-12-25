@@ -4,9 +4,9 @@
 // Small talk, by the job of the person who writes.
 export const SMALL_TALK = {
   builder: [
-    'Good morning. Do not touch the login page today, please.',
+    'Please, nobody touches the first page today. It is held together by hope.',
     'It works. I do not know why, so nobody move.',
-    'Light is gone at my place. I am coming to the office.',
+    'The light was gone at my place all night. I wrote code by candle, like in the old days.',
     'Who wrote this function? ... It was me.',
   ],
   tester: [
@@ -26,6 +26,9 @@ export const WELCOME = [
   'Hello everybody. Happy to be here.',
   'Good morning, team. Where do I sit?',
   'Hi all. I brought groundnuts.',
+  'Hello! Which one of you is the funny one?',
+  'Good day, everybody. Is this chair free?',
+  'Hi. I tried the app on the way here. I have questions.',
 ];
 export const GOODBYE = {
   ended: 'That was my last day. Thank you, everybody.',
@@ -35,7 +38,7 @@ export const GOODBYE = {
 
 // A problem that waits for your answer. pair: it needs two people. a and b in fx change how happy they are; the rest works like moments.js.
 // by: only somebody with this job can write it.
-// raise: pay goes up by this part. off: no work tomorrow. bonus: days of pay given at once.
+// hire: see below. raise: pay goes up by this part. off: no work tomorrow. bonus: days of pay given at once.
 export const ISSUES = [
   {
     id: 'code',
@@ -86,7 +89,8 @@ export const ISSUES = [
   {
     id: 'late',
     pair: 1,
-    text: '{b} came at eleven again. I open the office alone every morning.',
+    late: 1, // b really came late in the last days, see the list in the chat
+    text: '{b} comes late, and I open the office alone.',
     reply: 'I live on the other side of town, and there was no taxi.',
     choices: [
       { label: "Nine o'clock is for everybody", a: 10, b: -10, say: ['Finally.', 'Then I need a taxi at six...'] },
@@ -188,6 +192,74 @@ export const ISSUES = [
       { label: 'Do your own job first', a: -14, say: ['Understood.'] },
     ],
   },
+  // Too much work for the people you have. hands: the job that is missing, see handsNeeded in rules/team-life.js.
+  // {bugs} and {days} are the real numbers. hire: you promise it, and they remember.
+  {
+    id: 'hands-tester',
+    hands: 'tester',
+    text: 'It is too much, boss. {bugs} bugs now, and we do not get them down any more. We need one more tester.',
+    choices: [
+      {
+        label: 'You are right. I will find somebody',
+        hint: 'They remember it',
+        a: 6,
+        hire: 1,
+        say: ['Thank you. Before we all go crazy, please.'],
+      },
+      {
+        label: 'I sit down and fix some of them myself',
+        hint: 'Costs you energy, removes bugs',
+        a: 4,
+        fx: { energy: -12, bugs: -5 },
+        say: ['The boss with a bug list. I take a picture.'],
+      },
+      { label: 'Not now. We manage', a: -8, say: ['We manage. Okay.'] },
+    ],
+  },
+  {
+    id: 'hands-builder',
+    hands: 'builder',
+    text: 'I counted. Like this, we need {days} more days for the next level. With one more builder it goes much faster.',
+    choices: [
+      {
+        label: 'Good point. I will find a builder',
+        hint: 'They remember it',
+        a: 6,
+        hire: 1,
+        say: ['Somebody who writes comments in the code, please.'],
+      },
+      {
+        label: 'I build with you tonight',
+        hint: 'Costs you energy, brings points',
+        a: 5,
+        fx: { energy: -12, points: 14 },
+        say: ['Then I bring the coffee.'],
+      },
+      { label: 'Slowly is fine', a: -3, say: ['Okay. Slowly it is.'] },
+    ],
+  },
+  {
+    id: 'hands-promoter',
+    hands: 'promoter',
+    text: 'We build and we build, and outside nobody knows our name. Can we get somebody who talks to people?',
+    choices: [
+      {
+        label: 'Yes. I will find a promoter',
+        hint: 'They remember it',
+        a: 6,
+        hire: 1,
+        say: ['Good. Not me, I get red when I speak.'],
+      },
+      {
+        label: 'I do the talking myself',
+        hint: 'Costs you energy, brings hype',
+        a: 2,
+        fx: { energy: -8, hype: 8 },
+        say: ['Then please, more than one post a month.'],
+      },
+      { label: 'Good work speaks for itself', a: -6, say: ['It speaks very quietly.'] },
+    ],
+  },
   {
     id: 'unpaid',
     never: 1, // only comes when you are in debt
@@ -199,25 +271,11 @@ export const ISSUES = [
   },
 ];
 
-// What you can say without waiting for a problem. Each one works once a day.
+// What you can say without waiting for a problem. Each one works once a day, while they are there.
+// What they answer depends on how they are, see REPLIES in team-life.js.
 export const SAY = {
-  thanks: {
-    label: 'Thank the team',
-    text: 'I see what you are doing. Thank you.',
-    mood: 6,
-    answers: ['We are together.', 'Thank you boss!', 'Can I print this message?'],
-  },
-  report: { label: 'Ask what they did', text: 'What did everybody do today?', mood: 0 },
-  push: {
-    label: 'Push hard today',
-    text: 'Today we give everything. One big push.',
-    mood: -9,
-    answers: ['Okay. Coffee is on you.', 'Let us go.', 'Again?'],
-  },
-  food: {
-    label: 'Order food',
-    text: 'Lunch is on me. Say what you want.',
-    mood: 11,
-    answers: ['Chicken!', 'I will not say no.', 'This is the best company in town.'],
-  },
+  thanks: { label: 'Thank the team', text: 'I see what you are doing. Thank you.', mood: 6 },
+  report: { label: 'Ask how it goes', text: 'How is it going, everybody?', mood: 0 },
+  push: { label: 'Push hard today', text: 'Today we give everything. One big push.', mood: -9 },
+  food: { label: 'Order food', text: '{meal} is on me. Say what you want.', mood: 11 },
 };

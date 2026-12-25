@@ -28,6 +28,8 @@ Some places are the single source for a question:
 - `schoolOpen` in `rules/school.js`: if you can go into the school now.
 - `teamWork` in `rules/team.js`: staff work, added on every tick. `p.done` holds what a person did today, and pay, messages and reports all read it.
 
+- `here` in `rules/team-life.js`: who is in the office at this moment. `atWork` in `rules/team.js` is everybody who works today.
+
 Users come from known people first, through `sim.join` and the circles in `CIRCLES`. Growth without a conversation starts after `circles.spreadAt` people.
 
 ### Notifications
@@ -60,7 +62,8 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `lessons.js`, `schools.js` | Courses, subjects, lecturers, universities, classmates |
 | `classroom.js`, `subject-tasks.js` | What happens during a class, in general and for each subject |
 | `apps.js`, `projects.js` | Dashboard text, product features, big projects |
-| `teamwork.js`, `ways.js`, `family.js` | Team chat, working alone or in a team, money from home |
+| `teamwork.js`, `team-life.js` | Team chat: problems that wait for you, and the day of the team: work, being stuck, help, talk |
+| `ways.js`, `family.js` | Working alone or in a team, money from home |
 | `money-book.js` | The name and the reason of every line in the money list |
 | `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
 | `pitch.js`, `builders.js`, `tech-events.js` | Pitch Night, investors and builders, events at the hub |
@@ -87,6 +90,17 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
   - `bug` is the fault you look for, `flaw` one that you do not know about yet. `payBites` turns a flaw, or many bugs, into a day without payments, and `payPart` takes it off the income.
   - To add a fault, add an entry to `FAULTS`. One that a test finds also needs a `post` and a test in `CHECKS`.
 - `ui/shop.js` lists what Vidya sells, and `ui/machines.js` shows one machine from close by. `machines.js` has their words, `shop` in `balance.json` their prices.
+
+### The day of the team
+
+`rules/team.js` has hiring, pay, output and the chat itself. `rules/team-life.js` has the day around it, and `ui/teamchat.js` draws the chat, the list and the page of a person.
+
+- `planArrivals` decides in the morning when each one comes, `signIns` writes them in. `restDays` in `balance.json` are the free days.
+- `p.task` is a piece of work. `taskWork` moves it on with the same work that gives points. `workKind` says which kind there is to do.
+- `getStuck` starts a problem. `mateHelps`, `solved` and `findsOut` run later through `soon`, and `stillStuck` stops them when it was solved in the meantime.
+- `handsNeeded` says which job is missing. The entry with `hands` in `ISSUES` asks for it.
+- `unused(key, list)` picks a line that was not said yet, and `fill` puts the real names and numbers in. To add talk, add a line to `team-life.js`; `LIVE_TALK` has a `when`.
+- The clock runs while the chat is open, as on the laptop. `chatTick` draws only what changed.
 
 ### Telling people about your progress
 

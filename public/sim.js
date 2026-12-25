@@ -16,6 +16,7 @@ import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
 import * as surprises from './rules/surprises.js';
 import * as team from './rules/team.js';
+import * as teamLife from './rules/team-life.js';
 import * as customers from './rules/customers.js';
 import * as social from './rules/social.js';
 import * as calls from './rules/calls.js';
@@ -60,6 +61,7 @@ export const SUBJECTS = [
   selling,
   surprises,
   team,
+  teamLife,
   way,
   customers,
   social,
@@ -176,6 +178,7 @@ export class Sim {
     for (const c of s.candidates) c.asked ||= [];
     this.s = out;
     this.upgradeTeam();
+    this.upgradeTeamLife();
     this.upgradeSchool();
     this.upgradeSocial();
     this.upgradeStory(noChapters);

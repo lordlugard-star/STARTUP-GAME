@@ -140,6 +140,8 @@ test('a team that is ignored gets unhappy and leaves', () => {
 test('what you say to the team works once a day', () => {
   const sim = withTeam('month', 'month'),
     [p] = sim.s.staff;
+  sim.b.staff.life.stuck = {};
+  sim.step(3 * 60); // 10:00
   for (const k of Object.keys(SAY)) {
     const mood = p.mood,
       n = sim.s.chat.length;
@@ -160,6 +162,7 @@ test('a team and users from an older save get contracts and names', () => {
 /* ---- the work of the team ---- */
 // One person with one job, on a normal day at 7:00.
 const oneOf = (role, sim = running()) => {
+  sim.b.staff.life.stuck = {}; // nobody gets stuck, see team-life.test.js
   sim.s.candidates = [
     { name: 'Ada', role, skill: 1, pay: balance.staff.roles[role].payPerDay, seed: 1, flaky: false, asked: [] },
   ];

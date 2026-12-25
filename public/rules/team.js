@@ -94,7 +94,7 @@ export const rules = {
   hire(i, contract = 'week') {
     const s = this.s,
       C = this.b.staff.contracts[contract],
-      fullDay = this.minuteOfDay <= this.b.staff.fromHour * 60; // then today is the first day of the contract
+      fullDay = this.minuteOfDay <= this.b.staff.fromHour * 60 && !this.restDay(); // then today is the first day of the contract
     if (!C || !s.candidates[i] || this.whyHire(contract) || this.whyCandidate(s.candidates[i])) return;
     const [c] = s.candidates.splice(i, 1),
       p = {
@@ -104,15 +104,17 @@ export const rules = {
         base: c.pay,
         pay: this.payFor(c, contract),
         contract,
-        until: this.day + C.days - (fullDay ? 1 : 0),
+        until: this.lastDay(this.day + C.days - (fullDay ? 1 : 0)),
         mood: this.b.staff.mood.start,
+        comes: { day: this.day, at: Math.floor(this.minuteOfDay) },
       };
     this.book(-C.fee, 'hire', p.name);
     s.staff.push(p);
     this.joinedBy();
     s.did.hired = 1;
     s.interview = null;
-    this.write(p, this.pick(WELCOME));
+    this.write(p, this.unused('welcome', WELCOME));
+    this.newFace(p);
     this.on('staff');
     return p;
   },
@@ -122,7 +124,12 @@ export const rules = {
       C = this.b.staff.contracts[contract];
     if (!p || !C || s.cash < C.fee) return;
     this.book(-C.fee, 'hire', p.name);
-    Object.assign(p, { contract, pay: this.payFor(p, contract), until: this.day + C.days, mood: clamp(p.mood + 8) });
+    Object.assign(p, {
+      contract,
+      pay: this.payFor(p, contract),
+      until: this.lastDay(this.day + C.days),
+      mood: clamp(p.mood + 8),
+    });
     this.write(p, 'I am staying! Thank you.');
   },
   // What it costs to send somebody away before the contract ends, with today's work.
@@ -143,6 +150,7 @@ export const rules = {
     const s = this.s;
     s.staff = s.staff.filter(x => x !== p);
     if (s.issue && [s.issue.a, s.issue.b].includes(p.id)) s.issue = null;
+    this.goneFace(p);
     this.on('staff');
   },
   person(id) {
@@ -165,10 +173,12 @@ export const rules = {
     const B = this.b.staff,
       from = B.fromHour * 60,
       to = B.toHour * 60,
-      m = this.minuteOfDay,
-      part = (Math.min(m + min, to) - Math.max(m, from)) / (to - from);
-    if (part <= 0) return;
-    for (const p of this.atWork) this.workOf(p, part);
+      m = this.minuteOfDay;
+    if (this.restDay() || m + min <= from || m >= to) return;
+    for (const p of this.here) {
+      const part = (Math.min(m + min, to) - Math.max(m, this.startsAt(p))) / (to - from);
+      if (part > 0) this.workOf(p, part);
+    }
     if (m + min >= to - 1e-6) this.teamEvening();
   },
   // People from older saves have no level. They were amateurs, and nobody asked how far you are.
@@ -184,6 +194,7 @@ export const rules = {
       k =
         part *
         this.outputOf(p) *
+        this.speedOf(p) *
         this.officeInfo.workMultiplier *
         (1 + this.boost('management')) *
         (1 + this.wayBoost('team')) *
@@ -210,6 +221,7 @@ export const rules = {
       p.reach = (p.reach || 0) + o.peopleBeforeSpread * k;
       for (; p.reach >= 1; p.reach--) d.users += this.join(this.pick(this.openCircles), 1);
     }
+    this.taskWork(p, part * this.speedOf(p));
   },
   // Before strangers come, hype does nothing. A promoter then brings people from the groups you know.
   get canBring() {
@@ -225,7 +237,9 @@ export const rules = {
     if (s.today['team:home'] || !worked.length) return;
     s.today['team:home'] = 1;
     this.learnByDoing('management');
-    this.write(null, 'Done today. ' + worked.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
+    const counts = worked.filter(p => Object.entries(p.done).some(([k, n]) => k !== 'part' && Math.round(n)));
+    if (counts.length)
+      this.write(null, 'Done today. ' + counts.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
     const sum = { points: 0, bugs: 0, hype: 0, users: 0 };
     for (const p of worked) for (const k in sum) sum[k] += p.done[k];
     this.alert({ kind: 'team', title: 'Your team finished for today', text: this.doneText(sum), go: 'app:team' });
@@ -256,7 +270,8 @@ export const rules = {
       ].filter(Boolean),
       slow = speed < 85 && why.length ? `Works at ${speed}% speed: ${why.join(', ')}.` : '';
     let now = '';
-    if (p.off === this.day) now = 'Has the day off, without pay.';
+    if (this.restDay()) now = 'It is Sunday, so nobody works and nobody is paid.';
+    else if (p.off === this.day) now = 'Has the day off, without pay.';
     else if (p.role === 'builder' && !this.nextLevel)
       now = 'Your product is at the top level, so there is nothing left to build.';
     else if (p.role === 'tester' && this.s.bugs < 0.5)
@@ -284,6 +299,7 @@ export const rules = {
         did: p.done ? this.doneText(p.done) : 'did not work',
       };
       delete p.done;
+      delete p.signed;
       return x;
     });
   },
@@ -295,7 +311,7 @@ export const rules = {
       if (today - s.issue.day >= 2) s.issue = null; // they stop waiting for you
     }
     for (const p of [...s.staff]) {
-      this.cheer(p.id, M.perDay + (s.cash < 0 ? M.unpaid : 0));
+      this.cheer(p.id, (this.restDay(today) ? M.rested : M.perDay) + (s.cash < 0 ? M.unpaid : 0));
       const why = today >= p.until ? 'ended' : p.mood <= M.leavesAt ? 'angry' : '';
       if (!why) continue;
       this.write(p, GOODBYE[why]);
@@ -309,8 +325,9 @@ export const rules = {
 
   /* ---- the group chat ---- */
   // p is a member of the team, 'me', or null for a note from the chat itself.
-  // need: they wait for your answer.
-  write(p, text, need) {
+  // need: they wait for your answer. Only then is there a notification, the rest is a number on the app.
+  // as: 'sign' when somebody writes their name in the morning.
+  write(p, text, need, as) {
     const L = this.s.chat;
     L.push({
       t: Math.floor(this.s.t),
@@ -319,53 +336,71 @@ export const rules = {
       seed: p?.seed,
       text,
       read: p === 'me' ? 1 : 0,
+      ...(as && { as }),
     });
-    if (L.length > 80) L.shift();
-    if (p && p !== 'me') this.alert({ kind: 'team', title: `${p.name}, in the team chat`, text, go: 'app:work', need });
+    if (L.length > 100) L.shift();
+    if (p && p !== 'me' && need)
+      this.alert({ kind: 'team', title: `${p.name}, in the team chat`, text, go: 'app:work', need });
   },
   fillIn(text, issue = this.s.issue) {
     return text
       .replaceAll('{a}', this.person(issue.a)?.name || 'Somebody')
-      .replaceAll('{b}', this.person(issue.b)?.name || 'somebody');
+      .replaceAll('{b}', this.person(issue.b)?.name || 'somebody')
+      .replaceAll('{bugs}', Math.round(this.s.bugs))
+      .replaceAll('{days}', this.daysToLevel);
   },
   get atWork() {
-    return this.s.staff.filter(p => p.off !== this.day);
+    return this.restDay() ? [] : this.s.staff.filter(p => p.off !== this.day);
   },
   // Plans what will be written today.
   teamMorning() {
     const s = this.s,
+      L = this.b.staff.life,
       at = (from, to) => s.t + (from - 7 + this.rnd() * (to - from)) * 60;
     s.chatPlan = [];
+    this.planArrivals();
     for (const p of s.staff)
       if (p.until === this.day)
         this.write(p, 'My contract ends today. Do I stay? You can keep me from the Team app.', true);
     if (!this.atWork.length) return;
-    s.chatPlan.push({ t: at(9, 16), kind: 'talk' });
-    if (!s.issue && (s.debt || this.rnd() < this.b.staff.issueChance))
+    this.wishMorning();
+    s.chatPlan.push({ t: at(9.5, 16.5), kind: 'talk' });
+    if (this.atWork.length > 2) s.chatPlan.push({ t: at(13, 16.5), kind: 'talk' });
+    for (const p of this.atWork)
+      if (this.rnd() < L.stuck[p.tier || 'amateur']) s.chatPlan.push({ t: at(9.7, 15), kind: 'stuck', who: p.id });
+    const hands = !s.wish && this.day - s.askedHands >= L.askDays && this.handsNeeded;
+    if (!s.issue && !s.debt && hands) {
+      s.askedHands = this.day;
+      s.chatPlan.push({ t: at(9.5, 13), kind: 'hands' });
+    } else if (!s.issue && (s.debt || this.rnd() < this.b.staff.issueChance))
       s.chatPlan.push({ t: at(9.5, 15), kind: 'issue' });
     s.chatPlan.sort((a, b) => a.t - b.t);
   },
   teamHour() {
     const s = this.s;
+    this.signIns();
     while (s.chatPlan[0]?.t <= s.t) {
-      const { kind } = s.chatPlan.shift(),
-        p = this.atWork.length && this.pick(this.atWork);
+      const { kind, who } = s.chatPlan.shift(),
+        p = this.here.length && this.pick(this.here);
       if (!p) return;
-      if (kind === 'talk') this.write(p, this.pick(SMALL_TALK[p.role]));
-      else this.startIssue();
+      if (kind === 'talk') this.teamTalk(p, SMALL_TALK[p.role]);
+      else if (kind === 'stuck') this.getStuck(this.person(who));
+      else if (kind !== 'hands') this.startIssue();
+      else if (this.handsNeeded) this.startIssue('hands-' + this.handsNeeded);
     }
   },
   // Somebody has a problem and waits for your answer.
   startIssue(id) {
     const s = this.s,
-      here = [...this.atWork].sort(() => this.rnd() - 0.5),
+      here = [...(this.here.length ? this.here : this.atWork)].sort(() => this.rnd() - 0.5),
       pairs = here.length > 1;
     if (!here.length || s.issue) return;
     let ok = ISSUES.filter(
       x =>
-        (id ? x.id === id : s.debt ? x.id === 'unpaid' : !x.never && !s.seenIssues.includes(x.id)) &&
+        (id ? x.id === id : s.debt ? x.id === 'unpaid' : !x.never && !x.hands && !s.seenIssues.includes(x.id)) &&
         (!x.pair || pairs) &&
-        (!x.by || here.some(p => p.role === x.by)),
+        (!x.by || here.some(p => p.role === x.by)) &&
+        (!x.late || id || here.some(p => this.wasLate(p))),
     );
     if (!ok.length) {
       s.seenIssues = [];
@@ -374,7 +409,16 @@ export const rules = {
     if (pairs && !id && ok.some(x => x.pair) && this.rnd() < 0.6) ok = ok.filter(x => x.pair);
     const x = this.pick(ok);
     if (x.by) here.sort((p, q) => (q.role === x.by) - (p.role === x.by));
-    s.seenIssues.push(x.id);
+    if (x.late) {
+      const late = here.find(p => this.wasLate(p)) || here[1];
+      here.splice(
+        0,
+        here.length,
+        here.find(p => p !== late),
+        late,
+      );
+    }
+    if (!x.hands) s.seenIssues.push(x.id);
     s.issue = { id: x.id, a: here[0].id, b: x.pair ? here[1].id : 0, day: this.day };
     this.write(here[0], this.fillIn(x.text), true);
     if (x.reply) this.write(here[1], this.fillIn(x.reply));
@@ -384,7 +428,8 @@ export const rules = {
   },
   answerIssue(i) {
     const s = this.s,
-      c = this.issueInfo?.choices[i],
+      info = this.issueInfo,
+      c = info?.choices[i],
       issue = s.issue;
     if (!c) return;
     const a = this.person(issue.a),
@@ -394,17 +439,17 @@ export const rules = {
     if (c.raise) a.pay = Math.round((a.pay * (1 + c.raise)) / 10) * 10;
     if (c.raise) a.base = Math.round(a.base * (1 + c.raise));
     if (c.bonus) this.book(-a.pay * c.bonus, 'treat', a.name);
-    if (c.off) a.off = this.day + 1;
+    if (c.off) a.off = this.lastDay(this.day + 1);
+    if (c.hire) this.wishFor(info.hands, a.id);
     this.give(c.fx, 'event', a.name);
     this.cheer(a.id, c.a || 0);
     if (b) this.cheer(b.id, c.b || 0);
-    if (c.say[0]) this.write(a, c.say[0]);
-    if (b && c.say[1]) this.write(b, c.say[1]);
+    if (c.say[0]) this.sayLater(a, c.say[0], 4);
+    if (b && c.say[1]) this.sayLater(b, c.say[1], 9);
   },
   whySay(kind) {
-    const n = this.atWork.length;
+    const n = this.here.length;
     if (!n) return 'Nobody is here';
-    if (kind === 'push' && this.minuteOfDay >= this.b.staff.toHour * 60) return 'They went home';
     if (kind === 'food' && this.s.cash < n * this.b.staff.mood.foodEach) return 'Not enough cash';
     return this.s.today['team:' + kind] ? 'Done today' : '';
   },
@@ -412,19 +457,17 @@ export const rules = {
     if (this.whySay(kind)) return;
     const s = this.s,
       x = SAY[kind],
-      here = this.atWork;
+      { here } = this,
+      hour = this.minuteOfDay / 60;
     s.today['team:' + kind] = 1;
-    this.write('me', x.text);
-    if (kind === 'food') this.book(-here.length * this.b.staff.mood.foodEach, 'treat');
+    this.write('me', x.text.replace('{meal}', hour < 11 ? 'Breakfast' : hour < 15 ? 'Lunch' : 'Something to eat'));
+    if (kind === 'food') {
+      this.book(-here.length * this.b.staff.mood.foodEach, 'treat');
+      this.soon(70, 'afterFood');
+    }
     here.forEach((p, i) => {
       this.cheer(p.id, x.mood);
-      if (kind === 'report') this.write(p, this.reportOf(p));
-      else if (i < 3) this.write(p, x.answers[(i + this.day) % x.answers.length]);
+      if (i < 4) this.sayLater(p, this.replyTo(kind, p), 3 + i * 4 + this.rnd() * 3);
     });
-  },
-  // The true answer to "what did you do today?"
-  reportOf(p) {
-    if (!p.done) return `Nothing yet. We start at ${this.b.staff.fromHour}:00.`;
-    return `So far today: ${this.doneText(p.done)}.${p.mood < 40 ? ' It could be more. Ask me why.' : p.mood > 80 ? ' And I am enjoying it.' : ''}`;
   },
 };

@@ -365,6 +365,7 @@
   "mood": {
    "start": 70,
    "perDay": -2,
+   "rested": 4,
    "ignored": -7,
    "unpaid": -20,
    "leavesAt": 12,
@@ -373,7 +374,38 @@
    "pushOutput": 1.35,
    "foodEach": 2000
   },
-  "issueChance": 0.6
+  "issueChance": 0.45,
+  "restDays": [6],
+  "life": {
+   "note": "The day of the team, see rules/team-life.js. restDays above: 6 is Sunday. early and late: minutes around fromHour. lateFlaky, lateSad: the chance to be late when careless, or with a mood under lowMood. taskDays: how long one piece of work takes at normal speed. stuck: the chance each day by level. stuckSpeed: how fast they work with a problem. helpMinutes: until a teammate answers. aloneMinutes: until they find it themselves. wrongUnder: under this skill, help can be wrong. bugsEach: bugs for each tester before they ask for one more. levelDays: days to the next level before they ask for a builder. askDays: how long until they ask again. wishDays: how long they wait after you promised. talkDays: until the same thing is said again. liveTalk: how often they talk about what is really happening. dots: minutes before a message in which you see that somebody writes.",
+   "early": [-14, 0],
+   "late": [15, 85],
+   "lateFlaky": 0.4,
+   "lateSad": 0.35,
+   "lowMood": 40,
+   "taskDays": [0.5, 1.4],
+   "stuck": { "low": 0.6, "amateur": 0.42, "high": 0.22 },
+   "stuckSpeed": 0.4,
+   "helpMinutes": [25, 60],
+   "aloneMinutes": 190,
+   "helpMood": 3,
+   "wrongUnder": 0.9,
+   "wrongChance": 0.4,
+   "wrongBugs": 2,
+   "lookEnergy": 6,
+   "lookMood": 7,
+   "praise": 6,
+   "bugsEach": 14,
+   "quietHype": 15,
+   "levelDays": 12,
+   "askDays": 5,
+   "wishDays": 3,
+   "wishKept": 6,
+   "wishBroken": -9,
+   "talkDays": 7,
+   "liveTalk": 0.75,
+   "dots": 9
+  }
  },
  "ways": {
   "note": "Alone or with a team, see ways.js. days: the nights after which you are one step further. work: how much more you do alone, or your team does together, on each step. sells: alone, a sale needs this many points less. lostByFiring: nights that your team loses when you send somebody away.",
