@@ -183,7 +183,7 @@ export const rules = {
       this.alert({
         kind: 'startup',
         title: 'Your users bring more money now',
-        text: `People pay more for a good app than before. Your price is ${money(this.price)} a month now, and just as many people pay it.`,
+        text: `Your price is ${money(this.price)} a month now. Just as many people pay it.`,
         go: 'dash:price',
         once: true,
       });
