@@ -46,17 +46,33 @@ export const STARTS = [
 
 // The questions. Every night has a few, picked for what is true about your startup.
 // when: only asked if this is true. The facts (f) are in pitchFacts in rules/pitch.js. {words} in brackets are facts too.
+// ask can be a list, then you hear another one each time.
 // number: a question about your real numbers. The wrong answers are made from the right one.
 // answers: [what you say, how good it is (2, 1 or 0), what they answer].
 export const PITCH_QUESTIONS = [
   /* ---- do you know your numbers? ---- */
-  { id: 'users', by: 'chantal', number: f => f.users, ask: 'How many people use it today? The real number.' },
+  {
+    id: 'users',
+    by: 'chantal',
+    number: f => f.users,
+    ask: [
+      'How many people use it today? The real number.',
+      'Close your phone. How many users do you have?',
+      'I read a number in your letter. How many people use it today, really?',
+      'If I count your users right now, where do I stop?',
+    ],
+  },
   {
     id: 'paying',
     by: 'chantal',
     when: f => f.paying > 0,
     number: f => f.paying,
-    ask: 'Not the people who use it. The people who pay. How many?',
+    ask: [
+      'Not the people who use it. The people who pay. How many?',
+      'How many people paid you? I do not mean promised.',
+      'Users are nice. How many of them pay?',
+      'If nobody new comes from today, how many people still pay you?',
+    ],
   },
   {
     id: 'income',
@@ -64,7 +80,11 @@ export const PITCH_QUESTIONS = [
     when: f => f.income >= 100,
     number: f => f.income,
     cash: true,
-    ask: 'How much does your startup bring in on a normal day?',
+    ask: [
+      'How much does your startup bring in on a normal day?',
+      'A normal day, no miracle, no holiday. What comes in?',
+      'You wake up, you do nothing, you go to bed. How much came in?',
+    ],
   },
   {
     id: 'month',
@@ -80,7 +100,11 @@ export const PITCH_QUESTIONS = [
     when: f => f.costs >= 500,
     number: f => f.costs,
     cash: true,
-    ask: 'And what goes out in one day? Rent, pay and servers together.',
+    ask: [
+      'And what goes out in one day? Rent, pay and servers together.',
+      'What does one day of this startup cost you, with everything?',
+      'Everybody tells me what comes in. What goes out in a day?',
+    ],
   },
   {
     id: 'owed',
@@ -88,7 +112,10 @@ export const PITCH_QUESTIONS = [
     when: f => f.owed > 0,
     number: f => f.owed,
     cash: true,
-    ask: 'How much money do your customers owe you right now?',
+    ask: [
+      'How much money do your customers owe you right now?',
+      'Bills that are written and not paid: how much is it, all together?',
+    ],
   },
   {
     id: 'own',
@@ -96,7 +123,11 @@ export const PITCH_QUESTIONS = [
     when: f => f.own < 100,
     number: f => f.own,
     percent: true,
-    ask: 'You took money before. How much of the company is still yours?',
+    ask: [
+      'You took money before. How much of the company is still yours?',
+      'Which part of the company belongs to you today?',
+      'If we sell it tomorrow, how much of the money is yours?',
+    ],
   },
 
   /* ---- about what you built ---- */
@@ -393,9 +424,29 @@ export const PITCH_QUESTIONS = [
 ];
 
 export const NUMBER_SAYS = {
-  right: ['That is also what I have here.', 'Exact. Most people guess.', 'Correct. You look at your numbers.'],
-  low: ['It is more than that. You do not know your own startup?', 'Better than you think, and you did not know it.'],
-  high: ['That is not what I have here. You made it bigger.', 'I have the real number in front of me. It is lower.'],
+  right: [
+    'That is also what I have here.',
+    'Exact. Most people guess.',
+    'Correct. You look at your numbers.',
+    'Yes. I had to look it up. You did not.',
+    'To the last one. Good.',
+    'Right. We can go on.',
+    'That is the number. No drum, no story. I like it.',
+  ],
+  low: [
+    'It is more than that. You do not know your own startup?',
+    'Better than you think, and you did not know it.',
+    'It is more. Be proud, and then learn it by heart.',
+    'Too low. You sell yourself cheap, and by mistake.',
+    'No, higher. Somebody here does not look at good news.',
+  ],
+  high: [
+    'That is not what I have here. You made it bigger.',
+    'I have the real number in front of me. It is lower.',
+    'That is a nice number. It is not yours.',
+    'It is less. I wonder if you did not know, or if you hoped that I do not.',
+    'Lower. And I wrote down what you said.',
+  ],
 };
 export const IDEA_SAYS = ['Clear. I understand it now.', 'Hmm. That is not what your product does.'];
 export const FREEZE = 'You open your mouth, and nothing comes out. They look at the clock.';

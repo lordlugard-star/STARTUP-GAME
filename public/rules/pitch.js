@@ -97,8 +97,11 @@ export const rules = {
     return [right, ...wrong.slice(0, 2)].map(n => ({
       say: show(n),
       worth: n === right ? 2 : n > right ? -1 : 0,
-      back: this.pick(NUMBER_SAYS[n === right ? 'right' : n > right ? 'high' : 'low']),
+      back: this.numberSays(n === right ? 'right' : n > right ? 'high' : 'low'),
     }));
+  },
+  numberSays(how) {
+    return this.vary(`pitch.${how}`, NUMBER_SAYS[how]);
   },
   ideaAnswers(q, f) {
     const others = Object.keys(IDEAS)
@@ -117,7 +120,8 @@ export const rules = {
         : q.fromIdea
           ? this.ideaAnswers(q, f)
           : q.answers.map(([say, worth, back]) => ({ say: fill(say), worth, back: fill(back) }));
-    return { id: q.id, by: q.by, ask: fill(q.ask), answers: answers.sort(() => this.rnd() - 0.5) };
+    const ask = Array.isArray(q.ask) ? q.ask[this.nextLine(`ask.${q.id}`, q.ask)] : q.ask;
+    return { id: q.id, by: q.by, ask: fill(ask), answers: answers.sort(() => this.rnd() - 0.5) };
   },
   // Some about your numbers, some about what is true for you now, and the rest for everybody.
   drawQuestions(f) {

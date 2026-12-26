@@ -2,6 +2,18 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.53.0, 26 December 2026: investors ask something new each time
+What you see
+- 35 new questions from investors who visit you, so 45 in all. Fifteen of the new ones only come when they are true for you: your bugs, your school, your price, your team, your money.
+- Sometimes the last question is a sum to do in your head. The numbers are others each time. A wrong answer costs you the point, but it does not count as a lie.
+- They ask for your real numbers in other words each time, also at Pitch Night.
+- Every “no”, every message of the company that looks for money, the posts, your team and Mum have many more lines.
+
+What changed in the code
+- `SUMS` in `raising.js` and `writeSum` in `rules/raising.js`. A question in `pitch.js` can have a list as `ask`.
+
+Saves that you already have still work.
+
 ## 0.52.0, 26 December 2026: Naya, ads and prices do not repeat themselves
 What you see
 - Naya has 60 posts to choose from, before 14, and her answers to messages are put together from 80 combinations.

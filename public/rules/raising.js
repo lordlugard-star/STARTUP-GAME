@@ -1,6 +1,6 @@
 // A company that raises money for you. You sign with one, it writes to funds, some of them come to see you, and the best
 // ones make an offer. The words are in raising.js, the numbers under raising in balance.json.
-import { RAISERS, ROCKET, FUNDS, NO, VC_QUESTIONS, THINKS, RAISING } from '../raising.js';
+import { RAISERS, ROCKET, FUNDS, NO, VC_QUESTIONS, SUMS, SUM_SAYS, THINKS, RAISING } from '../raising.js';
 import { PITCH_QUESTIONS, STARTS } from '../pitch.js';
 import { DAY, clamp, money, put } from './common.js';
 
@@ -91,13 +91,17 @@ export const rules = {
       leads: funds.map(id => ({ id, state: 'todo' })),
     };
     s.raiser.last = null;
-    this.raiseSays(RAISERS[firm].begins);
+    this.raiseSays(this.vary(`raise.begins.${firm}`, RAISERS[firm].begins));
     if (firm === 'rocket') this.soon(B.rocketTurn / 4, 'rocketTurn', s.raise.k);
     else this.raiseSoon(B.first, 'raiseTurn', { k: s.raise.k });
     return true;
   },
 
   /* ---- the search ---- */
+  // One of the lines in RAISING.
+  raiseLine(key, words) {
+    return this.vary(`raise.${key}`, RAISING[key], words);
+  },
   raiseSays(text) {
     this.s.raise.log.push({ t: Math.floor(this.s.t), text });
   },
@@ -128,11 +132,11 @@ export const rules = {
       l.state = 'wrote';
       this.raiseSoon(this.between(B.reply), 'raiseReply', { k, id: l.id });
     }
-    this.raiseSays(`I wrote to ${next.map(l => FUNDS[l.id].name).join(' and ')}.`);
+    this.raiseSays(this.raiseLine('wrote', { fund: next.map(l => FUNDS[l.id].name).join(' and ') }));
     if (r.leads.some(l => l.state === 'todo')) this.raiseSoon(this.between(B.turn), 'raiseTurn', { k });
   },
   saysNo(l, why) {
-    Object.assign(l, { state: 'no', why, text: this.pick(NO[why]) });
+    Object.assign(l, { state: 'no', why, text: this.forRaise(() => this.vary(`vc.no.${why}`, NO[why])) });
   },
   raiseReply(at) {
     const l = this.leadOf(at, 'wrote'),
@@ -149,8 +153,8 @@ export const rules = {
       l.state = 'meet';
       l.until = this.s.t + B.meetDays * DAY;
       this.soon(B.meetDays * DAY, 'meetMissed', at);
-      this.raiseAlert(RAISERS[r.firm].name, put(RAISING.meet, { who, fund: name }), true);
-      this.raiseSays(`${name} wants to meet you.`);
+      this.raiseAlert(RAISERS[r.firm].name, this.raiseLine('meet', { who, fund: name }), true);
+      this.raiseSays(this.raiseLine('wants', { fund: name }));
     }
     this.raiseOver();
   },
@@ -171,9 +175,10 @@ export const rules = {
       return 'Finish what you do now first';
     return hour < from || hour >= to ? `Between ${from}:00 and ${to}:00` : '';
   },
-  // One question about your numbers, and two that only a fund asks.
+  // One question about your numbers, and two that only a fund asks. The last one can be a sum.
   startMeet(id) {
     const r = this.s.raise,
+      B = this.b.raising,
       l = r?.leads.find(l => l.id === id && l.state === 'meet');
     if (!l || r.meet || this.whyMeet()) return false;
     r.meet = this.forRaise(() => {
@@ -185,17 +190,36 @@ export const rules = {
             .sort(() => this.rnd() - 0.5)
             .sort((a, b) => used.includes(a.id) - used.includes(b.id))
             .slice(0, n),
-        list = [
-          ...from(
-            PITCH_QUESTIONS.filter(q => q.number),
-            1,
-          ),
-          ...from(VC_QUESTIONS, 2),
-        ];
-      l.asked = list.map(q => q.id);
-      return { id, at: 0, questions: list.map(q => this.writeQuestion(q, f)), heard: [] };
+        next = () => VC_QUESTIONS[this.nextLine('vc.ask', VC_QUESTIONS, f)],
+        [number] = from(
+          PITCH_QUESTIONS.filter(q => q.number),
+          1,
+        ),
+        questions = [number, next()].map(q => this.writeQuestion(q, f));
+      questions.push(this.rnd() < B.sums ? this.writeSum() : this.writeQuestion(next(), f));
+      l.asked = questions.map(q => q.id);
+      return { id, at: 0, questions, heard: [] };
     });
     return true;
+  },
+  // A sum with other numbers each time. A wrong answer is a mistake here, and not a number that you made bigger.
+  writeSum() {
+    const q = SUMS[this.nextLine('vc.sum', SUMS)],
+      x = q.roll((from, to, step) => from + step * Math.floor(this.rnd() * ((to - from) / step + 1))),
+      right = Math.round(q.sum(x)),
+      wrong = this.shuffled([0.1, 0.5, 0.8, 1.25, 2, 10].map(k => Math.round(right * k))).filter(
+        n => n > 0 && n !== right,
+      ),
+      show = n => (q.cash ? money(n) : n.toLocaleString('en')),
+      words = Object.entries({ ...x, ...q.more?.(x) }).map(([k, n]) => [k, n.toLocaleString('en')]);
+    return {
+      ...{ id: `sum-${q.id}`, ask: put(q.ask, Object.fromEntries(words)) },
+      answers: this.shuffled([right, ...new Set(wrong)].slice(0, 3)).map(n => ({
+        say: show(n),
+        worth: n === right ? 2 : 0,
+        back: n === right ? this.vary('sum.right', SUM_SAYS.right) : this.vary('sum.wrong', SUM_SAYS.wrong),
+      })),
+    };
   },
   answerMeet(i) {
     const m = this.s.raise?.meet,
@@ -215,7 +239,7 @@ export const rules = {
     l.state = 'thinks';
     // It is decided now, so that waiting or a reload does not change it.
     l.yes = this.rnd() < B.offer.base + B.offer.talk * l.talk + B.offer.strength * all;
-    m.bye = this.pick(THINKS);
+    m.bye = this.vary('vc.thinks', THINKS);
     this.raiseSoon(this.between(B.think), 'raiseDecides', { k: r.k, id: l.id });
   },
   endMeet() {
@@ -249,8 +273,12 @@ export const rules = {
         next: Math.max(R.next, Math.ceil((this.allUsers * B.offer.grow) / 100) * 100),
       };
       this.offerOpens(l);
-      this.raiseAlert(RAISERS[r.firm].name, put(RAISING.offer, { fund, ...l.offer, cash: money(l.offer.cash) }), true);
-      this.raiseSays(`${fund} made an offer.${others ? '' : ` ${RAISING.hurry}`}`);
+      this.raiseAlert(
+        RAISERS[r.firm].name,
+        this.raiseLine('offer', { fund, ...l.offer, cash: money(l.offer.cash) }),
+        true,
+      );
+      this.raiseSays(`${fund} made an offer.${others ? '' : ` ${this.raiseLine('hurry')}`}`);
     }
     this.raiseOver();
   },
@@ -279,7 +307,7 @@ export const rules = {
     l.offer.asked = true;
     if (good) l.offer.own = Math.max(1, Math.round(l.offer.own * P.own));
     else l.offer.cash = Math.round((l.offer.cash * P.cash) / 1000) * 1000;
-    this.raiseSays(good ? RAISING.pushYes : RAISING.pushNo);
+    this.raiseSays(this.raiseLine(good ? 'pushYes' : 'pushNo'));
     return good;
   },
   sayNoTo(id) {
@@ -295,9 +323,10 @@ export const rules = {
       l = r?.leads.find(l => l.id === id && l.state === 'offer');
     if (!l) return;
     for (const x of r.leads)
-      if (x !== l && !['no', 'out'].includes(x.state)) Object.assign(x, { state: 'out', text: this.pick(NO.taken) });
+      if (x !== l && !['no', 'out'].includes(x.state))
+        Object.assign(x, { state: 'out', text: this.vary('vc.no.taken', NO.taken) });
     l.state = 'checks';
-    this.raiseSays(RAISING.checks);
+    this.raiseSays(this.raiseLine('checks'));
     this.raiseSoon(this.between(this.b.raising.check), 'raiseSigned', { k: r.k, id });
   },
   raiseSigned(at) {
@@ -314,8 +343,9 @@ export const rules = {
       l.found = true;
       o.cash = Math.round((o.cash * B.found) / 1000) * 1000;
       this.offerOpens(l);
-      this.raiseSays(`${fund.name}: ${RAISING.found}`);
-      return this.raiseAlert(fund.name, RAISING.found, true);
+      const found = this.raiseLine('found');
+      this.raiseSays(`${fund.name}: ${found}`);
+      return this.raiseAlert(fund.name, found, true);
     }
     const now = o.half ? o.cash / 2 : o.cash,
       fee = this.raiseFee(r.firm, now);
@@ -333,12 +363,11 @@ export const rules = {
     this.feed({
       who: fund.name,
       job: `Invests from ${fund.from}`,
-      text: put(RAISING.signed, { name }),
+      text: this.raiseLine('signed', { name }),
       raised: { cash: o.cash, from: fund.name, for: name },
       likes: 900 + Math.round(this.rnd() * 2500),
     });
-    const lines = [...RAISING.team].sort(() => this.rnd() - 0.5);
-    s.staff.slice(0, 3).forEach((p, i) => this.sayLater(p, lines[i], 10 + i * 12));
+    s.staff.slice(0, 3).forEach((p, i) => this.sayLater(p, this.raiseLine('team'), 10 + i * 12));
     if (s.school) this.soon(B.mumAfter, 'mumHearsOfRound');
   },
   raiseFee(firm, cash) {
@@ -349,7 +378,7 @@ export const rules = {
     this.book(-this.raiseFee(firm, cash), 'raise', RAISERS[firm].name);
   },
   mumHearsOfRound() {
-    this.tell('mum', RAISING.mum);
+    this.tell('mum', this.raiseLine('mum'));
   },
 
   /* ---- the end of a search ---- */
@@ -369,15 +398,16 @@ export const rules = {
       weak: Object.keys(count).sort((a, b) => count[b] - count[a]),
     };
     s.raise = null;
-    if (how === 'none') this.raiseAlert(RAISERS[r.firm].name, RAISING.none, true);
+    if (how === 'none') this.raiseAlert(RAISERS[r.firm].name, this.raiseLine('none'), true);
   },
   rocketTurn(k) {
     const r = this.s.raise,
       B = this.b.raising;
     if (r?.k !== k) return;
     const i = r.log.length - 1,
-      text = ROCKET.updates[i];
-    if (text) {
+      list = ROCKET.updates[i];
+    if (list) {
+      const text = this.vary(`raise.rocket.${i}`, list);
       r.mails = [1200, 3100, 5000][i];
       this.raiseSays(text);
       this.raiseAlert(RAISERS.rocket.name, text);
@@ -403,7 +433,7 @@ export const rules = {
         this.raisePays(x.firm, x.by, cash);
         this.raiseAlert(
           fund,
-          put(RAISING.second, { fund, users: Math.floor(users).toLocaleString('en'), cash: money(cash) }),
+          this.raiseLine('second', { fund, users: Math.floor(users).toLocaleString('en'), cash: money(cash) }),
           true,
         );
       }

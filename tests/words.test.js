@@ -9,6 +9,8 @@ import { HER_POSTS, SLIPS, REPLIES } from '../public/manager.js';
 import { ABOUT_POSTS, ANGEL_POST, FOUNDER_POSTS, NAYA_SAYS, TALK } from '../public/orders.js';
 import { AD_NEWS, LINES } from '../public/ads.js';
 import { COMMENTS } from '../public/social.js';
+import { NO, RAISERS, RAISING, ROCKET, SUM_SAYS, SUMS, THINKS, VC_QUESTIONS } from '../public/raising.js';
+import { NUMBER_SAYS } from '../public/pitch.js';
 
 const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', import.meta.url)));
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -78,8 +80,12 @@ test('no line has a hole, and none stands in a list twice', () => {
         : x && typeof x === 'object'
           ? Object.entries(x).flatMap(([k, y]) => lists(y, `${at}.${k}`))
           : [],
+    raise = { NO, RAISERS, RAISING, ROCKET, SUM_SAYS, THINKS },
     all = { SAYS, ASIDES, ADVICE, HER_POSTS, SLIPS, REPLIES, ABOUT_POSTS, ANGEL_POST, FOUNDER_POSTS };
-  for (const [at, list] of lists({ ...all, NAYA_SAYS, TALK, AD_NEWS, LINES, COMMENTS }, 'words')) {
+  for (const [at, list] of lists(
+    { ...all, ...raise, NAYA_SAYS, TALK, AD_NEWS, LINES, COMMENTS, NUMBER_SAYS },
+    'words',
+  )) {
     assert.equal(new Set(texts(list)).size, list.length, at);
     for (const x of list) {
       assert.doesNotMatch(sim.vary(`t.${at}`, [x.text || x], more), /[{}]|undefined|NaN/, at);
@@ -113,6 +119,39 @@ test('problems that need several products only come when you have them', () => {
   sim.s.ideas = ['chat', 'past'];
   assert.ok(sim.openProduct('past', 'Two'));
   assert.deepEqual(seen(), ids);
+});
+
+test('investors ask something new each time, and a sum has one right answer', () => {
+  const sim = founder(),
+    asked = [],
+    ids = VC_QUESTIONS.map(q => q.id);
+  assert.equal(new Set(ids).size, ids.length);
+  sim.s.users = 3000;
+  sim.s.cash = 1e8;
+  for (let i = 0; i < 4; i++) {
+    Object.assign(sim.s, { raise: null, rounds: [], own: 100, t: 1440 * 8 + 660, queue: [] });
+    assert.ok(sim.signRaise('crest', 'demo'));
+    for (const l of sim.s.raise.leads.slice(0, 3)) {
+      l.state = 'meet';
+      sim.s.raise.meet = null;
+      assert.ok(sim.startMeet(l.id));
+      for (const q of sim.s.raise.meet.questions) {
+        assert.equal(q.answers.filter(a => a.worth === 2).length, 1, q.id);
+        assert.equal(new Set(q.answers.map(a => a.say)).size, 3, q.id);
+        assert.doesNotMatch(JSON.stringify(q), /[{]\w+[}]|undefined|NaN/, q.id);
+      }
+      asked.push(...sim.s.raise.meet.questions.slice(1).map(q => q.ask));
+    }
+  }
+  assert.equal(new Set(asked).size, asked.length);
+  for (let i = 0; i < 200; i++) {
+    const q = sim.writeSum();
+    assert.equal(q.answers.length, 3, q.ask);
+    assert.equal(q.answers.filter(a => a.worth === 2).length, 1, q.ask);
+    assert.ok(q.answers.every(a => a.worth >= 0));
+  }
+  const [whole] = SUMS;
+  assert.equal(whole.sum({ part: 10, pays: 2e6 }), 2e7);
 });
 
 test('everybody who looks for work has a name, also when your team is big', () => {

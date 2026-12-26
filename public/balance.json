@@ -1679,7 +1679,7 @@
   "keep": 80
  },
  "raising": {
-  "note": "Companies that raise money for you, see rules/raising.js. usd: FCFA for a dollar, only to show it. rounds: from so many users, cash and own (the part of your company) are the middle of an offer, good is what a strong startup has, next: the least users for the second half of the money, and offer.grow: how much you must grow for it. firms: fee to start, cut in % of the money that arrives, needs: users, rounds: how many they can do, funds: how many they write to, door: how well they are known there. strength: how much each part of your startup counts. offer: base, talk and strength make the chance of an offer, others is added when another fund made one already.",
+  "note": "Companies that raise money for you, see rules/raising.js. usd: FCFA for a dollar, only to show it. rounds: from so many users, cash and own (the part of your company) are the middle of an offer, good is what a strong startup has, next: the least users for the second half of the money, and offer.grow: how much you must grow for it. firms: fee to start, cut in % of the money that arrives, needs: users, rounds: how many they can do, funds: how many they write to, door: how well they are known there. strength: how much each part of your startup counts. offer: base, talk and strength make the chance of an offer, others is added when another fund made one already. sums: how often the last question of a visit is a sum.",
   "usd": 560,
   "keep": 15,
   "helloFrom": 200,
@@ -1705,6 +1705,7 @@
   "meetMost": 3,
   "meetDays": 2,
   "meetMinutes": 45,
+  "sums": 0.4,
   "meetHours": [8, 20],
   "think": [240, 900],
   "offer": { "base": 0.05, "talk": 0.35, "strength": 0.5, "others": 0.15, "days": 3, "half": 0.5, "grow": 1.4 },
