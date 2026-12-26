@@ -6981,3 +6981,31 @@ body.showing #sec {
   width: 100%;
   margin-top: 4px;
 }
+/* ---- companies that raise money ---- */
+.face.firm {
+  border-radius: 10px;
+}
+.inapp .stats {
+  margin: 8px 0 12px;
+}
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.lead > span:nth-child(2) {
+  flex: 1;
+}
+.lead small {
+  display: block;
+}
+.smallprint {
+  margin: 6px 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--line);
+}
+.choice[aria-pressed='true'] {
+  outline: 3px solid var(--teal);
+}

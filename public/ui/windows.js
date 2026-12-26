@@ -17,6 +17,7 @@ import { gameWindows } from './gamehouse.js';
 import { linesNow } from './pool.js';
 import { homesWindow } from './homes.js';
 import { pitchNight, pitchDate } from './pitch.js';
+import { raisingWindows } from './raising.js';
 import { enrolWindows } from './enrol.js';
 import { markTable } from './school.js';
 import { openingWindows } from './opening.js';
@@ -116,6 +117,7 @@ export const WINDOWS = {
   ...frontierWindows,
   ...offerWindows,
   ...productWindows,
+  ...raisingWindows,
   machines: machinesWindow,
   lecture: classWindow,
   elsewhere: () =>

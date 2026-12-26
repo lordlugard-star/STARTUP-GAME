@@ -68,6 +68,7 @@ The numbers come from `public/balance.json`.
 | An office for the team | 0.30.0 | Big | At home only two people fit. To grow you rent an office for a month at a time, for 4, 8 or 14 people, who also work 5% to 30% faster there, and 10% more while you are with them. If you cannot pay, everybody is back in your home and shares two desks. |
 | Your team's work shows during the day | 0.9.1 | Medium | You see what you pay for, and you only pay the hours people worked. |
 | Pitch Night | 0.9.0 | Big | Up to 3 rounds of investor money (150,000, 800,000 and 3,000,000 FCFA for a full offer) for a part of your company. |
+| Companies that raise money for you | 0.47.0 | Big | From 200 users, a company can look for investors for you. You pay to start and give it a part of the money, funds say no and why, and some come to see you. Rounds of about 25 million, 280 million and 1.7 billion FCFA, for 11 to 23% of your company each. Not every company is worth its fee. |
 | Investors on Social | 0.21.0 | Big | Three investors, 70,000 to 600,000 FCFA for 4 to 7% of your company. You need users, the right kind of message, and patience. |
 | Builders on Social | 0.21.0 | Medium | They post what they built in the feed (since 0.22.0). Advice gives building points, hype, users or fewer bugs. If they show your product, you get about 5 people and 15 hype. |
 | Your level as a founder | 0.21.0 | Big | Beginner, Known in town (40 users or a prize), Respected founder (300 users, or an investor and a prize). It opens builders and better staff. |
