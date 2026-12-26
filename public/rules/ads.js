@@ -1,7 +1,7 @@
 // Ads that you pay for. You choose who sees it, what it says and how much a day. It spends your money by the hour, and you
 // see what comes back. Which words work for whom is mixed in every game. The words are in ads.js, the numbers under ads in
 // balance.json.
-import { AUDIENCES, ANGLES, LINES, COLORS, REFUSED, NO_MONEY } from '../ads.js';
+import { AUDIENCES, ANGLES, LINES, COLORS, AD_NEWS } from '../ads.js';
 import { IDEAS } from '../story.js';
 import { DAY } from './common.js';
 
@@ -17,8 +17,15 @@ export const rules = {
   get adsOn() {
     return this.s.ads.list.filter(a => a.state === 'on' || a.state === 'check');
   },
-  adLine(angle) {
-    return LINES[this.s.idea]?.[angle] || '';
+  // The ready words, and one of them that you did not see yet.
+  adLines(angle) {
+    return LINES[this.s.idea]?.[angle] || [];
+  },
+  adWords(angle) {
+    return this.vary(`ad.${this.s.idea}.${angle}`, this.adLines(angle));
+  },
+  adNews(key, more) {
+    return this.vary(`ad.${key}`, AD_NEWS[key], more);
   },
   get adTaste() {
     const A = this.s.ads;
@@ -137,9 +144,15 @@ export const rules = {
     const a = this.adOfId(id),
       A = this.b.ads;
     if (a?.state !== 'check') return;
-    if (a.angle === 'big' && a.text === this.adLine('big') && this.rnd() < A.refuse) {
+    if (a.angle === 'big' && this.adLines('big').includes(a.text) && this.rnd() < A.refuse) {
       a.state = 'refused';
-      return this.alert({ kind: 'startup', title: 'Your ad', text: REFUSED, go: `ad:${id}`, once: true });
+      return this.alert({
+        kind: 'startup',
+        title: 'Your ad',
+        text: this.adNews('refused'),
+        go: `ad:${id}`,
+        once: true,
+      });
     }
     Object.assign(a, { state: 'on', from: this.s.t, until: this.s.t + a.days * DAY });
     this.s.traffic.seeds++;
@@ -173,7 +186,7 @@ export const rules = {
         cost = Math.min((a.perDay / DAY) * this.phoneHour * min, a.perDay * a.days - a.spent);
       if (s.cash < cost) {
         a.state = 'broke';
-        this.alert({ kind: 'startup', title: 'Your ad', text: NO_MONEY, go: `ad:${a.id}`, once: true });
+        this.alert({ kind: 'startup', title: 'Your ad', text: this.adNews('broke'), go: `ad:${a.id}`, once: true });
         continue;
       }
       this.book(-cost, 'ads');
@@ -194,7 +207,7 @@ export const rules = {
           this.alert({
             kind: 'startup',
             title: 'Somebody came from your ad',
-            text: 'You do not know them, and they do not know you. They just came.',
+            text: this.adNews('first'),
             go: `ad:${a.id}`,
             once: true,
           });
@@ -213,7 +226,9 @@ export const rules = {
       this.alert({
         kind: 'startup',
         title: 'Your ad is finished',
-        text: a.came ? `${a.came === 1 ? '1 person' : `${a.came} people`} came from it.` : 'Nobody came from it.',
+        text: a.came
+          ? this.adNews('some', { people: a.came === 1 ? '1 person' : `${a.came} people` })
+          : this.adNews('nobody'),
         go: `ad:${id}`,
       });
   },

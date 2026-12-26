@@ -1,6 +1,6 @@
 // The Ads app: write an ad, see it as others see it, and look at what comes back while it runs. The rules are in
 // rules/ads.js, the words in ads.js. Also the page that says where people come from, see rules/traffic.js.
-import { AUDIENCES, ANGLES, COLORS } from '../ads.js';
+import { AUDIENCES, ANGLES, COLORS, AD_SAYS } from '../ads.js';
 import { FLOODS } from '../traffic.js';
 import { money } from '../sim.js';
 import { g, balance } from './state.js';
@@ -22,7 +22,7 @@ const newDraft = () => ({
   idea: g.sim.s.idea,
   aud: 'all',
   angle: 'problem',
-  text: g.sim.adLine('problem'),
+  text: g.sim.adWords('problem'),
   color: COLORS[0],
   perDay: balance.ads.budgets[0],
   days: balance.ads.days[1],
@@ -70,6 +70,7 @@ function writePage(sim) {
       )}
       <h3>What does it say?</h3>${picks('adsays', Object.entries(ANGLES), d.angle)}
       <textarea id="ad-words" rows="2" maxlength="${letters}" aria-label="The words of your ad">${esc(d.text)}</textarea>
+      <button class="quiet" data-do="adother">Other words</button>
       <div class="ad-colors">${COLORS.map((c, i) => `<button data-do="adcolor:${i}" style="background:${c}" aria-label="Color ${i + 1}" aria-pressed="${c === d.color}"></button>`).join('')}</div>
       <h3>How much a day?</h3>${picks(
         'adpay',
@@ -127,16 +128,16 @@ const paysNow = (sim, a) => a.came * sim.payingShare * sim.payEach;
 function verdict(sim, a) {
   if (a.state === 'refused') return 'It promises something that you cannot prove. You paid nothing.';
   if (a.state === 'check') return 'Somebody looks at it first. That takes about an hour.';
+  const says = k => AD_SAYS[k][a.id % AD_SAYS[k].length];
   if (a.seen < 700) return 'Too early to say.';
   // A month of what they pay is more than the ad cost.
   const back = paysNow(sim, a) * balance.ads.forecastDays > a.spent;
   const taps = a.taps / a.seen,
     stay = a.taps ? a.came / a.taps : 0,
     { tap } = balance.ads;
-  if (taps < tap * 0.7)
-    return `${back ? 'It brings its money back, but many scroll on.' : 'They see it and scroll on.'} Try other words for these people.`;
-  if (stay < 0.05) return 'They tap, look, and leave. These people may not need it, or your app has too many bugs.';
-  return taps > tap * 1.3 ? 'These words work for these people.' : 'It works. Other words may work better.';
+  if (taps < tap * 0.7) return says(back ? 'scrollGood' : 'scrollBad');
+  if (stay < 0.05) return says('leave');
+  return says(taps > tap * 1.3 ? 'works' : 'normal');
 }
 function onePage(sim, a) {
   const [label, tone] = STATE[a.state],
@@ -206,8 +207,8 @@ const set = x => {
 };
 // The ready words, unless you wrote your own.
 const wordsFor = angle => {
-  const own = draft.text.trim() && !Object.keys(ANGLES).some(k => g.sim.adLine(k) === draft.text);
-  return own ? {} : { text: g.sim.adLine(angle) };
+  const own = draft.text.trim() && !Object.keys(ANGLES).some(k => g.sim.adLines(k).includes(draft.text));
+  return own ? {} : { text: g.sim.adWords(angle) };
 };
 export const adsClicks = {
   ad(at) {
@@ -216,6 +217,7 @@ export const adsClicks = {
     g.open('phone');
   },
   adwho: aud => set({ aud }),
+  adother: () => set({ text: g.sim.adWords(draft.angle) }),
   adsays: angle => set({ angle, ...wordsFor(angle) }),
   adadvice() {
     const best = g.sim.advisedAd;

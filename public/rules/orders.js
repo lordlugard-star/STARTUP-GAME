@@ -6,7 +6,7 @@ import { FIRST_NAMES } from '../story.js';
 import { GIVEN_NAMES, LAST_NAMES, MADE } from '../world-people.js';
 import { YES, NO } from '../secretary.js';
 import * as W from '../orders.js';
-import { clamp, money, plain, put } from './common.js';
+import { clamp, money, plain } from './common.js';
 
 const { JOBS, NAYA_SAYS: SAYS } = W;
 const names = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
@@ -25,6 +25,10 @@ export const rules = {
   nayaSays(text, { loud = false, go = '' } = {}) {
     this.nayaLine({ text, ...(loud && { loud: 1 }), ...(go && { go }) });
     this.s.orders.new++;
+  },
+  // One of her lines, see NAYA_SAYS.
+  nayaLines(key, more) {
+    return this.vary(`naya.says.${key}`, SAYS[key], more);
   },
   nayaLine(m) {
     const { chat } = this.s.orders;
@@ -46,7 +50,7 @@ export const rules = {
         label: 'No, thank you',
         hint: 'You keep everything',
         why: '',
-        act: () => ((this.s.orders.offers = []), SAYS.no),
+        act: () => ((this.s.orders.offers = []), this.nayaLines('no')),
       },
     ];
   },
@@ -75,7 +79,7 @@ export const rules = {
             : -1;
     if (i >= 0) return this.nayaSays(choices[i].why ? `Not possible. ${choices[i].why}.` : choices[i].act());
     if ((YES.test(t) || NO.test(t)) && t.length < 14)
-      return this.nayaSays(offers.length ? 'Which one? Tell me the name.' : SAYS.nothing);
+      return this.nayaSays(offers.length ? 'Which one? Tell me the name.' : this.nayaLines('nothing'));
     const said = this.inside(this.productIn(t), () => this.understands(t, text));
     this.nayaSays(...[said].flat());
   },
@@ -85,18 +89,22 @@ export const rules = {
     if (post) return this.takesJobs([['post', { text: post }]], t);
     if (W.STOP.test(t)) return this.stopsJobs(this.jobsIn(t));
     if (W.REPORT.test(t)) return this.nayaReport();
-    if (W.TALK[0][0].test(t)) return [W.TALK[0][1], { go: W.TALK[0][2] }];
+    if (W.TALK[0][0].test(t)) return this.nayaTalk(0);
     const people = this.peopleIn(t),
       kinds = people.length ? people.map(who => ['person', { name: who }]) : this.jobsIn(t).map(k => [k, {}]);
     if (kinds.length) return this.takesJobs(kinds, t);
-    const talk = W.TALK.find(([x]) => x.test(t));
-    return talk ? [talk[1], { go: talk[2] }] : this.pick(SAYS.lost);
+    const talk = W.TALK.findIndex(([x]) => x.test(t));
+    return talk < 0 ? this.nayaLines('lost') : this.nayaTalk(talk);
+  },
+  nayaTalk(i) {
+    const [, says, go] = W.TALK[i];
+    return [this.vary(`naya.talk.${i}`, [says].flat(), { fans: this.s.fans.toLocaleString('en') }), { go }];
   },
   // The words that you want to see in a post, or ''.
   wordsToPost(text) {
     for (const x of W.OWN_WORDS) if (x.test(text)) return text.match(x)[1];
     const about = text.match(W.ABOUT)?.[1].replace(/[.!?]+$/, '');
-    return about ? put(this.pick(W.ABOUT_POSTS), { x: about.replace(/\bmy\b/gi, 'our') }) : '';
+    return about ? this.vary('naya.about', W.ABOUT_POSTS, { x: about.replace(/\bmy\b/gi, 'our') }) : '';
   },
   // The jobs that are in your words, in the order of JOBS.
   jobsIn(t) {
@@ -123,16 +131,16 @@ export const rules = {
   },
 
   /* ---- from your words to jobs ---- */
-  whyJob(kind) {
-    return (JOBS[kind]?.[3] || kind === 'person') && !(this.launched && this.idea) ? SAYS.notOut : '';
+  canDoJob(kind) {
+    return !(JOBS[kind]?.[3] || kind === 'person') || (this.launched && !!this.idea);
   },
   // list: [kind, more]. Returns what she says.
   takesJobs(list, t) {
     const O = this.s.orders,
       M = this.s.manager,
-      ok = list.filter(([kind]) => !this.whyJob(kind)),
+      ok = list.filter(([kind]) => this.canDoJob(kind)),
       daily = W.DAILY.test(t) ? ok.map(([kind]) => kind).filter(kind => kind !== 'person') : [];
-    if (!ok.length) return this.whyJob(list[0][0]);
+    if (!ok.length) return this.nayaLines('notOut');
     // With many jobs at once she only talks about those where something happened.
     for (const [kind, more] of ok) this.addJob(kind, { ...more, ...(ok.length > 3 && { quiet: 1 }) });
     for (const kind of daily)
@@ -142,7 +150,7 @@ export const rules = {
     const does = names(ok.map(([kind, more]) => more.name || (more.text ? 'your post' : JOBS[kind][0]))),
       late = ok.some(([kind]) => kind === 'post') && this.s.today.post;
     return [
-      `${this.isHere(this.manager) ? 'On it' : `I am at home now. I start ${this.nayaStarts}`}: ${does}.`,
+      this.nayaLines(this.isHere(this.manager) ? 'onIt' : 'onItLater', { does, start: this.nayaStarts }),
       daily.length && 'And from now on every day. Say “stop” when it is enough.',
       late && 'You posted today already, so my post comes tomorrow.',
       ok.length < list.length && 'For the rest I need a product that people can use. Build the first version.',
@@ -171,7 +179,7 @@ export const rules = {
     // Answers that are on the way still come.
     for (const j of O.jobs) if (hit(j)) j.done = 1;
     O.jobs = O.jobs.filter(j => !j.done || j.waits);
-    if (all) return SAYS.stopped;
+    if (all) return this.nayaLines('stopped');
     M.off = [...new Set([...M.off, ...kinds.map(k => JOBS[k][1])])];
     return `Okay, no more: ${names(kinds.map(k => JOBS[k][0]))}. Tell me “start again” with the same words when you want it back.`;
   },
@@ -215,14 +223,14 @@ export const rules = {
     O.jobs = O.jobs.filter(j => this.isProduct(j.in));
     if (O.offers.some(o => o.until < this.day)) {
       O.offers = O.offers.filter(o => o.until >= this.day);
-      this.nayaSays(SAYS.gone);
+      this.nayaSays(this.nayaLines('gone'));
     }
     const job = O.jobs.find(j => !j.done && j.from <= this.day);
     if (!job) return false;
     if (s.t < O.next) return true;
     O.next = s.t + this.between(this.b.orders.every) / (this.outputOf(p) * this.speedOf(p));
     this.inside(job.in, () => {
-      if (!this.whyJob(job.kind) && this[`order_for_${job.kind}`](job)) {
+      if (this.canDoJob(job.kind) && this[`order_for_${job.kind}`](job)) {
         job.n++;
         this.dayWork(p).handled++;
       } else {
@@ -335,7 +343,7 @@ export const rules = {
       this.give({ fans: Math.round(this.between(F.fans)), hype: F.hype });
       const p = this.feed({
         ...{ who: name, job: `Building ${app}`, likes: Math.round(this.between(F.likes)) },
-        text: put(this.pick(W.FOUNDER_POSTS), { me: this.s.name, it: this.idea?.short || 'it' }),
+        text: this.varyParts('naya.founder', W.FOUNDER_POSTS),
       });
       job.go = `social:${p.id}`;
       this.managerNotes('network', `${name} wrote about you`, job.go, users);
@@ -356,7 +364,7 @@ export const rules = {
     const O = this.s.orders,
       wrote = ['investors', 'founders', 'users', 'person'].includes(job.kind);
     if (job.waits) {
-      if (!job.daily) this.nayaSays(this.named(`I wrote to ${names(job.who)}. I tell you what they say.`));
+      if (!job.daily) this.nayaSays(this.named(this.nayaLines('waits', { who: names(job.who) })));
       return;
     }
     O.jobs = O.jobs.filter(j => j !== job);
@@ -365,16 +373,10 @@ export const rules = {
     this.nayaSays(this.named(text), { loud: wrote && !!job.n && !job.daily, go: job.go });
   },
   didOf({ kind, n }) {
-    if (kind === 'post')
-      return n ? 'It is online. Now we watch the comments.' : 'One post a day is enough. Ask me again tomorrow.';
-    if (kind === 'others')
-      return n
-        ? `I wrote under ${many(n, 'post')} of other people.`
-        : 'There is no post left that is worth a comment. More looks like begging.';
+    if (kind === 'post') return this.nayaLines(n ? 'posted' : 'onePost');
+    if (kind === 'others') return n ? this.nayaLines('others', { n: many(n, 'post') }) : this.nayaLines('noOthers');
     const what = kind === 'comments' ? 'comment' : 'message';
-    return n
-      ? `Done. ${many(n, what)} answered.`
-      : `There is no ${what} that I can answer. What is left is for you, look on my page.`;
+    return n ? this.nayaLines('answered', { n: many(n, what) }) : this.nayaLines('noAnswers', { x: what });
   },
   answersOf(job) {
     const { kind, who, yes, users, n } = job,
@@ -409,7 +411,7 @@ export const rules = {
     if (f.bugs > 12) return `They saw the bugs, all ${f.bugs}. Fix some, then I try again.`;
     if (f.paying < f.goodPaying)
       return `They ask who pays. ${many(f.paying, 'person pays', 'people pay')} now, ${f.goodPaying} would sound better.`;
-    return 'It was not us, they have no money this week. I try others tomorrow.';
+    return this.nayaLines('badWeek');
   },
   // An investor from builders.js answered a message that she wrote on your order.
   nayaHears(id, l) {
@@ -438,7 +440,7 @@ export const rules = {
       cash = Math.round((this.between(A.cash) + A.perUser * this.s.users) / 5000) * 5000;
     if (this.whyAngel() && !this.s.orders.offers.length) return false;
     this.s.orders.offers.push({ name, cash, own: A.own, until: this.day + A.days });
-    this.nayaSays(`${name} said yes! ${money(cash)} for ${A.own}% of ${this.s.name}. Do we take it?`, { loud: true });
+    this.nayaSays(this.nayaLines('angel', { who: name, cash: money(cash), own: A.own }), { loud: true });
     return true;
   },
   takeAngel({ name, cash, own }) {
@@ -450,8 +452,8 @@ export const rules = {
     O.offers = [];
     this.feed({
       ...{ who: name, job: 'Private investor', raised: { cash, from: name, for: s.name } },
-      ...{ text: put(W.ANGEL_POST, { me: s.name }), likes: 80 + Math.round(this.rnd() * 200) },
+      ...{ text: this.varyParts('naya.angel', W.ANGEL_POST), likes: 80 + Math.round(this.rnd() * 200) },
     });
-    return `Signed. ${money(cash)} is in your account. Now show them that it was a good idea.`;
+    return this.nayaLines('taken', { cash: money(cash), who: name });
   },
 };

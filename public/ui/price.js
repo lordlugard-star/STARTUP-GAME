@@ -1,15 +1,44 @@
 // The price of your product: raise or lower it, see what that will do before you decide, and what would bring you more. The rules are in rules/price.js.
 import { money } from '../sim.js';
+import { put } from '../rules/common.js';
 import { g } from './state.js';
 import { esc, num } from './parts.js';
 
 const NUDGE = 100; // what one tap on - or + does
 const VERDICT = {
-  free: ['Free', 'Many people come, and nobody pays you.'],
-  low: ['You undersell yourself', 'People would pay more for this.'],
-  fine: ['A good price', 'Enough people pay, and your users keep growing.'],
-  high: ['On the high side', 'Fewer people pay, fewer come and more leave.'],
+  free: [
+    ['Free', 'Many people come, and nobody pays you.'],
+    ['A gift', 'Everybody likes gifts. Your rent does not.'],
+    ['Free', '{users} people use it, and all of them pay nothing.'],
+    ['No price', 'Good to be known fast. Bad to be paid at all.'],
+  ],
+  low: [
+    ['You undersell yourself', 'People would pay more for this.'],
+    ['Too kind', 'They pay it without thinking. That is a sign.'],
+    ['Room to go up', 'You leave money on the table every day.'],
+    ['Cheap', 'Some even ask what is wrong with it.'],
+    ['Below its worth', 'At level {level}, people expect to pay more.'],
+  ],
+  fine: [
+    ['A good price', 'Enough people pay, and your users keep growing.'],
+    ['This works', 'They grumble a little, and they pay. Perfect.'],
+    ['Fair for both', 'You earn, and they stay.'],
+    ['Right on it', 'More would send people away, less would cost you money.'],
+    ['Well chosen', '{paying} pay you now, and the price is not what stops the others.'],
+  ],
+  high: [
+    ['On the high side', 'Fewer people pay, fewer come and more leave.'],
+    ['Brave', 'Those who pay bring a lot. But the others go.'],
+    ['Many will hesitate', 'They look at the price first, and at the app second.'],
+    ['A lot for level {level}', 'Make it better first, then this price will feel normal.'],
+    ['Expensive', 'Some tell their friends about the price, not about the app.'],
+  ],
 };
+// It stays the same for a day, so that it does not jump while you move the price.
+const verdictOf = (sim, id) =>
+  VERDICT[id][(sim.day + sim.s.sid) % VERDICT[id].length].map(t =>
+    put(t, { users: num(sim.s.users), paying: num(sim.paying), level: sim.s.level }),
+  );
 // How to earn more: [what to do, where the button goes].
 const WAYS = {
   button: ['Build a Pay button, so that paying is easy', 'laptop:pay'],
@@ -31,7 +60,7 @@ function compare(sim) {
   const n = looking(sim),
     same = n === sim.price,
     advised = sim.advisedPrice,
-    [title, text] = VERDICT[sim.priceVerdict(n, advised)],
+    [title, text] = verdictOf(sim, sim.priceVerdict(n, advised)),
     now = sim.priceForecast(sim.price),
     then = sim.priceForecast(n),
     row = (label, k, show) =>
@@ -67,7 +96,7 @@ export function priceTip(sim) {
   const verdict = sim.priceVerdict(sim.price);
   return verdict === 'fine'
     ? ''
-    : `<button class="tip" data-do="dash:price">Your price: ${a_month(sim.price)}. ${VERDICT[verdict][0]}. See what I advise.</button>`;
+    : `<button class="tip" data-do="dash:price">Your price: ${a_month(sim.price)}. ${verdictOf(sim, verdict)[0]}. See what I advise.</button>`;
 }
 // On the main screen, one tap from the price.
 export const priceRow = sim =>

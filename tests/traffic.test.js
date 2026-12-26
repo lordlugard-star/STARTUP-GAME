@@ -34,8 +34,8 @@ const ad = (sim, more) =>
 test('every idea has ready words for every way of saying it, and they fit', () => {
   for (const id of Object.keys(IDEAS))
     for (const angle of Object.keys(ANGLES)) {
-      assert.ok(LINES[id][angle], `${id} ${angle}`);
-      assert.ok(LINES[id][angle].length <= balance.ads.letters, `${id} ${angle}`);
+      assert.ok(LINES[id][angle].length > 2, `${id} ${angle}`);
+      for (const text of LINES[id][angle]) assert.ok(text.length <= balance.ads.letters, text);
     }
   assert.equal(balance.ads.words.length, Object.keys(ANGLES).length);
 });
@@ -121,7 +121,7 @@ test('no money, stopping, and a promise that nobody can prove', () => {
   pass(sim, 180);
   assert.ok(a.state === 'stopped' && a.spent === spent && spent > 0);
   sim = running();
-  a = ad(sim, { angle: 'big', text: sim.adLine('big') });
+  a = ad(sim, { angle: 'big', text: sim.adWords('big') });
   sim.rnd = () => 0.1;
   sim.adChecked(a.id);
   assert.equal(a.state, 'refused');
