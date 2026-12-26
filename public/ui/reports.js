@@ -4,7 +4,7 @@ import { money } from '../sim.js';
 import { REVENUE, SPENT, CHECKS, MARKS } from '../reports.js';
 import { BOOK } from '../money-book.js';
 import { g, balance } from './state.js';
-import { esc, num, line } from './parts.js';
+import { esc, num, line, fxChips } from './parts.js';
 import { priceLink } from './price.js';
 
 const TABS = { month: 'Months', quarter: 'Quarters', year: 'Years' },
@@ -90,7 +90,7 @@ export function reportsPage(sim, which) {
       <h3>Where the revenue came from</h3>${revenueParts(sim, p)}${p.now ? priceLink() : ''}
       <h3>Where the money went</h3>${spentParts(p)}
       ${p.others ? `<h3>Other money that came in</h3>${p.in.investor ? line('Investors', money(p.in.investor)) : ''}${p.others - (p.in.investor || 0) >= 1 ? line('Your jobs, your family and the rest', money(p.others - (p.in.investor || 0))) : ''}<p class="none">This is not revenue, because no customer paid it.</p>` : ''}
-      <h3>What investors see here</h3>${p.said ? `<p class="says">${esc(p.said.text)}</p><p class="none">${esc(p.said.who)}</p>` : ''}${checks(sim, p)}
+      <h3>What investors see here</h3>${p.said ? `<p class="says">${esc(p.said.text)}</p><p class="none">${esc(p.said.who)}</p><p class="notes">${fxChips(p.said.fx)}</p>` : ''}${checks(sim, p)}
       <p class="none">Investors read your last month before they give you money. A good one makes a yes more likely.</p>`,
   };
 }

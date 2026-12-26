@@ -165,6 +165,12 @@ export const NO = {
   books: [
     'We read your report of last month. We stopped at the page where the money goes.',
     'The product is good. The monthly report is not. Send us a better one.',
+    'Your last month tells another story than your letter. We believed the month.',
+    'We asked who read your report before us. Nobody wanted to say.',
+    'Good people, good app, sad table of numbers.',
+    'We look at one page only, and it was that page.',
+    'Come back after two better months. We will still have the same phone number.',
+    'Our youngest partner made a chart of your month. We put the chart away.',
   ],
   talk: ['A nice visit. But the answers did not hold.', 'We asked simple questions, and got long answers.'],
   luck: ['Not for us, but we will remember the name.', 'We just put money in something similar. Bad timing.'],

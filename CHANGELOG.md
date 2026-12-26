@@ -9,12 +9,13 @@ What you see
 - Below that: which product and which kind of sale brought it, what the company spent it on, and how much went into your own life. Money from investors is not revenue, so it stands apart.
 - At the end of a month you get a message with the result. A month has 30 days, a quarter 90 and a year 360.
 - Investors read your reports. They look at three things: does it grow, does it pay for itself, and whose life does it pay for. The same three marks are in the app.
-- When somebody owns a part of your company, they write to you about each month. A good month makes people talk about you.
+- When somebody owns a part of your company, they write to you about each month. Each letter is put together from 170 lines, with your real numbers in it, and lines that you did not read yet come first. Often they also do something: they tell friends, find bugs, or call you at six in the morning.
 - Funds read your last month before they say yes or no. At Pitch Night and in a visit they may ask for your revenue of last month.
 
 What changed in the code
-- New: `reports.js`, `rules/reports.js`, `ui/reports.js`, `tests/reports.test.js` and `reports` in `balance.json`.
+- New: `reports.js`, `letters.js`, `rules/reports.js`, `ui/reports.js`, `tests/reports.test.js` and `reports` in `balance.json`.
 - `book` also keeps which product brought the revenue of the day.
+- `wrangler.jsonc` has a `previews` block, so that Cloudflare can build branches.
 
 Saves that you already have still work. They count from the day you open the new version, because the game did not keep older days.
 

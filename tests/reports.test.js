@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Sim } from '../public/sim.js';
-import { REVENUE, SPENT, CHECKS, LETTERS } from '../public/reports.js';
+import { REVENUE, SPENT, CHECKS } from '../public/reports.js';
+import { BEGIN, NUMBERS, THINK, DID, END } from '../public/letters.js';
 import { BOOK } from '../public/money-book.js';
 
 const read = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8')),
@@ -34,7 +35,7 @@ test('every line of the money book has one place in the report', () => {
   const all = [...REVENUE, ...Object.values(SPENT).flatMap(x => x[2])];
   assert.equal(new Set(all).size, all.length);
   for (const id of all) assert.ok(BOOK[id], id);
-  for (const id of Object.keys(CHECKS)) assert.ok(LETTERS[id].length, id);
+  for (const id of Object.keys(CHECKS)) assert.ok(THINK[id].length, id);
 });
 test('months, quarters and years are the sum of their days', () => {
   const sim = ready();
@@ -149,4 +150,48 @@ test('only the last three years are kept', () => {
   const sim = ready();
   days(sim, B.monthDays * (B.keep + 3), { users: 10 });
   assert.equal(sim.s.reports.months.length, B.keep);
+});
+
+// Months as different as in real games, for the letters.
+const letters = (seed, n) => {
+  const sim = ready(seed),
+    out = [];
+  sim.s.own = 80;
+  sim.s.reports.who = ['Aline Kamga'];
+  for (let i = 0; i < n; i++) {
+    const big = 200 + sim.rnd() * 4000;
+    days(sim, 30, {
+      users: big,
+      team: -big * sim.rnd() - 1,
+      rent: -big * sim.rnd() * 0.8 - 1,
+      ...(sim.rnd() < 0.5 && { ads: -300, sale: 200 }),
+      ...(sim.rnd() < 0.2 && { home: -900, games: -50 }),
+    });
+    out.push(last(sim, 'month').said);
+  }
+  return out;
+};
+test('two thousand letters: hardly one is the same, and every word is filled in', () => {
+  const all = [];
+  for (let seed = 1; seed <= 100; seed++) all.push(...letters(seed, 20));
+  for (const { text, fx } of all) {
+    assert.doesNotMatch(text, /undefined|NaN|null|Infinity|false|[{}]/);
+    assert.ok(!('cash' in fx));
+  }
+  const same = all.length - new Set(all.map(x => x.text)).size;
+  assert.ok(same < all.length * 0.01, `${same} of ${all.length} are the same`);
+  for (const mood of [-1, 0, 1]) assert.ok(all.some(x => x.mood === mood));
+});
+test('in one game no thought comes back before all of them were used', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const all = letters(seed, 12).map(x => x.text);
+    for (const list of Object.values(THINK))
+      for (const x of list) assert.ok(all.filter(t => t.includes(x)).length <= Math.ceil(12 / list.length), x);
+  }
+});
+test('the lines of the letters are all different', () => {
+  const all = [BEGIN, THINK, END].flatMap(x => Object.values(x).flat());
+  for (const [text] of Object.values(DID).flat()) all.push(text);
+  for (const [, text] of Object.values(NUMBERS).flat()) all.push(text);
+  assert.equal(new Set(all).size, all.length);
 });

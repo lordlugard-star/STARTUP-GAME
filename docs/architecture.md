@@ -85,7 +85,8 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `manager.js` | Naya, the social media manager: her attributes, skills, posts and answers |
 | `money-book.js` | The name and the reason of every line in the money list |
 | `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
-| `reports.js` | What is revenue, the groups of spending, and what investors write about a month |
+| `reports.js` | What is revenue, the groups of spending, and what investors look at |
+| `letters.js` | The lines of the letters that investors write about a month |
 | `raising.js` | Companies that raise money for you, the funds and their questions. Spoilers |
 | `pitch.js`, `builders.js`, `tech-events.js` | Pitch Night, investors and builders, events at the hub |
 | `play.js` | Opponents at the game house, and the words for fouls |
@@ -170,6 +171,7 @@ One startup can run more than one product. The team, the chat, the money, the of
 - `periods(kind)` gives the months, quarters or years, with today in the last one. Quarters and years are months added up.
 - `REVENUE` and `SPENT` in `reports.js` say what a line of the money book is. A new entry in `BOOK` belongs in one of them, or it shows as "Other".
 - `checksOf` is the one place that says what investors think of a period, and `booksCheck` makes one mood of it. `raiseStrength` uses it, and so does `monthEnds`, which writes the letter of an investor.
+- `letters.js` has the lines of those letters, and `reportLetter` puts one together. To add variety, write a line in one of its lists.
 
 ### The price
 

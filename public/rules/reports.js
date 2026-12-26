@@ -1,11 +1,12 @@
 // Revenue and spending by month, quarter and year. Nothing is counted twice: every morning the money list of the day
 // before (rules/book.js) is added to its month, and quarters and years are months added up. Investors read it, see
 // booksCheck. The words are in reports.js, the numbers under reports in balance.json.
-import { REVENUE, SPENT, LETTERS } from '../reports.js';
+import { REVENUE, SPENT } from '../reports.js';
+import { BEGIN, NUMBERS, THINK, DID, END } from '../letters.js';
 import { FUNDS } from '../raising.js';
 import { JUDGES } from '../pitch.js';
 import { INVESTORS } from '../story.js';
-import { DAY, money, clamp } from './common.js';
+import { DAY, money, clamp, put } from './common.js';
 
 const LENGTH = { month: 1, quarter: 3, year: 12 }, // in months
   NAME = { month: 'Month', quarter: 'Quarter', year: 'Year' },
@@ -17,7 +18,7 @@ const LENGTH = { month: 1, quarter: 3, year: 12 }, // in months
 
 // from: the first day that was counted. who: the names of your investors.
 // months: { n: which month, from 0, days: how many were counted, in, out: { line of the money book: how much }, sold:
-// { product: revenue }, users: at the end, said: { who, mood, text }, what an investor wrote }.
+// { product: revenue }, users: at the end, said: { who, mood, text, fx }, what an investor wrote and did }.
 export const fields = () => ({ reports: { from: 1, who: [], months: [] } });
 
 export const rules = {
@@ -139,9 +140,9 @@ export const rules = {
       m.said = {
         who: this.pick(reports.who),
         mood: how === 'good' ? 1 : how === 'okay' ? 0 : -1,
-        text: this.pick(LETTERS[how]),
+        ...this.reportLetter(p, how),
       };
-      if (m.said.mood) this.give(m.said.mood > 0 ? B.good : B.bad);
+      this.give(m.said.fx);
     }
     this.alert({
       kind: 'startup',
@@ -150,6 +151,53 @@ export const rules = {
       go: `reports:${kind},${all.i}`,
       need: true,
     });
+  },
+
+  // The numbers that a letter can speak about.
+  letterFacts(p) {
+    const s = this.s,
+      grew = this.growthOf(p),
+      all = p.costs + (p.spent.you || 0),
+      part = (n, of) => Math.round((n / Math.max(1, of)) * 100),
+      [top] = Object.keys(p.spent).sort((a, b) => p.spent[b] - p.spent[a]),
+      sold = Object.keys(p.sold).filter(id => p.sold[id] > 0 && this.isProduct(id)),
+      best = sold.length > 1 && sold.sort((a, b) => p.sold[b] - p.sold[a])[0];
+    return {
+      ...{ name: s.name, month: p.i + 1, grew, fell: -grew, revenue: p.revenue, daily: p.revenue / p.days },
+      ...{ users: p.users, each: p.users ? p.revenue / p.users : 0, sales: p.in.sale || 0, staff: s.staff.length },
+      ...{ best: best && this.productName(best), bestShare: part(p.sold[best] || 0, p.revenue) },
+      ...{ top, topShare: part(p.spent[top] || 0, all), own: part(p.spent.you || 0, all) },
+      ...{ home: p.out.home || 0, games: p.out.games || 0, ads: p.out.ads || 0, left: p.left, minus: -p.left },
+      lasts: p.left < 0 ? Math.max(0, Math.floor(s.cash / (-p.left / p.days))) : Infinity,
+    };
+  },
+  // A letter is put together from lines that were not used yet. how: good, okay or the check that was worst.
+  reportLetter(p, how) {
+    const f = this.letterFacts(p),
+      B = this.b.reports,
+      tone = BEGIN[how] ? how : 'bad',
+      say = (key, list) => this.unused(`letter:${key}`, list),
+      fits = k => NUMBERS[k].filter(([when]) => when(f)).map(x => x[1]),
+      subjects = Object.keys(NUMBERS).filter(k => fits(k).length),
+      first = say('subject', subjects),
+      others = subjects.filter(k => k !== first),
+      about = [first, ...(others.length && this.rnd() < B.twoNumbers ? [say('subject', others)] : [])],
+      did =
+        this.rnd() < B.does &&
+        say(
+          `did:${tone}`,
+          DID[tone].map(x => x[0]),
+        ),
+      cash = ['revenue', 'daily', 'each', 'sales', 'home', 'games', 'ads', 'left', 'minus'],
+      words = { ...f, users: f.users.toLocaleString('en'), ...Object.fromEntries(cash.map(k => [k, money(f[k])])) },
+      text = [
+        this.rnd() < B.begins && say(`begin:${tone}`, BEGIN[tone]),
+        ...about.map(k => say(`about:${k}`, fits(k))),
+        say(`think:${how}`, THINK[how]),
+        did,
+        this.rnd() < B.ends && say(`end:${tone}`, END[tone]),
+      ].filter(Boolean);
+    return { text: put(text.join(' '), words), fx: did ? DID[tone].find(x => x[0] === did)[1] : {} };
   },
 
   /* ---- older saves ---- */
