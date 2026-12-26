@@ -243,7 +243,7 @@ export const rules = {
       title: `${who}, a customer`,
       text: this.app.asks[n].text,
       go: 'dash:inbox',
-      need: !this.managerDoes('messages') || this.bestReply(m) < 0,
+      need: !this.secHandles('customers') && (!this.managerDoes('messages') || this.bestReply(m) < 0),
     });
   },
 };

@@ -435,6 +435,38 @@ const look = async () => {
     if (game.sim.manager) bad.push('Naya: she does not leave');
     Object.assign(s, was);
   }
+  // Colette, the secretary: you hire her, write to her, and answer her question from the message on the screen.
+  {
+    const was = { staff: s.staff, cash: s.cash, sec: structuredClone(s.sec), way: s.way, t: s.t },
+      tap = what => document.querySelector(`#sec [data-sec="${what}"]`).click(),
+      input = document.getElementById('sec-say'),
+      write = text => {
+        input.value = text;
+        input.form.requestSubmit();
+      };
+    s.cash = 100000;
+    s.staff = [];
+    s.way = { id: 'team', days: 0 };
+    game.follow('app:secretary');
+    check('Colette, before you hire her');
+    click('hiresec:1,week');
+    if (!game.sim.secretary || document.getElementById('sec-chat').hidden) bad.push('Colette: no chat after hiring');
+    write('<b id="secoops">hello</b>');
+    if (document.getElementById('secoops')) bad.push('Colette: your words are not safe');
+    write('hire somebody');
+    tap('say:1');
+    if (!s.sec.looks.length) bad.push('Colette: she does not look for anybody');
+    tap('page');
+    check('Colette, her page');
+    click('secduty:hire,do');
+    if (s.sec.duty.hire !== 'do') bad.push('Colette: you cannot say what she may decide');
+    game.open('team');
+    check('the team, with Colette');
+    game.follow('app:secretary');
+    click(`letsecgo:${game.sim.secretary.id}`);
+    if (game.sim.secretary) bad.push('Colette: she does not leave');
+    Object.assign(s, was);
+  }
   if (s.net.letters.amina.state !== 'in') bad.push('investor: you cannot take the money');
   game.close();
   s.t = clock;

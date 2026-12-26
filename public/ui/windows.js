@@ -27,6 +27,7 @@ import { machinesWindow } from './machines.js';
 import { laptopWindow } from './laptop.js';
 import { morningWindow } from './book.js';
 import { managerRow } from './manager.js';
+import { secretaryRow } from './secretary.js';
 
 const FEELS = [
   [80, 'Happy', 'yes'],
@@ -263,11 +264,11 @@ export const WINDOWS = {
       full = noDesk ? 'No free desk' : '',
       inTown = g.sim.workplaceInfo;
     if (s.way.id === 'solo')
-      return `<h2>Team</h2><p>There is no team. There is you.</p>${ways()}${managerRow(g.sim)}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
+      return `<h2>Team</h2><p>There is no team. There is you.</p>${ways()}${secretaryRow(g.sim)}${managerRow(g.sim)}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
     return `<h2>Team</h2>${ways()}<p>${g.sim.seated.length} of ${g.sim.desks} desks taken, ${inTown ? 'in your office' : 'in your home'}. They work Monday to Saturday from ${balance.staff.fromHour}:00 to ${balance.staff.toHour}:00, and you only pay the hours they work.</p>
     ${noDesk || !inTown ? `<div class="item"><div><b>${noDesk || 'Your team works in your home'}</b><small>${g.sim.seated.length > g.sim.desks ? 'They share desks now, so they work slower' : `A home has ${g.sim.b.workplaces.homeDesks} desks for others, however big it is`}</small></div><button data-do="workplace">Offices</button></div>` : ''}
     ${s.staff.map(member).join('')}${s.staff.length ? '<div class="foot"><button class="quiet" data-do="app:work">Open the team chat</button></div>' : ''}${teamLines(s.report?.team).replace('Your team did', 'Yesterday')}
-    <h3>Looking for work today</h3>${levelLine(g.sim)}${g.sim.manager ? '' : managerRow(g.sim)}${lookingForWork(full)}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
+    <h3>Looking for work today</h3>${levelLine(g.sim)}${secretaryRow(g.sim)}${g.sim.manager ? '' : managerRow(g.sim)}${lookingForWork(full)}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
   },
   report: () => morningWindow(teamLines(g.sim.s.report.team)),
   event: () => {

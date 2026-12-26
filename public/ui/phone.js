@@ -17,6 +17,7 @@ import { frontierPage } from './frontier.js';
 import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
 import { poolPage } from './pool-app.js';
+import { secretaryPage } from './secretary.js';
 import { adsPage, trafficPage } from './ads.js';
 
 const APPS = {
@@ -65,6 +66,11 @@ const APPS = {
   ads: ['Ads', '#d6336c', '<path d="M3 10v4h4l9 5V5l-9 5zM7 14l1.500 6h3L10 15.700M19 9.500a4 4 0 0 1 0 5"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
+  secretary: [
+    'Secretary',
+    '#0f5f5a',
+    '<path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H5.500A1.500 1.500 0 0 1 4 17.500zM20 13h-3v6h1.500a1.500 1.500 0 0 0 1.500-1.500zM18 19c0 1.700-2 2.500-5 2.500"/>',
+  ],
   office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
   pool: [
     '8 Ball',
@@ -97,7 +103,7 @@ const APPS = {
 // The home screen: each group has a name, so that you know where to look.
 const GROUPS = {
     Social: ['social', 'messages', 'contacts', 'alerts'],
-    Startup: ['startup', 'first', 'ads', 'team', 'work'],
+    Startup: ['startup', 'first', 'ads', 'team', 'work', 'secretary'],
     Tech: ['shop', 'frontier'],
     School: ['school', 'calendar'],
     Life: ['bank', 'office', 'jobs', 'story', 'pool'],
@@ -116,6 +122,7 @@ export function phoneView(sim, balance, ui) {
       social: newSocial(sim),
       startup: dashboardNews(sim),
       shop: s.machines.faults.length,
+      secretary: sim.secretary ? s.sec.new : 0,
       work: unreadTeam(s) || (s.issue ? 1 : 0),
       school: s.school ? sim.gaps.length : 0,
     };
@@ -202,6 +209,7 @@ export function phoneView(sim, balance, ui) {
     story: () => storyPage(sim),
     frontier: () => frontierPage(sim, ui.person),
     work: () => teamPage(sim, ui.person),
+    secretary: () => secretaryPage(sim),
     ads: () => adsPage(sim, ui.person),
     traffic: () => trafficPage(sim),
     pool: () => poolPage(sim),

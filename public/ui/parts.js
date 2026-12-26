@@ -13,6 +13,7 @@ export const ROLE = {
   tester: ['Tester', 'removes bugs'],
   promoter: ['Promoter', 'brings people and hype'],
   social: ['Social media manager', 'runs your Social and your messages'],
+  secretary: ['Secretary', 'looks after you and the team'],
 };
 // What the next level of your product brings, or the level that you have now, compared with the one before.
 export const gainOf = (sim, now = false) => {

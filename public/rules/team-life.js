@@ -80,6 +80,7 @@ export const rules = {
   // What there is to do now for this person's job.
   workKind(p) {
     if (p.role === 'social') return 'social';
+    if (p.role === 'secretary') return 'desk';
     if (p.role === 'builder') return this.nextLevel ? 'build' : 'idle';
     if (p.role === 'tester') return this.s.bugs >= 1 ? 'test' : this.nextLevel ? 'help' : 'idle';
     return !this.launched || this.needsSale ? 'wait' : this.canBring && this.openCircles.length ? 'bring' : 'hype';
@@ -124,7 +125,7 @@ export const rules = {
     const same = x => (x.role === p.role ? 1 : 0);
     return (
       this.here
-        .filter(x => x !== p && !x.stuck && !p.stuck?.tried.includes(x.id))
+        .filter(x => x !== p && x.role !== 'secretary' && !x.stuck && !p.stuck?.tried.includes(x.id))
         .sort((x, y) => same(y) - same(x) || y.skill - x.skill)[0] || null
     );
   },
@@ -135,7 +136,7 @@ export const rules = {
       helper = this.helperFor(p),
       L = this.b.staff.life;
     p.stuck = { n: all.indexOf(x), t: this.s.t, tried: [] };
-    this.write(p, this.fill(x.text, p), !helper); // only when nobody else can help do you have to know
+    this.write(p, this.fill(x.text, p), !helper && !this.secHandles('team')); // only when nobody else can help do you have to know
     if (helper) this.helpSoon(p, helper);
     this.soon(L.aloneMinutes, 'findsOut', { who: p.id, t: p.stuck.t });
   },
@@ -188,7 +189,8 @@ export const rules = {
     if (how === 'look') return this.s.needs.energy < 15 ? 'You are too tired' : '';
     return how === 'ask' && !this.helperFor(p) ? 'Nobody else is free' : '';
   },
-  answerStuck(how) {
+  // by: who writes it in the chat, you or your secretary.
+  answerStuck(how, by = 'me') {
     if (!W.STUCK_SAY[how] || this.whyStuckSay(how)) return;
     const p = this.stuckOne,
       L = this.b.staff.life,
@@ -201,9 +203,9 @@ export const rules = {
       p.stuck.tried = this.s.staff.map(q => q.id); // nobody else answers any more
       return this.soon(6, 'solved', x);
     }
-    const by = this.helperFor(p);
-    this.write('me', this.fill(text, p, { b: by?.name }));
-    if (how === 'ask') return this.helpSoon(p, by, 5);
+    const helper = this.helperFor(p);
+    this.write(by, this.fill(text, p, { b: helper?.name }));
+    if (how === 'ask') return this.helpSoon(p, helper, 5);
     p.stuck = null;
     this.nextTask(p);
     this.sayLater(p, this.line('DROPPED', W, p));

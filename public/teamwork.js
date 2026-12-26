@@ -27,6 +27,12 @@ export const SMALL_TALK = {
     'Boss, your best post is still the one with the typing mistake.',
     'I blocked nobody today. That is growth.',
   ],
+  secretary: [
+    'Whoever took my pen has until noon.',
+    'A man called for the boss. I said the boss is in a meeting. The boss was asleep.',
+    'I put your names on the cups. Now nobody can say it was not them.',
+    'In the ministry we had three stamps for this. Here we just do it. I like it.',
+  ],
 };
 export const WELCOME = [
   'Hello everybody. Happy to be here.',
