@@ -18,7 +18,10 @@ const WATCH = {
     return [15, 40, 100, 200, 400, 800, 1500, 3000].filter(n => users >= n).length;
   },
   raised: ({ s }) =>
-    s.raised.length + s.deals.length + Object.values(s.net.letters).filter(l => l.state === 'in').length,
+    s.raised.length +
+    s.rounds.length +
+    s.deals.length +
+    Object.values(s.net.letters).filter(l => l.state === 'in').length,
   broken: ({ s }) => s.machines.faults.length,
   missed: sim => (sim.atSchool ? sim.missedNow : 0),
   crack: ({ s }) => s.lab.open.length,

@@ -225,6 +225,14 @@ const THINGS = [
     go: act('techevent'),
   },
   {
+    id: 'funding',
+    first: 1,
+    text: 'Investors wait for you',
+    note: s => (s.s.raise.leads.some(l => l.state === 'offer') ? 'You have an offer' : 'They want to meet you'),
+    when: s => s.raiseWaits > 0,
+    go: app('funding'),
+  },
+  {
     id: 'pitchnight',
     first: 1,
     text: 'Go on stage: Pitch Night',

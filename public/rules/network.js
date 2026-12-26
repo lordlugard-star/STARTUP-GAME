@@ -13,7 +13,11 @@ export const rules = {
     const s = this.s,
       [, known, respected] = this.b.network.levels,
       investor =
-        s.raised.length + s.deals.length + Object.values(s.net.letters).filter(l => l.state === 'in').length > 0;
+        s.raised.length +
+          s.rounds.length +
+          s.deals.length +
+          Object.values(s.net.letters).filter(l => l.state === 'in').length >
+        0;
     const users = this.allUsers;
     if (users >= respected || (investor && s.prizes)) return 2;
     return users >= known || s.prizes ? 1 : 0;

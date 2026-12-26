@@ -39,6 +39,8 @@ import { poolAppClicks } from './ui/pool-app.js';
 import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
 import { customizeClicks } from './ui/customize.js';
+import { raisingClicks } from './ui/raising.js';
+import { FUNDS } from './raising.js';
 import { pitchClicks, pitchStarts } from './ui/pitch.js';
 import { beep as sfx, music, nowPlaying, setCalm, setSilent, wake } from './ui/audio.js';
 import { musicClicks } from './ui/music.js';
@@ -98,7 +100,7 @@ const DAD = {
   build: 'broad',
 };
 const INTRO = ['title', 'family', 'selfie', 'torch', 'night', 'after']; // only you and your room, see ui/opening.js and ui/frontier.js
-const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent', 'live']; // windows that leave the people visible above them
+const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent', 'live', 'vcmeet']; // windows that leave the people visible above them
 const WINDOW_STARTS = {
   ...gameStarts,
   ...pitchStarts,
@@ -888,6 +890,7 @@ function open(v) {
     const c = g.sim.s.candidates[g.sim.s.interview.i];
     visitor('cand', lookOf(c.seed));
   }
+  if (v === 'vcmeet') visitor('cand', FUNDS[g.sim.s.raise.meet.id].look);
   if (TALKS.includes(v) || SHOWS.includes(v)) $('toasts').innerHTML = '';
   if (v === 'moment') momentComes();
   if (v === 'techevent' && g.world.inside !== 'hub') goInside('hub'); // after a reload you stand in your room
@@ -917,7 +920,7 @@ function open(v) {
   stage(v);
   document.body.classList.toggle('talking', TALKS.includes(v));
   document.body.classList.toggle('showing', SHOWS.includes(v));
-  document.body.classList.toggle('pitching', v === 'pitchnight');
+  document.body.classList.toggle('pitching', v === 'pitchnight' || v === 'vcmeet');
   closeMenu();
   // A window that breaks must not leave you with a game that does not answer.
   try {
@@ -1255,6 +1258,7 @@ for (const clicks of [
   techClicks,
   customizeClicks,
   pitchClicks,
+  raisingClicks,
   musicClicks,
   openingClicks,
   frontierClicks,
@@ -1337,7 +1341,7 @@ const GOALS = [
   [
     'Win over an investor',
     'Pitch Night is every Saturday from 16:00 at the Founders hub. Know your numbers.',
-    s => s.deals.length || s.raised.length,
+    s => s.deals.length || s.raised.length || s.rounds.length,
   ],
   [
     'Move to a better home',
@@ -1710,11 +1714,13 @@ function advance(dt) {
     if (s.pitch) return open('pitchnight');
     if (s.visit) return open('techevent');
     if (s.live && !g.world.inside) return open('live');
+    if (s.raise?.meet) return open('vcmeet');
     if (s.interview) return open('interview');
     if (s.talk) {
       faceCustomer();
       return open('talk');
     }
+    if (s.raiser.party && calm()) return comes('raised');
     if (s.news.length && calm()) return comes('news');
     if (s.pendingEvent && $('banner').hidden && calm()) return comes('event');
     if (g.ready) return open('ready');
@@ -1966,6 +1972,7 @@ Object.assign(g, {
   confetti,
   beep,
   offStage,
+  visitorLeaves: candidateLeaves,
   act: doAct,
   sitInClass,
   beginGame,

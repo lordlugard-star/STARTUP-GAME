@@ -19,6 +19,7 @@ import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
 import { poolPage } from './pool-app.js';
 import { secretaryPage } from './secretary.js';
+import { fundingPage } from './raising.js';
 import { adsPage, trafficPage } from './ads.js';
 
 const APPS = {
@@ -65,6 +66,7 @@ const APPS = {
   ],
   shop: ['Shop', '#1f7a4d', '<path d="M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/>'],
   ads: ['Ads', '#d6336c', '<path d="M3 10v4h4l9 5V5l-9 5zM7 14l1.500 6h3L10 15.700M19 9.500a4 4 0 0 1 0 5"/>'],
+  funding: ['Funding', '#8a5a00', '<path d="M3 20h18M5 20v-8M10 20v-8M14 20v-8M19 20v-8M3 9l9-5 9 5zM12 7v.01"/>'],
   team: ['Team', '#13807b', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'],
   work: ['Team chat', '#5a2a6b', '<path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>'],
   secretary: [
@@ -104,7 +106,7 @@ const APPS = {
 // The home screen: each group has a name, so that you know where to look.
 const GROUPS = {
     Social: ['social', 'messages', 'contacts', 'alerts'],
-    Startup: ['startup', 'first', 'ads', 'team', 'work', 'secretary'],
+    Startup: ['startup', 'first', 'ads', 'team', 'work', 'secretary', 'funding'],
     Tech: ['shop', 'frontier'],
     School: ['school', 'calendar'],
     Life: ['bank', 'office', 'jobs', 'story', 'pool'],
@@ -123,6 +125,7 @@ export function phoneView(sim, balance, ui) {
       social: newSocial(sim),
       startup: dashboardNews(sim),
       shop: s.machines.faults.length,
+      funding: sim.raiseWaits,
       secretary: sim.secretary ? s.sec.new : 0,
       work: unreadTeam(s) || (s.issue ? 1 : 0),
       school: s.school ? sim.gaps.length : 0,
@@ -213,6 +216,7 @@ export function phoneView(sim, balance, ui) {
     secretary: () => secretaryPage(sim),
     ads: () => adsPage(sim, ui.person),
     traffic: () => trafficPage(sim),
+    funding: () => fundingPage(sim, ui.person),
     pool: () => poolPage(sim),
     music: () => musicPage(),
     bank: () => {
