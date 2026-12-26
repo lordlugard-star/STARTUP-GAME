@@ -1,11 +1,19 @@
-// Your startup's dashboard: what people do in your product, who pays, their messages, the price and the features.
+// Your startup's dashboard: what people do in your product, who pays, their messages and the features. The price is in price.js.
 import { money } from '../sim.js';
 import { CIRCLES, FIRST_NAMES } from '../story.js';
 import { g, balance } from './state.js';
+import { pricePage, priceTip, forgetDraft } from './price.js';
 import { esc, num, face, fxChips, gainOf } from './parts.js';
 import { productBar, productSettings } from './products.js';
 
-const TABS = { today: 'Today', people: 'Customers', inbox: 'Inbox', product: 'Product', big: 'Projects' };
+const TABS = {
+  today: 'Today',
+  people: 'Customers',
+  inbox: 'Inbox',
+  price: 'Price',
+  product: 'Product',
+  big: 'Projects',
+};
 const HELP = {
   pay: 'More people pay',
   keep: 'Fewer people leave',
@@ -35,7 +43,7 @@ const PAGES = {
       from = sim.cameFrom(),
       hour = Math.floor(s.t / 60); // the list changes every hour
     return `<div class="stats">${stat(A.people, num(s.users))}${stat('They pay', num(sim.paying))}${stat('Income a day', money(sim.dailyIncome))}${stat('Owed to you', money(sim.owed), sim.owed)}</div>
-      ${s.toShip ? `<button class="tip" data-do="dash:product">You can add a new feature. Choose one.</button>` : ''}${sim.openAsks.length ? `<button class="tip" data-do="dash:inbox">${sim.openAsks.length === 1 ? 'A customer is' : sim.openAsks.length + ' customers are'} waiting for your answer.</button>` : ''}
+      ${priceTip(sim)}${s.toShip ? `<button class="tip" data-do="dash:product">You can add a new feature. Choose one.</button>` : ''}${sim.openAsks.length ? `<button class="tip" data-do="dash:inbox">${sim.openAsks.length === 1 ? 'A customer is' : sim.openAsks.length + ' customers are'} waiting for your answer.</button>` : ''}
       ${!s.project && startable(sim) ? `<button class="tip" data-do="dash:big">Your computer is strong enough for something big: ${esc(startable(sim).name)}.</button>` : ''}
       ${days.length > 1 ? `<h3>${A.people}, last ${days.length} days</h3><div class="hist" role="img" aria-label="From ${num(days[0])} to ${num(days.at(-1))}">${days.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}
       ${
@@ -88,16 +96,11 @@ const PAGES = {
       })
       .join('');
   },
+  price: pricePage,
   product(sim) {
     const s = sim.s,
       next = sim.nextLevel;
     return `<h3>Level ${s.level}: ${sim.levelInfo.name}</h3><p>${next ? `${num(next.pointsToReach - s.points)} more building points to level ${next.level}. ${gainOf(sim)} Each level lets you add one feature.` : 'You reached the top level.'}</p>
-      <h3>Price</h3><div class="prices">${Object.entries(balance.customers.prices)
-        .map(([id, p]) => {
-          const why = sim.whyPrice(id);
-          return `<button data-do="price:${id}" class="${s.price === id ? 'on' : ''}" ${why ? 'disabled' : ''}><b>${p.name}</b><small>${id === 'free' ? 'Nobody pays, many come' : `About ${Math.round(p.share * 100)} in 100 pay`}</small><small>${p.grow > 1 ? 'Grows faster' : p.grow < 1 ? 'Grows slower' : 'Grows normally'}</small></button>`;
-        })
-        .join('')}</div>${s.daily.price ? '<p>You changed the price today. You can change it again tomorrow.</p>' : ''}
       <h3>Features</h3>${s.toShip ? `<p>You can add ${s.toShip} now.</p>` : ''}${sim.app.features
         .map(f => {
           const has = s.shipped.includes(f.id);
@@ -172,6 +175,7 @@ const again = () => {
 export const dashboardClicks = {
   dash(to) {
     tab = to || 'today';
+    forgetDraft();
     g.open('dash');
   },
   customer(id) {
@@ -187,10 +191,6 @@ export const dashboardClicks = {
   reply(arg) {
     const [k, i] = arg.split(',');
     g.sim.answerAsk(+k, +i);
-    again();
-  },
-  price(id) {
-    g.sim.setPrice(id);
     again();
   },
   bigstart(id) {

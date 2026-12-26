@@ -26,6 +26,7 @@ import { networkClicks } from './ui/network.js';
 import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
 import { dashboardClicks } from './ui/dashboard.js';
+import { priceClicks, priceRow } from './ui/price.js';
 import { teamChatClicks } from './ui/teamchat.js';
 import { inLivePage, livePageTick } from './ui/livepage.js';
 import { adsClicks } from './ui/ads.js';
@@ -1234,6 +1235,7 @@ const CLICKS = {
 // The apps bring their own buttons. Two buttons may not have the same name.
 for (const clicks of [
   dashboardClicks,
+  priceClicks,
   teamChatClicks,
   managerClicks,
   secretaryClicks,
@@ -1417,6 +1419,11 @@ function drawPanels() {
     $('products').dataset.now = bar;
     $('products').innerHTML = bar;
   }
+  const price = priceRow(g.sim);
+  if ($('price').dataset.now !== price) {
+    $('price').dataset.now = price;
+    $('price').innerHTML = price;
+  }
   const nx = g.sim.nextLevel,
     base = g.sim.launched ? g.sim.levelInfo.pointsToReach : 0;
   set('level', g.sim.launched ? `Level ${s.level}` : 'Not launched');
@@ -1467,6 +1474,7 @@ $('products').onclick = e => {
   if (b) CLICKS.workon(b.dataset.do.split(':')[1]);
   drawPanels();
 };
+$('price').onclick = () => CLICKS.dash('price');
 // Every school day, from the first hour until the doors close: go to class, or not.
 function drawClassCall(set) {
   const box = $('classCall'),

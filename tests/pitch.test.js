@@ -62,7 +62,7 @@ test('questions are different, fit the facts and are written out for every idea'
       const sim = ready([10, 11, 60, 400, 2000][seed % 5], seed, idea);
       sim.s.own = seed % 2 ? 100 : 60;
       sim.s.bugs = seed % 30;
-      if (seed % 3 === 0) sim.s.price = 'free';
+      if (seed % 3 === 0) sim.s.price = 0;
       if (seed % 4 === 0) sim.s.school.out = true;
       const f = sim.pitchFacts();
       sim.startPitch();

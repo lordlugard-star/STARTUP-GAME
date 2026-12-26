@@ -18,6 +18,7 @@ import * as surprises from './rules/surprises.js';
 import * as team from './rules/team.js';
 import * as teamLife from './rules/team-life.js';
 import * as customers from './rules/customers.js';
+import * as price from './rules/price.js';
 import * as social from './rules/social.js';
 import * as calls from './rules/calls.js';
 import * as jobs from './rules/jobs.js';
@@ -71,6 +72,7 @@ export const SUBJECTS = [
   teamLife,
   way,
   customers,
+  price,
   social,
   progress,
   calls,
@@ -189,6 +191,7 @@ export class Sim {
     }
     for (const c of s.candidates) c.asked ||= [];
     this.s = out;
+    this.upgradePrice();
     this.upgradeTeam();
     this.upgradeTeamLife();
     this.upgradeWorkplace(noOffice);
@@ -732,6 +735,7 @@ export class Sim {
       s.level++;
       s.toShip++;
       this.on('level', this.levelInfo);
+      this.priceOutgrown();
     }
   }
   collapse() {
@@ -740,28 +744,34 @@ export class Sim {
     s.queue = [{ id: 'collapse', on: true, m: 0, k: s.nid++ }];
     this.on('collapse');
   }
+  // The part of your users who leave in one night.
+  get leavingPart() {
+    const P = this.b.product,
+      bugs = P.extraLostPerBug * this.s.bugs * (1 - this.boost('databases'));
+    return Math.min(P.maxLostPerDay, (P.baseUsersLostPerDay + bugs) * this.lossBoost);
+  }
+  // How many come by themselves in one night. It slows as you run out of people to reach (only matters long after the win).
+  joining(users, hype) {
+    const P = this.b.product,
+      L = this.levelInfo;
+    return (
+      Math.max(0, 1 - users / 2e6) *
+      (this.idea?.growth ?? 1) *
+      this.growthBoost *
+      (L.baseNewUsers +
+        users * L.wordOfMouth +
+        hype * this.s.level * P.newUsersPerHypePerLevel * clamp(users / P.hypeFullAt, 0.1, 1)) // few people can only tell a few
+    );
+  }
   // What one product brings and costs at midnight.
   productNight(today) {
     const s = this.s,
       P = this.b.product,
       before = Math.floor(s.users);
     this.hypeNight();
-    if (s.spread)
-      s.users -=
-        s.users *
-        Math.min(
-          P.maxLostPerDay,
-          (P.baseUsersLostPerDay + P.extraLostPerBug * s.bugs * (1 - this.boost('databases'))) * this.lossBoost,
-        );
-    // Growth slows as you run out of people to reach (only matters long after the win).
+    if (s.spread) s.users -= s.users * this.leavingPart;
     if (this.launched && s.spread) {
-      const n =
-        Math.max(0, 1 - s.users / 2e6) *
-        (this.idea?.growth ?? 1) *
-        this.growthBoost *
-        (this.levelInfo.baseNewUsers +
-          s.users * this.levelInfo.wordOfMouth +
-          s.hype * s.level * P.newUsersPerHypePerLevel * clamp(s.users / P.hypeFullAt, 0.1, 1)); // few people can only tell a few
+      const n = this.joining(s.users, s.hype);
       s.users += n;
       this.came('alone', n, today);
     }

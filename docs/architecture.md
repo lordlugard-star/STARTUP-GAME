@@ -139,6 +139,14 @@ One startup can run more than one product. The team, the chat, the money, the of
 - `p.on` on a person has the products they work on, `p.task.in` the one of now. `forTask(p, fn)` runs a rule for that one.
 - `productBar` in `ui/products.js` is the row of buttons to change. Put it on every page that shows one product.
 
+### The price
+
+`s.price` is what one user pays a month, in FCFA. 0 is free, and `null` means that the player never chose, so it follows the usual price of the level.
+
+- `rules/price.js` has everything about it. `priceInfo` reads the curve in `balance.json`: how many pay, come and leave at so many times the usual price.
+- `priceForecast(n)` uses the same formulas as the night (`leavingPart`, `joining`). `advisedPrice` tries prices and takes the one that earns the most in 30 days.
+- `waysToEarn` lists what would bring more money, with how much.
+
 ### The secretary
 
 Colette is a member of the team with the role `secretary`. Everything is in `s.sec`.

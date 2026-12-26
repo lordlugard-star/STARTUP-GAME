@@ -1230,38 +1230,25 @@
   "siteCashPerPoint": 1000,
   "buildPointsPerPoint": 2
  },
- "customers": {
-  "note": "price: share is the part of users who pay, pays multiplies what they pay, grow and leave change how fast people come and go.",
-  "prices": {
-   "free": {
-    "name": "Free",
-    "share": 0,
-    "pays": 0,
-    "grow": 1.4,
-    "leave": 0.8
-   },
-   "low": {
-    "name": "Low price",
-    "share": 0.55,
-    "pays": 0.6,
-    "grow": 1.15,
-    "leave": 0.9
-   },
-   "fair": {
-    "name": "Fair price",
-    "share": 0.4,
-    "pays": 1,
-    "grow": 1,
-    "leave": 1
-   },
-   "high": {
-    "name": "High price",
-    "share": 0.24,
-    "pays": 1.8,
-    "grow": 0.8,
-    "leave": 1.25
-   }
+ "price": {
+   "note": "What you ask for a month, see rules/price.js. usualShare: the part of your users who pay the usual price. step: the price moves by so many FCFA. most: the highest price, in times the usual one. curve: at so many times the usual price, share is the part of users who pay, grow and leave change how fast people come and go, afford is the part of all who would pay and still can. Between two points it goes in a straight line. days: how far the forecast looks. fine: a price is good when it earns at least this part of what the advice earns.",
+   "usualShare": 0.4,
+   "step": 25,
+   "most": 4,
+   "days": 30,
+   "fine": 0.95,
+   "free": { "share": 0, "grow": 1.4, "leave": 0.8, "afford": 1 },
+   "curve": [
+    { "at": 0, "share": 0.65, "grow": 1.4, "leave": 0.8, "afford": 1 },
+    { "at": 0.6, "share": 0.55, "grow": 1.15, "leave": 0.9, "afford": 1 },
+    { "at": 1, "share": 0.4, "grow": 1, "leave": 1, "afford": 1 },
+    { "at": 1.8, "share": 0.24, "grow": 0.8, "leave": 1.25, "afford": 1 },
+    { "at": 3, "share": 0.2, "grow": 0.5, "leave": 2.5, "afford": 0.4 },
+    { "at": 4, "share": 0.15, "grow": 0.25, "leave": 4, "afford": 0.1 }
+   ]
   },
+  "customers": {
+  "note": "highPrice: how much less often a weekly bill is paid at 1.8 times the usual price, see rules/price.js.",
   "featurePays": 0.04,
   "featureKeeps": 0.25,
   "featureGrows": 0.15,
