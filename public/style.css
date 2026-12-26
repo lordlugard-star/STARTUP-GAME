@@ -6520,3 +6520,141 @@ body.no-startup #school hr {
   transform: translate(-50%, -50%);
   text-align: center;
 }
+/* Naya, the social media manager, inside Social */
+.naya {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 4px;
+}
+.naya-face {
+  flex: none;
+  border-radius: 50%;
+}
+.naya b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.15;
+}
+.app-social .naya-strip {
+  justify-content: flex-start;
+  gap: 12px;
+  background: #1a1330;
+  border-bottom: 1px solid #2f3336;
+}
+.naya-strip img {
+  flex: none;
+  border-radius: 50%;
+}
+.naya-strip span {
+  flex: 1;
+  min-width: 0;
+}
+.app-social .naya-strip small {
+  color: #c9bdf0 !important;
+}
+.app-social .screen > :is(.traits, .prices, .stats, .none) {
+  margin-left: 16px;
+  margin-right: 16px;
+  text-align: left;
+}
+.traits > div {
+  display: grid;
+  grid-template-columns: 82px 1fr 22px;
+  align-items: center;
+  column-gap: 10px;
+  padding: 7px 0;
+}
+.traits .bar {
+  height: 8px;
+  margin: 0;
+  background: #2f3336;
+}
+.traits .bar i {
+  background: #a98bff;
+}
+.traits em {
+  font-style: normal;
+  font-weight: 700;
+  text-align: right;
+}
+.traits small {
+  grid-column: 1 / -1;
+}
+.app-social .prices button {
+  color: #e7e9ea;
+  background: #16181c;
+  border: 1px solid #2f3336;
+}
+.app-social .prices button:not(:disabled):hover {
+  background: #23262c;
+}
+.stats.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.skill,
+.did-it {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  padding: 11px 0;
+  text-align: left;
+  color: #e7e9ea;
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid #2f3336;
+}
+.skill span,
+.did-it span {
+  flex: 1;
+  min-width: 0;
+}
+.skill small {
+  display: block;
+}
+.skill i {
+  flex: none;
+  width: 46px;
+  height: 26px;
+  border-radius: 13px;
+  background: #3a3f45;
+}
+.skill i::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 3px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.skill[aria-checked='true'] i {
+  background: #7c4dff;
+}
+.skill[aria-checked='true'] i::before {
+  transform: translateX(20px);
+}
+.did-it {
+  font-weight: 400;
+}
+.app-social :is(.skill, .did-it):hover {
+  background: #16181c;
+}
+.did-it.mine {
+  font-weight: 700;
+}
+.did-it em {
+  flex: none;
+  font-style: normal;
+  font-weight: 700;
+  color: #4ccb7f;
+}
+.did-it.mine em {
+  color: #1d9bf0;
+}
+.did-it small {
+  flex: none;
+}

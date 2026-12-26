@@ -21,6 +21,12 @@ export const SMALL_TALK = {
     'I need one true story from a customer. Anybody?',
     'I put our name on the wall of the photocopy shop.',
   ],
+  social: [
+    'Somebody wrote to us at four in the morning. I answered at nine. They call that slow.',
+    'The comments are kind today. I took a picture, in case it never happens again.',
+    'Boss, your best post is still the one with the typing mistake.',
+    'I blocked nobody today. That is growth.',
+  ],
 };
 export const WELCOME = [
   'Hello everybody. Happy to be here.',

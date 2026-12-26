@@ -2,6 +2,24 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.43.0, 26 December 2026: Naya, your social media manager
+What you see
+- You can hire Naya. She answers the comments under your posts, reads your messages, sends your link to people, goes to the pages of builders and investors, comments under other posts, and posts for you when you did not.
+- Find her at the top of Social ("Too many messages?") or in the Team app. When a lot is unread, she writes to you once.
+- Her page shows how good she is, with the real number behind each attribute. You switch each of her six skills on or off.
+- While she works for you, new posts, comments and messages that are hers do not disturb you any more, and the numbers on the apps only count what is for you.
+- Her page lists everything she did, who joined because of it, and what waits for you.
+- Your family, school and jobs always stay with you. She never spends your money and never signs with an investor.
+- She needs no desk, and you can also hire her when you build alone. She costs about 4,000 FCFA a day.
+- One of her posts in twelve goes too far: you lose some followers, and more people talk about you.
+
+What changed in the code
+- New: `manager.js`, `rules/manager.js`, `ui/manager.js` and `manager` in `balance.json`.
+- A role in `balance.json` can have `noDesk` (works without a desk) and `byName` (is not in the list of the day).
+- When there are too many messages, the oldest one that you read goes away first, not one that you did not read.
+
+Saves that you already have still work.
+
 ## 0.42.0, 26 December 2026: The Desk
 What you see
 - The whole town outside is new: you live on a giant desk, in front of a laptop as high as a skyscraper.

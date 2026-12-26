@@ -14,6 +14,7 @@ import { esc, num, svg, face, when, fxChips } from './parts.js';
 import { answerTo } from '../night.js';
 import { playTake } from './audio.js';
 import { FROM_MENTION } from '../traffic.js';
+import { managerPage, managerStrip } from './manager.js';
 
 const HEART =
     '<path d="M12 20S3.500 14.500 3.500 8.800A4.600 4.600 0 0 1 12 6.300a4.600 4.600 0 0 1 8.500 2.500C20.500 14.500 12 20 12 20z"/>',
@@ -23,8 +24,8 @@ const HEART =
   TICK =
     '<svg class="tick" viewBox="0 0 24 24" aria-label="Verified"><path fill="#1d9bf0" d="M12 1.500l2.900 2.200 3.600-.1 1 3.500 3 2-1.300 3.400 1.300 3.400-3 2-1 3.500-3.600-.1L12 23.500l-2.900-2.200-3.600.1-1-3.500-3-2 1.300-3.400L1.500 9.100l3-2 1-3.500 3.600.1z"/><path fill="none" stroke="#fff" stroke-width="2.200" d="M7.500 12.600l3 3 6-6.500"/></svg>';
 const fresh = p => p.comments.filter(c => c.fresh).length;
-// New posts of other people, and new comments under yours.
-export const newSocial = s => s.feed.reduce((n, p) => n + (p.who === 'me' ? fresh(p) : p.seen ? 0 : 1), 0);
+// New posts of other people, and new comments under yours, without what your social media manager looks at.
+export const newSocial = sim => sim.s.feed.reduce((n, p) => n + sim.newForYou(p), 0);
 const SOME = 25; // how many posts it shows first
 
 const short = n =>
@@ -103,7 +104,7 @@ function article(sim, p, open) {
       `<button class="like ${cls}${on ? ' on' : ''}" data-do="${what}:${p.id}" ${what === 'social' ? '' : `aria-pressed="${!!on}"`} aria-label="${label}">${svg(icon)}${count}</button>`;
   return tweet(
     mine ? { ...p, name: sim.s.name, job: p.ad ? 'Ad' : '', title: p.big && PROGRESS[p.big]?.what } : p,
-    p.big ? `Day ${p.day}` : when(sim, p.t),
+    (p.big ? `Day ${p.day}` : when(sim, p.t)) + (p.via ? ` · by ${esc(p.via)}` : ''),
     `${!open && sim.taleChoices(p).length ? `<button class="can-act" data-do="social:${p.id}">You can do something here</button>` : ''}<div class="under-post">${act('social', 0, BUBBLE, 'Comments', `${short(p.comments.length + (p.ai ? Math.round(p.likes / 30) : 0))}${n ? `<em>${n} new</em>` : ''}`)}${act('share', p.shared, SHARE, 'Share it', short(shares), 'share')}${act('like', p.liked, HEART, 'Like', short(likes))}<span class="like">${svg(VIEWS)}${short(p.likes * 23 + 40)}</span></div>`,
     open ? 'open' : '',
   );
@@ -113,9 +114,9 @@ function comment(sim, p, c, n) {
     name = mine ? sim.s.name : c.who,
     K = COMMENTS[c.kind],
     a = K?.answers[c.answer];
-  return `<div class="comment${c.fresh ? ' new' : ''}">${face(name)}<div><p><b>${esc(name)}</b> ${esc(c.text)}</p>
+  return `<div class="comment${c.fresh ? ' new' : ''}">${face(name)}<div><p><b>${esc(name)}</b>${mine && c.via ? ` <small>by ${esc(c.via)}</small>` : ''} ${esc(c.text)}</p>
     ${mine && p.brought ? `<p class="notes"><b class="yes">${esc(FROM_MENTION(p.brought))}</b></p>` : ''}
-    ${a ? `<p class="mine">You: ${esc(a.label)}</p><p><b>${esc(name)}</b> ${esc(c.back)}</p><p class="notes">${c.joined ? `<b class="yes">+${c.joined} user${c.joined > 1 ? 's' : ''}</b>` : ''}${fxChips(a.fx)}</p>` : ''}
+    ${a ? `<p class="mine">${c.via ? `${esc(c.via)}, for you` : 'You'}: ${esc(a.label)}</p><p><b>${esc(name)}</b> ${esc(c.back)}</p><p class="notes">${c.joined ? `<b class="yes">+${c.joined} user${c.joined > 1 ? 's' : ''}</b>` : ''}${fxChips(c.via ? sim.herFx(a.fx) : a.fx)}</p>` : ''}
     ${K && !a ? `<div class="answers">${K.answers.map((x, i) => `<button data-do="comment:${p.id},${n},${i}">${esc(x.label)}</button>`).join('')}</div>` : ''}
     ${mine || c.lab || (K && !a) ? '' : reach(sim, c.who)}</div></div>`;
 }
@@ -158,12 +159,12 @@ const LETTER = '<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>',
 // The bar at the bottom of the app.
 const bar = (sim, at) => {
   const { feed, net } = sim.s,
-    n = f => feed.filter(p => p.who !== 'me' && !p.seen && f(p)).length;
+    n = f => feed.filter(p => p.who !== 'me' && f(p) && sim.newForYou(p)).length;
   return `<nav class="x-bar">${[
     ['', 'Everyone', HOUSE, n(p => !p.ai)],
     ['ai', 'AI news', SPARK, n(p => p.ai)],
     ['inbox', 'Messages', LETTER, Object.values(net.letters).filter(l => l.state === 'offer').length],
-    ['mine', 'My posts', ME, feed.reduce((a, p) => a + (p.who === 'me' ? fresh(p) : 0), 0)],
+    ['mine', 'My posts', ME, feed.reduce((a, p) => a + (p.who === 'me' ? sim.newForYou(p) : 0), 0)],
   ]
     .map(
       ([id, label, icon, k]) =>
@@ -240,6 +241,7 @@ function personPage(sim, id) {
 }
 export function socialPage(sim, at) {
   const { s } = sim;
+  if (at === 'manager') return { ...managerPage(sim), foot: bar(sim, at) };
   if (at.startsWith('b,')) return personPage(sim, at.slice(2));
   if (at.startsWith('p,')) return strangerPage(sim, at.slice(2));
   if (at.startsWith('tell,') && s.progress.wait.includes(at.slice(5))) return tellPage(sim, at.slice(5));
@@ -264,7 +266,7 @@ export function socialPage(sim, at) {
     body = `${
       ai
         ? `<div class="trend"><small>Best AI right now</small><b>${esc(sim.modelOf(best))}</b><small>by ${esc(LABS[best].lab)}</small></div>`
-        : writer(sim)
+        : managerStrip(sim) + writer(sim)
     }${posts(sim, list, ai ? 'Quiet today. The labs are sleeping, or they say so.' : 'Nothing yet. People post in the morning.')}${every.length > list.length && !ai ? '<button class="link" data-do="social:all">Older posts</button>' : ''}`;
   list.forEach(p => sim.sawPage(`social:${p.id}`));
   every.forEach(p => (p.seen = 1));

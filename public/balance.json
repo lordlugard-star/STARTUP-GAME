@@ -331,7 +331,8 @@
      "people": 2.4
     },
     "days": [[0.22, 0, 0], [0.45, 0.4, 1.3], [0.24, 1.5, 3], [0.09, 4.5, 9]]
-   }
+   },
+   "social": { "payPerDay": 4000, "perDay": {}, "byName": true, "noDesk": true }
   },
   "tiers": {
    "low": { "name": "Low level", "skill": [0.5, 0.75], "pay": 0.8, "bugs": 1.8, "flaky": 0.45, "level": 0 },
@@ -1620,5 +1621,21 @@
   "after": [1, 4],
   "show": 6,
   "hype": 8
+ },
+ "manager": {
+  "note": "Naya, the social media manager, see rules/manager.js. Her pay is under staff.roles.social. every: minutes between two things that she does. words: added to the chance that an answer wins somebody. link: the chance that somebody says yes to your link. perDay: how often she does something. looksAt: how many of the newest posts she looks through. showFrom: the chance from which she shows your app to a builder. postFrom: the hour from which she posts, when you did not. slip: one post in so many goes too far, and slipped is what it does. helloFrom: how many unread things it takes until she writes to you. keep: how many lines of her list are kept.",
+  "skill": 1.1,
+  "seed": 7,
+  "every": [13, 21],
+  "words": 0.1,
+  "link": 0.4,
+  "perDay": { "links": 3, "network": 3, "others": 5, "mentions": 1 },
+  "looksAt": 30,
+  "showFrom": 0.5,
+  "postFrom": 15,
+  "slip": 12,
+  "slipped": { "fans": -8, "hype": 8 },
+  "helloFrom": 15,
+  "keep": 80
  }
 }

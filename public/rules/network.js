@@ -120,7 +120,7 @@ export const rules = {
       title: `${INVESTORS_ONLINE[id].name}, investor`,
       text: l.text,
       go: `social:b,${id}`,
-      need: true,
+      need: l.yes || !this.managerDoes('network'),
     });
   },
   answerInvestor(id, yes) {

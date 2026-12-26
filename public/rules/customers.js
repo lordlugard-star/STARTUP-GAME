@@ -236,13 +236,14 @@ export const rules = {
     const others = s.accounts.filter(a => s.askedBy[n] !== a.name),
       who = this.pick(others.length ? others : s.accounts).name;
     s.askedBy[n] = who;
-    s.inbox.push({ k: s.nid++, n, who, day: this.day });
+    const m = { k: s.nid++, n, who, day: this.day };
+    s.inbox.push(m);
     this.alert({
       kind: 'startup',
       title: `${who}, a customer`,
       text: this.app.asks[n].text,
       go: 'dash:inbox',
-      need: true,
+      need: !this.managerDoes('messages') || this.bestReply(m) < 0,
     });
   },
 };

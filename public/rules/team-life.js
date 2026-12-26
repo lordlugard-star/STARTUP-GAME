@@ -3,7 +3,7 @@
 import * as W from '../team-life.js';
 import { CIRCLES } from '../story.js';
 
-const STUCK_AT = ['build', 'test', 'bring', 'hype']; // the kinds of work that can go wrong
+const STUCK_AT = ['build', 'test', 'bring', 'hype', 'social']; // the kinds of work that can go wrong
 const cap = t => t.replace(/(^|[.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
 
 // teamSaid: which lines were used, so that nobody repeats them. wish: you said that you would hire somebody.
@@ -79,6 +79,7 @@ export const rules = {
   /* ---- what they work on ---- */
   // What there is to do now for this person's job.
   workKind(p) {
+    if (p.role === 'social') return 'social';
     if (p.role === 'builder') return this.nextLevel ? 'build' : 'idle';
     if (p.role === 'tester') return this.s.bugs >= 1 ? 'test' : this.nextLevel ? 'help' : 'idle';
     return !this.launched || this.needsSale ? 'wait' : this.canBring && this.openCircles.length ? 'bring' : 'hype';

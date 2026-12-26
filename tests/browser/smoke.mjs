@@ -409,6 +409,32 @@ const look = async () => {
   game.open('phone');
   check('an investor, the offer');
   click('investor:amina,1');
+  // Naya, the social media manager: you hire her, switch a skill off, and let her go.
+  {
+    const was = { staff: s.staff, cash: s.cash, manager: structuredClone(s.manager), t: s.t };
+    s.cash = 100000;
+    s.staff = s.staff.filter(p => p.role !== 'social');
+    game.follow('social:');
+    click('social:manager');
+    check('Naya, before you hire her');
+    const img = modal.querySelector('.naya-face');
+    await img.decode().catch(() => bad.push('Naya: no picture'));
+    click('hirenaya:1,week');
+    if (!game.sim.manager) bad.push('Naya: you cannot hire her');
+    click('nayaskill:posts');
+    if (game.sim.managerDoes('posts')) bad.push('Naya: you cannot switch a skill off');
+    game.sim.managerNotes('links', 'Sent Junior your link. They said yes', 'social:mine', 2);
+    game.follow('social:manager');
+    check('Naya at work');
+    game.follow('social:');
+    check('Social, with Naya');
+    game.open('team');
+    check('the team, with Naya');
+    game.follow('social:manager');
+    click(`letnayago:${game.sim.manager.id}`);
+    if (game.sim.manager) bad.push('Naya: she does not leave');
+    Object.assign(s, was);
+  }
   if (s.net.letters.amina.state !== 'in') bad.push('investor: you cannot take the money');
   game.close();
   s.t = clock;

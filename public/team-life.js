@@ -93,6 +93,15 @@ export const TASKS = {
     'a message to the campus radio',
     'photos of people who use the app',
   ],
+  // Naya, who runs your Social.
+  social: [
+    'the comments under our posts',
+    'the messages from last night',
+    'a list of people who should see us',
+    'the pages of the builders',
+    'a kind word for somebody important',
+    'the next post',
+  ],
   wait: ['a list of people to tell when we open', 'a name that people remember', 'the first poster'],
   // Nothing left to do for this job.
   idle: [
@@ -228,6 +237,23 @@ export const PROBLEMS = {
       text: 'I speak for ten minutes and people still do not know what we do.',
       help: 'Do not speak. Put the phone in their hand.',
       thanks: 'It works! They find it out themselves.',
+    },
+  ],
+  social: [
+    {
+      text: 'Somebody copied our page, with our picture and our name.',
+      help: 'Report it, and write one calm post that says which page is the real one.',
+      thanks: 'It is gone. We even won followers with it.',
+    },
+    {
+      text: 'Two people fight under our post. It is about football now.',
+      help: 'Ask them a question about the app. They forget the football.',
+      thanks: 'They both answered. One of them is a goalkeeper.',
+    },
+    {
+      text: 'The app says I send too many messages, and I have to wait.',
+      help: 'Do the comments first. The messages open again in an hour.',
+      thanks: 'Open again. I write slower now, like a human.',
     },
   ],
 };

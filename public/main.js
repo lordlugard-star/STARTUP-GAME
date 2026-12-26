@@ -28,6 +28,8 @@ import { dashboardClicks } from './ui/dashboard.js';
 import { teamChatClicks } from './ui/teamchat.js';
 import { inLivePage, livePageTick } from './ui/livepage.js';
 import { adsClicks } from './ui/ads.js';
+import { MANAGER } from './manager.js';
+import { managerClicks } from './ui/manager.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
 import { poolAppClicks } from './ui/pool-app.js';
 import { homesClicks } from './ui/homes.js';
@@ -565,15 +567,20 @@ function syncStaff(now = false) {
   for (const [id, e] of [...world.people]) if (e.mate && (away || !sim.person(id))) world.removePerson(id);
   if (away) return;
   const door = world.inside ? world.exit : { x: -5, z: 11.8 };
+  const seated = sim.seated;
   s.staff.forEach((p, i) => {
     const e = world.people.get(p.id),
-      desk = world.deskFor(i),
+      desk = sim.sits(p) ? world.deskFor(seated.indexOf(p)) : null,
       working = sim.isHere(p),
       sit = () => desk && world.use(p.id, desk, 'type'),
       // Without a desk they stand in the middle, with their laptop in their hand.
       go = () => (desk ? world.walk(p.id, desk.spot, sit) : world.walk(p.id, world.standing(i)));
     if (working && !e) {
-      const n = world.addPerson(p.id, lookOf(p.seed), now && !desk ? world.standing(i) : door);
+      const n = world.addPerson(
+        p.id,
+        p.role === 'social' ? MANAGER.look : lookOf(p.seed),
+        now && !desk ? world.standing(i) : door,
+      );
       Object.assign(n, { mate: true, name: p.name, job: ROLE[p.role][0] });
       now && desk ? sit() : now || go();
     } else if (working && e.leaving) {
@@ -1227,6 +1234,7 @@ const CLICKS = {
 for (const clicks of [
   dashboardClicks,
   teamChatClicks,
+  managerClicks,
   adsClicks,
   socialClicks,
   schoolClicks,

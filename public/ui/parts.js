@@ -1,6 +1,6 @@
 // Small pieces of the windows: text helpers, chips, rows and the choices for your look.
 import { money as usd, WEEK } from '../sim.js';
-import { g } from './state.js';
+import { g, balance } from './state.js';
 
 export const SHIRTS = [0xe8492f, 0x13807b, 0xffc83d, 0x3b62c4, 0x8a4fbf, 0x2a2f3a],
   SKINS = [0x5c3a24, 0x8a5a34, 0xb97f50, 0xdba877, 0xf3cfab],
@@ -12,6 +12,7 @@ export const ROLE = {
   builder: ['Builder', 'builds the product'],
   tester: ['Tester', 'removes bugs'],
   promoter: ['Promoter', 'brings people and hype'],
+  social: ['Social media manager', 'runs your Social and your messages'],
 };
 // What the next level of your product brings, or the level that you have now, compared with the one before.
 export const gainOf = (sim, now = false) => {
@@ -78,6 +79,14 @@ export const fxChips = (f, all = false) =>
     .join('');
 export const row = (title, sub, act, label, why, cls = 'go') =>
   `<div class="item"><div><b>${title}</b><small>${sub}</small></div><button class="${cls}" data-do="${act}" ${why ? 'disabled' : ''}>${why || label}</button></div>`;
+// The three ways to hire somebody, or to keep them. act is the button's name; the contract is added to it.
+export const contracts = (c, act) =>
+  `<div class="prices three">${Object.entries(balance.staff.contracts)
+    .map(([id, C]) => {
+      const poor = g.sim.s.cash < C.fee;
+      return `<button data-do="${act},${id}" ${poor ? 'disabled' : ''}><b>${C.name}</b><small>${usd(g.sim.payFor(c, id))} a day</small><small>${poor ? 'You need ' + usd(C.fee) : C.fee ? usd(C.fee) + ' to sign' : 'Nothing to sign'}</small></button>`;
+    })
+    .join('')}</div>`;
 export const SHOP_TEXT = {
   goodBed: 'You rest faster',
   goodDesk: 'You work 15% faster',
