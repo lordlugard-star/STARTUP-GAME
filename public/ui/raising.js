@@ -6,6 +6,7 @@ import { STARTS } from '../pitch.js';
 import { g, balance } from './state.js';
 import { esc, num, face, line, when } from './parts.js';
 import { productBar } from './products.js';
+import { MARKS } from '../reports.js';
 
 const B = balance.raising;
 let start = ''; // how the letter begins, as you picked it
@@ -28,6 +29,11 @@ const firmRow = (sim, id) => {
     why = sim.whyRaise(id);
   return `<button class="thread" data-do="funding:${id}">${sign(x.name, x.color)}<span><b>${esc(x.name)}</b><small>${esc(x.ad)}</small><small>${why ? esc(why) : `${money(F.fee)} to start, then ${F.cut}%`}</small></span></button>`;
 };
+// They read your last month too, see booksCheck in rules/reports.js.
+function booksLine(sim) {
+  const { mood, worst } = sim.booksCheck();
+  return `<button class="tip" data-do="reports">${worst ? `Investors read your monthly report. Yours looks ${MARKS[Math.round(mood) + 1].toLowerCase()}` : 'Investors read your monthly report. It is too early to judge yours'}. Look at it before you sign.</button>`;
+}
 function firmPage(sim, id) {
   const x = RAISERS[id],
     F = B.firms[id],
@@ -42,6 +48,7 @@ function firmPage(sim, id) {
       ${productBar(sim)}
       ${r ? `${line('They look for', `${money(r.cash)}<br><small>${dollars(r.cash)}, ${r.name}</small>`)}${line('Investors usually want', `about ${r.own}% of ${esc(sim.s.name)}`)}` : ''}
       ${line('You pay to start', money(F.fee), sim.s.cash < F.fee)}${line('They keep', `${F.cut}% of what arrives`)}
+      ${booksLine(sim)}
       <h3>What the paper says</h3>${x.paper.map(t => `<p class="smallprint">${esc(t)}</p>`).join('')}
       <h3>Before you sign</h3>${asked ? `<p class="says">${esc(x.ref.says)}</p><p class="none">${esc(x.ref.who)}</p>` : `<button class="quiet" data-do="raiseref:${id}">Ask a founder who worked with them</button>`}
       ${

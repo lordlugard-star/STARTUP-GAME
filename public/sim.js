@@ -27,6 +27,7 @@ import * as homes from './rules/homes.js';
 import { WORKPLACES } from './workplaces.js';
 import * as workplace from './rules/workplace.js';
 import * as book from './rules/book.js';
+import * as reports from './rules/reports.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
 import * as raising from './rules/raising.js';
@@ -83,6 +84,7 @@ export const SUBJECTS = [
   homes,
   workplace,
   book,
+  reports,
   play,
   pitch,
   raising,
@@ -182,6 +184,7 @@ export class Sim {
     }
     const older = !s.log,
       noBook = !s.book,
+      noReports = !s.reports,
       noOffice = !('workplace' in s),
       noChapters = !s.story,
       oneProduct = !s.sid,
@@ -209,6 +212,7 @@ export class Sim {
     this.nameUsers();
     this.dropGone();
     this.upgradeProducts(oneProduct);
+    this.upgradeReports(noReports);
     return out;
   }
   // Something in the save may not exist any more, because its name was changed or taken out of the words files.
@@ -898,6 +902,7 @@ export class Sim {
     this.pitchMorning();
     this.raisingMorning();
     this.each(() => this.trafficMorning());
+    this.reportsMorning();
     this.bookMorning();
     this.on('morning');
   }

@@ -2,6 +2,23 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.50.0, 26 December 2026: revenue by month, quarter and year
+What you see
+- A new app on your phone, Revenue. It shows what your customers paid you in a month, a quarter or a year. The main screen has a button for it, under your price.
+- You see if you earn more than the time before, and where this month ends if every day is like today.
+- Below that: which product and which kind of sale brought it, what the company spent it on, and how much went into your own life. Money from investors is not revenue, so it stands apart.
+- At the end of a month you get a message with the result. A month has 30 days, a quarter 90 and a year 360.
+- Investors read your reports. They look at three things: does it grow, does it pay for itself, and whose life does it pay for. The same three marks are in the app.
+- When somebody owns a part of your company, they write to you about each month. Each letter is put together from 170 lines, with your real numbers in it, and lines that you did not read yet come first. Often they also do something: they tell friends, find bugs, or call you at six in the morning.
+- Funds read your last month before they say yes or no. At Pitch Night and in a visit they may ask for your revenue of last month.
+
+What changed in the code
+- New: `reports.js`, `letters.js`, `rules/reports.js`, `ui/reports.js`, `tests/reports.test.js` and `reports` in `balance.json`.
+- `book` also keeps which product brought the revenue of the day.
+- `wrangler.jsonc` has a `previews` block, so that Cloudflare can build branches.
+
+Saves that you already have still work. They count from the day you open the new version, because the game did not keep older days.
+
 ## 0.49.0, 26 December 2026: orders for Naya
 What you see
 - You write to Naya and tell her what to do, in your own words: “Go and look for founders and investors, message them and pitch them”. She does it before her normal work, and tells you who said yes.

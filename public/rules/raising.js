@@ -61,10 +61,15 @@ export const rules = {
         story: STARTS.find(x => x.id === start).worth(f) / 2,
       },
       missing = k => (1 - parts[k]) * B.strength[k],
+      books = this.booksWeight, // what your last monthly report adds or takes away
       worst = Object.keys(parts).sort((a, b) => missing(b) - missing(a))[0];
     return {
-      all: Object.keys(parts).reduce((a, k) => a + parts[k] * B.strength[k], 0),
-      weak: missing(worst) > 0.08 ? worst : 'luck',
+      all: clamp(
+        Object.keys(parts).reduce((a, k) => a + parts[k] * B.strength[k], books),
+        0,
+        1,
+      ),
+      weak: -books > missing(worst) ? 'books' : missing(worst) > 0.08 ? worst : 'luck',
     };
   },
   // The product that they show to the funds is the one in front on the day you sign.

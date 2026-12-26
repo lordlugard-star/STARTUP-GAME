@@ -46,6 +46,7 @@ export const rules = {
       c = s.school,
       { rounds, goodPayingShare } = this.b.pitchNight,
       // investors on Social also read your message when no round is open
+      last = this.periods('month').findLast(p => !p.now), // the last month that is over
       round = this.openRound || rounds.findLast(r => s.users >= r.minUsers) || rounds[0];
     return {
       idea: s.idea,
@@ -54,6 +55,8 @@ export const rules = {
       goodPaying: Math.ceil(round.goodUsers * goodPayingShare),
       income: this.dailyIncome,
       costs: Math.round(this.dailyCosts.total),
+      month: Math.round(last?.revenue || 0),
+      yours: last ? Math.round(((last.spent.you || 0) / Math.max(1, last.costs + (last.spent.you || 0))) * 100) : 0,
       owed: this.owed,
       own: s.own,
       bugs: Math.round(s.bugs),

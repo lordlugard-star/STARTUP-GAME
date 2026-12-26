@@ -27,6 +27,7 @@ import { jobsClicks } from './ui/jobs.js';
 import { callClicks } from './ui/call.js';
 import { dashboardClicks } from './ui/dashboard.js';
 import { priceClicks, priceRow } from './ui/price.js';
+import { reportsClicks, revenueRow } from './ui/reports.js';
 import { teamChatClicks } from './ui/teamchat.js';
 import { inLivePage, livePageTick } from './ui/livepage.js';
 import { adsClicks } from './ui/ads.js';
@@ -1239,6 +1240,7 @@ const CLICKS = {
 for (const clicks of [
   dashboardClicks,
   priceClicks,
+  reportsClicks,
   teamChatClicks,
   managerClicks,
   secretaryClicks,
@@ -1423,7 +1425,7 @@ function drawPanels() {
     $('products').dataset.now = bar;
     $('products').innerHTML = bar;
   }
-  const price = priceRow(g.sim);
+  const price = priceRow(g.sim) + revenueRow(g.sim);
   if ($('price').dataset.now !== price) {
     $('price').dataset.now = price;
     $('price').innerHTML = price;
@@ -1478,7 +1480,7 @@ $('products').onclick = e => {
   if (b) CLICKS.workon(b.dataset.do.split(':')[1]);
   drawPanels();
 };
-$('price').onclick = () => CLICKS.dash('price');
+$('price').onclick = e => (e.target.closest('[data-reports]') ? CLICKS.reports() : CLICKS.dash('price'));
 // Every school day, from the first hour until the doors close: go to class, or not.
 function drawClassCall(set) {
   const box = $('classCall'),

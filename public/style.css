@@ -7135,3 +7135,49 @@ body.showing #sec {
 #price button:hover {
   background: var(--sun);
 }
+
+/* ---- revenue by month, quarter and year, see ui/reports.js ---- */
+.periods {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.periods button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  max-width: 80px;
+  min-width: 0;
+  padding: 4px 2px;
+  background: none;
+  border-radius: 10px;
+}
+.periods i {
+  width: 100%;
+  background: var(--teal);
+  border-radius: 4px 4px 0 0;
+}
+.periods [aria-pressed='true'] {
+  background: #e8eef0;
+}
+.periods [aria-pressed='true'] i {
+  background: var(--coral);
+}
+.part {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.part > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.part small {
+  display: block;
+}
+.part .bar {
+  margin-top: 5px;
+}
