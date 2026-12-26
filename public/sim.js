@@ -51,6 +51,7 @@ import * as manager from './rules/manager.js';
 import * as orders from './rules/orders.js';
 import * as secretary from './rules/secretary.js';
 import * as products from './rules/products.js';
+import * as words from './rules/words.js';
 import { SOURCES } from './training.js';
 import { EATEN } from './money-book.js';
 import { BANDS } from './live.js';
@@ -107,6 +108,7 @@ export const SUBJECTS = [
   orders,
   secretary,
   products,
+  words,
 ];
 
 export const ACTIONS = {

@@ -15,6 +15,9 @@ export const plain = t =>
 // Fills {words} in a text.
 export const put = (text, words) => text.replace(/\{(\w+)\}/g, (_, k) => words[k]);
 
+// A capital letter at the start of every sentence.
+export const cap = t => t.replace(/(^|[.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
+
 // Gives a class the rules of every subject. Two subjects may not use the same name.
 export function join(Class, subjects) {
   for (const { rules } of subjects)

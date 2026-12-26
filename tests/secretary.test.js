@@ -158,7 +158,7 @@ test('she reminds you at the right time', () => {
   sim.s.soon = sim.s.soon.filter(x => x.rule === 'secReminds');
   sim.s.t = sim.s.soon[0].t - 1;
   sim.step(10);
-  assert.match(all(sim), /You asked me to remind you: Pitch Night/);
+  assert.match(all(sim), /: Pitch Night$/);
 });
 
 test('she answers at night, and calls people on the next working day', () => {
@@ -312,7 +312,7 @@ test('she needs no desk, also works for somebody alone, and is not in the list o
   sim.chooseWay('solo');
   assert.equal(sim.s.way.id, 'solo');
   sim.secOrder('hire a developer');
-  assert.equal(last(sim), SAYS.solo);
+  assert.ok(SAYS.solo.includes(last(sim)));
   sim.secOrder('fire Colette');
   sim.secOrder('yes');
   assert.equal(sim.secretary, null);

@@ -4,6 +4,7 @@ import { CIRCLES } from '../story.js';
 import { LEVELS } from '../builders.js';
 import { PROMOTER_DAY } from '../traffic.js';
 import { money, clamp } from './common.js';
+import { GIVEN_NAMES } from '../world-people.js';
 
 const NAMES = [
   'Ada',
@@ -56,7 +57,8 @@ export const rules = {
   newCandidates() {
     const { roles, tiers } = this.b.staff,
       used = this.s ? this.s.staff.map(p => p.name) : [],
-      names = NAMES.filter(n => !used.includes(n)).sort(() => this.rnd() - 0.5);
+      names = NAMES.filter(n => !used.includes(n)).sort(() => this.rnd() - 0.5),
+      more = GIVEN_NAMES.filter(n => !used.includes(n) && !NAMES.includes(n)); // for a big team
     return Object.entries(tiers).flatMap(([tier, T]) =>
       Object.keys(roles)
         .filter(role => !roles[role].byName)
@@ -64,7 +66,7 @@ export const rules = {
           const [a, b] = T.skill,
             skill = +(a + this.rnd() * (b - a)).toFixed(2);
           return {
-            name: names.pop(),
+            name: names.pop() || more.pop(),
             role,
             tier,
             skill,
@@ -489,6 +491,7 @@ export const rules = {
         (id ? x.id === id : s.debt ? x.id === 'unpaid' : !x.never && !x.hands && !s.seenIssues.includes(x.id)) &&
         (!x.pair || pairs) &&
         (!x.by || here.some(p => p.role === x.by)) &&
+        (!x.when || id || x.when(this)) &&
         (!x.late || id || here.some(p => this.wasLate(p))),
     );
     if (!ok.length) {
@@ -513,6 +516,7 @@ export const rules = {
     if (who) here.sort((p, q) => (q === who) - (p === who));
     if (!x.hands) s.seenIssues.push(x.id);
     s.issue = { id: x.id, a: here[0].id, b: x.pair ? here[1].id : 0, day: this.day };
+    if (Array.isArray(x.text)) s.issue.n = this.nextLine(`issue.${x.id}`, x.text);
     s.issue.in = x.hands || x.id === 'another' ? s.sid : this.productOf(here[0]);
     this.write(here[0], this.issueText, !this.secHandles(x.hands ? 'hire' : 'team'));
     if (x.reply) this.write(here[1], this.fillIn(x.reply));
@@ -522,8 +526,9 @@ export const rules = {
   },
   // What they wrote. When they ask for more people, it says for which product.
   get issueText() {
-    const x = this.issueInfo;
-    return x.hands ? this.inside(this.s.issue.in, () => this.named(this.fillIn(x.text))) : this.fillIn(x.text);
+    const { hands, text } = this.issueInfo,
+      says = this.fillIn(Array.isArray(text) ? text[this.s.issue.n] || text[0] : text);
+    return hands ? this.inside(this.s.issue.in, () => this.named(says)) : says;
   },
   answerIssue(i) {
     this.inside(this.s.issue?.in, () => this.answersIssue(i));
@@ -549,8 +554,9 @@ export const rules = {
     this.give(c.fx, 'event', a.name);
     this.cheer(a.id, c.a || 0);
     if (b) this.cheer(b.id, c.b || 0);
-    if (c.say[0]) this.sayLater(a, c.say[0], 4);
-    if (b && c.say[1]) this.sayLater(b, c.say[1], 9);
+    const [first, second] = c.say.map((x, n) => (Array.isArray(x) ? x[this.nextLine(`${info.id}.${i}.${n}`, x)] : x));
+    if (first) this.sayLater(a, this.fillIn(first, issue), 4);
+    if (b && second) this.sayLater(b, this.fillIn(second, issue), 9);
   },
   whySay(kind) {
     const n = this.here.length;

@@ -2,9 +2,9 @@
 // The words are in team-life.js, the numbers under staff.life in balance.json. The chat itself is in rules/team.js.
 import * as W from '../team-life.js';
 import { CIRCLES } from '../story.js';
+import { cap } from './common.js';
 
 const STUCK_AT = ['build', 'test', 'bring', 'hype', 'social']; // the kinds of work that can go wrong
-const cap = t => t.replace(/(^|[.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
 
 // teamSaid: which lines were used, so that nobody repeats them. wish: you said that you would hire somebody.
 // On each person: comes (when they arrive today), signed (when they did), task { kind, name, size, done },

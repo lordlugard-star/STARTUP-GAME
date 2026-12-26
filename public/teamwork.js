@@ -50,6 +50,7 @@ export const GOODBYE = {
 
 // A problem that waits for your answer. pair: it needs two people. a and b in fx change how happy they are; the rest works like moments.js.
 // by: only somebody with this job can write it.
+// text can be a list, then a different one is taken each time, also what they say back. when: only if this is true.
 // hire: see below. raise: pay goes up by this part. off: no work tomorrow. bonus: days of pay given at once.
 export const ISSUES = [
   {
@@ -275,29 +276,75 @@ export const ISSUES = [
   {
     id: 'another',
     never: 1, // only comes when you begin a second product, see teamHears in rules/products.js
-    text: 'Another app? {it}? We are still busy with {other}. Too many changes, boss. Who works on what now?',
+    text: [
+      'Another app? {it}? We are still busy with {other}. Too many changes, boss. Who works on what now?',
+      'I come in, I sit down, and we have a second app. {it}. Does {other} know? Who does what now?',
+      'Hey, wait. Yesterday it was only {other}. Now also {it}. Boss, slowly. Who works on it?',
+      '{it}? Nice name. And when do we do it, at night? {other} is not finished. What is the plan?',
+      'I told my family that I build {other}. Now I have to explain {it} too. So which one is mine, boss?',
+      'Please do not say that {it} is “only a small thing”. {other} was also a small thing. Who takes it?',
+      'Two names on the door, {it} and {other}, and the same number of chairs. Who works on what, boss?',
+      'Okay, {it}. I am not against it. I am only tired in advance. How do we share the work with {other}?',
+      'My notebook says {other} on every page. Do I buy a new one for {it}, or does somebody else?',
+      'Every time I understand this company, it changes. Now {it}. Tell me one thing: who does what?',
+    ],
     choices: [
       {
         label: 'You stay on {other}. I find new people for {it}',
         hint: 'They remember it',
         a: 10,
         seek: 1,
-        say: ['Good. Then I can finish one thing in my life.'],
+        say: [
+          [
+            'Good. Then I can finish one thing in my life.',
+            'That is fair. The new ones can have my old mouse.',
+            'Thank you. I was already looking for a second head.',
+            'Good. But find them soon, I know how “soon” works here.',
+          ],
+        ],
       },
       {
         label: 'Everybody works on both for now',
         hint: 'Both move, but they get tired',
         a: -4,
         both: 1,
-        say: ['So two jobs. And one salary?'],
+        say: [
+          [
+            'So two jobs. And one salary?',
+            'Both. Okay. “For now”, you said. I wrote that down, with the date.',
+            'Then we do both, and none of us does it well. But we try, boss.',
+            'Okay. I tell my evenings that I cannot come.',
+          ],
+        ],
       },
-      { label: 'Trust me. I have a plan', a: -4, say: ['A plan. Okay. I liked the last plan too.'] },
+      {
+        label: 'Trust me. I have a plan',
+        a: -4,
+        say: [
+          [
+            'A plan. Okay. I liked the last plan too.',
+            'Is it written somewhere, or only in your head?',
+            'I trust you. I would trust you more with a list of names.',
+          ],
+        ],
+      },
     ],
   },
   {
     id: 'twice',
     never: 1, // only comes from somebody who works on two products, see overworked in rules/products.js
-    text: 'Boss, I work on {it} and on {other}. That is two jobs, and I am paid for one. Can we talk?',
+    text: [
+      'Boss, I work on {it} and on {other}. That is two jobs, and I am paid for one. Can we talk?',
+      'I did the sum last night. {it} plus {other} is two. My pay is still one. Something is wrong with the sum.',
+      'I like both, I do. But I go home when the street is empty. Two apps, one pay. How do we fix it?',
+      'My landlord asked if I have a second job. I said yes: {other}. He asked what it pays. What do I tell him?',
+      'I am not angry, boss. I just want you to know that {it} gets my morning, {other} gets my evening, and I get nothing.',
+      'Can I say something? When {it} breaks, you call me. When {other} breaks, you call me. My pay does not call.',
+      'Two products, two lists, two people asking me “is it ready?”. One salary. Do you think that is right?',
+      'A friend does one app somewhere else and earns what I earn. I do {it} and {other}. Let us talk, please.',
+      'I ate lunch at four today, between {it} and {other}. I do not mind the work. I mind the pay.',
+      'I waited some days to see if you notice it yourself. I do two jobs. Can we talk about money?',
+    ],
     choices: [
       {
         label: 'You are right. 30% more from today',
@@ -305,16 +352,150 @@ export const ISSUES = [
         a: 22,
         raise: 0.3,
         paid: 1,
-        say: ['Now it is two jobs and one and a half salaries. I can live with that.'],
+        say: [
+          [
+            'Now it is two jobs and a bit more than one salary. I can live with that.',
+            'You did not even argue. Thank you, boss. Tonight I pay for the drinks.',
+            'That is a real answer. My landlord says thank you too.',
+            'Good. Then I do not have to call my friend back.',
+          ],
+        ],
       },
       {
         label: 'Then do only {it} from now on',
         hint: '{other} loses their work',
         a: 8,
         one: 1,
-        say: ['Thank you. Tell the other one that I loved it.'],
+        say: [
+          [
+            'Thank you. Tell the other one that I loved it.',
+            'Only {it}. I feel ten kilos lighter.',
+            'That also works. Sleep is a kind of money.',
+          ],
+        ],
       },
-      { label: 'Hold on a little longer', a: -14, say: ['A little. I write down the date.'] },
+      {
+        label: 'Hold on a little longer',
+        a: -14,
+        say: [
+          [
+            'A little. I write down the date.',
+            'Okay. I hold on. With one hand.',
+            'That is what they said at my last place. I am not there any more.',
+          ],
+        ],
+      },
+    ],
+  },
+  // Only with several products. {it} is one that they work on, {other} the other one.
+  {
+    id: 'mixedup',
+    when: S => S.severalProducts,
+    text: 'I sent the news of {it} to all the customers of {other}. All of them. They ask what it is. What do I write back?',
+    choices: [
+      {
+        label: 'Say sorry, and show them {it} properly',
+        hint: 'Costs you energy, brings hype',
+        a: 8,
+        fx: { energy: -6, hype: 8 },
+        say: ['Two of them want to try it. I will make mistakes more often.'],
+      },
+      { label: 'A short “sorry, wrong list”', a: 2, say: ['Sent. To the right list this time. I checked four times.'] },
+      { label: 'How can that happen?', a: -12, say: ['Two apps, two lists, one tired finger. Like that.'] },
+    ],
+  },
+  {
+    id: 'first',
+    pair: 1,
+    when: S => S.severalProducts,
+    text: 'I say we finish {it} first. {b} says {other} first. We have said it for an hour. Boss?',
+    reply: 'I only said it because it is true.',
+    choices: [
+      {
+        label: '{it} first',
+        a: 10,
+        b: -8,
+        fx: { points: 6 },
+        say: ['You see?', 'Fine. I will not say anything on Friday.'],
+      },
+      { label: '{other} first', a: -8, b: 10, say: ['Okay. I go and get some air.', 'Thank you. Back to work.'] },
+      {
+        label: 'Coffee for both of you. Then you decide together',
+        hint: '1,500 FCFA',
+        a: 6,
+        b: 6,
+        fx: { cash: -1500 },
+        say: ['We agreed. We take turns.', 'We agreed that the coffee was good.'],
+      },
+    ],
+  },
+  {
+    id: 'oneapp',
+    when: S => S.severalProducts,
+    text: 'What if we put {it} and {other} into one app? I drew it. It looks good, or I am tired.',
+    choices: [
+      {
+        label: 'Show me. We look at it for an hour',
+        hint: 'Costs you energy, brings building points',
+        a: 14,
+        fx: { energy: -8, points: 14 },
+        say: ['It does not work, but half of the drawing is useful for {it}!'],
+      },
+      { label: 'No. Two things for two kinds of people', a: 2, say: ['True. My drawing was mostly arrows anyway.'] },
+      { label: 'Please, no new ideas this week', a: -10, say: ['I put it in the drawer, with the others.'] },
+    ],
+  },
+  {
+    id: 'sameserver',
+    when: S => S.severalProducts,
+    text: 'When many people open {it}, {other} gets slow. They live on one server, like cousins in one room.',
+    choices: [
+      {
+        label: 'Give each of them a room of its own',
+        hint: '12,000 FCFA, removes bugs',
+        a: 12,
+        fx: { cash: -12000, bugs: -5 },
+        say: ['Done. You can hear the silence.'],
+      },
+      {
+        label: 'We clean up tonight, you and me',
+        hint: 'Costs you energy, removes bugs',
+        a: 8,
+        fx: { energy: -10, bugs: -3 },
+        say: ['We threw away so much. Why did we keep pictures of a goat?'],
+      },
+      { label: 'Cousins survive that', a: -6, fx: { bugs: 2 }, say: ['They do. They also fight.'] },
+    ],
+  },
+  {
+    id: 'jealous',
+    when: S => S.severalProducts,
+    text: 'You ask about {other} three times a day. You never ask about {it}. We are also here, boss.',
+    choices: [
+      {
+        label: 'You are right. Show me everything',
+        hint: 'Costs you energy',
+        a: 16,
+        fx: { energy: -6 },
+        say: ['Sit down. It takes an hour. I made slides.'],
+      },
+      { label: 'No question means that I trust you', a: 6, say: ['Hm. That is a nice way to say it.'] },
+      { label: 'It has the bigger numbers', a: -14, say: ['Numbers grow where somebody looks.'] },
+    ],
+  },
+  {
+    id: 'bothsale',
+    when: S => S.severalProducts,
+    text: 'A man wants to pay for {it} only if he gets {other} for free. He is standing next to me. What do I say?',
+    choices: [
+      {
+        label: 'Yes. Two weeks free, then he pays',
+        a: 8,
+        fx: { hype: 6 },
+        say: ['He said yes, and told his brother on the phone.'],
+      },
+      { label: 'Two products, two prices', a: 2, say: ['He laughed. He is still standing here. I think he likes me.'] },
+      { label: 'You decide, you know him', a: 10, fx: { hype: 3 }, say: ['Then half price. We shook hands on it.'] },
     ],
   },
   {

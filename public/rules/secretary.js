@@ -1,9 +1,9 @@
 // Colette, your secretary. She is part of the team (role "secretary" in rules/team.js). You write to her at any time, and
 // she comes to you with one question at a time. Her words are in secretary.js, the numbers in balance.json.
-import { SECRETARY, DUTIES, MODES, ORDERS, YES, NO, SAYS, roleIn } from '../secretary.js';
+import { SECRETARY, DUTIES, MODES, ORDERS, YES, NO, SAYS, ASIDES, ADVICE, roleIn } from '../secretary.js';
 import { STUCK_SAY } from '../team-life.js';
 import { WORKPLACES } from '../workplaces.js';
-import { DAY, WEEK, money, plain, put } from './common.js';
+import { DAY, WEEK, money, plain } from './common.js';
 
 // chat: { t, me, text, loud }, loud comes up on the screen. new: how many you did not read. q: her open question,
 // { kind, t, in: the product, ... }, see KINDS. looks: who she searches for, { role, at, how, n, from, tries }. duty: how she does each of
@@ -32,10 +32,10 @@ const KINDS = {
         key: `${S.s.issue.id}${S.s.issue.day}`,
       },
     still: (S, q) => S.s.issue?.id === q.id,
-    text: S => `${S.person(S.s.issue.a).name} writes: “${S.issueText}” What do I tell them?`,
+    text: S => S.colette('issue', { a: S.person(S.s.issue.a).name, text: S.issueText }),
     choices: S =>
       S.issueInfo.choices.map((c, i) =>
-        say(S.fillIn(c.label), () => (S.answerIssue(i), S.pick(SAYS.told)), S.fillIn(c.hint || ''), c.hire && S.noDesk),
+        say(S.fillIn(c.label), () => (S.answerIssue(i), S.colette('told')), S.fillIn(c.hint || ''), c.hire && S.noDesk),
       ),
     pick: S => {
       const worth = c =>
@@ -52,14 +52,14 @@ const KINDS = {
     find: S => S.stuckOne && !S.helpComes(S.stuckOne) && { id: S.stuckOne.id, key: S.stuckOne.stuck.t },
     still: (S, q) => S.stuckOne?.id === q.id,
     text: (S, q) =>
-      `${S.person(q.id).name} is stuck, and nobody else knows it: “${S.fill(S.problemOf(S.person(q.id)).text, S.person(q.id))}”`,
+      S.colette('stuck', { a: S.person(q.id).name, text: S.fill(S.problemOf(S.person(q.id)).text, S.person(q.id)) }),
     choices: S =>
       Object.entries(STUCK_SAY)
         .filter(([how]) => how !== 'ask')
         .map(([how, x]) =>
           say(
             x.label,
-            () => (S.answerStuck(how), how === 'look' ? 'You two solve it faster than I make tea.' : S.pick(SAYS.told)),
+            () => (S.answerStuck(how), how === 'look' ? S.colette('looked') : S.colette('told')),
             x.hint,
             S.whyStuckSay(how),
           ),
@@ -76,8 +76,12 @@ const KINDS = {
     text: (S, q) => {
       const p = S.person(q.id);
       return p === S.secretary
-        ? 'Boss, a small thing: my own contract ends today. Do I come back tomorrow?'
-        : `The contract of ${p.name} ends today. ${p.mood >= 50 ? 'They like it here' : 'They are not happy here'}, and they work at ${Math.round(S.outputOf(p) * 100)}% speed. Do they stay?`;
+        ? S.colette('myContract')
+        : S.colette('contract', {
+            a: p.name,
+            feels: S.colette(p.mood >= 50 ? 'likes' : 'unhappy'),
+            speed: Math.round(S.outputOf(p) * 100),
+          });
     },
     choices: (S, q) => {
       const p = S.person(q.id),
@@ -85,12 +89,12 @@ const KINDS = {
           const C = S.b.staff.contracts[id];
           return say(
             `Yes, ${C.name.toLowerCase()} more`,
-            () => (S.renew(p.id, id), p === S.secretary ? 'Good. I keep my chair.' : `${p.name} stays. Signed.`),
+            () => (S.renew(p.id, id), p === S.secretary ? S.colette('myChair') : S.colette('signed', { a: p.name })),
             `${money(S.payFor(p, id))} a day, ${money(C.fee)} to sign`,
             S.s.cash < C.fee ? `You need ${money(C.fee)}` : '',
           );
         };
-      return [keep('week'), keep('month'), say('No, let it end', () => S.pick(SAYS.no))];
+      return [keep('week'), keep('month'), say('No, let it end', () => S.colette('no'))];
     },
     pick: (S, q) =>
       S.person(q.id) !== S.secretary && S.person(q.id).mood >= 45 && S.canSpend(S.b.staff.contracts.week.fee) ? 0 : -1,
@@ -106,13 +110,13 @@ const KINDS = {
     still: (S, q) => !!S.app && S.openAsks.some(m => m.k === q.k),
     text: (S, q) => {
       const m = S.openAsks.find(m => m.k === q.k);
-      return `${m.who}, a customer, asks: “${S.app.asks[m.n].text}”`;
+      return S.colette('customer', { a: m.who, text: S.app.asks[m.n].text });
     },
     choices: (S, q) =>
       S.app.asks[S.openAsks.find(m => m.k === q.k).n].choices.map((c, i) =>
         say(
           c.label,
-          () => (S.answerAsk(q.k, i), 'I told them.'),
+          () => (S.answerAsk(q.k, i), S.colette('answered')),
           c.hint || (c.fx?.cash < 0 ? money(-c.fx.cash) : ''),
           c.need && S.s.cash < c.need ? `You need ${money(c.need)}` : '',
         ),
@@ -127,10 +131,10 @@ const KINDS = {
       !S.foodComes &&
       !['meal', 'snack', 'lunch', 'sleep', 'collapse'].includes(S.s.queue[0]?.id) && { key: Math.floor(S.s.t / 240) },
     still: S => S.s.needs.food < 50 && !S.whyFood() && !S.foodComes,
-    text: () => 'You did not eat, I see it from here. Shall I send for something?',
+    text: S => S.colette('foodAsk'),
     choices: S => [
       say('Yes, please', () => S.sendFood(), money(S.b.secretary.food.cost)),
-      say('Not now', () => S.pick(SAYS.no)),
+      say('Not now', () => S.colette('no')),
     ],
     pick: S => (S.canSpend(S.b.secretary.food.cost) ? 0 : -1),
   },
@@ -167,7 +171,7 @@ const KINDS = {
       say('Nobody today', () => {
         const no = S.s.issue?.id === q.from && S.issueInfo?.hands ? S.issueInfo.choices.length - 1 : -1;
         if (no >= 0) S.answerIssue(no);
-        return S.pick(SAYS.no);
+        return S.colette('no');
       }),
     ],
     pick: (S, q) => {
@@ -177,13 +181,17 @@ const KINDS = {
   },
   role: {
     still: () => true,
-    text: () => 'Who do we need?',
+    text: S => S.colette('who'),
     choices: S => Object.entries(ROLES).map(([id, name]) => say(`A ${name}`, () => S.searchFor(id))),
   },
   desk: {
     still: S => !!S.noDesk && !!S.nextWorkplace,
     text: S =>
-      `${S.workplaceInfo ? 'Every desk is taken' : 'Your home is full'}. ${WORKPLACES[S.nextWorkplace].name} is free, with ${S.b.workplaces.floors[S.nextWorkplace].desks} desks. Shall I sign?`,
+      S.colette('desk', {
+        full: S.workplaceInfo ? 'Every desk is taken' : 'Your home is full',
+        place: WORKPLACES[S.nextWorkplace].name,
+        n: S.b.workplaces.floors[S.nextWorkplace].desks,
+      }),
     choices: (S, q) => {
       const id = S.nextWorkplace;
       return [
@@ -196,13 +204,13 @@ const KINDS = {
           `${money(S.rentPrice(id))} for a month`,
           S.whyRent(id),
         ),
-        say('Not now', () => S.pick(SAYS.no)),
+        say('Not now', () => S.colette('no')),
       ];
     },
   },
   naya: {
     still: S => !S.manager,
-    text: () => 'For Social I know one person: Naya. She answers before they finish typing. Shall I call her?',
+    text: S => S.colette('callNaya'),
     choices: S => [
       say(
         'Hire Naya',
@@ -210,24 +218,22 @@ const KINDS = {
         `One week, ${money(S.payFor(S.managerCard, 'week'))} a day`,
         S.whyManager('week'),
       ),
-      say('Not now', () => S.pick(SAYS.no)),
+      say('Not now', () => S.colette('no')),
     ],
   },
   fire: {
     still: (S, q) => !!S.person(q.id),
     text: (S, q) =>
-      S.person(q.id) === S.secretary
-        ? 'Me? You want me to go? Say it again, and I take my pen.'
-        : `Send ${S.person(q.id).name} away? The others will not like it.`,
+      S.person(q.id) === S.secretary ? S.colette('fireMe') : S.colette('fire', { a: S.person(q.id).name }),
     choices: (S, q) => {
       const p = S.person(q.id);
       return [
         say(
           `Yes, let ${p.name} go`,
-          () => (S.fire(p.id), `It is done. I wrote ${p.name} a nice letter.`),
+          () => (S.fire(p.id), S.colette('fired', { a: p.name })),
           `Costs ${money(S.endCost(p))}`,
         ),
-        say(`No, ${p.name} stays`, () => 'Good. I say nothing.'),
+        say(`No, ${p.name} stays`, () => S.colette('stays', { a: p.name })),
       ];
     },
   },
@@ -266,6 +272,15 @@ export const rules = {
   },
 
   /* ---- the chat ---- */
+  // One of her lines, see SAYS.
+  colette(key, more) {
+    return this.vary(`sec.${key}`, SAYS[key], more);
+  },
+  // Now and then she adds something that is true now.
+  withAside(text) {
+    const more = this.rnd() < this.b.secretary.aside ? this.addMore('sec.aside', ASIDES, { own: this.s.own }) : '';
+    return more ? `${text} ${more}` : text;
+  },
   secSays(text, loud = false) {
     this.secLine({ text, ...(loud && { loud: 1 }) });
     this.s.sec.new++;
@@ -339,7 +354,7 @@ export const rules = {
       if (by) {
         this.answerStuck('ask', p);
         this.dayWork(p).arranged = (p.done.arranged || 0) + 1;
-        return this.secSays(`${one.name} was stuck. I sent ${by.name} to help.`);
+        return this.secSays(this.colette('helped', { a: one.name, b: by.name }));
       }
     }
     for (const kind of LOOKS) {
@@ -405,20 +420,19 @@ export const rules = {
       B = this.b.secretary,
       { fromHour } = this.b.staff,
       name = { role: ROLES[role] };
-    if (this.s.way.id === 'solo') return SAYS.solo;
+    if (this.s.way.id === 'solo') return this.colette('solo');
     if (this.noDesk) {
       if (!this.nextWorkplace)
         return 'Every desk is taken, and there is no bigger office in town. Somebody has to go first.';
       this.secAsks({ kind: 'desk', role, how, n, from, why, in: this.s.sid }, true);
       return '';
     }
-    if (S.looks.some(x => x.role === role && (!x.in || x.in === this.s.sid)))
-      return `I am already looking for a ${name.role}.`;
+    if (S.looks.some(x => x.role === role && (!x.in || x.in === this.s.sid))) return this.colette('already', name);
     const here = this.isHere(this.secretary),
       today = !this.restDay() && this.minuteOfDay < fromHour * 60,
       at = here ? this.s.t + B.search : (this.day - (today ? 1 : 0)) * DAY + fromHour * 60;
     S.looks.push({ role, at, how, n, from, why, tries: 0, in: this.s.sid });
-    return `${why ? `${why} ` : ''}${here ? put(this.pick(SAYS.searching), name) : put(SAYS.later, { when: today ? 'at nine' : this.nextWorkday })}`;
+    return `${why ? `${why} ` : ''}${here ? this.colette('searching', name) : this.colette('later', { when: today ? 'at nine' : this.nextWorkday })}`;
   },
   // She talked to all of them, and knows more than you can ask in an interview.
   searchEnds(look) {
@@ -429,9 +443,9 @@ export const rules = {
     if (look.from && this.s.issue?.id !== look.from) look = { ...look, from: '' };
     if (!list.length) {
       S.day.nobody = 1; // then the team gets another answer, see issue in KINDS
-      if (++look.tries >= this.b.secretary.tries) return this.secSays(put(SAYS.stops, name), true);
+      if (++look.tries >= this.b.secretary.tries) return this.secSays(this.colette('stops', name), true);
       S.looks.push({ ...look, at: this.day * DAY + this.b.staff.fromHour * 60 });
-      return this.secSays(put(SAYS.nobodyGood, name), !look.tries);
+      return this.secSays(this.colette('nobodyGood', name), !look.tries);
     }
     for (const c of list) for (const q of ['work', 'trust', 'why']) this.asksCandidate(c, q);
     const real = c =>
@@ -460,7 +474,7 @@ export const rules = {
   /* ---- food ---- */
   whyFood() {
     const F = this.b.secretary.food;
-    if ((this.s.today.secfood || 0) >= F.perDay) return put(SAYS.foodNo, { n: F.perDay });
+    if ((this.s.today.secfood || 0) >= F.perDay) return this.colette('foodNo', { n: F.perDay });
     return this.s.cash < F.cost ? `Food is ${money(F.cost)}, and you do not have it. Call your mother.` : '';
   },
   get foodComes() {
@@ -473,15 +487,15 @@ export const rules = {
     this.s.today.secfood = (this.s.today.secfood || 0) + 1;
     this.book(-F.cost, 'food', 'food that Colette ordered');
     this.soon(F.minutes, 'secFood');
-    return put(this.pick(SAYS.foodComes), { min: F.minutes });
+    return this.colette('foodComes', { min: F.minutes });
   },
   secFood() {
     this.give({ food: this.b.secretary.food.food });
     this.s.did.meal = 1;
-    if (this.secretary) this.secSays(this.pick(SAYS.foodHere), true);
+    if (this.secretary) this.secSays(this.colette('foodHere'), true);
   },
   secReminds({ text }) {
-    if (this.secretary) this.secSays(`You asked me to remind you: ${text}`, true);
+    if (this.secretary) this.secSays(this.colette('reminds', { x: text }), true);
   },
 
   /* ---- what she knows ---- */
@@ -491,20 +505,20 @@ export const rules = {
       ends = this.s.staff.filter(p => p.until === day && p !== this.secretary).map(p => p.name),
       waits = this.total(() => this.openAsks.length),
       out = [
-        `${today ? 'Today' : 'Tomorrow'} is ${WEEK[(day - 1) % 7]}. ${list.length ? '' : 'Nothing is planned, so it is yours.'}`.trim(),
+        `${today ? 'Today' : 'Tomorrow'} is ${WEEK[(day - 1) % 7]}. ${list.length ? '' : this.colette('dayFree')}`.trim(),
         ...list.map(x => `• ${x}`),
       ];
     if (ends.length) out.push(`• Last day of ${ends.join(' and ')}`);
     if (today && waits) out.push(`• ${waits} customer${waits > 1 ? 's wait' : ' waits'} for an answer`);
-    if (today && !this.canSpend(0)) out.push('Careful with money today. It does not last three days.');
-    return out.join('\n');
+    if (today && !this.canSpend(0)) out.push(this.colette('tight'));
+    return this.withAside(out.join('\n'));
   },
   moneyNow() {
     const { total } = this.dailyCosts,
       income = this.allIncome,
       left = income - total,
       n = Math.floor(this.s.cash / -left);
-    return `You have ${money(this.s.cash)}. A day brings about ${money(income)} and costs ${money(total)}. ${left >= 0 ? 'So you grow. Good.' : `Like this it lasts ${n < 1 ? 'less than a day' : `about ${n} day${n > 1 ? 's' : ''}`}.`}`;
+    return `You have ${money(this.s.cash)}. A day brings about ${money(income)} and costs ${money(total)}. ${left >= 0 ? this.colette('grows') : this.colette('shrinks', { n: n < 1 ? 'less than a day' : `about ${n} day${n > 1 ? 's' : ''}` })}`;
   },
   // about: only the product in front.
   numbersNow(about = false) {
@@ -521,7 +535,7 @@ export const rules = {
   },
   teamNow() {
     const list = this.s.staff.filter(p => p.role !== 'secretary');
-    if (!list.length) return SAYS.noTeam;
+    if (!list.length) return this.colette('noTeam');
     return list
       .map(p => {
         const doing = p.task ? `${p.task.name}, ${Math.floor(this.taskPart(p) * 100)}%` : 'nothing yet';
@@ -533,20 +547,37 @@ export const rules = {
   adviceNow() {
     const s = this.s,
       { needs } = s,
-      hands = this.handsNeeded;
-    if (needs.food < 30) return 'Eat. Say “I am hungry” and I send for something.';
-    if (needs.energy < 20) return 'Sleep. A tired boss makes expensive mistakes.';
-    if (s.school && !s.school.paid && this.atSchool) return `The school fees are not paid: ${money(this.feesNow)}.`;
-    if (!s.idea) return 'Choose what you build. Sit at your desk and decide.';
-    if (!this.launched) return 'Build. Until the first version is out, nothing else counts.';
-    if (this.needsSale) return 'Go out and sell it to one person. One. After that it is easier.';
-    if (hands && !this.noDesk) return `Get a ${ROLES[hands]}. The team will ask you soon anyway. Say it, and I look.`;
-    if (s.bugs > 12) return `${Math.round(s.bugs)} bugs. People leave because of them. Fix some, or get a tester.`;
-    if (needs.fun < 30) return 'Go and play a game of pool. I watch the door, and I write if something burns.';
-    if (s.hype < 20) return 'Nobody talks about us. Post something, or promote at your desk.';
-    return this.nextLevel
-      ? 'All is calm. Build towards the next level, or go and meet people at the hub.'
-      : 'All is calm. Go and live a little.';
+      hands = this.handsNeeded,
+      next = this.nextLevel,
+      what =
+        needs.food < 30
+          ? 'food'
+          : needs.energy < 20
+            ? 'sleep'
+            : s.school && !s.school.paid && this.atSchool
+              ? 'fees'
+              : !s.idea
+                ? 'idea'
+                : !this.launched
+                  ? 'build'
+                  : this.needsSale
+                    ? 'sale'
+                    : hands && !this.noDesk
+                      ? 'hands'
+                      : s.bugs > 12
+                        ? 'bugs'
+                        : needs.fun < 30
+                          ? 'fun'
+                          : s.hype < 20
+                            ? 'hype'
+                            : next
+                              ? 'calm'
+                              : 'top';
+    return this.vary(`sec.do.${what}`, ADVICE[what], {
+      role: ROLES[hands],
+      fees: what === 'fees' && money(this.feesNow),
+      gap: next && Math.max(1, Math.ceil(next.pointsToReach - s.points)),
+    });
   },
 
   /* ---- what you tell her ---- */
@@ -570,10 +601,10 @@ export const rules = {
                 ? S.q.names.filter(n => this.candidate(n, S.q.role)).findIndex(n => t.split(/\W+/).includes(plain(n)))
                 : -1;
     if (i >= 0) return choices[i].why ? this.secSays(`I cannot. ${choices[i].why}.`) : this.secDoes(choices[i]);
-    if (YES.test(t) || (NO.test(t) && t.length < 14)) return this.secSays(SAYS.nothing);
+    if (YES.test(t) || (NO.test(t) && t.length < 14)) return this.secSays(this.colette('nothing'));
     const kind = ORDERS.find(([, x]) => x.test(t))?.[0] || (roleIn(t) ? 'hire' : ''),
       about = this.productIn(t),
-      answer = kind ? this.inside(about, () => this[`order_${kind}`](t, text, about)) : this.pick(SAYS.lost);
+      answer = kind ? this.inside(about, () => this[`order_${kind}`](t, text, about)) : this.colette('lost');
     if (answer) this.secSays(answer);
   },
   // The product whose name is in the text, or 0: then it is about the one in front.
@@ -618,7 +649,7 @@ export const rules = {
     this.soon(min, 'secReminds', { text: about || 'it is time' });
     const then = this.s.t + min,
       day = Math.floor(then / DAY) + 1;
-    return `Written down. ${this.dayName(day)} at ${two((then % DAY) / 60)}:${two(then % 60)}${about ? `: ${about}` : ''}.`;
+    return `${this.colette('planned')} ${this.dayName(day)} at ${two((then % DAY) / 60)}:${two(then % 60)}${about ? `: ${about}` : ''}.`;
   },
   // Something in your calendar, half an hour before it begins: [day, minute].
   timeOf(t) {
@@ -656,14 +687,14 @@ export const rules = {
           ? 'best'
           : '',
       n = /\b(two|2|couple)\b/.test(t) ? 2 : /\b(three|3)\b/.test(t) ? 3 : 1;
-    if (role === 'social') return this.manager ? SAYS.social : this.secAsks({ kind: 'naya' }, true);
+    if (role === 'social') return this.manager ? this.colette('social') : this.secAsks({ kind: 'naya' }, true);
     if (role) return this.searchFor(role, { how, n });
-    if (this.s.way.id === 'solo') return SAYS.solo;
+    if (this.s.way.id === 'solo') return this.colette('solo');
     this.secAsks({ kind: 'role', in: this.s.sid }, true);
   },
   order_fire(t) {
     const p = this.personIn(t);
-    if (!p) return this.seated.length ? 'Who? Tell me the name.' : SAYS.noTeam;
+    if (!p) return this.seated.length ? 'Who? Tell me the name.' : this.colette('noTeam');
     this.secAsks({ kind: 'fire', id: p.id }, true);
   },
   order_renew(t) {
@@ -677,7 +708,7 @@ export const rules = {
   },
   // One of the things that you can say to the team, see SAY in teamwork.js.
   secTells(kind, done) {
-    if (!this.seated.length) return SAYS.noTeam;
+    if (!this.seated.length) return this.colette('noTeam');
     const why = this.whySay(kind);
     if (why)
       return why === 'Nobody is here'
@@ -687,22 +718,22 @@ export const rules = {
     return done;
   },
   order_teamfood() {
-    return this.secTells('food', `Ordered, for ${this.here.length}. They already smell it.`);
+    return this.secTells('food', this.colette('ate', { n: this.here.length }));
   },
   order_thankteam() {
-    return this.secTells('thanks', this.pick(SAYS.told));
+    return this.secTells('thanks', this.colette('told'));
   },
   order_push() {
-    return this.secTells('push', 'I told them. Today they run. Not every day, please, people break.');
+    return this.secTells('push', this.colette('pushed'));
   },
   order_praise(t) {
     const p = this.personIn(t);
     if (!p) return this.order_thankteam();
-    if (p === this.secretary) return this.pick(SAYS.thanks);
+    if (p === this.secretary) return this.colette('thanks');
     const why = this.whyTalk(p, 'praise');
     if (why) return `${p.name}: ${why.toLowerCase()}.`;
     this.praise(p.id);
-    return `I told ${p.name}. They try not to smile.`;
+    return this.colette('praised', { a: p.name });
   },
   order_tell(t, text) {
     const words = text
@@ -711,15 +742,15 @@ export const rules = {
         '',
       )
       .replace(/^(that|to|:|,)\s*/i, '');
-    if (!this.seated.length) return SAYS.noTeam;
+    if (!this.seated.length) return this.colette('noTeam');
     if (!words) return 'Tell them what?';
     const p = this.personIn(t),
       say = `${p && p !== this.secretary ? `${p.name}, ` : ''}the boss says: ${words}`;
     this.write(this.secretary, say[0].toUpperCase() + say.slice(1));
     const by = p && this.isHere(p) && p.role !== 'secretary' ? p : this.here.find(x => x.role !== 'secretary');
-    if (!by) return SAYS.home;
-    this.sayLater(by, this.unused('secHeard', SAYS.heard));
-    return this.pick(SAYS.told);
+    if (!by) return this.colette('home');
+    this.sayLater(by, this.colette('heard'));
+    return this.colette('told');
   },
   order_food() {
     return this.sendFood();
@@ -743,10 +774,10 @@ export const rules = {
     return this.moneyNow();
   },
   order_next() {
-    return this.adviceNow();
+    return this.withAside(this.adviceNow());
   },
   order_report(t, text, about) {
-    return this.numbersNow(!!about);
+    return this.withAside(this.numbersNow(!!about));
   },
   // "Tell Naya to find investors"
   order_naya(t, text) {
@@ -754,20 +785,22 @@ export const rules = {
     const words = text.replace(/^.*?\bnaya\b[\s,:]*((to|that|she should)\b)?\s*/i, '');
     if (!words) return 'Tell her what?';
     this.nayaOrder(words);
-    return SAYS.naya;
+    return this.colette('naya');
   },
   order_social() {
-    return this.manager ? SAYS.social : this.secAsks({ kind: 'naya' }, true);
+    return this.manager ? this.colette('social') : this.secAsks({ kind: 'naya' }, true);
   },
-  order_call: () => SAYS.call,
+  order_call() {
+    return this.colette('call');
+  },
   order_can: () => SAYS.can,
   order_howareyou() {
-    return this.pick(SAYS.howareyou);
+    return this.colette('howareyou');
   },
   order_thanks() {
-    return this.pick(SAYS.thanks);
+    return this.colette('thanks');
   },
   order_hello() {
-    return this.pick(SAYS.hello);
+    return this.withAside(this.colette('hello'));
   },
 };
