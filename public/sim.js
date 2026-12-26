@@ -215,6 +215,7 @@ export class Sim {
     this.dropGone();
     this.upgradeProducts(oneProduct);
     this.upgradeReports(noReports);
+    s.own = Math.max(1, s.own); // until 0.53.0 it could go below zero
     return out;
   }
   // Something in the save may not exist any more, because its name was changed or taken out of the words files.
@@ -735,7 +736,7 @@ export class Sim {
     if (this.rnd() < this.chanceOf(id)) {
       s.deals.push(d.name);
       this.book(d.cash, 'investor', d.name);
-      s.own -= d.ownershipGiven;
+      s.own = Math.max(1, s.own - d.ownershipGiven);
       this.on('deal', d);
       if (INVESTORS[d.name]) this.tell(d.name, INVESTORS[d.name].hello);
     } else this.on('toast', 'They said no. Try again tomorrow in a better mood.');
