@@ -3,4 +3,6 @@
   "name": "issastartup",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
+  // Needed for the test builds of branches, which run "wrangler preview". It may be empty.
+  "previews": {},
 }
