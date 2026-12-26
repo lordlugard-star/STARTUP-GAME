@@ -55,7 +55,10 @@ The numbers come from `public/balance.json`.
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
 | Six ideas to build | 0.3.0 | Big | Each idea fits some customers better, so it decides who you can sell to. |
-| Changing your idea | 0.3.0 | Big | The new one starts from zero, with no users (since 0.27.0). You keep your money, your team and your followers. |
+| Two products at once | 0.45.0 | Big | A new idea runs next to the old one. Each has its own users, price, bugs and income, and you share your hours and your team between them. |
+| Who works on what | 0.45.0 | Big | Each person works on one product or on both. On both they do more in all, but get unhappy and ask for 30% more pay. Somebody who built that kind of app before is 25% faster. |
+| Bringing back a lost product | 0.45.0 | Medium | A product that an older version threw away comes back with its users and its team. |
+| Closing a product | 0.3.0 | Big | You can still give one up for a new idea. It is gone for good. You keep your money, your team and your followers. |
 | Selling by talking | 0.3.0 | Big | Building alone brings nobody at the start. You must choose the right words for each person. |
 | First 100 users from people you know | 0.4.0 | Big | Strangers only come after 50 users. Before that, every user is somebody you asked. |
 | Dashboard, prices, and customers who owe you | 0.6.0 | Big | The price decides how many people pay and how many leave. You must also collect your money. |

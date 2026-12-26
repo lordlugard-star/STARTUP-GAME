@@ -124,6 +124,7 @@ export const rules = {
       until: this.lastDay(this.day + C.days - (fullDay ? 1 : 0)),
       mood: this.b.staff.mood.start,
       comes: { day: this.day, at: Math.floor(this.minuteOfDay) },
+      on: [s.sid], // the product they work on, see products.js
     };
     this.book(-C.fee, 'hire', p.name);
     s.staff.push(p);
@@ -183,7 +184,12 @@ export const rules = {
   /* ---- their work, from 9:00 to 17:00 ---- */
   outputOf(p) {
     const M = this.b.staff.mood;
-    return p.skill * (p.flaky ? this.b.staff.flakyOutput : 1) * (M.worst + ((M.best - M.worst) * p.mood) / 100);
+    return (
+      p.skill *
+      (p.flaky ? this.b.staff.flakyOutput : 1) *
+      (this.severalProducts && this.knowsIt(p) ? this.b.products.knows : 1) *
+      (M.worst + ((M.best - M.worst) * p.mood) / 100)
+    );
   },
   // A little of the day's work, many times between 9:00 and 17:00. min is how many minutes pass now.
   teamWork(min) {
@@ -194,7 +200,7 @@ export const rules = {
     if (this.restDay() || m + min <= from || m >= to) return;
     for (const p of this.here) {
       const part = (Math.min(m + min, to) - Math.max(m, this.startsAt(p))) / (to - from);
-      if (part > 0) this.workOf(p, part);
+      if (part > 0) this.worksFor(p, part);
     }
     if (m + min >= to - 1e-6) this.teamEvening();
   },
@@ -207,13 +213,23 @@ export const rules = {
   dayWork(p) {
     return (p.done ||= { part: 0, points: 0, bugs: 0, hype: 0, users: 0, handled: 0, arranged: 0 });
   },
-  // part is the part of a full working day. What really changed is kept in p.done, so that you can see it.
-  workOf(p, part) {
+  // On two products they do more than one day of work, but each product gets less than from somebody who does only that.
+  worksFor(p, part) {
+    const on = this.worksTwice(p) ? this.worksOn(p) : [this.productOf(p)];
+    for (const id of on)
+      this.inside(id, () =>
+        this.workOf(p, part / on.length, on.length > 1 ? on.length * this.b.products.both.part : 1),
+      );
+  },
+  // part is the part of a full working day, and more is how much faster than normal they work. What really changed is kept
+  // in p.done, so that you can see it.
+  workOf(p, part, more = 1) {
     const s = this.s,
       o = this.b.staff.roles[p.role].perDay,
       d = this.dayWork(p),
       k =
         part *
+        more *
         this.outputOf(p) *
         this.speedOf(p) *
         this.placeSpeed *
@@ -243,7 +259,7 @@ export const rules = {
       for (; p.reach >= 1; p.reach--)
         d.users += this.openCircles.length ? this.join(this.pick(this.openCircles), 1, 'team') : this.arrive(1, 'team');
     }
-    this.taskWork(p, part * this.speedOf(p));
+    if (this.productOf(p) === s.sid) this.taskWork(p, part * more * this.speedOf(p));
   },
   // How the day of a promoter goes: nobody, a few, or a crowd. It is rolled once a day.
   luckOf(p) {
@@ -272,7 +288,7 @@ export const rules = {
     const counts = worked.filter(p => Object.entries(p.done).some(([k, n]) => k !== 'part' && Math.round(n)));
     if (counts.length)
       this.write(null, 'Done today. ' + counts.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
-    for (const p of worked) if (p.role === 'promoter' && this.canBring) this.tellsOfDay(p);
+    for (const p of worked) if (p.role === 'promoter' && this.forTask(p, () => this.canBring)) this.tellsOfDay(p);
     const sum = { points: 0, bugs: 0, hype: 0, users: 0, handled: 0, arranged: 0 };
     for (const p of worked) for (const k in sum) sum[k] += p.done[k] || 0;
     this.alert({ kind: 'team', title: 'Your team finished for today', text: this.doneText(sum), go: 'app:team' });
@@ -302,6 +318,9 @@ export const rules = {
   },
   // Why somebody's work is slow or does not help now, in plain words. '' when all is well.
   workNote(p) {
+    return this.forTask(p, () => this.noteOf(p));
+  },
+  noteOf(p) {
     const speed = Math.round(this.outputOf(p) * 100),
       why = [
         p.mood < 50 && 'not happy',
@@ -353,12 +372,17 @@ export const rules = {
       if (today - s.issue.day >= 2) s.issue = null; // they stop waiting for you
     }
     for (const p of [...s.staff]) {
-      this.cheer(p.id, (this.restDay(today) ? M.rested : M.perDay) + (s.cash < 0 ? M.unpaid : 0));
+      this.cheer(p.id, (this.restDay(today) ? M.rested : M.perDay + this.twiceNight(p)) + (s.cash < 0 ? M.unpaid : 0));
       const why = today >= p.until ? 'ended' : p.mood <= M.leavesAt ? 'angry' : '';
       if (!why) continue;
       this.write(p, GOODBYE[why]);
       this.leaves(p);
     }
+  },
+  // Two products are hard, also for somebody who gets more pay for it.
+  twiceNight(p) {
+    const { night, nightPaid } = this.b.products.both;
+    return this.worksTwice(p) ? (p.twice?.paid ? nightPaid : night) : 0;
   },
   cheer(id, v) {
     const p = this.person(id);
@@ -385,7 +409,12 @@ export const rules = {
       this.alert({ kind: 'team', title: `${p.name}, in the team chat`, text, go: 'app:work', need });
   },
   fillIn(text, issue = this.s.issue) {
+    return this.inside(issue.in, () => this.fillsIn(text, issue));
+  },
+  fillsIn(text, issue) {
     return text
+      .replaceAll('{it}', this.s.name)
+      .replaceAll('{other}', this.otherName)
       .replaceAll('{a}', this.person(issue.a)?.name || 'Somebody')
       .replaceAll('{b}', this.person(issue.b)?.name || 'somebody')
       .replaceAll('{bugs}', Math.round(this.s.bugs))
@@ -414,10 +443,15 @@ export const rules = {
     if (this.atWork.length > 2) s.chatPlan.push({ t: at(13, 16.5), kind: 'talk' });
     for (const p of this.atWork)
       if (this.rnd() < L.stuck[p.tier || 'amateur']) s.chatPlan.push({ t: at(9.7, 15), kind: 'stuck', who: p.id });
-    const hands = !s.wish && this.day - s.askedHands >= L.askDays && this.handsNeeded;
-    if (!s.issue && !s.debt && hands) {
+    const hands =
+        !s.wish &&
+        this.day - s.askedHands >= L.askDays &&
+        this.productIds.find(id => this.inside(id, () => this.handsNeeded)),
+      twice = this.overworked;
+    if (!s.issue && twice) s.chatPlan.push({ t: at(9.7, 13), kind: 'twice', who: twice.id });
+    else if (!s.issue && !s.debt && hands) {
       s.askedHands = this.day;
-      s.chatPlan.push({ t: at(9.5, 13), kind: 'hands' });
+      s.chatPlan.push({ t: at(9.5, 13), kind: 'hands', in: hands });
     } else if (!s.issue && (s.debt || this.rnd() < this.b.staff.issueChance))
       s.chatPlan.push({ t: at(9.5, 15), kind: 'issue' });
     s.chatPlan.sort((a, b) => a.t - b.t);
@@ -426,17 +460,24 @@ export const rules = {
     const s = this.s;
     this.signIns();
     while (s.chatPlan[0]?.t <= s.t) {
-      const { kind, who } = s.chatPlan.shift(),
+      const { kind, who, in: product } = s.chatPlan.shift(),
         p = this.here.length && this.pick(this.here);
       if (!p) return;
       if (kind === 'talk') this.teamTalk(p, SMALL_TALK[p.role]);
       else if (kind === 'stuck') this.getStuck(this.person(who));
+      else if (kind === 'twice') this.asksForMore(this.person(who));
       else if (kind !== 'hands') this.startIssue();
-      else if (this.handsNeeded) this.startIssue('hands-' + this.handsNeeded);
+      else this.inside(product, () => this.handsNeeded && this.startIssue('hands-' + this.handsNeeded));
     }
   },
-  // Somebody has a problem and waits for your answer.
-  startIssue(id) {
+  // Two jobs, one salary.
+  asksForMore(p) {
+    if (!p || !this.isHere(p) || !this.worksTwice(p) || this.s.issue) return;
+    p.twice.asked = this.day;
+    this.startIssue('twice', p);
+  },
+  // Somebody has a problem and waits for your answer. who: the one who has to bring it.
+  startIssue(id, who) {
     const s = this.s,
       here = [...(this.here.length ? this.here : this.atWork)]
         .filter(p => p.role !== 'secretary') // she never brings you her own problems
@@ -466,15 +507,28 @@ export const rules = {
         late,
       );
     }
+    // Who works on the product that it is about can tell you more.
+    if (x.hands) who ||= here.find(p => this.crew.includes(p));
+    if (x.id === 'another') who = here.find(p => !this.isHelper(p));
+    if (who) here.sort((p, q) => (q === who) - (p === who));
     if (!x.hands) s.seenIssues.push(x.id);
     s.issue = { id: x.id, a: here[0].id, b: x.pair ? here[1].id : 0, day: this.day };
-    this.write(here[0], this.fillIn(x.text), !this.secHandles(x.hands ? 'hire' : 'team'));
+    s.issue.in = x.hands || x.id === 'another' ? s.sid : this.productOf(here[0]);
+    this.write(here[0], this.issueText, !this.secHandles(x.hands ? 'hire' : 'team'));
     if (x.reply) this.write(here[1], this.fillIn(x.reply));
   },
   get issueInfo() {
     return ISSUES.find(x => x.id === this.s.issue?.id);
   },
+  // What they wrote. When they ask for more people, it says for which product.
+  get issueText() {
+    const x = this.issueInfo;
+    return x.hands ? this.inside(this.s.issue.in, () => this.named(this.fillIn(x.text))) : this.fillIn(x.text);
+  },
   answerIssue(i) {
+    this.inside(this.s.issue?.in, () => this.answersIssue(i));
+  },
+  answersIssue(i) {
     const s = this.s,
       info = this.issueInfo,
       c = info?.choices[i],
@@ -488,7 +542,10 @@ export const rules = {
     if (c.raise) a.base = Math.round(a.base * (1 + c.raise));
     if (c.bonus) this.book(-a.pay * c.bonus, 'treat', a.name);
     if (c.off) a.off = this.lastDay(this.day + 1);
-    if (c.hire) this.wishFor(info.hands, a.id);
+    if (c.hire || c.seek) this.wishFor(info.hands || 'builder', a.id);
+    if (c.paid && a.twice) a.twice.paid = true;
+    if (c.one) this.setWork(a.id, [s.sid], true);
+    if (c.both) for (const p of s.staff) this.setWork(p.id, this.productIds, true);
     this.give(c.fx, 'event', a.name);
     this.cheer(a.id, c.a || 0);
     if (b) this.cheer(b.id, c.b || 0);

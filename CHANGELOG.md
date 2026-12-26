@@ -2,6 +2,27 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.45.0, 26 December 2026: two products in one startup
+What you see
+- A new product does not make the old one disappear any more. Pick another idea at your desk, give it a name, and both run and earn at the same time. Two at once is the most for now.
+- Tap their names to change between them: on the main screen, in My startup, Ads, New people, First 100 and the Team app. Each has its own users, price, features, bugs, customers and ads.
+- You have one team and one group chat for both. In the Team app you choose for each person: this product, the other one, or both. The old team stays on the old product until you move them.
+- Somebody on both gives each product about 60% of a day. They get unhappy faster, say so in the chat, and after two days they ask for 30% more pay. You pay, let them do only one, or let them wait.
+- The team hears about the new product in the chat and asks who works on what.
+- On the day a new product begins, people who already built that kind of app look for work. They are 25% faster on it.
+- The morning list shows what each product earned. Notifications say which product they are about and open the right one.
+- Naya works for both in turn. Colette says which product a customer writes about, knows the numbers of both, and looks for people for the one that you name.
+- If an older version threw a product of yours away, the game offers to bring it back with its users and the old team. The names of its customers and its features were not saved, so its level is a guess and you choose the features again.
+- You can still close a product for good. The game asks first.
+
+What changed in the code
+- New: `rules/products.js`, `ui/products.js`, `tests/products.test.js` and `products` in `balance.json`.
+- The product in front is spread over the save as before, the others wait in `s.parked`. `inside(id, fn)` runs any rule for one of them, `each(fn)` for all.
+- `dailyCosts` is for the whole startup, `dailyIncome` for the product in front and `allIncome` for all.
+- When every desk is taken, the interview window shows the reason again, not a piece of code.
+
+Saves that you already have still work.
+
 ## 0.44.0, 26 December 2026: Colette, your secretary
 What you see
 - You can hire Colette. Her round button stays on the screen, also while you walk around town or play pool. Tap it and write to her at any time.

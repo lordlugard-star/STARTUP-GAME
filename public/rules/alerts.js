@@ -26,6 +26,9 @@ export const fields = () => ({ alerts: [], alertAt: 0, quickAt: 0, alertId: 1 })
 
 export const rules = {
   alert({ kind, title, text, go, need = false, once = false }) {
+    const page = this.goIn(go);
+    if (page !== go) title = this.named(title);
+    go = page;
     const s = this.s,
       { keep } = this.b.alerts,
       same = s.alerts.find(a => !a.read && a.go === go && a.title === title && a.text === text && s.t - a.t < 1440);
@@ -88,7 +91,7 @@ export const rules = {
   sawPage(go) {
     const s = this.s,
       [name, arg] = go.split(':');
-    for (const a of s.alerts) if (a.go === go) a.read = 1;
+    for (const a of s.alerts) if (a.go === go || a.go === this.goIn(go)) a.read = 1;
     if (name === 'chat') for (const m of s.log) if (m.who === arg) m.read = 1;
     if (go === 'app:work') for (const m of s.chat) m.read = 1;
   },

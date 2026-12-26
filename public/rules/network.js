@@ -14,8 +14,9 @@ export const rules = {
       [, known, respected] = this.b.network.levels,
       investor =
         s.raised.length + s.deals.length + Object.values(s.net.letters).filter(l => l.state === 'in').length > 0;
-    if (s.users >= respected || (investor && s.prizes)) return 2;
-    return s.users >= known || s.prizes ? 1 : 0;
+    const users = this.allUsers;
+    if (users >= respected || (investor && s.prizes)) return 2;
+    return users >= known || s.prizes ? 1 : 0;
   },
   get founderName() {
     return LEVELS[this.founderLevel].name;

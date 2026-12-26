@@ -6896,3 +6896,88 @@ body.showing #sec {
   color: #fff;
   background: var(--teal);
 }
+
+/* ---- several products, see ui/products.js ---- */
+.switcher {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+.dash > .switcher {
+  margin: 0 14px 10px;
+}
+.switcher button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  line-height: 1.2;
+  text-align: left;
+  background: #e8eef0;
+  border-radius: 12px;
+}
+.switcher b,
+.switcher small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.switcher [aria-pressed='true'] {
+  color: #fff;
+  background: var(--ink);
+}
+.switcher [aria-pressed='true'] small {
+  color: #dbe5e8;
+}
+#products button {
+  font-size: 14px;
+}
+#products small {
+  font-size: 12px;
+}
+.workson {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.workson button,
+.lost-ideas button {
+  min-height: 40px;
+  padding: 4px 11px;
+  font-size: 15px;
+  background: #e8eef0;
+  border-radius: 20px;
+}
+.workson [aria-pressed='true'],
+.lost-ideas [aria-pressed='true'] {
+  color: #fff;
+  background: var(--ink);
+}
+.lost-ideas {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+}
+.worker {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.worker > div {
+  flex: 1;
+  min-width: 0;
+}
+.product-name {
+  display: block;
+  margin: 10px 0;
+}
+.product-name input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}

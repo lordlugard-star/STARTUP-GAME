@@ -4,6 +4,7 @@ import { SAY } from '../teamwork.js';
 import { STUCK_SAY } from '../team-life.js';
 import { g } from './state.js';
 import { esc, face, when, clock, ROLE } from './parts.js';
+import { workPick } from './products.js';
 
 const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
   MARK = { in: ['✓', 'here'], late: ['late', 'came late'], off: ['–', 'day off'] };
@@ -34,7 +35,7 @@ function answers(sim) {
     p = sim.stuckOne;
   if (issue) {
     const full = sim.noDesk;
-    return `<div class="answer"><small>They are waiting for you</small>${issue.choices.map((c, i) => choice(`answer:${i}`, sim.fillIn(c.label), c.hire && full ? full : c.hint)).join('')}</div>`;
+    return `<div class="answer"><small>They are waiting for you</small>${issue.choices.map((c, i) => choice(`answer:${i}`, sim.fillIn(c.label), c.hire && full ? full : c.hint && sim.fillIn(c.hint))).join('')}</div>`;
   }
   if (sim.whyQuiet) return `<div class="answer"><p class="none">${esc(sim.whyQuiet)}</p></div>`;
   if (p) {
@@ -108,7 +109,7 @@ function person(sim, p) {
   return {
     title: p.name,
     body: `<div class="card-of">${face(p.name)}<h3>${esc(p.name)}</h3><p>${ROLE[p.role][0]}, ${ROLE[p.role][1]}</p><em class="chip ${tone}">${now}</em></div>
-      <h3>Works on</h3>${work(sim, p)}${problem ? `<p class="says">${esc(sim.fill(problem.text, p))}</p>` : ''}
+      <h3>Works on</h3>${workPick(sim, p)}${work(sim, p)}${problem ? `<p class="says">${esc(sim.fill(problem.text, p))}</p>` : ''}
       ${p.last ? `<h3>Finished last</h3><p>${esc(p.last.name[0].toUpperCase() + p.last.name.slice(1))}</p>` : ''}
       <h3>Today</h3><p>${p.done ? esc(sim.doneText(p.done)) : 'Nothing yet'}</p>${sim.workNote(p) ? `<p>${esc(sim.workNote(p))}</p>` : ''}
       ${p.week?.length ? `<h3>The last days</h3><div class="last-days">${p.week.map(({ day, how }) => `<span class="${how}" aria-label="${DAYS[(day - 1) % 7]}: ${MARK[how][1]}">${DAYS[(day - 1) % 7]}<b>${MARK[how][0]}</b></span>`).join('')}</div>` : ''}`,
@@ -127,7 +128,8 @@ const toChat = () => {
 };
 export const teamChatClicks = {
   answer(i) {
-    const hires = g.sim.issueInfo?.choices[+i]?.hire;
+    const c = g.sim.issueInfo?.choices[+i],
+      hires = c?.hire || c?.seek;
     g.sim.answerIssue(+i);
     if (!hires) return again();
     g.save();

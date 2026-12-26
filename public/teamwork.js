@@ -273,6 +273,51 @@ export const ISSUES = [
     ],
   },
   {
+    id: 'another',
+    never: 1, // only comes when you begin a second product, see teamHears in rules/products.js
+    text: 'Another app? {it}? We are still busy with {other}. Too many changes, boss. Who works on what now?',
+    choices: [
+      {
+        label: 'You stay on {other}. I find new people for {it}',
+        hint: 'They remember it',
+        a: 10,
+        seek: 1,
+        say: ['Good. Then I can finish one thing in my life.'],
+      },
+      {
+        label: 'Everybody works on both for now',
+        hint: 'Both move, but they get tired',
+        a: -4,
+        both: 1,
+        say: ['So two jobs. And one salary?'],
+      },
+      { label: 'Trust me. I have a plan', a: -4, say: ['A plan. Okay. I liked the last plan too.'] },
+    ],
+  },
+  {
+    id: 'twice',
+    never: 1, // only comes from somebody who works on two products, see overworked in rules/products.js
+    text: 'Boss, I work on {it} and on {other}. That is two jobs, and I am paid for one. Can we talk?',
+    choices: [
+      {
+        label: 'You are right. 30% more from today',
+        hint: 'They get less tired of it',
+        a: 22,
+        raise: 0.3,
+        paid: 1,
+        say: ['Now it is two jobs and one and a half salaries. I can live with that.'],
+      },
+      {
+        label: 'Then do only {it} from now on',
+        hint: '{other} loses their work',
+        a: 8,
+        one: 1,
+        say: ['Thank you. Tell the other one that I loved it.'],
+      },
+      { label: 'Hold on a little longer', a: -14, say: ['A little. I write down the date.'] },
+    ],
+  },
+  {
     id: 'unpaid',
     never: 1, // only comes when you are in debt
     text: 'Boss, the money did not come today. Is there a problem?',

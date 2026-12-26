@@ -127,6 +127,18 @@ Naya is a member of the team with the role `social`. `manager.js` has her words,
 - `leftForYou` lists what only the player can decide. `isHers` says whose messages she may read.
 - She uses the same rules as the player (`answerComment`, `remark`, `post`, `writeInvestor`), with a last argument that says it was her. Then the needs of the player do not change.
 
+### Several products
+
+One startup can run more than one product. The team, the chat, the money, the office and your part of the company are shared. The rest belongs to a product: the list is `OWN` in `rules/products.js`.
+
+- The product in front is spread over `s` (`s.users`, `s.level`, ...), so most rules do not know that there are more. The others wait in `s.parked` with the same fields.
+- `inside(id, fn)` puts another one in front for a moment. `each(fn)` does it for all, `total(fn)` adds up. Use `each` for whatever happens by the clock.
+- A new field of a product goes into `OWN`. What is done once a day in a product goes into `s.daily`, not `s.today`.
+- A rule for later (`soon`) that is about one product goes into `LATER`. Then it remembers for which one it is.
+- Notifications about a page of one product get `in:<id>,` in front of their button. `alert` does that by itself, see `PAGES`.
+- `p.on` on a person has the products they work on, `p.task.in` the one of now. `forTask(p, fn)` runs a rule for that one.
+- `productBar` in `ui/products.js` is the row of buttons to change. Put it on every page that shows one product.
+
 ### The secretary
 
 Colette is a member of the team with the role `secretary`. Everything is in `s.sec`.

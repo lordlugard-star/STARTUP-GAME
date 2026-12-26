@@ -39,6 +39,7 @@ export const IDEAS = {
   chat: {
     no: 30,
     name: 'Yet another chat app',
+    brand: 'Kongossa',
     short: 'a new chat app',
     buyers: 'Nobody, really',
     build: 1,
@@ -59,6 +60,7 @@ export const IDEAS = {
   past: {
     no: 12,
     name: 'Past questions with an AI tutor',
+    brand: 'PastPal',
     short: 'past exam questions with an AI tutor',
     buyers: 'Students',
     build: 1,
@@ -79,6 +81,7 @@ export const IDEAS = {
   pay: {
     no: 1,
     name: 'Daily pay tracker for site workers',
+    brand: 'DayList',
     short: 'a daily pay list for your site',
     buyers: 'Site bosses',
     build: 1,
@@ -99,6 +102,7 @@ export const IDEAS = {
   invoice: {
     no: 11,
     name: 'Invoices and payment reminders',
+    brand: 'Remindo',
     short: 'invoices that remind people to pay',
     buyers: 'Freelancers',
     build: 1,
@@ -119,6 +123,7 @@ export const IDEAS = {
   shop: {
     no: 18,
     name: 'Stock and debt book for shops',
+    brand: 'BoutikBook',
     short: 'a phone book for your stock and debts',
     buyers: 'Shopkeepers',
     build: 1,
@@ -139,6 +144,7 @@ export const IDEAS = {
   savings: {
     no: 24,
     name: 'Savings group manager',
+    brand: 'NjangiBook',
     short: 'a clear record for your savings group',
     buyers: 'Savings groups',
     build: 2,

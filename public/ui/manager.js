@@ -45,7 +45,7 @@ function list(sim) {
       const d = today(sim, x) ? 'Today' : when(sim, x.t).replace(/^\d.*/, 'Today'),
         head = d === day ? '' : `<h3>${(day = d)}</h3>`,
         time = d === 'Today' ? when(sim, x.t) : '';
-      return `${head}<button class="did-it" data-do="${esc(x.go || 'social:manager')}"><span>${esc(x.text)}</span>${x.n ? `<em>+${x.n} user${x.n > 1 ? 's' : ''}</em>` : ''}<small>${time}</small></button>`;
+      return `${head}<button class="did-it" data-do="${esc(x.go || 'social:manager')}"><span>${esc(x.text)}</span>${x.n ? `<em>+${x.n} user${x.n > 1 ? 's' : ''}</em>` : ''}<small>${[x.of && esc(x.of), time].filter(Boolean).join(', ')}</small></button>`;
     })
     .join('');
 }

@@ -10,6 +10,7 @@ import { PLACES, PEOPLE } from './town.js';
 import { g, balance, store, load, setAside, KEY, SET } from './ui/state.js';
 import { esc, num, gainOf, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES, ROLE } from './ui/parts.js';
 import { WINDOWS } from './ui/windows.js';
+import { productClicks, productBar } from './ui/products.js';
 import { GAMES, play, stopGame } from './ui/games.js';
 import { OUTSIDE } from './ui/phone.js';
 import { socialClicks } from './ui/social.js';
@@ -488,6 +489,7 @@ function wire() {
       toast(`${v.name} said yes: ${usd(v.cash)} for ${v.ownershipGiven}% of the company`, 6000);
     }
     if (k === 'staff') syncStaff();
+    if (k === 'product') seen = null; // other numbers, but nobody came or left
     if (k === 'shop' || k === 'office') {
       if (k === 'office') g.world.endCloseUp(); // the desk of the old home
       const slot = k === 'shop' && balance.shop[v].slot;
@@ -1261,6 +1263,7 @@ for (const clicks of [
   nightClicks,
   liveClicks,
   guideClicks,
+  productClicks,
 ])
   for (const name in clicks) {
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
@@ -1409,6 +1412,11 @@ function drawPanels() {
     e.querySelector('i').style.width = v + '%';
   }
   $('mouth').setAttribute('d', MOUTH(g.sim.mood));
+  const bar = productBar(g.sim);
+  if ($('products').dataset.now !== bar) {
+    $('products').dataset.now = bar;
+    $('products').innerHTML = bar;
+  }
   const nx = g.sim.nextLevel,
     base = g.sim.launched ? g.sim.levelInfo.pointsToReach : 0;
   set('level', g.sim.launched ? `Level ${s.level}` : 'Not launched');
@@ -1454,6 +1462,11 @@ function drawPanels() {
   drawLecture(set);
   drawGoHome();
 }
+$('products').onclick = e => {
+  const b = e.target.closest('[data-do]');
+  if (b) CLICKS.workon(b.dataset.do.split(':')[1]);
+  drawPanels();
+};
 // Every school day, from the first hour until the doors close: go to class, or not.
 function drawClassCall(set) {
   const box = $('classCall'),
@@ -1952,8 +1965,8 @@ Object.assign(g, {
   showMenu,
   showApp: id => CLICKS.app(id),
   follow(go) {
-    const [name, arg] = go.split(':');
-    CLICKS[name](arg);
+    const [name, ...rest] = go.split(':');
+    CLICKS[name](rest.length ? rest.join(':') : undefined);
     g.sim.sawPage(go);
   },
 }); // for the windows that have their own file

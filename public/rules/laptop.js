@@ -68,8 +68,11 @@ export const rules = {
     });
   },
   // Something in the save that does not exist any more.
-  dropRun() {
+  dropParts() {
     this.s.appParts = this.s.appParts.filter(id => CHOICES[id]);
+  },
+  dropRun() {
+    this.dropParts();
     if (!TINY[this.s.run?.id]) this.s.run = null;
   },
 };

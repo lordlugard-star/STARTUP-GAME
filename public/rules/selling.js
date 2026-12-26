@@ -32,7 +32,7 @@ export const rules = {
 
   chooseIdea(id) {
     const s = this.s;
-    if (!s.ideas.includes(id) || s.idea === id) return;
+    if (!s.ideas.includes(id) || this.builtBy(id)) return;
     if (s.idea) {
       this.stopAds();
       this.stopTraffic();
@@ -56,6 +56,7 @@ export const rules = {
         project: null,
         projects: [],
       });
+      if (this.severalProducts) s.name = IDEAS[id].brand; // it was the name of that product only
     } // starting something else
     s.idea = id;
   },
@@ -89,7 +90,7 @@ export const rules = {
       fit = this.idea.fit[who],
       moods = Object.keys(MOODS);
     (s.met ||= {})[who] = 1;
-    s.today['sell:' + who] = 1;
+    s.daily['sell:' + who] = 1;
     s.needs.energy = clamp(s.needs.energy + B.energy, 1);
     s.talk = {
       who,

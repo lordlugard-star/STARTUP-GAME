@@ -1640,6 +1640,13 @@
   "helloFrom": 15,
   "keep": 80
  },
+ "products": {
+  "note": "Several products in one startup, see rules/products.js. most: how many at once. both: somebody who works on two: part is how much of a day each product gets, less is how they feel when you ask, relieved when it ends, night and nightPaid what it costs their mood each day, without and with more pay. asksAfter and asksAgain: days until they ask for more pay. knows: how much faster somebody is who built this kind of app before. back: a product from an older save comes back. levels: the users that it needs for each level.",
+  "most": 2,
+  "both": { "part": 0.6, "less": -3, "relieved": 5, "night": -5, "nightPaid": -1, "asksAfter": 2, "asksAgain": 4 },
+  "knows": 1.25,
+  "back": { "levels": [0, 40, 150, 600, 2500], "bugs": 6, "hype": 15 }
+ },
  "secretary": {
   "note": "Colette, the secretary, see rules/secretary.js. Her pay is under staff.roles.secretary. every: minutes between two times that she looks around. gap: minutes after your answer before she comes with something new. search: minutes to talk to everybody who looks for work. tries: mornings on which she looks for the same kind of person. daysLeft: with You decide, she only spends when enough is left for so many days. hungryAt: the Food at which she asks if you eat. meetFrom: how many people work for you when she writes for the first time. keep: how many messages stay.",
   "skill": 1.1,

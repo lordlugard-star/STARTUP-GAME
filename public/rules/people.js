@@ -7,6 +7,7 @@ export const rules = {
   // A message on the phone. who is a key of CONTACTS, CUSTOMERS or an investor's deal name.
   // need: is it important enough to come up on the screen? Without it, that depends on who writes, see alerts.js.
   tell(who, text, need) {
+    if (who === 'app') text = this.named(text);
     this.logLine({ who, text });
     this.alertOfMessage(who, text, need);
   },
@@ -38,7 +39,7 @@ export const rules = {
   },
 
   nameOf(id) {
-    if (id === 'app') return `${this.s.name}, bills`;
+    if (id === 'app') return this.severalProducts ? 'Your apps, bills' : `${this.s.name}, bills`;
     return (CONTACTS[id] || CUSTOMERS[id] || INVESTORS[id])?.name || id;
   },
 
@@ -83,7 +84,7 @@ export const rules = {
     if (!s.idea) return 'Choose an idea first';
     if ((s.people[circle] || 0) >= C.size) return 'All in';
     if (!this.contacts.some(c => c.id === C.lead)) return `Meet ${CUSTOMERS[C.lead].name}`;
-    return s.today['invite:' + circle] ? 'Tomorrow' : '';
+    return s.daily['invite:' + circle] ? 'Tomorrow' : '';
   },
 
   invite(circle) {
@@ -92,7 +93,7 @@ export const rules = {
       C = CIRCLES[circle],
       fit = this.idea.fit[C.lead],
       n = this.join(circle, Math.floor(this.rnd() * (this.b.circles.inviteMax[fit] + 1)));
-    s.today['invite:' + circle] = 1;
+    s.daily['invite:' + circle] = 1;
     const a = this.pick(FIRST_NAMES);
     this.tell(
       C.lead,

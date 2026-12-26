@@ -1234,6 +1234,60 @@ const look = async () => {
     click(a);
     check(a);
   }
+  // A second product next to the first one: begin it, share the team, change between them, and close it again.
+  {
+    const { sim } = game,
+      old = s.name,
+      idea = s.ideas.find(id => id !== s.idea);
+    Object.assign(s, { talk: null, pitch: null, visit: null, interview: null, queue: [], issue: null });
+    game.open('ideas');
+    check('ideas');
+    click(`pivot:${idea}`);
+    check('pivot');
+    click('replace');
+    check('replace');
+    game.open('pivot');
+    modal.querySelector('#product-name').value = '<b>Second</b>';
+    click(`newproduct:${idea}`);
+    if (sim.productList.length !== 2 || s.name !== '<b>Second</b>') bad.push('products: the second one did not begin');
+    check('whoworks');
+    const p = s.staff.find(p => !sim.isHelper(p));
+    if (p) {
+      click(`workfor:${p.id},${sim.productIds.join('+')}`);
+      if (!sim.worksTwice(p)) bad.push('products: nobody works on both');
+      check('whoworks, both');
+    }
+    sim.addPoints(70);
+    s.interview = null;
+    for (const go of ['dash:today', 'dash:product', 'app:ads', 'app:traffic', 'app:first', 'app:team', 'app:money']) {
+      game.follow(go);
+      check(`two products, ${go}`);
+    }
+    game.follow('dash:today');
+    const first = sim.productIds[0];
+    click(`workon:${first}`);
+    if (s.name !== old) bad.push('products: the button does not change the product');
+    check('dash of the first product');
+    game.follow(`in:${sim.productIds[1]},dash:product`);
+    if (s.name === old || game.modalOpen !== 'dash') bad.push('products: a notification opens the wrong product');
+    game.close();
+    game.drawPanels();
+    const pills = document.querySelectorAll('#products button');
+    if (pills.length !== 2) bad.push('products: no buttons on the screen');
+    game.follow('dash:product');
+    click('closeproduct');
+    check('closeproduct');
+    click('closenow');
+    if (sim.productList.length !== 1 || s.name !== old) bad.push('products: closing one goes wrong');
+    s.lost = { users: 180, from: 1, ideas: s.ideas.filter(id => id !== s.idea) };
+    game.follow('lost:');
+    check('lost');
+    click('bringback');
+    if (sim.productList.length !== 2) bad.push('products: the old one did not come back');
+    check('dash after it came back');
+    sim.closeProduct(sim.productIds[1]);
+    game.close();
+  }
   // The Music app: every song loads, is long enough for its loop, and plays.
   const { TRACKS } = await import('./tracks.js');
   document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
