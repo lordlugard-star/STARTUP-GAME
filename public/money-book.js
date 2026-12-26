@@ -26,6 +26,7 @@ export const BOOK = {
   treat: ['Treats for your team', 'You paid for everybody'],
   ads: ['Your ads', 'They take a part of the day’s money every hour'],
   crowd: ['A bigger server', 'For the day when everybody came at once'],
+  freeweek: ['Free weeks', 'Your code promised them to people who pay'],
   servers: ['Servers', 'The computers that run your app. More people cost more, every night'],
   light: ['Electricity', 'Your machines use it all night'],
   repair: ['Repairs', 'Something broke'],

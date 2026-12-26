@@ -40,6 +40,7 @@ import * as machines from './rules/machines.js';
 import * as world from './rules/world.js';
 import * as laptop from './rules/laptop.js';
 import * as payButton from './rules/pay-button.js';
+import * as programs from './rules/programs.js';
 import * as training from './rules/training.js';
 import * as night from './rules/night.js';
 import * as progress from './rules/progress.js';
@@ -97,6 +98,7 @@ export const SUBJECTS = [
   machines,
   laptop,
   payButton,
+  programs,
   training,
   night,
   offers,
@@ -231,6 +233,8 @@ export class Sim {
     this.dropProgress();
     this.dropTraffic();
     this.dropAds();
+    this.dropPrograms();
+    this.upgradePayButton();
     this.dropRaise();
     this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
@@ -591,6 +595,7 @@ export class Sim {
     this.nightTick();
     this.each(() => {
       this.payTick(min);
+      this.programsTick();
       this.adTick(min);
       this.floodTick(min);
     });
@@ -801,7 +806,9 @@ export class Sim {
     this.hypeNight();
     if (s.spread) {
       this.bugsNight();
-      s.users -= s.users * this.leavingPart;
+      const lost = s.users * this.leavingPart;
+      s.users -= lost;
+      this.programsNight(lost);
     }
     if (this.launched && s.spread) {
       const n = this.joining(s.users, s.hype);
@@ -813,7 +820,7 @@ export class Sim {
       name = s.name;
     this.book(income, 'users', this.severalProducts ? name : '');
     this.book(-servers, 'servers');
-    this.payNight(income);
+    this.payNight();
     this.customersNight();
     this.adsNight();
     s.hype *= P.hypeKeptOvernight;
@@ -899,6 +906,7 @@ export class Sim {
     this.each(() => {
       this.customersMorning();
       this.payMorning();
+      this.programsMorning();
     });
     this.teamMorning();
     this.pitchMorning();

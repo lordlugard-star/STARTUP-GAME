@@ -83,10 +83,10 @@ const THINGS = [
   {
     id: 'pay',
     first: 1,
-    text: 'Repair your Pay button',
-    note: 'Nobody can pay you now',
+    text: 'Repair the payments',
+    note: 'Fix some bugs. Nobody can pay you now',
     when: s => !!s.s.payButton.down,
-    go: () => g.follow('laptop:pay'),
+    go: () => g.follow('laptop:bugs'),
   },
   {
     id: 'fix',

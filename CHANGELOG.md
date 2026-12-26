@@ -2,6 +2,23 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.54.0, 26 December 2026: your code in Python runs your startup
+What you see
+- A new program on your laptop, Python. You write a few lines, press Run, and your own users answer, one after the other.
+- Three programs: bring back people who went quiet, get the money that people owe you, and answer their messages. You choose in a sentence and the game writes the Python with the meaning of every line, or you type it yourself.
+- “See who gets it” shows who your code would write to, before you send anything.
+- Mistakes have consequences. Without the `if`, everybody gets the message: people who paid are angry, some take the free week, some leave, and somebody writes about it on Social.
+- When you like it, it runs every morning. The same people get tired of the same message, so look at it again after some days.
+- A mistake in the code says the line, what Python calls it, and what is wrong in plain words.
+- The game where you built a Pay button is gone. If you had one, it keeps earning what it did.
+- Many bugs can still stop your payments. Now you repair that by fixing 3 bugs, or a tester does it.
+
+What changed in the code
+- New: `python.js` (a small, safe Python), `programs.js`, `rules/programs.js`, `ui/programs.js`, `tests/python.test.js`, `tests/programs.test.js` and `programs` in `balance.json`.
+- Gone: `pay-button.js` and `ui/pay-button.js`. `rules/pay-button.js` only has what old saves need and the days without payments.
+
+Saves that you already have still work.
+
 ## 0.53.0, 26 December 2026: investors ask something new each time
 What you see
 - 35 new questions from investors who visit you, so 45 in all. Fifteen of the new ones only come when they are true for you: your bugs, your school, your price, your team, your money.

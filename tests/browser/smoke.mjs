@@ -880,53 +880,58 @@ const look = async () => {
     click(`laptop:${at}`);
     check(`the laptop, ${at}`);
   }
-  // The Pay button, from an empty page to the first customer, and the day when it breaks.
-  const paid = { level: s.level, users: s.users, price: s.price, idea: s.idea };
-  Object.assign(s, { idea: 'past', price: null, level: Math.max(1, s.level), users: Math.max(20, s.users) });
-  s.payButton = { ...s.payButton, stage: 'new', since: 0, order: [], checks: [], bug: '', flaw: '', down: null };
-  s.queue = [{ id: 'build', on: true, m: 1, k: s.nid++ }];
-  const W2 = s.payButton,
-    badLine = () => game.sim.payCode.find(l => game.sim.payLineIsWrong(l.id)).id,
-    repair = async () => {
-      click(`payline:${badLine()}`);
-      check('the Pay button, the bad line');
-      click('payfix:0');
+  // Python on the laptop: every program from its sentence, typed by hand, with a mistake, and every morning.
+  const coded = { level: s.level, users: s.users, price: s.price, idea: s.idea };
+  Object.assign(s, { idea: 'past', price: null, level: Math.max(1, s.level), users: Math.max(200, s.users) });
+  s.python = { ...s.python, day: 0, people: [], inbox: [], list: {} };
+  const ends = () => until(() => button('pychange'), 'the end of the run'),
+    set = (key, v) => {
+      const el = modal.querySelector(`[data-py="${key}"]`);
+      el.value = v;
+      el.dispatchEvent(new window.Event('change', { bubbles: true }));
     };
-  game.follow('laptop:pay');
-  check('the Pay button, new');
-  click('paystart');
-  check('the Pay button, how it looks');
-  click('paylook:color,blue');
-  click('paylook:label,Pay {price}');
-  click('paynext');
-  for (const id of ['take', 'open', 'thank']) click(`paystep:${id}`);
-  check('the Pay button, written');
-  click('paytap');
-  await until(() => W2.stage === 'hunt' && button('payline:name'), 'the first tap');
-  check('the Pay button, it does not work');
-  await repair();
-  check('the Pay button, it works');
-  click('paycheck:twice');
-  await until(() => button(W2.bug ? 'payline:name' : 'payship'), 'the test');
-  check('the Pay button, a test');
-  if (W2.bug) await repair();
-  click('payship');
-  await until(() => button('paydone'), 'the first customer');
-  check('the Pay button, shipped');
-  click('paydone');
-  s.t = Math.floor(s.t / 1440) * 1440 + 11 * 60;
-  if (!s.queue[0]) s.queue = [{ id: 'build', on: true, m: 1, k: s.nid++ }];
-  game.sim.payBites({ since: W2.since, flaw: W2.flaw || undefined });
-  await until(() => button('payline:name'), 'the day it breaks');
-  check('the Pay button, broken');
-  game.follow(`social:${W2.down.post}`);
-  check('Social, somebody could not pay');
-  game.follow('laptop:pay');
-  await repair();
-  if (W2.down) bad.push('the Pay button is still broken');
+  game.follow('laptop:python');
+  check('Python, the list');
+  for (const id of ['back', 'paid', 'help']) {
+    game.follow('laptop:python');
+    if (button('pyopen:')) click('pyopen:');
+    click(`pyopen:${id}`);
+    check(`Python, ${id}`);
+    click('pylook');
+    await ends();
+    check(`Python, ${id}, who gets it`);
+    click('pychange');
+    if (id !== 'help') set('who', 'all');
+    click('pyrun');
+    await ends();
+    check(`Python, ${id}, it ran`);
+    click('pydaily');
+    check(`Python, ${id}, every morning`);
+  }
+  if (game.sim.programsOn.length !== 3) bad.push('not every program runs every morning');
+  click('pyopen:');
+  click('pyopen:back');
+  set('say', 'own');
+  check('Python, your own words');
+  click('pycode');
+  const area = modal.querySelector('#pycode');
+  area.value = 'for user in my_users:\n    if user.days_quite > 3:\n        send(user, "Hi")';
+  area.dispatchEvent(new window.Event('input', { bubbles: true }));
+  check('Python, typed');
+  click('pyrun');
+  await ends();
+  if (!/days_quiet/.test(modal.textContent)) bad.push('the mistake in the code is not explained');
+  check('Python, a mistake');
+  click('pychange');
+  click('pycode');
+  click('pyopen:');
+  game.sim.payBites();
+  game.follow('laptop:bugs');
+  check('the bugs, nobody can pay');
+  s.payButton.down = null;
   game.follow('laptop:app');
-  check('your app with its Pay button');
-  Object.assign(s, paid);
+  check('your app');
+  Object.assign(s, coded);
   // Your own training: pick, record, listen, test and plan.
   s.lab.open = s.lab.open.filter(x => x !== 'rhythm');
   game.follow('train:examples');

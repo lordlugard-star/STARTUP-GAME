@@ -55,7 +55,7 @@ export const rules = {
     const C = this.b.customers,
       { share, afford } = this.priceInfo;
     if (!share) return 0;
-    const helped = this.payButtonShare + C.featurePays * this.helps('pay') + this.boost('design'),
+    const helped = this.easyPayShare + C.featurePays * this.helps('pay') + this.boost('design'),
       bugs = Math.min(C.bugsHideMax, C.bugsHide * this.s.bugs);
     return Math.max(0.05, share + helped - bugs) * afford;
   },
@@ -75,7 +75,7 @@ export const rules = {
       next = this.nextLevel,
       canAdd = s.toShip && this.app.features.some(f => f.help === 'pay' && !s.shipped.includes(f.id));
     return [
-      ['button', this.payOpen ? more(B.share + B.goodLook) : 0],
+      ['code', this.whyPrograms ? 0 : more(Math.max(0, B.share + B.goodLook - this.easyPayShare))],
       ['bugs', more(Math.min(C.bugsHideMax, C.bugsHide * s.bugs))],
       ['feature', canAdd ? more(C.featurePays) : 0],
       ['level', next ? s.users * this.payingShare * this.payEach * (this.usualPriceAt(next) / this.usualPrice - 1) : 0],

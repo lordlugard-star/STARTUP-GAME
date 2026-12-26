@@ -9,6 +9,7 @@ export const SOURCES = {
   team: 'Your team',
   alone: 'They found you by themselves',
   events: 'Things that happened',
+  code: 'Your code brought them back',
   flood: 'A link that you do not know',
 };
 // Under your comment on somebody else's post.

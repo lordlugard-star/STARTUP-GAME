@@ -11,7 +11,7 @@ export const SPENT = {
   run: [
     'Running the app',
     'Servers, the office, electricity, training',
-    ['servers', 'crowd', 'office', 'light', 'repair', 'training', 'customers'],
+    ['servers', 'crowd', 'office', 'light', 'repair', 'training', 'customers', 'freeweek'],
   ],
   gear: ['Things you bought', 'Computers, machines, furniture', ['bought']],
   you: [

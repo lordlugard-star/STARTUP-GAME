@@ -69,7 +69,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `offers.js` | Showing your AI, the letters of the labs with their small print, and every ending of that story. Spoilers |
 | `night.js` | The training nights: what goes wrong, the fixes, what builders say, and how a good or a failed AI answers |
 | `ads.js`, `traffic.js` | Ads: who sees them and what they say. Where people come from, and what a promoter tells you. Spoilers |
-| `pay-button.js` | The Pay button that you build by hand: its code in plain words, what can be wrong, the tests |
+| `programs.js` | Your programs in Python: the sentences that write them, what people answer, the messages that come in |
 | `training.js` | Training your own AI: where examples come from, what can be wrong with a recording, and its sounds |
 | `founder-posts.js` | What builders and investors from `builders.js` post on Social |
 | `world-stories.js` | The stories that run on Social by themselves, and what people write when something happens |
@@ -107,11 +107,17 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
 ### The laptop and the Shop
 
 - `ui/laptop.js` draws the laptop screen, and `rules/laptop.js` decides what a click gives: `laptopClick` helps the work that goes on now, `startRun` and `trainTick` train a small model.
-- `ui/pay-button.js` draws the page where you build the Pay button, `rules/pay-button.js` has every step of it in `s.payButton`, and `pay-button.js` its code and its faults.
-  - `payCode` gives the code as it is now. A fault changes one line of it (`FAULTS`), so what you read is always what is wrong.
-  - `bug` is the fault you look for, `flaw` one that you do not know about yet. `payBites` turns a flaw, or many bugs, into a day without payments, and `payPart` takes it off the income.
-  - To add a fault, add an entry to `FAULTS`. One that a test finds also needs a `post` and a test in `CHECKS`.
 - `ui/shop.js` lists what Vidya sells, and `ui/machines.js` shows one machine from close by. `machines.js` has their words, `shop` in `balance.json` their prices.
+
+### Your programs in Python
+
+`python.js` reads and runs a small Python: `for`, `if`, `elif`, `else`, sums, texts, f-texts and calls. It knows nothing of the game. `parse` makes a tree, `run` walks through it with only the names that you give it, and `explain` says each line in plain words. What the player types never runs as JavaScript, and a program that does not stop is stopped (`MOST_STEPS`).
+
+- `PROGRAMS` in `programs.js` has the programs. `code` makes the Python from the choices of the sentence. To add one, add an entry there and its sentence in `ui/programs.js`.
+- `runProgram(id, { dry, auto })` in `rules/programs.js` runs one on the people of `codePeople`, some of your users by name. `codeWeight` says for how many one name stands. `dry` only looks and changes nothing.
+- `codeSend`, `codeReply` and `codeCall` decide what a message does to one person. `codeTone` reads how a text is written. A new function for the player goes into `names` in `runProgram`, `SAY_IT` and `CAN_USE`.
+- `s.python.away` counts who went quiet, so nobody comes back who did not leave. `pays` and `helped` are what the programs do for the money (`easyPayShare`) and for the users who stay (`codeKeeps`). Both fade when a program does not run.
+- `payBites` in `rules/pay-button.js` stops the payments on a day with many bugs, and `payPart` takes it off the income.
 
 ### The day of the team
 

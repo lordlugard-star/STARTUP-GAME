@@ -44,18 +44,19 @@ export const PROGRESS = {
     },
     said: ['The first one is the hardest.', 'Frame that message!', 'One today. Then two. That is how it goes.'],
   },
-  paybutton: {
-    when: sim => sim.s.payButton.since > 0,
-    what: 'You built a Pay button',
+  python: {
+    when: sim => sim.programsOn.length > 0,
+    what: 'Your own code works for you',
     say: {
-      honest: 'I built the Pay button of {app} myself. One line was wrong. It took me long to see it.',
-      proud: 'You can pay in {app} now. One tap. I made that tap.',
-      help: '{app} has a Pay button now. Please try to break it, before somebody else does.',
+      honest:
+        'I wrote a small program for {app}. The first version wrote to the wrong people. The second one is better.',
+      proud: 'I slept until nine. My code got up at seven.',
+      help: 'My first Python program runs every morning for {app}. What should the next one do?',
     },
     said: [
-      'I tapped it. It really took my money. Congratulations?',
-      'You wrote that code yourself?',
-      'Now my excuses are finished.',
+      'So it was your computer that wrote to me?',
+      'Can it wake up my brother too?',
+      'You forgot an "if" once. We all remember.',
     ],
   },
   hundred: {
