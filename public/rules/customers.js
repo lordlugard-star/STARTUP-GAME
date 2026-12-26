@@ -29,7 +29,10 @@ export const rules = {
   },
   get lossBoost() {
     return (
-      this.priceInfo.leave * (1 - this.b.customers.featureKeeps * this.helps('keep')) * (1 - this.boost('security'))
+      this.priceInfo.leave *
+      (1 - this.b.customers.featureKeeps * this.helps('keep')) *
+      (1 - this.boost('security')) *
+      this.codeKeeps
     );
   },
 

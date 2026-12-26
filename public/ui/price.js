@@ -41,7 +41,7 @@ const verdictOf = (sim, id) =>
   );
 // How to earn more: [what to do, where the button goes].
 const WAYS = {
-  button: ['Build a Pay button, so that paying is easy', 'laptop:pay'],
+  code: ['Write a program that asks people for your money', 'laptop:python'],
   bugs: ['Fix all the bugs', 'act:fix'],
   feature: ['Add a feature that helps people pay', 'dash:product'],
   level: ['Reach the next level, then ask for more', 'act:build'],

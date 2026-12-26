@@ -3,7 +3,6 @@
 // for each of them and does not have to know that there are more. The team, the chat, the office, the money and your part
 // of the company are shared. The numbers are under products in balance.json.
 import { IDEAS, CIRCLES } from '../story.js';
-import { STEPS } from '../pay-button.js';
 import { SWITCH } from '../team-life.js';
 import { DAY, clamp } from './common.js';
 
@@ -11,7 +10,7 @@ import { DAY, clamp } from './common.js';
 export const OWN = [
   ...['sid', 'name', 'since', 'idea', 'points', 'level', 'bugs', 'hype', 'users', 'history', 'people', 'spread'],
   ...['sales', 'sold', 'accounts', 'price', 'shipped', 'toShip', 'inbox', 'seenAsks', 'askedBy', 'strict', 'bugsTold'],
-  ...['project', 'projects', 'appParts', 'payButton', 'dms', 'ads', 'traffic', 'daily'],
+  ...['project', 'projects', 'appParts', 'payButton', 'python', 'dms', 'ads', 'traffic', 'daily'],
 ];
 // Rules that run later (see soon.js) and are about one product. The others are about you or the team.
 const LATER = new Set([
@@ -325,13 +324,7 @@ export const rules = {
       spread: lost.users >= this.b.circles.spreadAt,
       history: s.history.map(([cash, users], i, all) => [cash, i < all.length - old ? users : lost.users]),
     });
-    if (s.progress.seen?.includes('paybutton'))
-      Object.assign(x.payButton, {
-        stage: 'live',
-        order: Object.keys(STEPS),
-        since: Math.max(1, s.t - DAY),
-        told: true,
-      });
+    if (s.progress.seen?.includes('paybutton')) x.payButton.since = Math.max(1, s.t - DAY);
     Object.assign(s, { since: Math.max(s.since, lost.from), lost: null });
     s.parked.push(x);
     this.inside(x.sid, () => {
@@ -381,6 +374,7 @@ export const rules = {
         this.dropTraffic();
         this.dropAds();
         this.dropParts();
+        this.dropPrograms();
         if (!this.project) s.project = null;
       });
   },
