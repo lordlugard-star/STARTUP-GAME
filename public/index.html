@@ -101,9 +101,10 @@
       </span>
     </section>
 
-    <aside id="sec" aria-label="Your secretary" hidden>
+    <aside id="sec" aria-label="The people you can write to" hidden>
       <section id="sec-pop" class="card" aria-live="polite" hidden></section>
       <section id="sec-chat" class="card" hidden>
+        <nav id="sec-who" aria-label="Who you write to"></nav>
         <header>
           <img src="people/colette.webp" alt="" width="40" height="40" /><span><b></b><small></small></span
           ><button data-sec="page">Her work</button><button data-sec="shut" aria-label="Close the chat">✕</button>
@@ -116,11 +117,11 @@
             maxlength="200"
             autocomplete="off"
             placeholder="Tell her what to do"
-            aria-label="Write to your secretary"
+            aria-label="Tell her what to do"
           /><button class="go">Send</button>
         </form>
       </section>
-      <button id="sec-open" data-sec="open" aria-label="Write to your secretary">
+      <button id="sec-open" data-sec="open" aria-label="Write to the people who help you">
         <img src="people/colette.webp" alt="" width="54" height="54" /><em hidden></em>
       </button>
     </aside>

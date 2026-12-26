@@ -2,6 +2,23 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.49.0, 26 December 2026: orders for Naya
+What you see
+- You write to Naya and tell her what to do, in your own words: “Go and look for founders and investors, message them and pitch them”. She does it before her normal work, and tells you who said yes.
+- She writes to the investors that you know, and finds private investors that you do not know. When one says yes, the offer comes up on the screen with two buttons. Only you can sign. After one of them, the next wants to see that you grew.
+- She writes to other founders. Some try your app and write about you on Social, and that brings people.
+- She sends your link to new people, answers your comments and messages, comments under other posts, and posts for you, also your own words: “Post: we are live!”
+- Name somebody, and she writes to that person: “Write to Amina”. Say “every day”, and she does it each morning. Say “stop”, and she stops.
+- “What did you do today?” gives you the list, with who still has to answer.
+- Naya and Colette share the round button on the screen. When both work for you, you change between them at the top of the chat. Colette also passes things on: “Tell Naya to find investors”.
+- She never spends your money, and she says so when you ask her for an ad.
+
+What changed in the code
+- New: `orders.js`, `rules/orders.js`, `tests/orders.test.js` and `orders` in `balance.json`.
+- `ui/secretary.js` now draws the chat of both. `WHO` says whose it is.
+
+Saves that you already have still work. If Naya works for you already, she tells you once that you can give her orders.
+
 ## 0.47.0, 26 December 2026: companies that raise money for you
 What you see
 - A new app on your phone, Funding, with three companies that look for investors for startups. They differ in price, in how well they are known, and in how honest they are. You can ask a founder who worked with them before you sign.

@@ -3,6 +3,15 @@ export const DAY = 1440;
 export const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; // day 1 is a Monday
 export const money = n => (Math.round(n) < 0 ? '-' : '') + Math.abs(Math.round(n)).toLocaleString('en') + ' FCFA';
 export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+// What somebody typed, in small letters and without accents.
+export const plain = t =>
+  t
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 // Fills {words} in a text.
 export const put = (text, words) => text.replace(/\{(\w+)\}/g, (_, k) => words[k]);
 

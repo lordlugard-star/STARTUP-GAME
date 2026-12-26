@@ -42,6 +42,7 @@ const HIRE = '(hire|find|get|need|want|look for|looking for|search|recruit|bring
   };
 export const roleIn = text => Object.keys(WHO).find(r => WHO[r].test(text)) || '';
 export const ORDERS = [
+  ['naya', /^(please )?(tell|ask|say to|write to|inform) naya\b/],
   ['remind', /\b(remind|reminder|rappelle|wake me)\b/],
   // "you decide who we hire", "ask me before you hire", "stop hiring"
   [
@@ -115,7 +116,8 @@ export const SAYS = {
   no: ['Fine. We leave it.', 'As you like, boss.', 'Good, not today.'],
   nothing: 'There was nothing to say yes to. What do you need?',
   call: 'Calls you make yourself, boss. Mum hears it when it is me. Her number is in your Contacts.',
-  social: 'Social is Naya’s, and she has it. Look at her page to see what she did.',
+  social: 'Social is Naya’s, and she has it. Write to her, or I tell her: “Tell Naya to find investors”.',
+  naya: 'I told Naya. Her answer is in her own chat.',
   solo: 'You said that you build alone. Change it in the Team app first, and I call people the same minute.',
   noTeam: 'There is no team yet, only you and me. Shall I find somebody? Tell me: a builder, a tester or a promoter.',
   home: 'They are at home now. I tell them when they are back.',

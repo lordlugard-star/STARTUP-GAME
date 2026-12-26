@@ -79,6 +79,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `teamwork.js`, `team-life.js` | Team chat: problems that wait for you, and the day of the team: work, being stuck, help, talk |
 | `ways.js`, `family.js` | Working alone or in a team, money from home |
 | `secretary.js` | Colette, the secretary: her duties, the orders that she understands, and her words |
+| `orders.js` | What you can tell Naya to do, how she understands it, and what she says |
 | `manager.js` | Naya, the social media manager: her attributes, skills, posts and answers |
 | `money-book.js` | The name and the reason of every line in the money list |
 | `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
@@ -127,6 +128,15 @@ Naya is a member of the team with the role `social`. `manager.js` has her words,
 - `managerDoes(skill)` says if something is hers. What makes a notification or a number on an app asks it first, see `newForYou` and `unreadForYou`.
 - `leftForYou` lists what only the player can decide. `isHers` says whose messages she may read.
 - She uses the same rules as the player (`answerComment`, `remark`, `post`, `writeInvestor`), with a last argument that says it was her. Then the needs of the player do not change.
+
+### Orders for Naya
+
+You write to her as to Colette, and `ui/secretary.js` draws both chats (`WHO`). Her chat and jobs are in `s.orders`.
+
+- `understands(t, text)` in `rules/orders.js` turns your words into jobs, more than one at a time. `JOBS` in `orders.js` has how she hears each one. To teach her one, add an entry there, a rule `order_for_<name>`, and a line in `tests/orders.test.js`.
+- `ordersTick` does the jobs one step at a time, before her normal work. A step returns true when it did something, and false ends the job.
+- Answers come later through `soon` (`orderAnswer`, `linkAnswer`). `jobHears` counts them, and `jobEnds` tells you when the last one came.
+- Private investors are only an offer in `s.orders.offers`. `whyAngel` says when the next one would talk to you.
 
 ### Several products
 

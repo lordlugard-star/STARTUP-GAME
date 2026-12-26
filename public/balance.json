@@ -1634,6 +1634,24 @@
   "knows": 1.25,
   "back": { "levels": [0, 40, 150, 600, 2500], "bugs": 6, "hype": 15 }
  },
+ "orders": {
+  "note": "What you tell Naya to do, see rules/orders.js. every: minutes between two things that she does for an order. perDay: how many people she finds or writes to a day on your orders, on top of her normal work. answer: minutes until they answer. founder: yes is the chance that another founder likes your app, less for each bug, and people, fans, hype and likes are what it brings. angel: a private investor. from: the users they want to see, growth: how much more the next one wants to see, yes: the chance for a weak, okay or strong start, cash plus perUser for each user is what they give for own % of the company, keep: below this % they stop, days: how long an offer stays. keep: how many messages stay.",
+  "every": [3, 6],
+  "perDay": { "investors": 3, "founders": 4, "users": 6, "others": 5 },
+  "answer": [40, 180],
+  "founder": { "yes": 0.4, "perBug": 0.01, "people": [2, 7], "fans": [4, 12], "hype": 4, "likes": [30, 300] },
+  "angel": {
+   "from": 20,
+   "growth": 1.5,
+   "yes": [0.04, 0.15, 0.3],
+   "cash": [20000, 35000],
+   "perUser": 120,
+   "own": 2,
+   "keep": 50,
+   "days": 2
+  },
+  "keep": 80
+ },
  "secretary": {
   "note": "Colette, the secretary, see rules/secretary.js. Her pay is under staff.roles.secretary. every: minutes between two times that she looks around. gap: minutes after your answer before she comes with something new. search: minutes to talk to everybody who looks for work. tries: mornings on which she looks for the same kind of person. daysLeft: with You decide, she only spends when enough is left for so many days. hungryAt: the Food at which she asks if you eat. meetFrom: how many people work for you when she writes for the first time. keep: how many messages stay.",
   "skill": 1.1,

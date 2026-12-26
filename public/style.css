@@ -6763,6 +6763,48 @@ body.no-startup #school hr {
   background: #ffffff22;
   border-radius: 12px;
 }
+#sec-who {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+}
+#sec-who[hidden] {
+  display: none;
+}
+#sec-who button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: #e8eef0;
+}
+#sec-who button[aria-pressed='true'] {
+  outline: 2px solid var(--teal);
+}
+#sec-who em {
+  margin-left: auto;
+  padding: 0 8px;
+  font-style: normal;
+  color: #fff;
+  background: var(--coral);
+  border-radius: 12px;
+}
+#sec[data-who='naya'] #sec-chat header {
+  background: #4b2a94;
+}
+#sec[data-who='naya'] #sec-chat header small {
+  color: #ddd2fa;
+}
+#sec-list button {
+  min-height: 44px;
+  margin: 6px 0 4px;
+  padding: 0 16px;
+  background: #fff;
+  border-radius: 12px;
+}
 #sec-list {
   flex: 1;
   min-height: 60px;

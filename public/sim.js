@@ -47,6 +47,7 @@ import * as live from './rules/live.js';
 import * as traffic from './rules/traffic.js';
 import * as ads from './rules/ads.js';
 import * as manager from './rules/manager.js';
+import * as orders from './rules/orders.js';
 import * as secretary from './rules/secretary.js';
 import * as products from './rules/products.js';
 import { SOURCES } from './training.js';
@@ -101,6 +102,7 @@ export const SUBJECTS = [
   traffic,
   ads,
   manager,
+  orders,
   secretary,
   products,
 ];

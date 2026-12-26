@@ -3,7 +3,7 @@
 import { SECRETARY, DUTIES, MODES, ORDERS, YES, NO, SAYS, roleIn } from '../secretary.js';
 import { STUCK_SAY } from '../team-life.js';
 import { WORKPLACES } from '../workplaces.js';
-import { DAY, WEEK, money, put } from './common.js';
+import { DAY, WEEK, money, plain, put } from './common.js';
 
 // chat: { t, me, text, loud }, loud comes up on the screen. new: how many you did not read. q: her open question,
 // { kind, t, in: the product, ... }, see KINDS. looks: who she searches for, { role, at, how, n, from, tries }. duty: how she does each of
@@ -16,14 +16,6 @@ export const fields = () => ({
 });
 
 const ROLES = { builder: 'developer', tester: 'tester', promoter: 'promoter' };
-const plain = t =>
-  t
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[’']/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 const two = n => String(Math.floor(n)).padStart(2, '0');
 const say = (label, act, hint = '', why = '') => ({ label, act, hint, why });
 
@@ -282,9 +274,6 @@ export const rules = {
     const { chat } = this.s.sec;
     chat.push({ t: Math.floor(this.s.t), ...m });
     if (chat.length > this.b.secretary.keep) chat.shift();
-  },
-  secRead() {
-    this.s.sec.new = 0;
   },
   // The choices under her open question, or [].
   get secChoices() {
@@ -722,8 +711,6 @@ export const rules = {
         '',
       )
       .replace(/^(that|to|:|,)\s*/i, '');
-    if (/\bnaya\b/.test(t) && this.manager)
-      return 'Naya reads everything. Switch her jobs on or off on her page, she does the rest.';
     if (!this.seated.length) return SAYS.noTeam;
     if (!words) return 'Tell them what?';
     const p = this.personIn(t),
@@ -760,6 +747,14 @@ export const rules = {
   },
   order_report(t, text, about) {
     return this.numbersNow(!!about);
+  },
+  // "Tell Naya to find investors"
+  order_naya(t, text) {
+    if (!this.manager) return this.secAsks({ kind: 'naya' }, true);
+    const words = text.replace(/^.*?\bnaya\b[\s,:]*((to|that|she should)\b)?\s*/i, '');
+    if (!words) return 'Tell her what?';
+    this.nayaOrder(words);
+    return SAYS.naya;
   },
   order_social() {
     return this.manager ? SAYS.social : this.secAsks({ kind: 'naya' }, true);
