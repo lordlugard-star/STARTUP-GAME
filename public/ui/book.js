@@ -3,6 +3,7 @@ import { money, WEEK } from '../sim.js';
 import { BOOK } from '../money-book.js';
 import { g, balance } from './state.js';
 import { esc, num } from './parts.js';
+import { priceLink } from './price.js';
 
 const NAMES = 3; // how many names a line shows
 const nameOf = l => BOOK[l.id][0],
@@ -19,7 +20,7 @@ const part = (title, lines) =>
         .sort((a, b) => Math.abs(b.n) - Math.abs(a.n))
         .map(
           l =>
-            `<div class="line"><span>${esc(nameOf(l))}<small>${esc(why(l))}</small></span><b class="${l.n < 0 ? 'neg' : 'yes'}">${signed(l.n)}</b></div>`,
+            `<div class="line"><span>${esc(nameOf(l))}<small>${esc(why(l))}</small>${l.id === 'users' ? priceLink() : ''}</span><b class="${l.n < 0 ? 'neg' : 'yes'}">${signed(l.n)}</b></div>`,
         )
         .join('')}`
     : '';

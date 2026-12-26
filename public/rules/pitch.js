@@ -57,7 +57,7 @@ export const rules = {
       owed: this.owed,
       own: s.own,
       bugs: Math.round(s.bugs),
-      price: s.price,
+      price: this.priceKind,
       sales: s.sales,
       staff: s.staff.length,
       cash: s.cash,

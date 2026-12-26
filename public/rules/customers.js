@@ -1,11 +1,10 @@
-// Your product as a business: who pays, who owes you, what they write to you, the price and the features.
+// Your product as a business: who pays, who owes you, what they write to you and the features. The price is in price.js.
 import { APPS, PAYERS, PAYER_KIND } from '../apps.js';
 import { CUSTOMERS, CIRCLES, FIRST_NAMES } from '../story.js';
 import { money } from './common.js';
 
 export const fields = () => ({
   accounts: [],
-  price: 'fair',
   shipped: [],
   toShip: 0,
   inbox: [],
@@ -18,38 +17,12 @@ export const rules = {
   get app() {
     return APPS[this.s.idea];
   },
-  get priceInfo() {
-    return this.b.customers.prices[this.s.price];
-  },
 
   /* ---- everybody who uses it ---- */
   // How many features and big projects of one kind you have added. See help in apps.js.
   helps(kind) {
     const count = (list, ready) => list.filter(f => f.help === kind && ready.includes(f.id)).length;
     return count(this.app?.features || [], this.s.shipped) + count(this.bigProjects, this.s.projects);
-  },
-  // The part of your users who pay, from 0 to 1.
-  get payingShare() {
-    const C = this.b.customers;
-    if (!this.priceInfo.share) return 0;
-    return Math.max(
-      0.05,
-      this.priceInfo.share +
-        this.boost('design') +
-        this.payButtonShare +
-        C.featurePays * this.helps('pay') -
-        Math.min(C.bugsHideMax, C.bugsHide * this.s.bugs),
-    );
-  },
-  get paying() {
-    return this.launched ? Math.floor(this.s.users * this.payingShare) : 0;
-  },
-  get payEach() {
-    return this.launched
-      ? (this.levelInfo.incomePerUserPerDay / this.b.customers.prices.fair.share) *
-          this.priceInfo.pays *
-          (1 + this.boost('economics'))
-      : 0;
   },
   get growthBoost() {
     return this.priceInfo.grow * (1 + this.b.customers.featureGrows * this.helps('grow')) * (1 + this.boost('data'));
@@ -58,15 +31,6 @@ export const rules = {
     return (
       this.priceInfo.leave * (1 - this.b.customers.featureKeeps * this.helps('keep')) * (1 - this.boost('security'))
     );
-  },
-
-  whyPrice(id) {
-    return this.s.price === id ? 'Now' : this.s.daily.price ? 'Changed today' : '';
-  },
-  setPrice(id) {
-    if (this.whyPrice(id)) return;
-    this.s.price = id;
-    this.s.daily.price = 1;
   },
 
   ship(id) {
@@ -80,11 +44,9 @@ export const rules = {
 
   /* ---- customers with a name, who get a bill every week ---- */
   get weeklyFee() {
-    return this.idea
-      ? Math.round(
-          (this.idea.pays * this.b.customers.feePart * this.priceInfo.pays * (1 + this.boost('economics'))) / 100,
-        ) * 100
-      : 0;
+    if (!this.idea || !this.price) return 0;
+    const fee = this.idea.pays * this.b.customers.feePart * this.priceRatio * (1 + this.boost('economics'));
+    return Math.max(100, Math.round(fee / 100) * 100);
   },
   get owed() {
     return this.s.accounts.reduce((a, c) => a + c.owes, 0);
@@ -157,7 +119,7 @@ export const rules = {
       return (a.said = this.pick(PAYERS.wait));
     }
     if (how === 'call') s.needs.energy = Math.max(1, s.needs.energy - C.callEnergy);
-    if (this.rnd() < C.chase[a.kind] + (how === 'call' ? C.callBonus : 0) + s.strict) {
+    if (this.rnd() < C.chase[a.kind] + (how === 'call' ? C.callBonus : 0) + s.strict - this.tooDear) {
       const got = this.settleAccount(a);
       this.learnByDoing('accounting');
       this.on('collected', { name: a.name, money: got });
@@ -198,7 +160,7 @@ export const rules = {
         this.boost('accounting') +
         (a.trusted ? C.trusted : 0) +
         C.featureBills * this.helps('bills') -
-        (s.price === 'high' ? C.highPrice : 0);
+        this.tooDear;
       a.due = today + 7;
       a.owes += this.weeklyFee;
       if (this.rnd() < p) this.settleAccount(a);

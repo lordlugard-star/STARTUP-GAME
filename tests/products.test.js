@@ -188,14 +188,13 @@ test('a level of the product that you do not look at is a notification, not a pa
 
 test('the price, invitations and sales of a day count for each product', () => {
   const sim = two();
-  old(sim, () => sim.setPrice('high'));
-  assert.equal(sim.whyPrice('low') || '', '');
-  sim.setPrice('low');
+  old(sim, () => sim.setPrice(2700));
+  sim.setPrice(900);
   assert.equal(
     old(sim, () => sim.s.price),
-    'high',
+    2700,
   );
-  assert.equal(sim.s.price, 'low');
+  assert.equal(sim.s.price, 900);
 });
 
 test('you can close one, and the team works on the one that is left', () => {
