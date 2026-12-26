@@ -7,6 +7,27 @@ export const store = {
       return null;
     }
   },
+  // The text as it is stored, also when it can no longer be read. null: there is nothing.
+  raw(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  // Gives something another name. It is never in both places, so it also works when the browser has no space left.
+  move(from, to) {
+    const text = store.raw(from);
+    if (text === null) return;
+    store.del(from);
+    try {
+      localStorage.setItem(to, text);
+    } catch {
+      try {
+        localStorage.setItem(from, text);
+      } catch {}
+    }
+  },
   set(k, v) {
     try {
       localStorage.setItem(k, JSON.stringify(v));
@@ -23,6 +44,7 @@ export const store = {
 };
 
 export const KEY = 'garage-to-glory-save', // the old name of the game, kept so that saves are not lost
+  BROKEN = KEY + '-broken',
   SET = 'garage-to-glory-settings-2';
 export const balance = await (await fetch('balance.json')).json();
 
@@ -53,7 +75,10 @@ export function load() {
 }
 // A save that cannot be opened is moved to another name, so that a new game does not write over it.
 export function setAside() {
-  store.set(KEY + '-broken', store.get(KEY));
-  store.del(KEY);
+  store.move(KEY, BROKEN);
   g.lostSave = true;
+}
+// A newer version of the game may open it again. So as long as there is no other game, it gets another try at every start.
+export function takeBack() {
+  if (store.raw(KEY) === null) store.move(BROKEN, KEY);
 }

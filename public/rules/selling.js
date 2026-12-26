@@ -55,6 +55,9 @@ export const rules = {
         inbox: [],
         seenAsks: [],
         strict: 0,
+        price: null, // the old one was for a better product
+        spread: !s.school, // strangers do not know this one yet
+        bugsTold: 0,
         project: null,
         projects: [],
       });
