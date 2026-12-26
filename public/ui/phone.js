@@ -2,6 +2,7 @@
 import { WEEK, money } from '../sim.js';
 import { CUSTOMERS, CIRCLES, INVESTORS } from '../story.js';
 import { esc, num, svg, face, clock, line, when } from './parts.js';
+import { productBar } from './products.js';
 import { bookLines } from './book.js';
 import { registerPage } from './classroom.js';
 import { schoolPage } from './school.js';
@@ -197,7 +198,7 @@ export function phoneView(sim, balance, ui) {
     ring: () => ringPage(sim),
     first: () => [
       'First 100',
-      `<div class="ring" style="--p:${Math.min(100, s.users)}"><b>${num(Math.min(100, s.users))}</b><small>of 100</small></div><p class="none">${s.hundred ? 'You did it. Your first 100 people know you by name.' : s.spread ? 'Strangers are coming too. Keep going to 100.' : `At ${balance.circles.spreadAt}, strangers start to come by themselves.`}</p>
+      `${productBar(sim)}<div class="ring" style="--p:${Math.min(100, s.users)}"><b>${num(Math.min(100, s.users))}</b><small>of 100</small></div><p class="none">${s.hundred ? 'You did it. Your first 100 people know you by name.' : s.spread ? 'Strangers are coming too. Keep going to 100.' : `At ${balance.circles.spreadAt}, strangers start to come by themselves.`}</p>
       ${Object.entries(CIRCLES)
         .map(([id, c]) => {
           const n = s.people[id] || 0,
@@ -216,13 +217,14 @@ export function phoneView(sim, balance, ui) {
     music: () => musicPage(),
     bank: () => {
       const c = sim.dailyCosts,
-        inc = sim.dailyIncome,
+        inc = sim.allIncome,
+        owed = sim.total(() => sim.owed),
         h = s.history.slice(-14).map(x => x[0]),
         top = Math.max(1, ...h);
       return [
         'Money',
         // First what happened to your money, then what comes next.
-        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}<h2>Since this morning</h2>${s.book.lines.length ? bookLines(sim.bookNow) : '<p class="none">Nothing yet.</p>'}${s.report?.book ? `<h2>The day before</h2>${bookLines(s.report.book)}` : ''}<h2>Every day</h2>${line(`${num(sim.paying)} people pay you, a day`, money(inc))}${sim.owed ? line('Customers owe you', money(sim.owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${sim.job ? line('Your job, each shift', money(sim.job.pay)) : ''}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.machines.last ? line('Your machines, last night', money(s.machines.last.earned - s.machines.last.light), s.machines.last.earned < s.machines.last.light) : ''}${s.own < 100 ? line('Your part of the company', s.own + '%') : ''}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
+        `<div class="balance"><small>You have</small><b class="${s.cash < 0 ? 'neg' : ''}">${money(s.cash)}</b></div>${h.length > 1 ? `<div class="hist" role="img" aria-label="Your money over the last ${h.length} days">${h.map(v => `<i style="height:${Math.max(3, (v / top) * 100)}%"></i>`).join('')}</div>` : ''}<h2>Since this morning</h2>${s.book.lines.length ? bookLines(sim.bookNow) : '<p class="none">Nothing yet.</p>'}${s.report?.book ? `<h2>The day before</h2>${bookLines(s.report.book)}` : ''}<h2>Every day</h2>${line(`${num(sim.total(() => sim.paying))} people pay you, a day`, money(inc))}${owed ? line('Customers owe you', money(owed), true) : ''}${line('Rent a day', sim.dadPaysRent ? 'Dad pays' : money(c.rent))}${sim.job ? line('Your job, each shift', money(sim.job.pay)) : ''}${line('Team pay a day', money(c.pay))}${line('Servers a day', money(c.servers))}${s.machines.last ? line('Your machines, last night', money(s.machines.last.earned - s.machines.last.light), s.machines.last.earned < s.machines.last.light) : ''}${s.own < 100 ? line('Your part of the company', s.own + '%') : ''}${s.school && !s.school.paid ? line('School fees', s.school.late ? 'Late: ' + money(sim.feesNow) : `${money(sim.feesNow)} by Friday`, s.school.late) : ''}<p class="none">${inc >= c.total ? '' : `This lasts about ${Math.max(0, Math.floor(s.cash / (c.total - inc)))} days.`}</p>`,
       ];
     },
   };

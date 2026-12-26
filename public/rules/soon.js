@@ -4,7 +4,7 @@ export const fields = () => ({ soon: [] });
 
 export const rules = {
   soon(minutes, rule, data) {
-    this.s.soon.push({ t: this.s.t + minutes, rule, data });
+    this.s.soon.push({ t: this.s.t + minutes, rule, data, ...this.tagLater(rule) });
   },
   // Every step of the clock.
   runSoon() {
@@ -12,6 +12,6 @@ export const rules = {
     if (!s.soon.some(x => x.t <= s.t)) return;
     const now = s.soon.filter(x => x.t <= s.t);
     s.soon = s.soon.filter(x => x.t > s.t);
-    for (const x of now) this[x.rule](x.data);
+    for (const x of now) this.inside(x.in, () => this[x.rule](x.data));
   },
 };

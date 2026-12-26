@@ -306,6 +306,13 @@ export const DROPPED = ['Okay. It will wait for me. I take {task}.', 'Thank you,
 // When you ask one person how it goes. The first one that is true.
 export const HOW = [
   {
+    when: (sim, p) => sim.worksTwice(p) && p.twice && !p.twice.paid && !p.stuck,
+    text: [
+      '{part}% of {task}. And then the other app wants the same from me.',
+      'It goes: {task}, {part}%. But I do two jobs here, boss. You know that?',
+    ],
+  },
+  {
     when: (sim, p) => p.stuck,
     text: ['Honestly? Not good. I am stuck, see above.', 'I turn around the same problem. Any help is welcome.'],
   },
@@ -377,6 +384,24 @@ export const DISHES = [
 
 // Talk about what is really happening. id: the same thing is not said again for some days. by: only this job says it.
 export const LIVE_TALK = [
+  {
+    id: 'mixed',
+    when: (sim, p) => sim.worksTwice(p),
+    text: 'I looked for a bug for one hour. Then I saw that I had the wrong app open.',
+    reply: 'I sent a customer of {it} to {other}. They liked it.',
+  },
+  {
+    id: 'which',
+    when: sim => sim.severalProducts,
+    text: 'My aunt asked what we make. I said {it} and {other}. She asked: so which one is the real one?',
+    reply: 'Tell her: the one that pays.',
+  },
+  {
+    id: 'breadwinner',
+    when: sim => sim.severalProducts && sim.productList.every(x => x.launched),
+    text: 'Between us: {best} has the most users. I look at both numbers every morning, before I look at my phone.',
+    reply: 'It is not a race. But who is winning?',
+  },
   {
     id: 'top',
     by: 'builder',
@@ -485,6 +510,19 @@ export const LIVE_TALK = [
     reply: 'You also had beans, do not talk.',
   },
 ];
+// When you say who works on which product.
+export const SWITCH = {
+  both: [
+    'Both? Okay. In the morning this one, after lunch the other one. And who has lunch?',
+    'Two apps, one head. I will try.',
+    'So I work twice. Let us talk about money one of these days.',
+  ],
+  one: [
+    'Only {it} for me now? Good. One thing, and I do it well.',
+    '{it}, then. I close the other forty tabs.',
+    'Okay, I am on {it}. Nobody call me about the other one.',
+  ],
+};
 export const GREET_NEW = [
   'Welcome, {name}! The good chair is mine.',
   '{name}, welcome. We do not bite before ten.',

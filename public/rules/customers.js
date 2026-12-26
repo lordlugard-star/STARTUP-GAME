@@ -61,12 +61,12 @@ export const rules = {
   },
 
   whyPrice(id) {
-    return this.s.price === id ? 'Now' : this.s.today.price ? 'Changed today' : '';
+    return this.s.price === id ? 'Now' : this.s.daily.price ? 'Changed today' : '';
   },
   setPrice(id) {
     if (this.whyPrice(id)) return;
     this.s.price = id;
-    this.s.today.price = 1;
+    this.s.daily.price = 1;
   },
 
   ship(id) {

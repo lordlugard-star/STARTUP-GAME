@@ -3,6 +3,7 @@ import { money } from '../sim.js';
 import { CIRCLES, FIRST_NAMES } from '../story.js';
 import { g, balance } from './state.js';
 import { esc, num, face, fxChips, gainOf } from './parts.js';
+import { productBar, productSettings } from './products.js';
 
 const TABS = { today: 'Today', people: 'Customers', inbox: 'Inbox', product: 'Product', big: 'Projects' };
 const HELP = {
@@ -27,7 +28,7 @@ const PAGES = {
   today(sim) {
     const s = sim.s,
       A = sim.app,
-      days = s.history.slice(-14).map(h => h[1]),
+      days = s.history.slice(-Math.min(14, Math.max(1, sim.day - s.since))).map(h => h[1]),
       top = Math.max(1, ...days),
       [label, each] = A.now,
       names = s.accounts.length ? s.accounts.map(a => a.name) : FIRST_NAMES,
@@ -96,13 +97,13 @@ const PAGES = {
           const why = sim.whyPrice(id);
           return `<button data-do="price:${id}" class="${s.price === id ? 'on' : ''}" ${why ? 'disabled' : ''}><b>${p.name}</b><small>${id === 'free' ? 'Nobody pays, many come' : `About ${Math.round(p.share * 100)} in 100 pay`}</small><small>${p.grow > 1 ? 'Grows faster' : p.grow < 1 ? 'Grows slower' : 'Grows normally'}</small></button>`;
         })
-        .join('')}</div>${s.today.price ? '<p>You changed the price today. You can change it again tomorrow.</p>' : ''}
+        .join('')}</div>${s.daily.price ? '<p>You changed the price today. You can change it again tomorrow.</p>' : ''}
       <h3>Features</h3>${s.toShip ? `<p>You can add ${s.toShip} now.</p>` : ''}${sim.app.features
         .map(f => {
           const has = s.shipped.includes(f.id);
           return `<div class="item"><div><b>${esc(f.name)}</b><small>${esc(f.what)}. ${HELP[f.help]}.</small></div>${has ? '<span class="chip yes">Added</span>' : `<button class="go" data-do="ship:${f.id}" ${s.toShip ? '' : 'disabled'}>${s.toShip ? 'Add' : 'Next level'}</button>`}</div>`;
         })
-        .join('')}`;
+        .join('')}${productSettings(sim)}`;
   },
   big(sim) {
     return `<p>Big projects need a good computer. While you work on one, your normal building waits.</p>${sim.bigProjects.map(p => big(sim, p)).join('')}<div class="foot"><button class="quiet" data-do="app:shop">See computers in the Shop</button></div>`;
@@ -149,7 +150,7 @@ export function dashboard() {
     s = sim.s,
     ready = sim.launched && sim.app,
     marks = { people: s.accounts.filter(a => a.owes).length, inbox: sim.openAsks.length, product: s.toShip };
-  return `<div class="dash"><header><span class="logo-chip">${esc(s.name[0].toUpperCase())}</span><span><b>${esc(s.name)}</b><small>${sim.idea ? esc(sim.idea.name) : 'No idea chosen yet'}</small></span><button class="quiet" data-do="close">Close</button></header>
+  return `<div class="dash"><header><span class="logo-chip">${esc(s.name[0].toUpperCase())}</span><span><b>${esc(s.name)}</b><small>${sim.idea ? esc(sim.idea.name) : 'No idea chosen yet'}</small></span><button class="quiet" data-do="close">Close</button></header>${productBar(sim)}
     ${
       ready
         ? `<nav>${Object.entries(TABS)

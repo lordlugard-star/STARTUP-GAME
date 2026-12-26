@@ -6,6 +6,7 @@ import { money } from '../sim.js';
 import { g, balance } from './state.js';
 import { esc, num, line, face, clock } from './parts.js';
 import { tweet, adPicture } from './social.js';
+import { productBar } from './products.js';
 
 const STATE = {
   check: ['They look at it', ''],
@@ -44,7 +45,7 @@ export function adsPage(sim, at) {
     why = sim.whyAd();
   return {
     title: 'Ads',
-    body: `${list.map(row).join('') || `<p class="ad-first">People who never heard of ${esc(sim.s.name)} see your words on their phone. You pay for every hour that it runs, also when nobody comes.</p>`}`,
+    body: `${productBar(sim)}${list.map(row).join('') || `<p class="ad-first">People who never heard of ${esc(sim.s.name)} see your words on their phone. You pay for every hour that it runs, also when nobody comes.</p>`}`,
     foot: `<div class="ad-foot"><button class="go" data-do="ad:new" ${why ? 'disabled' : ''}>${esc(why || 'New ad')}</button>${sim.launched ? '<button class="quiet" data-do="app:traffic">Where people come from</button>' : ''}</div>`,
   };
 }
@@ -55,7 +56,7 @@ const picks = (act, list, now) =>
 const preview = () =>
   tweet({ who: 'me', name: g.sim.s.name, job: 'Ad', ad: 1, color: draft.color, text: draft.text }, 'now');
 function writePage(sim) {
-  if (!draft) draft = newDraft();
+  if (!draft || draft.idea !== sim.s.idea) draft = newDraft();
   const { budgets, days, letters } = balance.ads,
     d = draft,
     why = sim.whyAd(d.perDay);
@@ -144,7 +145,7 @@ export function trafficPage(sim) {
   sim.sawPage('app:traffic');
   return {
     title: 'New people',
-    body: `<div class="came"><b>${num(sim.cameToday)}</b><small>new people today</small></div>${bars(hours, `New people in each of the last 24 hours. Now: ${hours.at(-1)}`)}<div class="hour-line"><small>24 hours ago</small><small>${clock(sim.minuteOfDay)}</small></div>
+    body: `${productBar(sim)}<div class="came"><b>${num(sim.cameToday)}</b><small>new people today</small></div>${bars(hours, `New people in each of the last 24 hours. Now: ${hours.at(-1)}`)}<div class="hour-line"><small>24 hours ago</small><small>${clock(sim.minuteOfDay)}</small></div>
       ${on && shown && !f.server && f.lost >= 3 ? `<p class="full"><b>Your server is full.</b> ${num(f.lost)} people saw an empty page and left.</p>` : ''}
       ${shown ? f.said.map(x => `<div class="said">${face(x.who)}<p><b>${esc(x.who)}</b> ${esc(x.text)}</p></div>`).join('') : ''}
       <h3>Where they came from, last 7 days</h3>${

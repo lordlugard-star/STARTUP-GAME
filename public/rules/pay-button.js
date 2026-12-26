@@ -270,7 +270,7 @@ export const rules = {
     if (!w.down) return;
     w.off += min;
     w.down.lost += (this.dailyIncome * min) / 1440;
-    const tester = this.atWork.find(p => p.role === 'tester'),
+    const tester = this.atWork.find(p => p.role === 'tester' && this.crew.includes(p)),
       hour = this.minuteOfDay / 60,
       { fromHour, toHour } = this.b.staff;
     if (tester && hour >= fromHour && hour < toHour && s.t - w.down.t > this.b.payButton.testerHours * 60) {

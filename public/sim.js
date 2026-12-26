@@ -1,6 +1,6 @@
 // The rules of the game. No drawing here, so it can be tested on its own.
 // All numbers come from balance.json. Each subject has its own file in rules/, and they are all joined into Sim below.
-import { INVESTORS, CIRCLES, NEWS } from './story.js';
+import { INVESTORS, NEWS } from './story.js';
 import { DAY, WEEK, money, clamp, join } from './rules/common.js';
 import { adOf } from './rules/jobs.js';
 import * as opening from './rules/opening.js';
@@ -46,6 +46,7 @@ import * as traffic from './rules/traffic.js';
 import * as ads from './rules/ads.js';
 import * as manager from './rules/manager.js';
 import * as secretary from './rules/secretary.js';
+import * as products from './rules/products.js';
 import { SOURCES } from './training.js';
 import { EATEN } from './money-book.js';
 import { BANDS } from './live.js';
@@ -97,6 +98,7 @@ export const SUBJECTS = [
   ads,
   manager,
   secretary,
+  products,
 ];
 
 export const ACTIONS = {
@@ -176,18 +178,14 @@ export class Sim {
       noBook = !s.book,
       noOffice = !('workplace' in s),
       noChapters = !s.story,
+      oneProduct = !s.sid,
       out = Object.assign(s, { ...this.storyFields(), school: null, ...s });
     delete s.scene; // from when Dad brought the fees to your room
     if (older) {
       // from before the phone: their users came from strangers already, or fill the first circles
       s.spread = !s.school || s.users >= this.b.circles.spreadAt;
-      let left = Math.floor(s.users);
-      if (!s.spread)
-        for (const [id, c] of Object.entries(CIRCLES)) {
-          const k = Math.min(left, c.size);
-          s.people[id] = k;
-          left -= k;
-        }
+      this.s = s;
+      this.fillCircles();
     }
     for (const c of s.candidates) c.asked ||= [];
     this.s = out;
@@ -202,6 +200,7 @@ export class Sim {
     if (noBook && s.school && s.idea && !s.level) Object.assign(s, { users: 0, people: {} });
     this.nameUsers();
     this.dropGone();
+    this.upgradeProducts(oneProduct);
     return out;
   }
   // Something in the save may not exist any more, because its name was changed or taken out of the words files.
@@ -323,9 +322,13 @@ export class Sim {
   get dailyCosts() {
     const rent = this.rentNow,
       pay = this.s.staff.reduce((a, p) => a + p.pay, 0);
-    const servers = Math.floor(this.s.users) * this.b.product.serverCostPerUserPerDay * (1 - this.boost('networks'));
+    const servers = this.total(() => this.serverCost);
     return { rent, pay, servers, total: rent + pay + servers };
   }
+  get serverCost() {
+    return Math.floor(this.s.users) * this.b.product.serverCostPerUserPerDay * (1 - this.boost('networks'));
+  }
+  // Of the product in front. The costs above are for the whole startup.
   get dailyIncome() {
     return Math.round(this.paying * this.payEach);
   }
@@ -375,7 +378,7 @@ export class Sim {
       if (!who) return 'Not looking to buy';
       if (!this.launched) return 'Build something first';
       if (!s.idea) return 'Choose what you are building, at your desk';
-      if (s.today['sell:' + who]) return 'You talked today. Try tomorrow';
+      if (s.daily['sell:' + who]) return 'You talked today. Try tomorrow';
     }
     if (w?.needsLaunch && !this.launched) return 'Launch your product first';
     if (id === 'fix' && s.bugs < 0.5) return 'No bugs right now';
@@ -422,9 +425,9 @@ export class Sim {
     if (id === 'home') return 'Mum. She always answers';
     if (id === 'pool') return `${money(this.b.play.cost.pool)} a game`;
     if (id === 'darts' || id === 'rush') return `${money(this.b.play.cost[id])}. Best: ${this.s.best[id]}`;
-    if (id === 'build') return `+${(this.rate('build') * this.ideaSpeed).toFixed(0)} build points an hour`;
-    if (id === 'fix') return `${this.s.bugs.toFixed(0)} bugs to squash`;
-    if (id === 'promote') return 'Brings new users';
+    if (id === 'build') return this.named(`+${(this.rate('build') * this.ideaSpeed).toFixed(0)} build points an hour`);
+    if (id === 'fix') return this.named(`${this.s.bugs.toFixed(0)} bugs to squash`);
+    if (id === 'promote') return this.named('Brings new users');
     if (id === 'freelance') return `+${money(this.rate('freelance'))} an hour`;
     if (id === 'sleep') return this.isNight ? 'Until 7:00' : 'One hour nap';
     if (id === 'coffee')
@@ -571,9 +574,11 @@ export class Sim {
     this.jobsTick();
     this.trainTick(min);
     this.nightTick();
-    this.payTick(min);
-    this.adTick(min);
-    this.floodTick(min);
+    this.each(() => {
+      this.payTick(min);
+      this.adTick(min);
+      this.floodTick(min);
+    });
     this.managerTick();
     this.secTick();
     this.progressTick();
@@ -735,11 +740,11 @@ export class Sim {
     s.queue = [{ id: 'collapse', on: true, m: 0, k: s.nid++ }];
     this.on('collapse');
   }
-  midnight() {
+  // What one product brings and costs at midnight.
+  productNight(today) {
     const s = this.s,
       P = this.b.product,
-      before = Math.floor(s.users),
-      today = this.day - 1;
+      before = Math.floor(s.users);
     this.hypeNight();
     if (s.spread)
       s.users -=
@@ -761,21 +766,34 @@ export class Sim {
       this.came('alone', n, today);
     }
     const income = Math.round(this.dailyIncome * this.payPart),
-      costs = this.dailyCosts;
-    costs.total += this.teamPay - costs.pay; // people who came late or had a day off cost less
-    costs.pay = this.teamPay;
-    const team = this.closeDay();
-    this.book(income, 'users');
-    this.book(-costs.rent, 'rent');
-    for (const p of team) this.book(-p.pay, 'team', p.name);
-    this.book(-costs.servers, 'servers');
+      servers = this.serverCost,
+      name = s.name;
+    this.book(income, 'users', this.severalProducts ? name : '');
+    this.book(-servers, 'servers');
     this.payNight(income);
     this.customersNight();
+    this.adsNight();
+    s.hype *= P.hypeKeptOvernight;
+    s.daily = {};
+    const users = Math.floor(s.users);
+    return { name, income, servers, users, gained: users - before };
+  }
+  midnight() {
+    const s = this.s,
+      today = this.day - 1,
+      nights = this.each(() => this.productNight(today)),
+      sum = k => nights.reduce((a, x) => a + x[k], 0),
+      income = sum('income'),
+      users = sum('users'),
+      { rent } = this.dailyCosts,
+      costs = { rent, pay: this.teamPay, servers: sum('servers') }, // people who came late or had a day off cost less
+      team = this.closeDay();
+    costs.total = costs.rent + costs.pay + costs.servers;
+    this.book(-costs.rent, 'rent');
+    for (const p of team) this.book(-p.pay, 'team', p.name);
     this.officeNight();
     this.teamNight(today);
-    this.adsNight();
     this.wayNight();
-    s.hype *= P.hypeKeptOvernight;
     this.schoolNight();
     this.familyNight(today);
     this.machinesNight();
@@ -784,12 +802,14 @@ export class Sim {
     s.today = {};
     s.pitched = false;
     s.candidates = this.newCandidates();
-    const users = Math.floor(s.users),
-      profit = income - costs.total;
-    s.report = { day: today, income, ...costs, profit, users, gained: users - before, cash: s.cash, team };
+    const profit = income - costs.total,
+      products = nights.length > 1 ? { products: nights } : {};
+    s.report = { day: today, income, ...costs, profit, users, gained: sum('gained'), cash: s.cash, team, ...products };
     s.reportSeen = false;
-    s.history.push([Math.round(s.cash), users]);
-    if (s.history.length > 60) s.history.shift();
+    this.each(() => {
+      s.history.push([Math.round(s.cash), Math.floor(s.users)]);
+      if (s.history.length > 60) s.history.shift();
+    });
     s.debt = s.cash < 0 ? s.debt + 1 : 0;
     const E = this.b.end;
     if (!s.won && users >= E.winUsers && profit > 0) {
@@ -833,11 +853,13 @@ export class Sim {
         s.pendingEvent = e.id;
       }
     }
-    this.customersMorning();
-    this.payMorning();
+    this.each(() => {
+      this.customersMorning();
+      this.payMorning();
+    });
     this.teamMorning();
     this.pitchMorning();
-    this.trafficMorning();
+    this.each(() => this.trafficMorning());
     this.bookMorning();
     this.on('morning');
   }

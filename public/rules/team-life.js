@@ -69,7 +69,7 @@ export const rules = {
         slept = p.stuck;
       p.signed = Math.floor(this.s.t);
       p.stuck = null;
-      if (!p.task || p.task.kind !== this.workKind(p)) this.nextTask(p);
+      if (!p.task || p.task.kind !== this.forTask(p, () => this.workKind(p))) this.nextTask(p);
       this.mark(p, late ? 'late' : 'in');
       this.write(p, this.line(late ? 'late' : p.task.done > 0 ? 'again' : 'start', W.SIGN_IN, p), false, 'sign');
       if (slept) this.sayLater(p, this.line('SLEPT', W, p), 12);
@@ -85,15 +85,25 @@ export const rules = {
     if (p.role === 'tester') return this.s.bugs >= 1 ? 'test' : this.nextLevel ? 'help' : 'idle';
     return !this.launched || this.needsSale ? 'wait' : this.canBring && this.openCircles.length ? 'bring' : 'hype';
   },
+  // On two products it is one after the other, but nobody waits at one while there is work at the other.
   nextTask(p) {
+    const on = this.worksOn(p),
+      next = [...on, ...on].slice(on.indexOf(p.task?.in) + 1).slice(0, on.length),
+      busy = id => !['idle', 'wait'].includes(this.inside(id, () => this.workKind(p)));
+    const id = (on.length > 1 && next.find(busy)) || next[0];
+    this.inside(id, () => this.takesTask(p));
+  },
+  takesTask(p) {
     const kind = this.workKind(p),
       [a, b] = this.b.staff.life.taskDays,
       busy = [p.last?.name, ...this.s.staff.map(x => x.task?.name)],
       list = kind === 'build' ? W.TASKS.build[this.s.idea] || W.TASKS.build.none : W.TASKS[kind],
-      free = list.filter(name => !busy.includes(name)),
+      free = list.filter(name => !busy.some(x => x?.startsWith(name))),
       name = this.unused('task:' + kind, free.length ? free : list),
       circle = kind === 'bring' ? CIRCLES[this.pick(this.openCircles)].name.toLowerCase() : '';
     p.task = { kind, name: name.replace('{circle}', circle), size: +(a + this.rnd() * (b - a)).toFixed(2), done: 0 };
+    p.task.in = this.s.sid;
+    if (this.severalProducts && STUCK_AT.includes(kind) && !this.isHelper(p)) p.task.name += ` (${this.s.name})`;
   },
   // part is the part of a full day. It is the same work that gives you points, so a better person is done sooner.
   taskWork(p, part) {
@@ -160,7 +170,7 @@ export const rules = {
     if (by.skill < L.wrongUnder && this.rnd() < L.wrongChance) {
       this.write(by, this.unused('WRONG', W.WRONG));
       this.sayLater(p, this.line('WORSE', W, p, { b: by.name }), 9);
-      this.s.bugs += L.wrongBugs;
+      this.forTask(p, () => (this.s.bugs += L.wrongBugs));
       const other = this.helperFor(p);
       if (other) return this.helpSoon(p, other);
       const text = 'Still stuck, and nobody else knows it. Can you look?';
@@ -215,7 +225,7 @@ export const rules = {
   // Days until the next level at the speed of the builders you have.
   get daysToLevel() {
     const B = this.b.staff,
-      a = this.s.staff.filter(p => p.role === 'builder').reduce((n, p) => n + this.outputOf(p), 0);
+      a = this.crew.filter(p => p.role === 'builder').reduce((n, p) => n + this.outputOf(p), 0);
     return this.nextLevel
       ? Math.ceil(
           (this.nextLevel.pointsToReach - this.s.points) / (Math.max(a, 0.5) * B.roles.builder.perDay.buildPoints),
@@ -225,11 +235,11 @@ export const rules = {
   // The job that is missing in your team, by the real numbers, or ''.
   get handsNeeded() {
     const L = this.b.staff.life,
-      s = this.s,
-      has = role => s.staff.filter(p => p.role === role).length;
-    if (!this.launched || !s.staff.length) return '';
+      { s, crew } = this,
+      has = role => crew.filter(p => p.role === role).length;
+    if (!this.launched || !crew.length) return '';
     if (s.bugs >= L.bugsEach * (has('tester') + 1)) return 'tester';
-    if (!has('promoter') && !this.needsSale && s.hype < L.quietHype && s.staff.length > 1) return 'promoter';
+    if (!has('promoter') && !this.needsSale && s.hype < L.quietHype && crew.length > 1) return 'promoter';
     return this.nextLevel && this.daysToLevel > L.levelDays && has('builder') < 3 ? 'builder' : '';
   },
   wishFor(role, by) {
@@ -286,11 +296,25 @@ export const rules = {
   line(key, from, p, more) {
     return this.fill(this.unused(key, from[key]), p, more);
   },
-  fill(text, p, more = {}) {
+  fill(text, p, more) {
+    return p ? this.forTask(p, () => this.fills(text, p, more)) : this.fills(text, p, more);
+  },
+  // The name of the product that has the most users, or that is not in front.
+  get bestName() {
+    return [...this.productList].sort((a, b) => b.users - a.users)[0].name;
+  },
+  get otherName() {
+    const { s } = this;
+    return s.parked[0]?.name || s.name;
+  },
+  fills(text, p, more = {}) {
     const s = this.s,
       words = {
         a: p?.name,
         b: this.here.find(x => x !== p)?.name || 'boss',
+        it: s.name,
+        other: this.otherName,
+        best: this.bestName,
         task: p?.task?.name || 'my work',
         last: p?.last?.name || 'my work',
         part: Math.floor(this.taskPart(p || {}) * 100),
@@ -321,7 +345,10 @@ export const rules = {
     const s = this.s,
       L = this.b.staff.life,
       ok = W.LIVE_TALK.filter(
-        x => (!x.by || x.by === p.role) && this.day - (s.teamSaidOn[x.id] ?? -99) >= L.talkDays && x.when(this),
+        x =>
+          (!x.by || x.by === p.role) &&
+          this.day - (s.teamSaidOn[x.id] ?? -99) >= L.talkDays &&
+          this.forTask(p, () => x.when(this, p)),
       );
     if (!ok.length || this.rnd() > L.liveTalk) return this.write(p, this.unused('small:' + p.role, small));
     const x = this.pick(ok),
@@ -346,7 +373,7 @@ export const rules = {
   },
   // The true answer.
   howIsIt(p) {
-    const n = W.HOW.findIndex(x => x.when(this, { ...p, part: this.taskPart(p) }));
+    const n = this.forTask(p, () => W.HOW.findIndex(x => x.when(this, { ...p, part: this.taskPart(p) })));
     return this.fill(this.unused('how:' + n, W.HOW[n].text), p);
   },
   praise(id) {

@@ -7,9 +7,9 @@ import { BUILDERS, INVESTORS_ONLINE, OPENING } from '../builders.js';
 import { money, put } from './common.js';
 
 // off: the skills that you switched off. next: when she does the next thing. log: what she did, { t, skill, text, go, n }.
-// read: how many posts she read on which day. day: how often she did something today. met: she wrote to you once.
+// last: the product that she did it for. read: how many posts she read on which day. day: how often she did something today. met: she wrote to you once.
 export const fields = () => ({
-  manager: { off: [], next: 0, log: [], read: { day: 0, n: 0 }, day: { day: 0 }, met: false },
+  manager: { off: [], next: 0, last: 0, log: [], read: { day: 0, n: 0 }, day: { day: 0 }, met: false },
 });
 
 const HERS = new Set(Object.keys(CUSTOMERS)); // who she may answer: the people you sell to
@@ -71,7 +71,13 @@ export const rules = {
   },
   // The people whose messages she may read: customers, bills, and strangers from Social.
   isHers(who) {
-    return HERS.has(who) || who === 'app' || who in this.s.dms || this.s.world.people.some(p => p.name === who);
+    return (
+      HERS.has(who) ||
+      who === 'app' ||
+      who in this.s.dms ||
+      this.s.world.people.some(p => p.name === who) ||
+      this.s.parked.some(x => who in x.dms)
+    );
   },
   get unreadForYou() {
     const hers = this.managerDoes('messages');
@@ -84,12 +90,14 @@ export const rules = {
     for (const [id, l] of Object.entries(s.net.letters))
       if (l.state === 'offer')
         out.push([`${INVESTORS_ONLINE[id].name} offers you money. Only you can sign`, `social:b,${id}`]);
-    const asks = this.openAsks.filter(m => !this.managerDoes('messages') || this.bestReply(m) < 0);
-    if (asks.length)
-      out.push([
-        asks.length === 1 ? `${asks[0].who}, a customer, needs a decision` : `${asks.length} customers need a decision`,
-        'dash:inbox',
-      ]);
+    this.each(() => {
+      const asks = this.openAsks.filter(m => !this.managerDoes('messages') || this.bestReply(m) < 0),
+        text =
+          asks.length === 1
+            ? `${asks[0].who}, a customer, needs a decision`
+            : `${asks.length} customers need a decision`;
+      if (asks.length) out.push([this.named(text), this.goIn('dash:inbox')]);
+    });
     for (const p of s.feed.filter(p => this.needsYou(p)).slice(-3))
       out.push([`${p.who} wrote something. What do you do?`, `social:${p.id}`]);
     for (const id of s.progress.wait.slice(0, 1))
@@ -112,11 +120,21 @@ export const rules = {
     if (s.t < M.next) return;
     M.next = s.t + this.between(this.b.manager.every) / (this.outputOf(p) * this.speedOf(p));
     if (M.day.day !== this.day) M.day = { day: this.day };
+    // With several products, the one that had her last comes last.
+    const ids = this.productIds.sort((a, b) => (a === M.last) - (b === M.last));
+    for (const id of ids)
+      if (this.inside(id, () => this.managerDoesOne(p))) {
+        M.last = id;
+        return;
+      }
+  },
+  managerDoesOne(p) {
     for (const skill in SKILLS)
       if (this.managerDoes(skill) && this[`does_${skill}`](p)) {
         this.dayWork(p).handled++;
-        return;
+        return true;
       }
+    return false;
   },
   // Once, when there is too much to read.
   managerSaysHello() {
@@ -131,7 +149,9 @@ export const rules = {
   // Notes what she did, so that you can read it. n: people who came because of it.
   managerNotes(skill, text, go = '', n = 0) {
     const { log } = this.s.manager,
-      x = { t: Math.floor(this.s.t), skill, text, go, n };
+      x = { t: Math.floor(this.s.t), skill, text, go: this.goIn(go), n };
+    // Under other posts and in private messages she talks about one of your products.
+    if (this.severalProducts && ['messages', 'links', 'others', 'posts'].includes(skill)) x.of = this.s.name;
     log.push(x);
     if (log.length > this.b.manager.keep) log.shift();
     return x;

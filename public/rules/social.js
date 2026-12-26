@@ -41,6 +41,7 @@ export const rules = {
   feed(p) {
     const F = this.s.feed,
       post = { t: Math.floor(this.s.t), id: this.s.nid++, comments: [], ...p };
+    if (p.who === 'me' && this.severalProducts) post.in ??= this.s.sid; // whose users it brings
     F.push(post);
     // Too many: the oldest goes away, but never what you told about your own progress.
     if (F.length > this.b.world.feed)
@@ -122,6 +123,9 @@ export const rules = {
   },
   // hers: your social media manager answers for you.
   answerComment(id, n, i, hers) {
+    this.inside(this.postOf(id)?.in, () => this.answersComment(id, n, i, hers));
+  },
+  answersComment(id, n, i, hers) {
     const p = this.postOf(id),
       c = p?.comments[n],
       a = COMMENTS[c?.kind]?.answers[i];

@@ -12,8 +12,11 @@ export const fields = () => ({ world: { people: [], tales: [], seen: {}, used: [
 
 // What others notice about you. When a number goes up, it happened. See "after" in world-stories.js.
 const WATCH = {
-  launch: sim => +sim.launched,
-  users: sim => [15, 40, 100, 200, 400, 800, 1500, 3000].filter(n => sim.s.users >= n).length,
+  launch: sim => sim.total(() => +sim.launched),
+  users: sim => {
+    const users = sim.allUsers;
+    return [15, 40, 100, 200, 400, 800, 1500, 3000].filter(n => users >= n).length;
+  },
   raised: ({ s }) =>
     s.raised.length + s.deals.length + Object.values(s.net.letters).filter(l => l.state === 'in').length,
   broken: ({ s }) => s.machines.faults.length,

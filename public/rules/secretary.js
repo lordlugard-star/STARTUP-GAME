@@ -6,7 +6,7 @@ import { WORKPLACES } from '../workplaces.js';
 import { DAY, WEEK, money, put } from './common.js';
 
 // chat: { t, me, text, loud }, loud comes up on the screen. new: how many you did not read. q: her open question,
-// { kind, t, ... }, see KINDS. looks: who she searches for, { role, at, how, n, from, tries }. duty: how she does each of
+// { kind, t, in: the product, ... }, see KINDS. looks: who she searches for, { role, at, how, n, from, tries }. duty: how she does each of
 // the DUTIES. next: when she looks around again. day: what she asked today. met: she wrote to you once.
 export const fields = () => ({
   sec: {
@@ -40,14 +40,14 @@ const KINDS = {
         key: `${S.s.issue.id}${S.s.issue.day}`,
       },
     still: (S, q) => S.s.issue?.id === q.id,
-    text: S => `${S.person(S.s.issue.a).name} writes: “${S.fillIn(S.issueInfo.text)}” What do I tell them?`,
+    text: S => `${S.person(S.s.issue.a).name} writes: “${S.issueText}” What do I tell them?`,
     choices: S =>
       S.issueInfo.choices.map((c, i) =>
-        say(S.fillIn(c.label), () => (S.answerIssue(i), S.pick(SAYS.told)), c.hint, c.hire && S.noDesk),
+        say(S.fillIn(c.label), () => (S.answerIssue(i), S.pick(SAYS.told)), S.fillIn(c.hint || ''), c.hire && S.noDesk),
       ),
     pick: S => {
       const worth = c =>
-          c.raise || c.bonus || c.hire || c.fx?.cash < 0 || c.fx?.own < 0 || c.fx?.energy < 0
+          c.raise || c.bonus || c.hire || c.seek || c.fx?.cash < 0 || c.fx?.own < 0 || c.fx?.energy < 0
             ? -99
             : (c.a || 0) + (c.b || 0) + (c.fx?.points || 0) / 3,
         all = S.issueInfo.choices.map(worth),
@@ -109,7 +109,7 @@ const KINDS = {
       const m = S.openAsks.find(
         m => !(S.managerDoes('messages') && S.bestReply(m) >= 0) && !S.s.sec.day[`customer${m.k}`],
       );
-      return m && S.app && { k: m.k, key: m.k };
+      return m && S.app && { k: m.k, key: m.k, in: S.s.sid };
     },
     still: (S, q) => !!S.app && S.openAsks.some(m => m.k === q.k),
     text: (S, q) => {
@@ -153,6 +153,7 @@ const KINDS = {
             c.skill >= 1.4 ? 'very strong' : c.skill >= 1 ? 'good work' : 'still learning',
             c.flaky ? 'does not always finish' : 'reliable',
             c.fan && 'believes in us',
+            S.severalProducts && S.knowsIt(c) && 'built this kind of app before',
           ]
             .filter(Boolean)
             .join(', ');
@@ -288,13 +289,13 @@ export const rules = {
   // The choices under her open question, or [].
   get secChoices() {
     const { q } = this.s.sec;
-    return q && KINDS[q.kind].still(this, q) ? KINDS[q.kind].choices(this, q) : [];
+    return this.inside(q?.in, () => (q && KINDS[q.kind].still(this, q) ? KINDS[q.kind].choices(this, q) : []));
   },
   secAnswer(i) {
     const c = this.secChoices[i];
     if (!c || c.why || !this.secretary) return;
     this.secLine({ me: 1, text: c.label });
-    this.secDoes(c);
+    this.inside(this.s.sec.q.in, () => this.secDoes(c));
   },
   secDoes(c) {
     const S = this.s.sec,
@@ -307,11 +308,14 @@ export const rules = {
   },
   // Puts a question to you, or answers it herself when she may. order: you asked for it just now.
   secAsks(q, order = false) {
+    this.inside(q.in, () => this.secAsksNow(q, order));
+  },
+  secAsksNow(q, order) {
     const K = KINDS[q.kind],
       S = this.s.sec,
       i = !order && K.duty && S.duty[K.duty] === 'do' ? K.pick(this, q) : -1,
       c = i >= 0 && K.choices(this, q)[i],
-      text = K.text(this, q);
+      text = q.in ? this.named(K.text(this, q)) : K.text(this, q);
     if (c && !c.why) {
       this.secSays(`${text} I said: “${c.label}”.`);
       return this.secDoes(c);
@@ -328,7 +332,7 @@ export const rules = {
       p = this.secretary;
     if (!p) return this.secMeets();
     if (S.day.day !== this.day) S.day = { day: this.day };
-    if (S.q && !KINDS[S.q.kind].still(this, S.q)) S.q = null;
+    if (S.q && !this.inside(S.q.in, () => KINDS[S.q.kind].still(this, S.q))) S.q = null;
     if (S.q || s.t < S.next || !this.isHere(p)) return;
     S.next = s.t + this.b.secretary.every;
     if (S.duty.day !== 'off' && !S.day.brief) {
@@ -336,8 +340,8 @@ export const rules = {
       return this.secSays(this.briefOf(this.day), true);
     }
     const look = S.looks.find(x => x.at <= s.t);
-    if (look) return this.searchEnds(look);
-    if (this.handsJob) return this.handsWanted();
+    if (look) return this.inside(look.in, () => this.searchEnds(look));
+    if (this.handsJob) return this.inside(this.s.issue.in, () => this.handsWanted());
     // A teammate who can help costs nothing, so she never asks for that.
     if (S.duty.team !== 'off' && this.stuckOne && !S.day[`help${this.stuckOne.stuck.t}`]) {
       const one = this.stuckOne,
@@ -352,7 +356,8 @@ export const rules = {
     for (const kind of LOOKS) {
       const K = KINDS[kind];
       if (S.duty[K.duty] === 'off') continue;
-      const q = K.find(this);
+      // The first product where something waits.
+      const q = kind === 'customer' ? this.each(() => K.find(this)).find(Boolean) : K.find(this);
       if (!q || S.day[kind + q.key]) continue;
       if (kind === 'stuck' && this.helperFor(this.stuckOne)) continue;
       S.day[kind + q.key] = 1;
@@ -399,7 +404,7 @@ export const rules = {
   },
   // Enough is left for some days.
   canSpend(n) {
-    return this.s.cash - n >= Math.max(0, this.dailyCosts.total - this.dailyIncome) * this.b.secretary.daysLeft;
+    return this.s.cash - n >= Math.max(0, this.dailyCosts.total - this.allIncome) * this.b.secretary.daysLeft;
   },
   // "today", "tomorrow" or "on Monday": when she can call people again.
   get nextWorkday() {
@@ -415,14 +420,15 @@ export const rules = {
     if (this.noDesk) {
       if (!this.nextWorkplace)
         return 'Every desk is taken, and there is no bigger office in town. Somebody has to go first.';
-      this.secAsks({ kind: 'desk', role, how, n, from, why }, true);
+      this.secAsks({ kind: 'desk', role, how, n, from, why, in: this.s.sid }, true);
       return '';
     }
-    if (S.looks.some(x => x.role === role)) return `I am already looking for a ${name.role}.`;
+    if (S.looks.some(x => x.role === role && (!x.in || x.in === this.s.sid)))
+      return `I am already looking for a ${name.role}.`;
     const here = this.isHere(this.secretary),
       today = !this.restDay() && this.minuteOfDay < fromHour * 60,
       at = here ? this.s.t + B.search : (this.day - (today ? 1 : 0)) * DAY + fromHour * 60;
-    S.looks.push({ role, at, how, n, from, why, tries: 0 });
+    S.looks.push({ role, at, how, n, from, why, tries: 0, in: this.s.sid });
     return `${why ? `${why} ` : ''}${here ? put(this.pick(SAYS.searching), name) : put(SAYS.later, { when: today ? 'at nine' : this.nextWorkday })}`;
   },
   // She talked to all of them, and knows more than you can ask in an interview.
@@ -439,12 +445,15 @@ export const rules = {
       return this.secSays(put(SAYS.nobodyGood, name), !look.tries);
     }
     for (const c of list) for (const q of ['work', 'trust', 'why']) this.asksCandidate(c, q);
-    const real = c => c.skill * (c.flaky ? this.b.staff.flakyOutput : 1),
+    const real = c =>
+        c.skill *
+        (c.flaky ? this.b.staff.flakyOutput : 1) *
+        (this.severalProducts && this.knowsIt(c) ? this.b.products.knows : 1),
       worth = { cheap: c => -c.pay, best: real, '': c => real(c) / Math.sqrt(c.pay) }[look.how],
       best = [...list].sort((a, b) => worth(b) - worth(a)),
       other = best.slice(1).sort((a, b) => (best[0].pay > a.pay ? a.pay - b.pay : real(b) - real(a)))[0];
     this.secAsks({
-      ...{ kind: 'hire', role: look.role, how: look.how, n: look.n, from: look.from, why: look.why },
+      ...{ kind: 'hire', in: this.s.sid, role: look.role, how: look.how, n: look.n, from: look.from, why: look.why },
       names: [best[0], other].filter(Boolean).map(c => c.name),
       of: list.length,
     });
@@ -491,7 +500,7 @@ export const rules = {
     const today = day === this.day,
       list = this.agenda(day).map(x => `${x.text}${x.note ? `, ${x.note[0].toLowerCase()}${x.note.slice(1)}` : ''}`),
       ends = this.s.staff.filter(p => p.until === day && p !== this.secretary).map(p => p.name),
-      waits = this.openAsks.length,
+      waits = this.total(() => this.openAsks.length),
       out = [
         `${today ? 'Today' : 'Tomorrow'} is ${WEEK[(day - 1) % 7]}. ${list.length ? '' : 'Nothing is planned, so it is yours.'}`.trim(),
         ...list.map(x => `• ${x}`),
@@ -503,16 +512,23 @@ export const rules = {
   },
   moneyNow() {
     const { total } = this.dailyCosts,
-      left = this.dailyIncome - total,
+      income = this.allIncome,
+      left = income - total,
       n = Math.floor(this.s.cash / -left);
-    return `You have ${money(this.s.cash)}. A day brings about ${money(this.dailyIncome)} and costs ${money(total)}. ${left >= 0 ? 'So you grow. Good.' : `Like this it lasts ${n < 1 ? 'less than a day' : `about ${n} day${n > 1 ? 's' : ''}`}.`}`;
+    return `You have ${money(this.s.cash)}. A day brings about ${money(income)} and costs ${money(total)}. ${left >= 0 ? 'So you grow. Good.' : `Like this it lasts ${n < 1 ? 'less than a day' : `about ${n} day${n > 1 ? 's' : ''}`}.`}`;
   },
-  numbersNow() {
+  // about: only the product in front.
+  numbersNow(about = false) {
+    if (!about && this.severalProducts)
+      return `${this.each(() => `• ${this.named(this.productNow())}`).join('\n')}\n${this.moneyNow()}`;
+    return `${this.productNow()} ${this.moneyNow()}`;
+  },
+  productNow() {
     const s = this.s,
       next = this.nextLevel;
     if (!this.launched)
-      return `Nothing is out yet, boss. ${next ? `${Math.ceil(next.pointsToReach - s.points)} building points to go. ` : ''}Money: ${money(s.cash)}.`;
-    return `${Math.floor(s.users).toLocaleString('en')} users${s.report ? `, ${s.report.gained >= 0 ? `${s.report.gained} more` : `${-s.report.gained} fewer`} than the day before` : ''}. ${this.paying} of them pay. ${Math.round(s.bugs)} bugs.${next ? ` ${Math.ceil(next.pointsToReach - s.points)} building points to the next level.` : ''} ${this.moneyNow()}`;
+      return `Nothing is out yet, boss. ${next ? `${Math.ceil(next.pointsToReach - s.points)} building points to go.` : ''}`.trim();
+    return `${Math.floor(s.users).toLocaleString('en')} users${s.report ? `, ${s.report.gained >= 0 ? `${s.report.gained} more` : `${-s.report.gained} fewer`} than the day before` : ''}. ${this.paying} of them pay. ${Math.round(s.bugs)} bugs.${next ? ` ${Math.ceil(next.pointsToReach - s.points)} building points to the next level.` : ''} `.trim();
   },
   teamNow() {
     const list = this.s.staff.filter(p => p.role !== 'secretary');
@@ -567,8 +583,13 @@ export const rules = {
     if (i >= 0) return choices[i].why ? this.secSays(`I cannot. ${choices[i].why}.`) : this.secDoes(choices[i]);
     if (YES.test(t) || (NO.test(t) && t.length < 14)) return this.secSays(SAYS.nothing);
     const kind = ORDERS.find(([, x]) => x.test(t))?.[0] || (roleIn(t) ? 'hire' : ''),
-      answer = kind ? this[`order_${kind}`](t, text) : this.pick(SAYS.lost);
+      about = this.productIn(t),
+      answer = kind ? this.inside(about, () => this[`order_${kind}`](t, text, about)) : this.pick(SAYS.lost);
     if (answer) this.secSays(answer);
+  },
+  // The product whose name is in the text, or 0: then it is about the one in front.
+  productIn(t) {
+    return (this.severalProducts && this.productList.find(x => t.includes(plain(x.name)))?.id) || 0;
   },
   // A member of the team whose name is in the text.
   personIn(t) {
@@ -649,7 +670,7 @@ export const rules = {
     if (role === 'social') return this.manager ? SAYS.social : this.secAsks({ kind: 'naya' }, true);
     if (role) return this.searchFor(role, { how, n });
     if (this.s.way.id === 'solo') return SAYS.solo;
-    this.secAsks({ kind: 'role' }, true);
+    this.secAsks({ kind: 'role', in: this.s.sid }, true);
   },
   order_fire(t) {
     const p = this.personIn(t);
@@ -737,8 +758,8 @@ export const rules = {
   order_next() {
     return this.adviceNow();
   },
-  order_report() {
-    return this.numbersNow();
+  order_report(t, text, about) {
+    return this.numbersNow(!!about);
   },
   order_social() {
     return this.manager ? SAYS.social : this.secAsks({ kind: 'naya' }, true);
