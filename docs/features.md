@@ -177,6 +177,7 @@ The numbers come from `public/balance.json`.
 
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
+| Words that do not repeat | 0.51.0 | Feel | Colette, Naya, the team, investors, ads and comments have many lines, tied to what is true for you. You read all that fit before one comes back. |
 | The game saves by itself | 0.2.0 | Big | You can close it and go on later, in the same browser. |
 | A phone with apps | 0.5.0 | Big | Almost everything in your life is in one place. Since 0.22.0 the apps are in groups with a name. |
 | Low graphics | 0.2.0 | Medium | The game can run on a small laptop. It turns on by itself when the game is slow. |

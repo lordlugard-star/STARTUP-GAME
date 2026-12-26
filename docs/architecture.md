@@ -142,6 +142,15 @@ You write to her as to Colette, and `ui/secretary.js` draws both chats (`WHO`). 
 - Answers come later through `soon` (`orderAnswer`, `linkAnswer`). `jobHears` counts them, and `jobEnds` tells you when the last one came.
 - Private investors are only an offer in `s.orders.offers`. `whyAngel` says when the next one would talk to you.
 
+### Words that do not repeat
+
+`vary(key, list, more)` in `rules/words.js` takes the next line from a list of a word file. You read every line that fits before one comes back, and then the oldest come first. `s.heard` remembers it for each `key`.
+
+- A line is a text, or `{ text, when }` when it only fits sometimes: `when: S => S.s.bugs >= 5`.
+- `{words}` are filled with what is true now, see `trueWords`. `more` has the ones that only this line knows.
+- `varyParts` puts one line of each list together, so a few lines make many texts. `addMore` is for something extra: when you read all of it, there is a pause.
+- To add variety, add lines at the end of a list. No rule has to change. `tests/words.test.js` finds a word that is not known.
+
 ### Several products
 
 One startup can run more than one product. The team, the chat, the money, the office and your part of the company are shared. The rest belongs to a product: the list is `OWN` in `rules/products.js`.

@@ -2,6 +2,20 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.51.0, 26 December 2026: Colette and your team do not repeat themselves
+What you see
+- Colette has about 350 lines, before about 40. They fit the day, the hour, your money, your bugs and the people who are there. You read every line that fits before one comes back.
+- Now and then she adds something of her own, for example about somebody in your team.
+- With two products, the team has 10 ways to say “another app?” and 10 to say “two jobs, one pay”. What they answer to you is not always the same either.
+- Six new problems that only a startup with two products has, and nine new things that the team says about it.
+- When your team is big, everybody who looks for work still has a name.
+
+What changed in the code
+- New: `rules/words.js` with `vary`, and `tests/words.test.js`, which looks for holes and for lines that stand in a list twice.
+- In `teamwork.js`, a problem can have a list of texts, and `when` it can come.
+
+Saves that you already have still work.
+
 ## 0.50.0, 26 December 2026: revenue by month, quarter and year
 What you see
 - A new app on your phone, Revenue. It shows what your customers paid you in a month, a quarter or a year. The main screen has a button for it, under your price.

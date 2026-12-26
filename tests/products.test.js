@@ -121,7 +121,7 @@ test('whoever works on both helps both a little less, gets unhappy, and asks for
     p.mood = 60;
   }
   assert.ok(asked);
-  assert.match(both.s.chat.map(m => m.text).join(), /two jobs/);
+  assert.equal(both.s.chat.at(-1).text, both.issueText);
   const { pay } = p;
   both.answerIssue(0);
   assert.ok(p.pay > pay * 1.25);
@@ -138,7 +138,8 @@ test('the team hears about it in the one group chat, and your answer decides who
     const sim = two();
     live(sim, 25);
     assert.equal(sim.s.issue?.id, 'another');
-    assert.match(sim.s.chat.map(m => m.text).join(), /Another app\? New\? We are still busy with Old/);
+    assert.match(sim.issueText, /New|Old/);
+    assert.ok(sim.s.chat.some(m => m.text === sim.issueText));
     sim.answerIssue(i);
     for (const p of sim.s.staff) assert.deepEqual(sim.worksOn(p), on);
     assert.equal(!!sim.s.wish, i === 0);
@@ -283,7 +284,7 @@ test('Colette asks for the right product, knows both numbers, and hires for the 
   sim.s.issue = null;
   live(sim, 15);
   assert.equal(sim.s.sec.q?.kind, 'customer');
-  assert.match(sim.s.sec.chat.at(-1).text, /^Old: Ada, a customer/);
+  assert.match(sim.s.sec.chat.at(-1).text, /^Old: .*Ada/);
   assert.ok(sim.secChoices.length);
   sim.secAnswer(sim.secChoices.findIndex(c => !c.why));
   assert.ok(old(sim, () => sim.s.inbox[0].answer !== undefined));
