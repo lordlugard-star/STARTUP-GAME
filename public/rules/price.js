@@ -5,7 +5,8 @@ import { money, clamp } from './common.js';
 const MONTH = 30;
 
 // price: what one person pays a month, in FCFA. 0 is free. null: you never chose one, so it follows the usual price.
-export const fields = () => ({ price: null });
+// payers: from 0.48.0 on, a user brings more, see upgradePrice. bugsTold: the day you heard what the bugs cost you.
+export const fields = () => ({ price: null, payers: 2, bugsTold: 0 });
 
 export const rules = {
   // What people expect to pay for a product as good as yours.
@@ -162,14 +163,29 @@ export const rules = {
     });
   },
 
-  // Until 0.46.0 there were four prices to choose from.
-  upgradePrice() {
+  // Until 0.46.0 there were four prices to choose from. Until 0.48.0 people paid less for every app: a price that you chose
+  // goes up as much as the usual one, so that nobody leaves because of it.
+  upgradePrice(oldMoney) {
     const old = { free: 0, low: 0.6, high: 1.8 },
-      { levels } = this.b.product;
+      { levels } = this.b.product,
+      { before48, step } = this.b.price;
     for (const x of [this.s, ...this.s.parked]) {
-      if (typeof x.price === 'number' || x.price === null) continue;
-      const part = old[x.price];
-      x.price = part === undefined ? null : part * this.usualPriceAt(levels[Math.max(0, (x.level || 0) - 1)]);
+      const i = Math.max(0, (x.level || 0) - 1),
+        level = levels[i];
+      if (typeof x.price === 'number') {
+        if (oldMoney) x.price = Math.round((x.price * level.incomePerUserPerDay) / before48[i] / step) * step;
+      } else if (x.price !== null) {
+        const part = old[x.price];
+        x.price = part === undefined ? null : part * this.usualPriceAt(level);
+      }
     }
+    if (oldMoney && this.launched && this.app && this.price)
+      this.alert({
+        kind: 'startup',
+        title: 'Your users bring more money now',
+        text: `Your price is ${money(this.price)} a month now. Just as many people pay it.`,
+        go: 'dash:price',
+        once: true,
+      });
   },
 };

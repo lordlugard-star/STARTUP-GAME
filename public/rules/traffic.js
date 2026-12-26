@@ -59,7 +59,7 @@ export const rules = {
   // How much people like it when they see it: bugs and a high price send them away.
   get firstLook() {
     return (
-      Math.max(0.35, 1 - 0.02 * this.s.bugs) * (0.85 + 0.08 * this.s.level) * this.priceInfo.grow * this.idea.growth
+      Math.max(0.5, 1 - 0.02 * this.s.bugs) * (0.85 + 0.08 * this.s.level) * this.priceInfo.grow * this.idea.growth
     );
   },
 

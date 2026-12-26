@@ -572,6 +572,11 @@ const look = async () => {
   check('the Ads app');
   click('ad:new');
   check('a new ad');
+  if (modal.querySelector('[data-do="adadvice"]')) {
+    click('adadvice');
+    if (modal.querySelector('[data-do="adadvice"]')) bad.push('ads: the advice is not taken');
+    check('the ad that the game advises');
+  }
   click('adwho:students');
   click('adsays:funny');
   click('adcolor:1');

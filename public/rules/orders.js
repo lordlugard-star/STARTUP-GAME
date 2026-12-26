@@ -133,7 +133,8 @@ export const rules = {
       ok = list.filter(([kind]) => !this.whyJob(kind)),
       daily = W.DAILY.test(t) ? ok.map(([kind]) => kind).filter(kind => kind !== 'person') : [];
     if (!ok.length) return this.whyJob(list[0][0]);
-    for (const [kind, more] of ok) this.addJob(kind, more);
+    // With many jobs at once she only talks about those where something happened.
+    for (const [kind, more] of ok) this.addJob(kind, { ...more, ...(ok.length > 3 && { quiet: 1 }) });
     for (const kind of daily)
       if (!O.daily.some(x => x.kind === kind && x.in === this.s.sid)) O.daily.push({ kind, in: this.s.sid });
     if (W.ALL.test(t)) M.off = [];
@@ -359,7 +360,7 @@ export const rules = {
       return;
     }
     O.jobs = O.jobs.filter(j => j !== job);
-    if (!this.manager || (job.daily && !job.yes.length)) return;
+    if (!this.manager || (job.daily && !job.yes.length) || (job.quiet && !job.n)) return;
     const text = wrote ? this.answersOf(job) : this.didOf(job);
     this.nayaSays(this.named(text), { loud: wrote && !!job.n && !job.daily, go: job.go });
   },

@@ -39,7 +39,7 @@ test('any price is possible, but not below zero or above the limit', () => {
     sim.setPrice(n);
     assert.equal(sim.s.price, is);
   }
-  assert.equal(sim.highestPrice, 6000);
+  assert.equal(sim.highestPrice, 4 * sim.usualPrice);
 });
 
 test('the advice is in the middle, and beats much lower and much higher prices', () => {
@@ -93,11 +93,11 @@ test('a price that you chose stays when the product gets better, and the game te
   assert.ok(sim.s.alerts.some(a => a.go === 'dash:price'));
   const other = running();
   other.addPoints(400);
-  assert.equal(other.price, 1875, 'never chosen: it goes up by itself');
+  assert.equal(other.price, other.usualPrice, 'never chosen: it goes up by itself');
 });
 
-test('the four prices of older saves bring the same money as before', () => {
-  // [old price, level, the part who pay, what each pays a day]: the numbers of 0.45.0
+test('the four prices of older saves are the same parts of the usual price, which went up in 0.48.0', () => {
+  // [old price, level, the part who pay, what each paid a day in 0.45.0]
   for (const [old, level, share, each] of [
     ['free', 1, 0, 0],
     ['low', 2, 0.55, 37.5],
@@ -109,7 +109,8 @@ test('the four prices of older saves bring the same money as before', () => {
     save.price = old;
     const sim = new Sim(structuredClone(balance), save, dice(5));
     near(sim.payingShare, share);
-    near(sim.payEach, each);
+    const { incomePerUserPerDay } = balance.product.levels[level - 1];
+    near(sim.payEach, (each * incomePerUserPerDay) / balance.price.before48[level - 1]);
   }
 });
 
@@ -120,9 +121,41 @@ test('a waiting product of an older save keeps its price too', () => {
   save.parked[0].price = 'high';
   save.price = 'low';
   const sim = new Sim(structuredClone(balance), save, dice(5));
-  assert.equal(sim.s.price, 900);
+  assert.equal(sim.s.price, 0.6 * sim.usualPrice);
   assert.equal(
     sim.inside(1, () => sim.price),
-    2700,
+    sim.inside(1, () => 1.8 * sim.usualPrice),
   );
+});
+
+test('a price from before 0.48.0 goes up once, with the usual price, and nobody leaves because of it', () => {
+  const save = JSON.parse(JSON.stringify(running({ price: 1200, level: 2, points: 450 }).s));
+  delete save.payers; // how a save of 0.46.0 looks
+  delete save.bugsTold;
+  const sim = new Sim(structuredClone(balance), save, dice(5));
+  assert.equal(sim.s.price, 2650); // 1200 of 1875 is as much as 2650 of 4125
+  assert.ok(sim.s.alerts.some(a => a.title.includes('more money')));
+  const again = new Sim(structuredClone(balance), JSON.parse(JSON.stringify(sim.s)), dice(5));
+  assert.equal(again.s.price, 2650);
+  assert.equal(again.s.alerts.length, sim.s.alerts.length);
+  const free = JSON.parse(JSON.stringify(running({ price: 0 }).s));
+  delete free.payers;
+  assert.equal(new Sim(structuredClone(balance), free, dice(5)).s.price, 0);
+});
+
+test('bugs send people away, but never so many that the work was for nothing, and you hear it', () => {
+  const sim = running({ bugs: 40 }),
+    { s } = sim;
+  assert.ok(sim.leavingPart > sim.leavingWith(10) && sim.leavingWith(10) > sim.leavingWith(0));
+  assert.equal(sim.leavingWith(400), sim.leavingWith(1000));
+  const heard = () => s.alerts.filter(a => /^Bugs sent \d+ people/.test(a.title)).length;
+  s.alerts = [];
+  sim.productNight(1);
+  sim.productNight(1);
+  assert.equal(heard(), 1, 'not every night');
+  s.t += balance.product.bugNews.days * 1440;
+  s.alerts = [];
+  s.bugs = 0;
+  sim.productNight(1);
+  assert.equal(heard(), 0);
 });
