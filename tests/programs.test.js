@@ -136,6 +136,29 @@ test('answers: the right one helps, an angry person wants you, and nobody waits 
   assert.ok(sim.runProgram('help').sum.angry > 2);
 });
 
+test('a message counts once, however often the program answers it', () => {
+  for (const act of ['call_me(m)', 'reply(m, "It is 500 FCFA. It is saved. Tap Forgot password.")']) {
+    const sim = founder(3);
+    sim.codeInbox();
+    sim.s.python.inbox = INBOX.slice(-6).map((x, i) => ({
+      k: 100 + i,
+      name: `P${i}`,
+      n: INBOX.indexOf(x),
+      text: x.text,
+    }));
+    sim.typeProgram('help', `for m in inbox:${`\n    ${act}`.repeat(11)}`);
+    const { sum, error } = sim.runProgram('help');
+    assert.equal(error, null);
+    assert.ok(sum.me + sum.helped + sum.angry <= 6);
+    assert.ok(sim.s.python.helped <= 1 && sim.codeKeeps > 0);
+  }
+  const sim = founder(3);
+  sim.s.python.helped = 11; // from a save where it could still happen
+  assert.ok(sim.codeKeeps > 0 && sim.leavingPart > 0);
+  sim.typeProgram('help', 'print(None, True, str(None), 3)');
+  assert.deepEqual(sim.runProgram('help').log, ['None True None 3']);
+});
+
 test('it runs every morning, and the same people get tired of it', () => {
   const sim = founder(5);
   sim.switchProgram('back');

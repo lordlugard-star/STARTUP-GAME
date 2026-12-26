@@ -1,7 +1,7 @@
 // The programs that you write in Python for your startup. They run on the people who use your app, once by hand and then
 // every morning. The words are in programs.js, the language in python.js, the numbers under programs in balance.json.
 import { CODE_NEWS, CODE_POSTS, INBOX, PEOPLE_SAY, PROGRAMS, SAY_IT } from '../programs.js';
-import { PyError, explain, parse, run } from '../python.js';
+import { PyError, explain, parse, run, show } from '../python.js';
 import { FIRST_NAMES } from '../story.js';
 import { GIVEN_NAMES } from '../world-people.js';
 import { clamp, money } from './common.js';
@@ -182,7 +182,8 @@ export const rules = {
         return o;
       }),
       app = { name: s.name, price: this.price, users: Math.floor(s.users), bugs: Math.round(s.bugs) },
-      done = new Set(),
+      done = new Set(), // each message counts once, however often the program answers it
+      twice = { kind: 'cold', says: 'They had an answer already.' },
       need = (o, map, line, what) => {
         if (R.events.length >= B.most)
           throw new PyError(
@@ -216,24 +217,28 @@ export const rules = {
       },
       reply: ({ args: [o, t], line }) => {
         const x = need(o, about, line, 'message'),
-          sent = words(t, line);
+          sent = words(t, line),
+          again = done.has(x);
         done.add(x);
-        add(line, x, { sent, ...(dry ? { kind: 'would' } : this.codeReply(x, sent, R.sum)) });
+        add(line, x, { sent, ...(dry ? { kind: 'would' } : again ? twice : this.codeReply(x, sent, R.sum)) });
       },
       call_me: ({ args: [o], line }) => {
-        const x = need(o, about, line, 'message');
+        const x = need(o, about, line, 'message'),
+          again = done.has(x);
         done.add(x);
-        add(line, x, { sent: '', ...(dry ? { kind: 'would', says: 'You would get a call.' } : this.codeCall(R.sum)) });
+        add(line, x, {
+          sent: '',
+          ...(dry ? { kind: 'would', says: 'You would get a call.' } : again ? twice : this.codeCall(R.sum)),
+        });
       },
       print: ({ args }) => {
-        if (R.log.length < 40)
-          R.log.push(args.map(a => (typeof a === 'string' ? a : JSON.stringify(a) || 'None')).join(' '));
+        if (R.log.length < 40) R.log.push(args.map(show).join(' '));
       },
       len: ({ args: [x], line }) => {
         if (typeof x === 'string' || Array.isArray(x)) return x.length;
         throw new PyError('TypeError', 'this has no len()', 'len counts a list or a text.', line);
       },
-      str: ({ args: [x] }) => String(x),
+      str: ({ args: [x] }) => show(x),
     };
     try {
       run(parse(this.programText(id)), names);
@@ -248,7 +253,7 @@ export const rules = {
         R.sum.waits++;
         add(0, x, { sent: '', kind: 'waits', says: this.vary('code.alone', PEOPLE_SAY.alone) });
       }
-      c.helped = Math.max(0, (R.sum.helped + R.sum.me) / Math.max(1, letters.length));
+      c.helped = clamp((R.sum.helped + R.sum.me) / Math.max(1, letters.length), 0, 1);
       c.inbox = [];
     }
     if (owing.length && well.size) c.pays = Math.max(c.pays, well.size / owing.length);
@@ -452,7 +457,7 @@ export const rules = {
   },
   // Your code answers people, so fewer leave. See lossBoost.
   get codeKeeps() {
-    return 1 - this.b.programs.keeps * this.s.python.helped;
+    return 1 - this.b.programs.keeps * clamp(this.s.python.helped, 0, 1);
   },
   // Something in the save that does not exist any more.
   dropPrograms() {
