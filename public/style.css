@@ -6658,3 +6658,241 @@ body.no-startup #school hr {
 .did-it small {
   flex: none;
 }
+
+/* Colette, the secretary: her button, the message that comes up, and the chat. They lie over the game, also over pool */
+#sec {
+  position: fixed;
+  z-index: 6;
+  right: 16px;
+  bottom: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+#sec[hidden],
+#sec > [hidden] {
+  display: none;
+}
+#sec > * {
+  pointer-events: auto;
+}
+#sec-open {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 10px #0005;
+}
+#sec img {
+  display: block;
+  border-radius: 50%;
+}
+#sec-open em {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 24px;
+  padding: 0 6px;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24px;
+  color: #fff;
+  background: var(--coral);
+  border-radius: 12px;
+}
+#sec-open em[hidden] {
+  display: none;
+}
+#sec-pop {
+  width: min(340px, calc(100vw - 16px));
+  max-height: 60vh;
+  overflow: auto;
+  border-left: 5px solid var(--teal);
+}
+#sec-pop p,
+#sec-list p {
+  margin: 2px 0 8px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#sec-pop > div {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+#sec-pop > div button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+}
+#sec .choice {
+  margin-top: 6px;
+  min-height: 44px;
+}
+#sec-chat {
+  display: flex;
+  flex-direction: column;
+  width: min(370px, calc(100vw - 16px));
+  height: min(520px, calc(100dvh - 200px));
+  padding: 0;
+  overflow: hidden;
+}
+#sec-chat header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  color: #fff;
+  background: #0f5f5a;
+}
+#sec-chat header span {
+  flex: 1;
+  min-width: 0;
+}
+#sec-chat header small {
+  display: block;
+  color: #cdeae7;
+}
+#sec-chat header button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  color: #fff;
+  background: #ffffff22;
+  border-radius: 12px;
+}
+#sec-list {
+  flex: 1;
+  min-height: 60px;
+  overflow: auto;
+  padding: 10px 12px;
+}
+#sec-list div {
+  max-width: 88%;
+  margin-bottom: 8px;
+  padding: 7px 12px 5px;
+  background: #edf3f4;
+  border-radius: 14px 14px 14px 4px;
+}
+#sec-list .me {
+  width: fit-content;
+  margin-left: auto;
+  background: #d9efed;
+  border-radius: 14px 14px 4px 14px;
+}
+#sec-list p {
+  margin: 0;
+}
+#sec-list small {
+  font-size: 12px;
+}
+#sec-ways .asks {
+  max-height: 230px;
+  overflow: auto;
+  padding: 2px 12px 8px;
+  border-top: 1px solid var(--line);
+}
+#sec-ways .quick {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+#sec-ways .quick button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: #e8eef0;
+}
+#sec-chat form {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+#sec-chat input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+#sec-chat form button {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+}
+body.showing #sec {
+  right: 92px;
+  bottom: 74px;
+}
+@media (max-width: 760px) {
+  /* Above the card that asks about class and work */
+  #sec {
+    right: 8px;
+    bottom: 252px;
+  }
+  #sec:has(#sec-chat:not([hidden])) {
+    bottom: 166px;
+  }
+  /* Between the buttons of the pool table */
+  body.showing #sec {
+    right: 8px;
+    bottom: 84px;
+  }
+  body.showing #sec-open {
+    margin-right: 80px;
+  }
+  #sec-chat {
+    height: min(460px, calc(100dvh - 190px));
+  }
+}
+.colette {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0 10px;
+}
+.colette img {
+  flex: none;
+  border-radius: 50%;
+}
+.colette b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.15;
+}
+.duty {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.duty small {
+  display: block;
+}
+.duty > div {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.duty button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: #e8eef0;
+}
+.duty button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--teal);
+}

@@ -99,6 +99,30 @@
       </span>
     </section>
 
+    <aside id="sec" aria-label="Your secretary" hidden>
+      <section id="sec-pop" class="card" aria-live="polite" hidden></section>
+      <section id="sec-chat" class="card" hidden>
+        <header>
+          <img src="people/colette.webp" alt="" width="40" height="40" /><span><b></b><small></small></span
+          ><button data-sec="page">Her work</button><button data-sec="shut" aria-label="Close the chat">✕</button>
+        </header>
+        <div id="sec-list"></div>
+        <div id="sec-ways"></div>
+        <form>
+          <input
+            id="sec-say"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="Tell her what to do"
+            aria-label="Write to your secretary"
+          /><button class="go">Send</button>
+        </form>
+      </section>
+      <button id="sec-open" data-sec="open" aria-label="Write to your secretary">
+        <img src="people/colette.webp" alt="" width="54" height="54" /><em hidden></em>
+      </button>
+    </aside>
+
     <p id="wait" class="card" role="status" hidden></p>
     <section id="hint" class="card" aria-live="polite" hidden>
       <p id="hintT"></p>

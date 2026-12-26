@@ -102,6 +102,15 @@ export const TASKS = {
     'a kind word for somebody important',
     'the next post',
   ],
+  // Colette, your secretary.
+  desk: [
+    'the letters of this week',
+    'a list of people who could work for us',
+    'the contracts',
+    'your calendar',
+    'the phone, which does not stop',
+    'coffee, and who drinks too much of it',
+  ],
   wait: ['a list of people to tell when we open', 'a name that people remember', 'the first poster'],
   // Nothing left to do for this job.
   idle: [

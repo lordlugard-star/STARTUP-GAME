@@ -109,6 +109,7 @@ The numbers come from `public/balance.json`.
 | Mentions that bring people | 0.31.0 | Medium | About one person for each comment under somebody's post, sometimes ten. Each more on the same day brings less. |
 | Comments that you hear about | 0.31.0 | Medium | One notification for all new comments on a post, at most every three hours of the game. One tap opens it. |
 | A promoter's good and bad days | 0.31.0 | Medium | About 1 day in 5 brings nobody, 1 in 10 brings a crowd. Also after your first 50 users. |
+| Colette, secretary | 0.44.0 | Big | You write to her at any time, also at the pool table. She finds and checks new people, brings you the questions of the team and of customers, sends food, and reminds you. You run the company without opening the apps, for about 4,500 FCFA a day. |
 | Naya, social media manager | 0.43.0 | Big | Answers comments and messages, sends your link, writes to builders and investors, and posts for you. You get time back and more users (in our simulation about 75 after a week, against 22 for somebody who only posts). She costs about 4,000 FCFA a day, and now and then a post goes too far. |
 | Where people come from | 0.31.0 | Medium | You see what works, and can do more of it. |
 | Slow start, no dead end | 0.31.0 | Big | Before 50 users hype brings one or two people a night, so you never stand still. After 50 it grows step by step and not all at once. |

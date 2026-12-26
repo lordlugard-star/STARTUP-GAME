@@ -30,6 +30,8 @@ import { inLivePage, livePageTick } from './ui/livepage.js';
 import { adsClicks } from './ui/ads.js';
 import { MANAGER } from './manager.js';
 import { managerClicks } from './ui/manager.js';
+import { SECRETARY } from './secretary.js';
+import { drawSecretary, secretaryClicks } from './ui/secretary.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
 import { poolAppClicks } from './ui/pool-app.js';
 import { homesClicks } from './ui/homes.js';
@@ -557,6 +559,7 @@ function drawGoHome() {
     !!(a?.on && ['class', 'shift', 'site', 'collapse'].includes(a.id));
 }
 
+const LOOK_OF = { social: MANAGER.look, secretary: SECRETARY.look }; // the people with a name of their own
 // Your team comes in the morning and leaves in the evening: to your room, or to the office when you have one.
 // now: they are already at their desks, because you just came in.
 function syncStaff(now = false) {
@@ -576,11 +579,7 @@ function syncStaff(now = false) {
       // Without a desk they stand in the middle, with their laptop in their hand.
       go = () => (desk ? world.walk(p.id, desk.spot, sit) : world.walk(p.id, world.standing(i)));
     if (working && !e) {
-      const n = world.addPerson(
-        p.id,
-        p.role === 'social' ? MANAGER.look : lookOf(p.seed),
-        now && !desk ? world.standing(i) : door,
-      );
+      const n = world.addPerson(p.id, LOOK_OF[p.role] || lookOf(p.seed), now && !desk ? world.standing(i) : door);
       Object.assign(n, { mate: true, name: p.name, job: ROLE[p.role][0] });
       now && desk ? sit() : now || go();
     } else if (working && e.leaving) {
@@ -1235,6 +1234,7 @@ for (const clicks of [
   dashboardClicks,
   teamChatClicks,
   managerClicks,
+  secretaryClicks,
   adsClicks,
   socialClicks,
   schoolClicks,
@@ -1759,6 +1759,13 @@ function frame(now) {
       g.sim.poolBroke();
       toast('Something went wrong in this game, so it closed. You have your money back.', 8000);
     }
+    if (g.modalOpen === 'table' && g.started) {
+      g.sim.playTick(dt, balance.play.minutes[g.sim.s.match ? 'pool' : 'phonePool']);
+      if ((panelT += dt) > 0.2) {
+        drawSecretary(panelT);
+        panelT = 0;
+      }
+    }
     return g.world.render();
   }
   advance(dt);
@@ -1784,6 +1791,7 @@ function frame(now) {
     const free = g.started && !g.modalOpen && speed > 0 && $('menu').hidden && $('banner').hidden;
     drawAlert(panelT, free && calm() && $('hint').hidden);
     tips(panelT, free && $('alert').hidden);
+    drawSecretary(panelT);
     drawTodo(canChoose());
     livePageTick();
     const { shell, town } = g.world,
@@ -1905,6 +1913,7 @@ function resume() {
   newAlerts();
   newTodo();
   close();
+  g.sim.s.playing = 0;
   if (g.sim.s.match) {
     g.sim.s.match = null;
     toast('You left the pool table in the middle of a game. The money stayed there.', 6000);

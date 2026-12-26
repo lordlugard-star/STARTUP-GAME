@@ -78,6 +78,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `apps.js`, `projects.js` | Dashboard text, product features, big projects |
 | `teamwork.js`, `team-life.js` | Team chat: problems that wait for you, and the day of the team: work, being stuck, help, talk |
 | `ways.js`, `family.js` | Working alone or in a team, money from home |
+| `secretary.js` | Colette, the secretary: her duties, the orders that she understands, and her words |
 | `manager.js` | Naya, the social media manager: her attributes, skills, posts and answers |
 | `money-book.js` | The name and the reason of every line in the money list |
 | `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
@@ -125,6 +126,16 @@ Naya is a member of the team with the role `social`. `manager.js` has her words,
 - `managerDoes(skill)` says if something is hers. What makes a notification or a number on an app asks it first, see `newForYou` and `unreadForYou`.
 - `leftForYou` lists what only the player can decide. `isHers` says whose messages she may read.
 - She uses the same rules as the player (`answerComment`, `remark`, `post`, `writeInvestor`), with a last argument that says it was her. Then the needs of the player do not change.
+
+### The secretary
+
+Colette is a member of the team with the role `secretary`. Everything is in `s.sec`.
+
+- `secOrder(text)` reads what you typed. The first entry of `ORDERS` (`secretary.js`) that fits wins, and `order_<name>` returns her answer. To teach her something, add an entry and a rule with that name, and a line in `tests/secretary.test.js`.
+- `KINDS` in `rules/secretary.js` has every question that she can ask: when, the words, the choices, and what she takes when she may decide. She has one open question at a time, `s.sec.q`, and it goes away when `still` is false.
+- `secTick` looks around while she is at work. `secHandles(duty)` says if something is hers, and then it is not a notification.
+- `canSpend` keeps money for some days, whatever she may decide.
+- `ui/secretary.js` draws over the game and not in a window, so it also works at the pool table. `playTick` in `rules/play.js` lets the time of the game go by there.
 
 ### Pool
 

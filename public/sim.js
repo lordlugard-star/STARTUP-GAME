@@ -45,6 +45,7 @@ import * as live from './rules/live.js';
 import * as traffic from './rules/traffic.js';
 import * as ads from './rules/ads.js';
 import * as manager from './rules/manager.js';
+import * as secretary from './rules/secretary.js';
 import { SOURCES } from './training.js';
 import { EATEN } from './money-book.js';
 import { BANDS } from './live.js';
@@ -95,6 +96,7 @@ export const SUBJECTS = [
   traffic,
   ads,
   manager,
+  secretary,
 ];
 
 export const ACTIONS = {
@@ -573,6 +575,7 @@ export class Sim {
     this.adTick(min);
     this.floodTick(min);
     this.managerTick();
+    this.secTick();
     this.progressTick();
     this.runSoon();
     const before = Math.floor(s.t / DAY),

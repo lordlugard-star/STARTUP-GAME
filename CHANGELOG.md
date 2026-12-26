@@ -2,6 +2,23 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.44.0, 26 December 2026: Colette, your secretary
+What you see
+- You can hire Colette. Her round button stays on the screen, also while you walk around town or play pool. Tap it and write to her at any time.
+- You write with your own words: find people, food for you or the team, reminders, your day, your money, a message to the team, contracts, an office. She understands orders, not every sentence. When she does not get it, she says so.
+- When the team asks for a developer, a tester or a promoter, she talks to everybody who looks for work and brings you the best one or two. One tap hires them.
+- She also brings you what the team chat, customers and contracts wait for, and sends a teammate to help somebody who is stuck.
+- On her page you choose for each job: leave it, ask me, or you decide. At the start she always asks before she spends.
+- Every morning she tells you what is on today.
+- With her, time goes by while you play pool, so she can reach you. A game takes as long as before.
+- She needs no desk, also works when you build alone, and costs about 4,500 FCFA a day.
+
+What changed in the code
+- New: `secretary.js`, `rules/secretary.js`, `ui/secretary.js` and `secretary` in `balance.json`.
+- `asksCandidate` in `rules/team.js` is one question to somebody who looks for work, for you and for her.
+
+Saves that you already have still work.
+
 ## 0.43.0, 26 December 2026: Naya, your social media manager
 What you see
 - You can hire Naya. She answers the comments under your posts, reads your messages, sends your link to people, goes to the pages of builders and investors, comments under other posts, and posts for you when you did not.

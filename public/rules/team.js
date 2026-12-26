@@ -37,12 +37,15 @@ export const rules = {
 
   ask(q) {
     const v = this.s.interview,
-      c = v && this.s.candidates[v.i],
-      B = this.b.staff;
-    if (!c || c.asked.includes(q) || c.asked.length >= B.questionsPerInterview) return;
-    c.asked.push(q);
+      c = v && this.s.candidates[v.i];
+    if (!c || c.asked.includes(q) || c.asked.length >= this.b.staff.questionsPerInterview) return;
+    this.asksCandidate(c, q);
     v.last = q;
-    if (q === 'why' && c.fan) c.pay = Math.round(c.pay * B.fanDiscount);
+  },
+  asksCandidate(c, q) {
+    if (c.asked.includes(q)) return;
+    c.asked.push(q);
+    if (q === 'why' && c.fan) c.pay = Math.round(c.pay * this.b.staff.fanDiscount);
   },
 
   answer(c, q) {
@@ -200,9 +203,9 @@ export const rules = {
     const { tiers } = this.b.staff;
     return tiers[p.tier] || { ...tiers.amateur, level: 0 };
   },
-  // What somebody did today. handled: things that Naya did, see rules/manager.js.
+  // What somebody did today. handled: things that Naya did, see rules/manager.js. arranged: things that Colette did.
   dayWork(p) {
-    return (p.done ||= { part: 0, points: 0, bugs: 0, hype: 0, users: 0, handled: 0 });
+    return (p.done ||= { part: 0, points: 0, bugs: 0, hype: 0, users: 0, handled: 0, arranged: 0 });
   },
   // part is the part of a full working day. What really changed is kept in p.done, so that you can see it.
   workOf(p, part) {
@@ -270,7 +273,7 @@ export const rules = {
     if (counts.length)
       this.write(null, 'Done today. ' + counts.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
     for (const p of worked) if (p.role === 'promoter' && this.canBring) this.tellsOfDay(p);
-    const sum = { points: 0, bugs: 0, hype: 0, users: 0, handled: 0 };
+    const sum = { points: 0, bugs: 0, hype: 0, users: 0, handled: 0, arranged: 0 };
     for (const p of worked) for (const k in sum) sum[k] += p.done[k] || 0;
     this.alert({ kind: 'team', title: 'Your team finished for today', text: this.doneText(sum), go: 'app:team' });
   },
@@ -291,6 +294,7 @@ export const rules = {
         say(d.hype, 'hype'),
         say(d.users, 'person', 'people'),
         d.handled && `${d.handled} thing${d.handled > 1 ? 's' : ''} done on Social`,
+        d.arranged && `${d.arranged} thing${d.arranged > 1 ? 's' : ''} arranged for you`,
       ]
         .filter(Boolean)
         .join(', ') || 'nothing you can count yet'
@@ -313,6 +317,7 @@ export const rules = {
     else if (p.role === 'tester' && this.s.bugs < 0.5)
       now = this.nextLevel ? 'No bugs now, so they help to build.' : 'No bugs now, so there is nothing to do.';
     else if (p.role === 'social') now = 'Handles Social and your messages.';
+    else if (p.role === 'secretary') now = 'Looks after you and the team. Write to her any time.';
     else if (p.role === 'promoter' && !this.launched) now = 'Cannot help much until your product is ready.';
     else if (p.role === 'promoter' && this.needsSale) now = 'Make your first sale. Then they can bring people.';
     else if (p.role === 'promoter' && this.canBring)
@@ -398,7 +403,11 @@ export const rules = {
     this.planArrivals();
     for (const p of s.staff)
       if (p.until === this.day)
-        this.write(p, 'My contract ends today. Do I stay? You can keep me from the Team app.', true);
+        this.write(
+          p,
+          'My contract ends today. Do I stay? You can keep me from the Team app.',
+          !this.secHandles('contracts'),
+        );
     if (!this.atWork.length) return;
     this.wishMorning();
     s.chatPlan.push({ t: at(9.5, 16.5), kind: 'talk' });
@@ -429,7 +438,9 @@ export const rules = {
   // Somebody has a problem and waits for your answer.
   startIssue(id) {
     const s = this.s,
-      here = [...(this.here.length ? this.here : this.atWork)].sort(() => this.rnd() - 0.5),
+      here = [...(this.here.length ? this.here : this.atWork)]
+        .filter(p => p.role !== 'secretary') // she never brings you her own problems
+        .sort(() => this.rnd() - 0.5),
       pairs = here.length > 1;
     if (!here.length || s.issue) return;
     let ok = ISSUES.filter(
@@ -457,7 +468,7 @@ export const rules = {
     }
     if (!x.hands) s.seenIssues.push(x.id);
     s.issue = { id: x.id, a: here[0].id, b: x.pair ? here[1].id : 0, day: this.day };
-    this.write(here[0], this.fillIn(x.text), true);
+    this.write(here[0], this.fillIn(x.text), !this.secHandles(x.hands ? 'hire' : 'team'));
     if (x.reply) this.write(here[1], this.fillIn(x.reply));
   },
   get issueInfo() {

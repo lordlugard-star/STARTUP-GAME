@@ -3,7 +3,8 @@ import { RIVALS, FIRST_WIN, CAUGHT } from '../play.js';
 import { money } from './common.js';
 
 // match: the pool game you are in. If you close the game in the middle, the money is gone. beaten: rivals you won against.
-export const fields = () => ({ match: null, beaten: {}, poolGames: 0, best: { darts: 0, rush: 0 } });
+// playing: minutes that already went by at the pool table, see playTick.
+export const fields = () => ({ playing: 0, match: null, beaten: {}, poolGames: 0, best: { darts: 0, rush: 0 } });
 
 export const rules = {
   // A steady hand needs sleep. Practice helps you to see further. Both are 0 to 1.
@@ -20,6 +21,21 @@ export const rules = {
   },
   whyStake(rival, stake) {
     return this.s.cash < stake + this.b.play.cost.pool ? 'Not enough cash' : '';
+  },
+  // While you play pool, your secretary can reach you, so the time of the game goes by bit by bit and not only at the
+  // end. seconds: real ones. all: how long a game takes.
+  playTick(seconds, all) {
+    if (!this.secretary) return;
+    const min = Math.min(seconds * this.b.play.minutesPerSecond, all - this.s.playing);
+    if (min <= 0) return;
+    this.s.playing += min;
+    this.step(min);
+  },
+  // What is left of the time when the game is over.
+  playRest(all) {
+    const left = Math.max(0, all - this.s.playing);
+    this.s.playing = 0;
+    return left;
   },
   startPool(rival, stake) {
     if (!RIVALS[rival].stakes.includes(stake) || this.whyStake(rival, stake)) return false;
@@ -39,13 +55,14 @@ export const rules = {
     if (won) s.beaten[m.rival] = (s.beaten[m.rival] || 0) + 1;
     if (first) this.give(first.fx);
     this.give(won ? { fun: 35, company: 20 } : { fun: m.stake ? 5 : 20, company: 20 });
-    this.leaveGames(this.b.play.minutes.pool);
+    this.leaveGames(this.playRest(this.b.play.minutes.pool));
     return { cash: won ? m.stake * 2 : 0, lost: won ? 0 : m.stake, first: first?.text };
   },
   // The table closed by a mistake of ours: you get everything back.
   poolBroke() {
     const m = this.s.match;
     this.s.match = null;
+    this.s.playing = 0;
     if (m) this.book(this.b.play.cost.pool + m.stake, 'games');
   },
   // Pool on your phone: no money, and nobody sees you.
@@ -58,7 +75,7 @@ export const rules = {
     const P = this.b.play;
     if (!alone) this.s.poolGames++;
     this.give({ fun: P.phonePoolFun });
-    this.step(P.minutes.phonePool);
+    this.step(this.playRest(P.minutes.phonePool));
   },
   payGame(game) {
     this.book(-this.b.play.cost[game], 'games');
