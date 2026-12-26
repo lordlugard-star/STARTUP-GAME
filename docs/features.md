@@ -109,7 +109,9 @@ The numbers come from `public/balance.json`.
 | The Circle | 0.41.0 | Feel | Every university has a round lecture hall now, with a library, a place to sit with friends, and a desk for the fees. |
 | 8 Ball on the phone | 0.32.0 | Small | Fun wherever you are, for 20 minutes of the day. No money, but it trains your eye for the game house. |
 | Social app | 0.5.0 | Medium | Posts bring hype and a few users. People comment, and some become users. |
-| Ads | 0.31.0 | Big | From 1,000 FCFA a day. The right people with the right words cost about 100 to 400 FCFA each, the wrong ones 1,000 and more. One user brings about 20 FCFA a day at level 1, so a good ad pays for itself in two or three weeks and a bad one never does. |
+| Ads | 0.31.0 | Big | From 1,000 FCFA a day. The right people cost about 90 FCFA each on average (since 0.48.0), the wrong ones more than 2.5 times as much. One user brings about 50 FCFA a day at level 1, so a good ad pays for itself in a few days. |
+| What an ad will bring | 0.48.0 | Big | Before you pay you see how many people to expect and what they pay you in 30 days. The game advises the group, the words and the amount, or no ad at all. Words that you tried make it more exact. |
+| Bugs that send people away | 0.48.0 | Medium | You hear how many left in a night because of bugs, at most every 4 days. Bugs take up to 6% more of your users a night, not more, so building always gets you further. |
 | Mentions that bring people | 0.31.0 | Medium | About one person for each comment under somebody's post, sometimes ten. Each more on the same day brings less. |
 | Comments that you hear about | 0.31.0 | Medium | One notification for all new comments on a post, at most every three hours of the game. One tap opens it. |
 | A promoter's good and bad days | 0.31.0 | Medium | About 1 day in 5 brings nobody, 1 in 10 brings a crowd. Also after your first 50 users. |

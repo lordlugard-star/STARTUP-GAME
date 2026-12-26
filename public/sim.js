@@ -181,6 +181,7 @@ export class Sim {
       noOffice = !('workplace' in s),
       noChapters = !s.story,
       oneProduct = !s.sid,
+      oldMoney = !s.payers,
       out = Object.assign(s, { ...this.storyFields(), school: null, ...s });
     delete s.scene; // from when Dad brought the fees to your room
     if (older) {
@@ -191,7 +192,7 @@ export class Sim {
     }
     for (const c of s.candidates) c.asked ||= [];
     this.s = out;
-    this.upgradePrice();
+    this.upgradePrice(oldMoney);
     this.upgradeTeam();
     this.upgradeTeamLife();
     this.upgradeWorkplace(noOffice);
@@ -744,11 +745,14 @@ export class Sim {
     s.queue = [{ id: 'collapse', on: true, m: 0, k: s.nid++ }];
     this.on('collapse');
   }
-  // The part of your users who leave in one night.
-  get leavingPart() {
+  // The part of your users who leave in one night, with so many bugs. Bugs alone never take more than a part of them.
+  leavingWith(bugs) {
     const P = this.b.product,
-      bugs = P.extraLostPerBug * this.s.bugs * (1 - this.boost('databases'));
-    return Math.min(P.maxLostPerDay, (P.baseUsersLostPerDay + bugs) * this.lossBoost);
+      more = Math.min(P.extraLostByBugsMax, P.extraLostPerBug * bugs) * (1 - this.boost('databases'));
+    return Math.min(P.maxLostPerDay, (P.baseUsersLostPerDay + more) * this.lossBoost);
+  }
+  get leavingPart() {
+    return this.leavingWith(this.s.bugs);
   }
   // How many come by themselves in one night. It slows as you run out of people to reach (only matters long after the win).
   joining(users, hype) {
@@ -763,13 +767,31 @@ export class Sim {
         hype * this.s.level * P.newUsersPerHypePerLevel * clamp(users / P.hypeFullAt, 0.1, 1)) // few people can only tell a few
     );
   }
+  // Now and then you hear how many people leave because of the bugs. Without that it looks as if your work brings nothing.
+  bugsNight() {
+    const s = this.s,
+      { bugNews } = this.b.product,
+      lost = Math.floor(s.users * (this.leavingPart - this.leavingWith(0)));
+    if (lost < bugNews.from || this.day - (s.bugsTold || -99) < bugNews.days) return;
+    s.bugsTold = this.day;
+    this.alert({
+      kind: 'startup',
+      title: `Bugs sent ${lost} people away last night`,
+      text: `There are ${Math.round(s.bugs)} bugs. Fix them at your desk, or hire a tester. Then more people stay and pay.`,
+      go: 'dash:price',
+      once: true,
+    });
+  }
   // What one product brings and costs at midnight.
   productNight(today) {
     const s = this.s,
       P = this.b.product,
       before = Math.floor(s.users);
     this.hypeNight();
-    if (s.spread) s.users -= s.users * this.leavingPart;
+    if (s.spread) {
+      this.bugsNight();
+      s.users -= s.users * this.leavingPart;
+    }
     if (this.launched && s.spread) {
       const n = this.joining(s.users, s.hype);
       s.users += n;

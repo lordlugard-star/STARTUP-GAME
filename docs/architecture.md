@@ -45,6 +45,8 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 
 `rules/ads.js` runs the ads in `s.ads`, `ads.js` has the audiences and the ready words, `ui/ads.js` the app. `adTick` spends the money with the clock and turns it into people who saw it, tapped and stayed. `adTaste` says which words work for whom, mixed once for each game. How much a group needs the idea comes from `fit` in `story.js`. An ad is also a post in `s.feed` with `ad` set. A new idea needs a line in `LINES` for every angle.
 
+`adForecast` says before you pay what an ad may bring, and `advisedAd` picks the best one. They use only what the player can know: `adKnown` is how words did on a group in the ads before, and it is `null` when nobody tried them. When `adTick` changes, change `adForecast` too.
+
 ### Notifications
 
 Every tap goes to `sawPage`, which marks the notifications of that page as read, whichever way the player got there.
@@ -146,6 +148,7 @@ One startup can run more than one product. The team, the chat, the money, the of
 - `rules/price.js` has everything about it. `priceInfo` reads the curve in `balance.json`: how many pay, come and leave at so many times the usual price.
 - `priceForecast(n)` uses the same formulas as the night (`leavingPart`, `joining`). `advisedPrice` tries prices and takes the one that earns the most in 30 days.
 - `waysToEarn` lists what would bring more money, with how much.
+- What a user brings is `incomePerUserPerDay` of the level. If you change it, scale the prices in older saves, as `upgradePrice` does with `before48`.
 
 ### The secretary
 

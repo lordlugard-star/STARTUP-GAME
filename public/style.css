@@ -6339,6 +6339,17 @@ body.no-startup #school hr {
 .ad-first {
   font-size: 16px;
 }
+.ad-expect {
+  margin: 14px 0;
+  padding: 2px 14px 12px;
+  background: #eef5f3;
+  border-radius: 12px;
+}
+.ad-expect .quiet {
+  width: 100%;
+  margin-top: 8px;
+  background: #fff;
+}
 .ad-row {
   display: flex;
   gap: 12px;

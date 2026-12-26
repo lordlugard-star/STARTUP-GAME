@@ -81,6 +81,7 @@ function writePage(sim) {
         days.map(n => [n, n === 1 ? '1 day' : `${n} days`]),
         d.days,
       )}
+      ${expect(sim)}
       <p class="ad-first">You can stop it at any time, and pay only for the hours that it ran. You have ${money(sim.s.cash)}.</p>`,
     back: 'app:ads',
     foot: `<div class="ad-foot"><button class="go" data-do="adstart" ${why ? 'disabled' : ''}>${esc(why || `Start it: ${money(total(d))} in all`)}</button></div>`,
@@ -93,17 +94,47 @@ document.addEventListener('input', e => {
   document.getElementById('ad-look').innerHTML = preview();
 });
 
+// What it would bring, before you pay.
+const hundreds = n => Math.round(n / 100) * 100;
+const plan = d => `${AUDIENCES[d.aud].name}, ${num(d.perDay)} a day, ${d.days === 1 ? '1 day' : `${d.days} days`}`;
+function whyNot(sim, d) {
+  const { s } = sim,
+    { join } = balance.ads;
+  return [
+    !sim.price && 'Your app is free, so nobody pays you.',
+    s.bugs >= 8 && `Your ${Math.round(s.bugs)} bugs send many of them away.`,
+    sim.adJoin(d.aud) < join[1] && `${AUDIENCES[d.aud].name}: most of them do not need what you build.`,
+    (s.ads.tired[d.aud] || 0) > AUDIENCES[d.aud].size / 2 && 'They saw your ads a lot lately.',
+  ].filter(Boolean);
+}
+function expect(sim) {
+  const d = draft,
+    f = sim.adForecast(d),
+    good = f.money >= f.cost,
+    best = sim.advisedAd,
+    same = best && ['aud', 'angle', 'perDay', 'days'].every(k => best[k] === d[k]);
+  return `<section class="ad-expect"><h3>What you can expect</h3>
+    <p><b>${num(f.from)} to ${num(f.to)} new people</b> for ${money(f.cost)}. In ${balance.ads.forecastDays} days they pay you about <b class="${good ? 'pos' : 'neg'}">${money(hundreds(f.money))}</b>.</p>
+    <p>${good ? 'This ad should bring its money back.' : 'You would lose money with this ad.'} ${whyNot(sim, d).join(' ')} ${f.known ? 'You tried these words on them, so I know more.' : 'You never tried these words on them, so this is a guess.'}</p>
+    ${same ? '<p><b>This is what I advise.</b></p>' : best ? `<button class="quiet" data-do="adadvice">My advice: ${plan(best)}. “${ANGLES[best.angle]}”</button>` : '<p><b>My advice: no ad now.</b> None of them would bring its money back.</p>'}</section>`;
+}
+
 /* ---- one ad, while it runs and after ---- */
 const cell = (label, n) => `<div><b>${n}</b><small>${label}</small></div>`;
+// What the people from this ad pay you a day.
+const paysNow = (sim, a) => a.came * sim.payingShare * sim.payEach;
 // What you can learn from the numbers, in plain words.
 function verdict(sim, a) {
   if (a.state === 'refused') return 'It promises something that you cannot prove. You paid nothing.';
   if (a.state === 'check') return 'Somebody looks at it first. That takes about an hour.';
   if (a.seen < 700) return 'Too early to say.';
+  // A month of what they pay is more than the ad cost.
+  const back = paysNow(sim, a) * balance.ads.forecastDays > a.spent;
   const taps = a.taps / a.seen,
     stay = a.taps ? a.came / a.taps : 0,
     { tap } = balance.ads;
-  if (taps < tap * 0.7) return 'They see it and scroll on. Try other words for these people.';
+  if (taps < tap * 0.7)
+    return `${back ? 'It brings its money back, but many scroll on.' : 'They see it and scroll on.'} Try other words for these people.`;
   if (stay < 0.05) return 'They tap, look, and leave. These people may not need it, or your app has too many bugs.';
   return taps > tap * 1.3 ? 'These words work for these people.' : 'It works. Other words may work better.';
 }
@@ -117,7 +148,7 @@ function onePage(sim, a) {
     body: `<p class="ad-state"><em class="chip ${tone}">${label}</em>${a.state === 'on' ? `${left(sim, a)} left` : ''}</p>${adPicture(a)}
       <div class="ad-cells">${cell('saw it', num(a.seen))}${cell('tapped', num(a.taps))}${cell('stayed', num(a.came))}</div>
       <p>${verdict(sim, a)}</p>
-      ${line('Spent', `${money(a.spent)} of ${money(total(a))}`)}${line('One new person cost you', each ? money(each) : 'Nobody yet')}${line('Who sees it', AUDIENCES[a.aud].name)}${line('What it says', ANGLES[a.angle])}`,
+      ${line('Spent', `${money(a.spent)} of ${money(total(a))}`)}${line('One new person cost you', each ? money(each) : 'Nobody yet')}${a.came ? line('They pay you now', `About ${money(paysNow(sim, a))} a day`) : ''}${line('Who sees it', AUDIENCES[a.aud].name)}${line('What it says', ANGLES[a.angle])}`,
     back: 'app:ads',
     foot: `<div class="ad-foot">${p ? `<button class="${n ? 'go' : 'quiet'}" data-do="social:${p.id}">${n ? `${n} comment${n === 1 ? '' : 's'}` : 'See the post'}</button>` : ''}${
       a.state === 'on' || a.state === 'check'
@@ -173,6 +204,11 @@ const set = x => {
   Object.assign(draft, x);
   g.samePlace('phone');
 };
+// The ready words, unless you wrote your own.
+const wordsFor = angle => {
+  const own = draft.text.trim() && !Object.keys(ANGLES).some(k => g.sim.adLine(k) === draft.text);
+  return own ? {} : { text: g.sim.adLine(angle) };
+};
 export const adsClicks = {
   ad(at) {
     if (at === 'new' && draft?.idea !== g.sim.s.idea) draft = newDraft();
@@ -180,10 +216,10 @@ export const adsClicks = {
     g.open('phone');
   },
   adwho: aud => set({ aud }),
-  // The ready words, unless you wrote your own.
-  adsays(angle) {
-    const own = draft.text.trim() && !Object.keys(ANGLES).some(k => g.sim.adLine(k) === draft.text);
-    set({ angle, ...(!own && { text: g.sim.adLine(angle) }) });
+  adsays: angle => set({ angle, ...wordsFor(angle) }),
+  adadvice() {
+    const best = g.sim.advisedAd;
+    if (best) set({ ...best, ...wordsFor(best.angle) });
   },
   adcolor: i => set({ color: COLORS[i] }),
   adpay: n => set({ perDay: +n }),

@@ -74,6 +74,37 @@ test('people who need it cost much less than people who do not', () => {
   assert.ok(right * 2.5 < wrong, `${right} ${wrong}`);
   assert.ok(right > 80 && right < 800, `${right}`);
 });
+test('an ad brings about as many as it said, and the right group brings its money back', () => {
+  let came = 0,
+    from = 0,
+    to = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const sim = running(seed),
+      f = sim.adForecast({ aud: 'students', angle: 'problem', perDay: 3000, days: 3 });
+    assert.ok(f.money > f.cost && !f.known, `${f.money}`);
+    const a = ad(sim, { days: 3 });
+    pass(sim, 4 * 1440);
+    came += a.came;
+    from += f.from;
+    to += f.to;
+    assert.equal(sim.adForecast(a).known, true, 'now you know these words');
+  }
+  assert.ok(came > from && came < to, `${from} ${came} ${to}`);
+});
+test('the advice: people who need it, an amount that you can lose, or no ad at all', () => {
+  const sim = running();
+  sim.s.cash = 40000;
+  const best = sim.advisedAd;
+  assert.equal(best.aud, 'students');
+  assert.ok(best.perDay * best.days <= 40000 * balance.ads.part);
+  assert.notEqual(best.angle, 'big');
+  sim.s.ads.list = [{ id: 1, ...best, state: 'done', seen: 5000, taps: 20, came: 1, spent: 5000 }];
+  assert.notEqual(sim.advisedAd.angle, best.angle, 'those words did not work');
+  sim.s.ads.list[0].taps = 600;
+  assert.equal(sim.advisedAd.angle, best.angle, 'and now they did');
+  sim.setPrice(0);
+  assert.equal(sim.advisedAd, null);
+});
 test('no money, stopping, and a promise that nobody can prove', () => {
   let sim = running(),
     a = ad(sim);
