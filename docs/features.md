@@ -180,6 +180,8 @@ The numbers come from `public/balance.json`.
 |---|---|---|---|
 | Words that do not repeat | 0.51.0 | Feel | Colette, Naya, the team, investors, ads and comments have many lines, tied to what is true for you. You read all that fit before one comes back. |
 | The game saves by itself | 0.2.0 | Big | You can close it and go on later, in the same browser. |
+| Online save for the owner | 0.55.0 | Big | The owner logs in with one password and goes on with the same game on another device. Nobody else needs a login. |
+| Your game as a file | 0.55.0 | Medium | Everybody can download the game and load it on another device. |
 | A phone with apps | 0.5.0 | Big | Almost everything in your life is in one place. Since 0.22.0 the apps are in groups with a name. |
 | Low graphics | 0.2.0 | Medium | The game can run on a small laptop. It turns on by itself when the game is slow. |
 | Broken saves are kept | 0.8.2 | Medium | The game still starts, and nothing is thrown away. |
@@ -189,4 +191,4 @@ The numbers come from `public/balance.json`.
 - Training your own AI, and what you do with it (part 2 of the frontier story).
 - Joining somebody else's startup as a member of their team.
 - Trading courses and trading. The trading screens are already in the shop, and for now they only speed up work.
-- Playing with other people, and accounts.
+- Playing with other people, and accounts for everybody.

@@ -2,6 +2,20 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.55.0, 26 December 2026: save your game online
+What you see
+- “Your saves” is new, on the title screen and in Settings.
+- The owner of the game logs in there with one password. From then on the game saves online every minute, and goes on from the same place on another phone or laptop.
+- When two devices have different games, it asks which one to keep. Without internet the game still saves in the browser, and goes online later.
+- Everybody can download their game as a file and load it on another device. It asks before it replaces a game.
+- Nobody else needs a login. Their game stays in the browser, as before.
+
+What changed in the code
+- New: `server/worker.js`, `server/online.js`, `ui/online.js`, `tests/online.test.js`. `wrangler.jsonc` now has a Worker with its own storage.
+- The password is the secret `SAVE_PASSWORD` in Cloudflare. Until it is there, the online save says that it is not ready, and everything else works.
+
+Saves that you already have still work.
+
 ## 0.54.0, 26 December 2026: your code in Python runs your startup
 What you see
 - A new program on your laptop, Python. You write a few lines, press Run, and your own users answer, one after the other.

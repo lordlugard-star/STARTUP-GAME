@@ -68,10 +68,10 @@ export const g = {
   lostSave: false, // true when the save could not be opened, see setAside
 };
 
-const good = s => (s?.v === 1 || s?.v === 2) && s.needs && Array.isArray(s.queue) && balance.offices[s.office];
+export const isGame = s => (s?.v === 1 || s?.v === 2) && s.needs && Array.isArray(s.queue) && balance.offices[s.office];
 export function load() {
   const s = store.get(KEY);
-  return good(s) ? s : null;
+  return isGame(s) ? s : null;
 }
 // A save that cannot be opened is moved to another name, so that a new game does not write over it.
 export function setAside() {

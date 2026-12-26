@@ -1,12 +1,13 @@
 // Finds mistakes such as misspelt names. Run it with: npm run lint
 export default [
-  { ignores: ['public/vendor/**', 'public/art/**'] },
+  { ignores: ['public/vendor/**', '.wrangler/**', 'public/art/**'] },
   {
     languageOptions: {
       globals: Object.fromEntries(
         (
           'window document navigator localStorage performance TextDecoder DecompressionStream TransformStream Response requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout ' +
-          'setInterval clearInterval addEventListener removeEventListener innerWidth innerHeight devicePixelRatio AudioContext fetch console process structuredClone URL location'
+          'setInterval clearInterval addEventListener removeEventListener innerWidth innerHeight devicePixelRatio AudioContext fetch console process structuredClone URL location ' +
+          'TextEncoder crypto AbortSignal Blob Request'
         )
           .split(' ')
           .map(name => [name, 'readonly']),
