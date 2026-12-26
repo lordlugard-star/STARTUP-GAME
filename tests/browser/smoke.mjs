@@ -592,6 +592,16 @@ const look = async () => {
   s.traffic.flood.over = true;
   game.follow('dash:today');
   check('the dashboard, with where people come from');
+  const asked = s.price;
+  game.follow('dash:price');
+  check('price');
+  click('pricestep:1');
+  if (s.price !== asked) bad.push('price: it changed before you said yes');
+  check('price, before you say yes');
+  click('priceset');
+  if (s.price === asked) bad.push('price: it did not change');
+  check('price, after');
+  s.price = asked;
   game.close();
   Object.assign(s, save, { soon: [], alerts: [] });
   // The laptop, opened for the first time in the middle of your work. This once froze the game.
@@ -847,7 +857,7 @@ const look = async () => {
   }
   // The Pay button, from an empty page to the first customer, and the day when it breaks.
   const paid = { level: s.level, users: s.users, price: s.price, idea: s.idea };
-  Object.assign(s, { idea: 'past', price: 'fair', level: Math.max(1, s.level), users: Math.max(20, s.users) });
+  Object.assign(s, { idea: 'past', price: null, level: Math.max(1, s.level), users: Math.max(20, s.users) });
   s.payButton = { ...s.payButton, stage: 'new', since: 0, order: [], checks: [], bug: '', flaw: '', down: null };
   s.queue = [{ id: 'build', on: true, m: 1, k: s.nid++ }];
   const W2 = s.payButton,
@@ -1308,7 +1318,7 @@ const look = async () => {
     }
     sim.addPoints(70);
     s.interview = null;
-    for (const go of ['dash:today', 'dash:product', 'app:ads', 'app:traffic', 'app:first', 'app:team', 'app:money']) {
+    for (const go of ['dash:today', 'dash:product', 'app:ads', 'app:traffic', 'app:first', 'app:team', 'app:bank']) {
       game.follow(go);
       check(`two products, ${go}`);
     }

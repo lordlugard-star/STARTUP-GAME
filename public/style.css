@@ -2056,9 +2056,6 @@ body.pitching #top .stat {
     padding: 0 9px;
     font-size: 14px;
   }
-  .prices {
-    grid-template-columns: 1fr 1fr;
-  }
   .prices.three button {
     font-size: 14px;
   }
@@ -7008,4 +7005,79 @@ body.showing #sec {
 }
 .choice[aria-pressed='true'] {
   outline: 3px solid var(--teal);
+}
+
+/* ---- the price of your product, see ui/price.js ---- */
+.price-set {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  gap: 12px;
+  align-items: center;
+  margin: 10px 0;
+}
+.price-set button {
+  height: 52px;
+  font-size: 28px;
+  line-height: 1;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 14px;
+}
+.price-set button:hover:not(:disabled) {
+  background: #33454f;
+}
+#price-view .go {
+  flex: 1 1 100%;
+}
+.price-set input {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--coral);
+}
+.price-now {
+  margin: 0;
+  font-size: 30px;
+}
+.price-says {
+  margin: 2px 0 10px;
+}
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.price-table :is(th, td) {
+  padding: 7px 4px;
+  text-align: right;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line);
+}
+.price-table tbody th {
+  text-align: left;
+}
+.price-table .more {
+  color: #0d6b46;
+  font-weight: 700;
+}
+.price-table .less {
+  color: #9c2317;
+  font-weight: 700;
+}
+.dash .tip small {
+  display: block;
+}
+#price button {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 7px 10px;
+  text-align: left;
+  color: var(--ink);
+  background: #e8eef0;
+  border-radius: 12px;
+}
+#price button :is(span, b, small) {
+  display: block;
+}
+#price button:hover {
+  background: var(--sun);
 }

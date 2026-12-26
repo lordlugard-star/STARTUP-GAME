@@ -56,6 +56,7 @@ The numbers come from `public/balance.json`.
 |---|---|---|---|
 | Six ideas to build | 0.3.0 | Big | Each idea fits some customers better, so it decides who you can sell to. |
 | Two products at once | 0.45.0 | Big | A new idea runs next to the old one. Each has its own users, price, bugs and income, and you share your hours and your team between them. |
+| Your own price, with advice | 0.46.0 | Big | You raise or lower the price of each product at any time. Before you say yes you see who will pay, what you earn a day and where you are in 30 days. The page also says what would bring you more. |
 | Who works on what | 0.45.0 | Big | Each person works on one product or on both. On both they do more in all, but get unhappy and ask for 30% more pay. Somebody who built that kind of app before is 25% faster. |
 | Bringing back a lost product | 0.45.0 | Medium | A product that an older version threw away comes back with its users and its team. |
 | Closing a product | 0.3.0 | Big | You can still give one up for a new idea. It is gone for good. You keep your money, your team and your followers. |

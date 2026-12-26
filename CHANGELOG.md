@@ -17,6 +17,23 @@ What changed in the code
 
 Saves that you already have still work.
 
+## 0.46.0, 26 December 2026: your own price
+What you see
+- Choose any price a month for each product, and raise or lower it whenever you want. It is under Price in My startup, and one tap from the main screen.
+- Before you say yes, you see now and after next to each other: how many pay, the money of a day, and your users and money in 30 days.
+- The game says if a price is too low, good or high, and has an advice. It is the price that earns the most in 30 days, so it changes with your product and your users.
+- Below that is what would bring you more money, with the amount: more users, a Pay button, fewer bugs or the next level.
+- The main screen shows your price and how many pay. The money list of every morning and the Money app have a button to change it.
+- When you choose what to build, the game explains how you earn with it.
+- When your product gets better and your price is too low for it, you get a message.
+
+What changed in the code
+- New: `rules/price.js`, `ui/price.js`, `tests/price.test.js` and `price` in `balance.json`. The four fixed prices are gone, and with them the limit of one change a day.
+- The formulas for who comes and who leaves at night are now `joining` and `leavingPart`, so the forecast uses the same ones.
+- With a high price, people also pay less often when you ask them for a bill.
+
+Saves that you already have still work. The four old prices become the same amounts: nobody earns less or more until you change it.
+
 ## 0.45.0, 26 December 2026: two products in one startup
 What you see
 - A new product does not make the old one disappear any more. Pick another idea at your desk, give it a name, and both run and earn at the same time. Two at once is the most for now.

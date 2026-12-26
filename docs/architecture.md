@@ -150,6 +150,14 @@ One startup can run more than one product. The team, the chat, the money, the of
 - A visit uses `writeQuestion` of Pitch Night. The investor is a visitor in the world, with `look` from `FUNDS`.
 - To add a fund, add an entry to `FUNDS`. To add a company, add it to `RAISERS` and to `raising.firms`.
 
+### The price
+
+`s.price` is what one user pays a month, in FCFA. 0 is free, and `null` means that the player never chose, so it follows the usual price of the level.
+
+- `rules/price.js` has everything about it. `priceInfo` reads the curve in `balance.json`: how many pay, come and leave at so many times the usual price.
+- `priceForecast(n)` uses the same formulas as the night (`leavingPart`, `joining`). `advisedPrice` tries prices and takes the one that earns the most in 30 days.
+- `waysToEarn` lists what would bring more money, with how much.
+
 ### The secretary
 
 Colette is a member of the team with the role `secretary`. Everything is in `s.sec`.

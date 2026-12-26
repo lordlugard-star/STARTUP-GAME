@@ -53,16 +53,12 @@ test('money comes from the people who pay', () => {
   const sim = running(),
     income = {};
   assert.ok(sim.paying > 0 && sim.paying < sim.s.users);
-  for (const id of ['free', 'low', 'fair', 'high']) {
-    sim.s.price = id;
-    income[id] = sim.dailyIncome;
+  for (const n of [0, 900, 1500, 2700]) {
+    sim.setPrice(n);
+    income[n] = sim.dailyIncome;
   }
-  assert.equal(income.free, 0);
-  assert.ok(income.fair > 0 && income.high > 0);
-  sim.s.price = 'fair';
-  sim.setPrice('low');
-  sim.setPrice('high');
-  assert.equal(sim.s.price, 'low', 'one change a day');
+  assert.equal(income[0], 0);
+  assert.ok(income[1500] > 0 && income[2700] > 0);
 });
 test('customers get a bill, and you can ask for your money once a day', () => {
   const sim = running();

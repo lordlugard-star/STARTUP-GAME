@@ -12,6 +12,7 @@ import { esc, num, row, effectText, fxChips, pickBy, contracts, ROLE } from './p
 import { GAMES } from './games.js';
 import { phoneView } from './phone.js';
 import { dashboard } from './dashboard.js';
+import { howItEarns } from './price.js';
 import { endingView } from './story.js';
 import { gameWindows } from './gamehouse.js';
 import { linesNow } from './pool.js';
@@ -191,12 +192,12 @@ export const WINDOWS = {
   ideas: () => {
     const s = g.sim.s,
       hard = ['', 'easy', 'medium', 'hard'];
-    return `<h2>What will you build?</h2><p>Good ideas come from problems you have seen yourself.${s.idea && !g.sim.whyNewProduct() ? ` A new product runs next to ${esc(s.name)}.` : ''}</p>${lostRow(g.sim)}${s.ideas
+    return `<h2>What will you build?</h2><p>Good ideas come from problems you have seen yourself.${s.idea && !g.sim.whyNewProduct() ? ` A new product runs next to ${esc(s.name)}.` : ''}</p>${howItEarns(g.sim)}${lostRow(g.sim)}${s.ideas
       .map(id => {
         const x = IDEAS[id];
         return row(
           x.name,
-          `${esc(x.problem)}<br>Pays: ${esc(x.buyers)}. ${usd(x.pays)} a sale. Build: ${hard[x.build]}. Sell: ${hard[x.sell]}.<br>Good to study: ${Object.keys(
+          `${esc(x.problem)}<br>Pays: ${esc(x.buyers)}. ${usd(x.pays)} when you sell it to somebody yourself, then a bill every week. Build: ${hard[x.build]}. Sell: ${hard[x.sell]}.<br>Good to study: ${Object.keys(
             x.subjects,
           )
             .map(i => esc(SUBJECTS[i].name))
