@@ -20,7 +20,7 @@ export const rules = {
   },
   whyWay(id) {
     if (this.s.way.id === id) return 'This is you now';
-    return id === 'solo' && this.s.staff.length ? 'Let your team go first' : '';
+    return id === 'solo' && this.seated.length ? 'Let your team go first' : '';
   },
   // Changing starts again from the first day.
   chooseWay(id) {
@@ -39,7 +39,7 @@ export const rules = {
   },
   wayNight() {
     const w = this.s.way,
-      people = this.s.staff.length + this.s.campus.mates.length;
+      people = this.seated.length + this.s.campus.mates.length;
     if (!w.id && people) w.id = 'team'; // a save from before you could choose
     if (!w.id || (w.id === 'team' && !people)) return;
     const before = this.wayStep;

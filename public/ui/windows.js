@@ -8,7 +8,7 @@ import { PLACES } from '../town.js';
 import { WAYS } from '../ways.js';
 import { SUBJECTS } from '../lessons.js';
 import { g, balance } from './state.js';
-import { esc, num, row, effectText, fxChips, pickBy, ROLE } from './parts.js';
+import { esc, num, row, effectText, fxChips, pickBy, contracts, ROLE } from './parts.js';
 import { GAMES } from './games.js';
 import { phoneView } from './phone.js';
 import { dashboard } from './dashboard.js';
@@ -26,15 +26,8 @@ import { offerWindows } from './offers.js';
 import { machinesWindow } from './machines.js';
 import { laptopWindow } from './laptop.js';
 import { morningWindow } from './book.js';
+import { managerRow } from './manager.js';
 
-// The three ways to hire somebody, or to keep them. act is the button's name; the contract is added to it.
-const contracts = (c, act) =>
-  `<div class="prices three">${Object.entries(balance.staff.contracts)
-    .map(([id, C]) => {
-      const poor = g.sim.s.cash < C.fee;
-      return `<button data-do="${act},${id}" ${poor ? 'disabled' : ''}><b>${C.name}</b><small>${usd(g.sim.payFor(c, id))} a day</small><small>${poor ? 'You need ' + usd(C.fee) : C.fee ? usd(C.fee) + ' to sign' : 'Nothing to sign'}</small></button>`;
-    })
-    .join('')}</div>`;
 const FEELS = [
   [80, 'Happy', 'yes'],
   [50, 'Fine', ''],
@@ -270,11 +263,11 @@ export const WINDOWS = {
       full = noDesk ? 'No free desk' : '',
       inTown = g.sim.workplaceInfo;
     if (s.way.id === 'solo')
-      return `<h2>Team</h2><p>There is no team. There is you.</p>${ways()}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
-    return `<h2>Team</h2>${ways()}<p>${s.staff.length} of ${g.sim.desks} desks taken, ${inTown ? 'in your office' : 'in your home'}. They work Monday to Saturday from ${balance.staff.fromHour}:00 to ${balance.staff.toHour}:00, and you only pay the hours they work.</p>
-    ${noDesk || !inTown ? `<div class="item"><div><b>${noDesk || 'Your team works in your home'}</b><small>${s.staff.length > g.sim.desks ? 'They share desks now, so they work slower' : `A home has ${g.sim.b.workplaces.homeDesks} desks for others, however big it is`}</small></div><button data-do="workplace">Offices</button></div>` : ''}
+      return `<h2>Team</h2><p>There is no team. There is you.</p>${ways()}${managerRow(g.sim)}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
+    return `<h2>Team</h2>${ways()}<p>${g.sim.seated.length} of ${g.sim.desks} desks taken, ${inTown ? 'in your office' : 'in your home'}. They work Monday to Saturday from ${balance.staff.fromHour}:00 to ${balance.staff.toHour}:00, and you only pay the hours they work.</p>
+    ${noDesk || !inTown ? `<div class="item"><div><b>${noDesk || 'Your team works in your home'}</b><small>${g.sim.seated.length > g.sim.desks ? 'They share desks now, so they work slower' : `A home has ${g.sim.b.workplaces.homeDesks} desks for others, however big it is`}</small></div><button data-do="workplace">Offices</button></div>` : ''}
     ${s.staff.map(member).join('')}${s.staff.length ? '<div class="foot"><button class="quiet" data-do="app:work">Open the team chat</button></div>' : ''}${teamLines(s.report?.team).replace('Your team did', 'Yesterday')}
-    <h3>Looking for work today</h3>${levelLine(g.sim)}${lookingForWork(full)}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
+    <h3>Looking for work today</h3>${levelLine(g.sim)}${g.sim.manager ? '' : managerRow(g.sim)}${lookingForWork(full)}<div class="foot"><button class="go" data-do="close">Done</button></div>`;
   },
   report: () => morningWindow(teamLines(g.sim.s.report.team)),
   event: () => {

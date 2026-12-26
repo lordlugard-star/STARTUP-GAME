@@ -56,7 +56,8 @@ export const rules = {
   whyPost(kind) {
     return this.s.today.post ? 'You posted today' : kind === 'advert' && !this.launched ? 'Build something first' : '';
   },
-  post(kind) {
+  // hers: what your social media manager wrote, { text, via }.
+  post(kind, hers) {
     if (this.whyPost(kind)) return;
     const s = this.s,
       B = this.b.social,
@@ -67,7 +68,7 @@ export const rules = {
     s.lastPost = kind;
     s.fans += Math.round((lo + this.rnd() * (hi - lo)) * f);
     s.hype = clamp(s.hype + k.hype * f);
-    if (k.fun) s.needs.fun = clamp(s.needs.fun + k.fun * f);
+    if (k.fun && !hers) s.needs.fun = clamp(s.needs.fun + k.fun * f);
     const p = this.feed({
       who: 'me',
       kind,
@@ -75,10 +76,12 @@ export const rules = {
         .replace('{day}', this.day)
         .replace('{it}', this.idea?.short || 'what I built'),
       likes: Math.round((s.fans * 0.4 + this.rnd() * 12) * f),
+      ...hers,
     });
     const n = Math.round((B.comments[0] + this.rnd() * (B.comments[1] - B.comments[0])) * f);
     for (let i = 0; i < n; i++) this.soon(10 + this.rnd() * B.commentsWithin, 'commentComes', p.id);
     this.postWorks(p, f);
+    return p;
   },
   othersPost() {
     if (this.rnd() < 0.4) {
@@ -114,32 +117,38 @@ export const rules = {
       title: n > 1 ? `${n} new comments on your post` : `${who} commented on your post`,
       text: n > 1 ? `${who}: ${c.text}` : c.text,
       go: `social:${p.id}`,
-      once: true,
+      once: !this.managerDoes('comments'),
     });
   },
-  answerComment(id, n, i) {
+  // hers: your social media manager answers for you.
+  answerComment(id, n, i, hers) {
     const p = this.postOf(id),
       c = p?.comments[n],
       a = COMMENTS[c?.kind]?.answers[i];
     if (!a || c.answer != null) return;
     c.answer = i;
-    this.give(a.fx);
-    const yes = this.launched && !!this.idea && this.rnd() < a.p;
+    if (hers) c.via = this.manager.name;
+    this.give(hers ? this.herFx(a.fx) : a.fx);
+    const yes = this.launched && !!this.idea && this.rnd() < a.p + (hers ? this.b.manager.words : 0);
     c.back = yes ? a.yes : a.no;
     if (yes) c.joined = this.signUp(c.who, 1);
   },
   // What you write under somebody else's post.
-  remark(id, kind) {
+  remark(id, kind, hers) {
     const p = this.postOf(id),
       R = REMARKS[kind];
     if (!p || p.who === 'me' || p.mine) return;
     p.mine = kind;
     if (p.by) this.netWarm(p.by, 0.5); // they begin to know your name
     const yes = kind === 'plug' && this.rnd() < this.b.social.plugChance;
-    p.comments.push({ who: 'me', text: this.pick(R.text).replace('{it}', this.idea?.short || 'an app') });
+    p.comments.push({
+      who: 'me',
+      text: this.pick(R.text).replace('{it}', this.idea?.short || 'an app'),
+      ...(hers && { via: this.manager.name }),
+    });
     const back = p.ai ? this.pick(FIRST_NAMES) : p.who; // a lab does not answer you, somebody else does
     p.comments.push({ who: back, text: kind === 'plug' ? R.back[yes ? 0 : 1] : this.pick(R.back) });
-    if (kind === 'kind') this.give({ company: 6, fans: 1 });
+    if (kind === 'kind') this.give(hers ? { fans: 1 } : { company: 6, fans: 1 });
     if (kind === 'joke') this.give({ fun: 6, fans: 2 });
     if (kind === 'plug') yes ? this.signUp(back, 1, 'mentions') : this.give({ fans: -3 });
     if (kind === 'plug') this.mentionWorks(p);

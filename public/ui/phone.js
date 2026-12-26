@@ -108,12 +108,12 @@ export const OUTSIDE = { startup: 'dash', team: 'team', office: 'office', help: 
 const LATER = ['frontier']; // this comes after the first night, see frontier.js
 export function phoneView(sim, balance, ui) {
   const s = sim.s,
-    unread = s.log.filter(m => !m.read).length,
+    unread = sim.unreadForYou,
     badge = {
       alerts: sim.openAlerts.length,
       frontier: sim.openAlerts.filter(a => a.kind === 'frontier').length,
       messages: unread,
-      social: newSocial(s),
+      social: newSocial(sim),
       startup: dashboardNews(sim),
       shop: s.machines.faults.length,
       work: unreadTeam(s) || (s.issue ? 1 : 0),

@@ -78,6 +78,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `apps.js`, `projects.js` | Dashboard text, product features, big projects |
 | `teamwork.js`, `team-life.js` | Team chat: problems that wait for you, and the day of the team: work, being stuck, help, talk |
 | `ways.js`, `family.js` | Working alone or in a team, money from home |
+| `manager.js` | Naya, the social media manager: her attributes, skills, posts and answers |
 | `money-book.js` | The name and the reason of every line in the money list |
 | `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
 | `pitch.js`, `builders.js`, `tech-events.js` | Pitch Night, investors and builders, events at the hub |
@@ -115,6 +116,15 @@ In `chapters.js`, a scene is a surprise with `day`, `when`, `mark` and `echo`. `
 - `handsNeeded` says which job is missing. The entry with `hands` in `ISSUES` asks for it.
 - `unused(key, list)` picks a line that was not said yet, and `fill` puts the real names and numbers in. To add talk, add a line to `team-life.js`; `LIVE_TALK` has a `when`.
 - The clock runs while the chat is open, as on the laptop. `ui/livepage.js` lists the phone pages that do this, and draws only what changed.
+
+### The social media manager
+
+Naya is a member of the team with the role `social`. `manager.js` has her words, attributes and skills, `rules/manager.js` what she does, `ui/manager.js` her page in Social, and `manager` in `balance.json` her numbers.
+
+- `managerTick` does one thing at a time while she is at work. It goes through `SKILLS` in order, and calls `does_<skill>`, which returns true when it did something. To add a skill, add an entry to `SKILLS` and a rule with that name.
+- `managerDoes(skill)` says if something is hers. What makes a notification or a number on an app asks it first, see `newForYou` and `unreadForYou`.
+- `leftForYou` lists what only the player can decide. `isHers` says whose messages she may read.
+- She uses the same rules as the player (`answerComment`, `remark`, `post`, `writeInvestor`), with a last argument that says it was her. Then the needs of the player do not change.
 
 ### Pool
 

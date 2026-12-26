@@ -13,13 +13,20 @@ export const rules = {
   get workplaceInfo() {
     return this.b.workplaces.floors[this.s.workplace] || null;
   },
+  // Some work from their phone and need no desk.
+  sits(p) {
+    return !this.b.staff.roles[p.role].noDesk;
+  },
+  get seated() {
+    return this.s.staff.filter(p => this.sits(p));
+  },
   // How many people can sit and work.
   get desks() {
     return this.workplaceInfo?.desks ?? this.b.workplaces.homeDesks;
   },
   // Why nobody more can come. '' when there is a free desk.
   get noDesk() {
-    if (this.s.staff.length < this.desks) return '';
+    if (this.seated.length < this.desks) return '';
     if (!this.workplaceInfo) return 'Your home is full. Rent an office';
     return this.nextWorkplace ? 'No free desk. A bigger office has more' : 'Every desk is taken';
   },
@@ -28,7 +35,7 @@ export const rules = {
   },
   // How well the place lets them work. With more people than desks, they share.
   get placeSpeed() {
-    const crowd = Math.min(1, this.desks / Math.max(1, this.s.staff.length));
+    const crowd = Math.min(1, this.desks / Math.max(1, this.seated.length));
     return crowd * (this.workplaceInfo?.team ?? 1) * (this.s.bossHere ? this.b.workplaces.bossHere : 1);
   },
   // What the days that you already paid are worth when you change to another floor.
@@ -43,7 +50,7 @@ export const rules = {
   whyRent(id) {
     const s = this.s;
     if (id === s.workplace) return 'You rent this one';
-    if (s.staff.length > this.b.workplaces.floors[id].desks) return 'Too small for your team';
+    if (this.seated.length > this.b.workplaces.floors[id].desks) return 'Too small for your team';
     return s.cash < this.rentPrice(id) ? `You need ${money(this.rentPrice(id))}` : '';
   },
   rentOffice(id) {

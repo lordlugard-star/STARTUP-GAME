@@ -44,6 +44,7 @@ import * as offers from './rules/offers.js';
 import * as live from './rules/live.js';
 import * as traffic from './rules/traffic.js';
 import * as ads from './rules/ads.js';
+import * as manager from './rules/manager.js';
 import { SOURCES } from './training.js';
 import { EATEN } from './money-book.js';
 import { BANDS } from './live.js';
@@ -93,6 +94,7 @@ export const SUBJECTS = [
   world,
   traffic,
   ads,
+  manager,
 ];
 
 export const ACTIONS = {
@@ -443,7 +445,7 @@ export class Sim {
         c.cost ? money(c.cost) : 'free',
       ].join(', ');
     if (id === 'pitch') return `${Math.round(this.pitchChance * 100)}% chance`;
-    if (id === 'hire') return `${this.s.staff.length} of ${this.desks} desks taken`;
+    if (id === 'hire') return `${this.seated.length} of ${this.desks} desks taken`;
     return '';
   }
   get pitchChance() {
@@ -570,6 +572,7 @@ export class Sim {
     this.payTick(min);
     this.adTick(min);
     this.floodTick(min);
+    this.managerTick();
     this.progressTick();
     this.runSoon();
     const before = Math.floor(s.t / DAY),

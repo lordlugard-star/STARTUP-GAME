@@ -7,10 +7,21 @@ export const rules = {
   // A message on the phone. who is a key of CONTACTS, CUSTOMERS or an investor's deal name.
   // need: is it important enough to come up on the screen? Without it, that depends on who writes, see alerts.js.
   tell(who, text, need) {
-    const L = this.s.log;
-    L.push({ t: Math.floor(this.s.t), who, text });
-    if (L.length > 60) L.shift();
+    this.logLine({ who, text });
     this.alertOfMessage(who, text, need);
+  },
+  // Too many: the oldest that you read goes away first.
+  logLine(m) {
+    const L = this.s.log;
+    L.push({ t: Math.floor(this.s.t), ...m });
+    if (L.length > 60)
+      L.splice(
+        Math.max(
+          0,
+          L.slice(0, -1).findIndex(x => x.read),
+        ),
+        1,
+      );
   },
 
   // Everyone you can reach. Customers appear once you have met them, investors once they said yes.

@@ -55,21 +55,23 @@ export const rules = {
       used = this.s ? this.s.staff.map(p => p.name) : [],
       names = NAMES.filter(n => !used.includes(n)).sort(() => this.rnd() - 0.5);
     return Object.entries(tiers).flatMap(([tier, T]) =>
-      Object.keys(roles).map(role => {
-        const [a, b] = T.skill,
-          skill = +(a + this.rnd() * (b - a)).toFixed(2);
-        return {
-          name: names.pop(),
-          role,
-          tier,
-          skill,
-          pay: Math.round(roles[role].payPerDay * skill * T.pay),
-          seed: Math.floor(this.rnd() * 1e6),
-          flaky: this.rnd() < T.flaky,
-          fan: this.rnd() < 0.4,
-          asked: [],
-        };
-      }),
+      Object.keys(roles)
+        .filter(role => !roles[role].byName)
+        .map(role => {
+          const [a, b] = T.skill,
+            skill = +(a + this.rnd() * (b - a)).toFixed(2);
+          return {
+            name: names.pop(),
+            role,
+            tier,
+            skill,
+            pay: Math.round(roles[role].payPerDay * skill * T.pay),
+            seed: Math.floor(this.rnd() * 1e6),
+            flaky: this.rnd() < T.flaky,
+            fan: this.rnd() < 0.4,
+            asked: [],
+          };
+        }),
     );
   },
   // Good people choose who they work for.
@@ -93,25 +95,36 @@ export const rules = {
           : '';
   },
   hire(i, contract = 'week') {
+    const { candidates } = this.s;
+    if (
+      !this.b.staff.contracts[contract] ||
+      !candidates[i] ||
+      this.whyHire(contract) ||
+      this.whyCandidate(candidates[i])
+    )
+      return;
+    return this.takeOn(candidates.splice(i, 1)[0], contract);
+  },
+  // c starts to work for you.
+  takeOn(c, contract) {
     const s = this.s,
       C = this.b.staff.contracts[contract],
       fullDay = this.minuteOfDay <= this.b.staff.fromHour * 60 && !this.restDay(); // then today is the first day of the contract
-    if (!C || !s.candidates[i] || this.whyHire(contract) || this.whyCandidate(s.candidates[i])) return;
-    const [c] = s.candidates.splice(i, 1),
-      p = {
-        ...c,
-        id: s.nid++,
-        day: this.day,
-        base: c.pay,
-        pay: this.payFor(c, contract),
-        contract,
-        until: this.lastDay(this.day + C.days - (fullDay ? 1 : 0)),
-        mood: this.b.staff.mood.start,
-        comes: { day: this.day, at: Math.floor(this.minuteOfDay) },
-      };
+    if (!C) return;
+    const p = {
+      ...c,
+      id: s.nid++,
+      day: this.day,
+      base: c.pay,
+      pay: this.payFor(c, contract),
+      contract,
+      until: this.lastDay(this.day + C.days - (fullDay ? 1 : 0)),
+      mood: this.b.staff.mood.start,
+      comes: { day: this.day, at: Math.floor(this.minuteOfDay) },
+    };
     this.book(-C.fee, 'hire', p.name);
     s.staff.push(p);
-    this.joinedBy();
+    if (this.sits(p)) this.joinedBy();
     s.did.hired = 1;
     s.interview = null;
     this.write(p, this.unused('welcome', WELCOME));
@@ -187,11 +200,15 @@ export const rules = {
     const { tiers } = this.b.staff;
     return tiers[p.tier] || { ...tiers.amateur, level: 0 };
   },
+  // What somebody did today. handled: things that Naya did, see rules/manager.js.
+  dayWork(p) {
+    return (p.done ||= { part: 0, points: 0, bugs: 0, hype: 0, users: 0, handled: 0 });
+  },
   // part is the part of a full working day. What really changed is kept in p.done, so that you can see it.
   workOf(p, part) {
     const s = this.s,
       o = this.b.staff.roles[p.role].perDay,
-      d = (p.done ||= { part: 0, points: 0, bugs: 0, hype: 0, users: 0 }),
+      d = this.dayWork(p),
       k =
         part *
         this.outputOf(p) *
@@ -253,8 +270,8 @@ export const rules = {
     if (counts.length)
       this.write(null, 'Done today. ' + counts.map(p => `${p.name}: ${this.doneText(p.done)}`).join('. ') + '.');
     for (const p of worked) if (p.role === 'promoter' && this.canBring) this.tellsOfDay(p);
-    const sum = { points: 0, bugs: 0, hype: 0, users: 0 };
-    for (const p of worked) for (const k in sum) sum[k] += p.done[k];
+    const sum = { points: 0, bugs: 0, hype: 0, users: 0, handled: 0 };
+    for (const p of worked) for (const k in sum) sum[k] += p.done[k] || 0;
     this.alert({ kind: 'team', title: 'Your team finished for today', text: this.doneText(sum), go: 'app:team' });
   },
   tellsOfDay(p) {
@@ -273,6 +290,7 @@ export const rules = {
         say(d.bugs, 'bug', 'bugs'),
         say(d.hype, 'hype'),
         say(d.users, 'person', 'people'),
+        d.handled && `${d.handled} thing${d.handled > 1 ? 's' : ''} done on Social`,
       ]
         .filter(Boolean)
         .join(', ') || 'nothing you can count yet'
@@ -294,6 +312,7 @@ export const rules = {
       now = 'Your product is at the top level, so there is nothing left to build.';
     else if (p.role === 'tester' && this.s.bugs < 0.5)
       now = this.nextLevel ? 'No bugs now, so they help to build.' : 'No bugs now, so there is nothing to do.';
+    else if (p.role === 'social') now = 'Handles Social and your messages.';
     else if (p.role === 'promoter' && !this.launched) now = 'Cannot help much until your product is ready.';
     else if (p.role === 'promoter' && this.needsSale) now = 'Make your first sale. Then they can bring people.';
     else if (p.role === 'promoter' && this.canBring)

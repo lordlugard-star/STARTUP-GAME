@@ -3,11 +3,15 @@ import { g } from './state.js';
 import { clock } from './parts.js';
 import { teamPage } from './teamchat.js';
 import { adsPage, trafficPage } from './ads.js';
+import { socialPage } from './social.js';
 
-const LIVE = { work: teamPage, ads: adsPage, traffic: trafficPage };
-// Not while you write an ad.
+const LIVE = { work: teamPage, ads: adsPage, traffic: trafficPage, social: socialPage };
+// Not while you write an ad, and of Social only the page of your manager.
 export const inLivePage = () =>
-  g.modalOpen === 'phone' && !!LIVE[g.ui.app] && !(g.ui.app === 'ads' && g.ui.person === 'new');
+  g.modalOpen === 'phone' &&
+  !!LIVE[g.ui.app] &&
+  !(g.ui.app === 'ads' && g.ui.person === 'new') &&
+  (g.ui.app !== 'social' || (g.ui.person === 'manager' && !!g.sim.manager));
 let shown = {};
 // Called a few times a second. Only what changed is drawn again, so a tap is never lost.
 export function livePageTick() {
