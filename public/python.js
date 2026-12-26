@@ -351,7 +351,7 @@ export function run(tree, names) {
         const parts = a && typeof a === 'object' && !Array.isArray(a) ? Object.keys(a) : [];
         fail(
           'AttributeError',
-          `'${typeOf(a)}' has no attribute '${x.v}'`,
+          `'${typeOf(a)}' object has no attribute '${x.v}'`,
           parts.length ? `It has no ${x.v}. ${meant(x.v, parts)}` : `There is nothing called ${x.v} in it.`,
         );
       }
