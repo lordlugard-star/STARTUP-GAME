@@ -2,7 +2,8 @@
 // one thing after another on Social and in your messages. The words are in manager.js, the numbers in balance.json.
 import { MANAGER, SKILLS, HELLO, HER_POSTS, SLIPS, REPLIES } from '../manager.js';
 import { COMMENTS } from '../social.js';
-import { CUSTOMERS } from '../story.js';
+import { NAYA_SAYS } from '../orders.js';
+import { CUSTOMERS, FIRST_NAMES } from '../story.js';
 import { BUILDERS, INVESTORS_ONLINE, OPENING } from '../builders.js';
 import { money, put } from './common.js';
 
@@ -12,6 +13,7 @@ export const fields = () => ({
   manager: { off: [], next: 0, last: 0, log: [], read: { day: 0, n: 0 }, day: { day: 0 }, met: false },
 });
 
+const KNOWN = new Set(Object.values({ ...BUILDERS, ...INVESTORS_ONLINE }).map(x => x.name)); // they get more than a link
 const HERS = new Set(Object.keys(CUSTOMERS)); // who she may answer: the people you sell to
 const only = (fx, keys) => Object.fromEntries(Object.entries(fx || {}).filter(([k]) => keys.includes(k)));
 
@@ -42,6 +44,7 @@ export const rules = {
   hireManager(contract) {
     if (!this.b.staff.contracts[contract] || this.whyManager(contract)) return;
     this.s.manager.next = 0;
+    Object.assign(this.s.orders, { jobs: [], daily: [], offers: [] });
     return this.takeOn(this.managerCard, contract);
   },
 
@@ -90,6 +93,7 @@ export const rules = {
     for (const [id, l] of Object.entries(s.net.letters))
       if (l.state === 'offer')
         out.push([`${INVESTORS_ONLINE[id].name} offers you money. Only you can sign`, `social:b,${id}`]);
+    for (const o of s.orders.offers) out.push([`${o.name} offers you ${money(o.cash)}. Only you can sign`, 'nayachat']);
     this.each(() => {
       const asks = this.openAsks.filter(m => !this.managerDoes('messages') || this.bestReply(m) < 0),
         text =
@@ -115,9 +119,10 @@ export const rules = {
       M = s.manager,
       p = this.manager;
     if (!p) return this.managerSaysHello();
+    if (!s.orders.chat.length) this.nayaSays(NAYA_SAYS.first, { loud: true });
     if (!this.isHere(p)) return;
     if (this.managerDoes('others')) this.readsFeed();
-    if (s.t < M.next) return;
+    if (this.ordersTick(p) || s.t < M.next) return; // your orders come first
     M.next = s.t + this.between(this.b.manager.every) / (this.outputOf(p) * this.speedOf(p));
     if (M.day.day !== this.day) M.day = { day: this.day };
     // With several products, the one that had her last comes last.
@@ -239,23 +244,35 @@ export const rules = {
     return best > 0 ? list.findIndex(c => worth(c) === best) : -1;
   },
 
-  // Your link, to somebody who wrote on Social.
   does_links() {
     if (!this.launched || !this.idea || !this.mayStill('links')) return;
+    if (!this.sendsLink()) return;
+    this.countIt('links');
+    return true;
+  },
+  // Your link, to somebody who wrote on Social. job: your order, see orders.js. Then she also finds people who did not write.
+  sendsLink(job, only) {
     for (const p of this.s.feed.slice(-this.b.manager.looksAt).reverse()) {
       const writer = p.who === 'me' || p.by || p.ai || p.person || p.app || p.raised || p.job ? [] : [p.who],
         name = [...writer, ...p.comments.filter(c => c.who !== 'me' && !c.lab).map(c => c.who)].find(
-          x => !this.whyReach(x),
+          x => !KNOWN.has(x) && !this.whyReach(x) && (!only || x === only),
         );
-      if (!name) continue;
-      this.countIt('links');
-      this.s.dms[name] = 'wait';
-      const { t } = this.managerNotes('links', `Sent ${name} your link. No answer yet`, `social:${p.id}`);
-      this.soon(15 + this.rnd() * 60, 'linkAnswer', { name, t });
-      return true;
+      if (name) return this.sendsLinkTo(name, `social:${p.id}`, job);
     }
+    const free = job ? FIRST_NAMES.filter(x => !this.whyReach(x) && (!only || x === only)) : [];
+    return free.length > 0 && this.sendsLinkTo(this.pick(free), 'social:manager', job);
   },
-  linkAnswer({ name, t }) {
+  sendsLinkTo(name, go, job) {
+    this.s.dms[name] = 'wait';
+    const { t } = this.managerNotes('links', `Sent ${name} your link. No answer yet`, go);
+    if (job) {
+      job.who.push(name);
+      job.waits++;
+    }
+    this.soon(15 + this.rnd() * 60, 'linkAnswer', { name, t, k: job?.k });
+    return true;
+  },
+  linkAnswer({ name, t, k }) {
     if (this.s.dms[name] !== 'wait') return; // you changed your idea in the meantime
     const yes = this.launched && !!this.idea && this.rnd() < this.b.manager.link - (this.s.bugs > 10 ? 0.15 : 0),
       n = yes ? this.signUp(name, 1 + Math.floor(this.rnd() * 2)) : 0,
@@ -266,6 +283,7 @@ export const rules = {
         text: yes ? `Sent ${name} your link. They said yes` : `Sent ${name} your link. They said no`,
         n,
       });
+    if (k) this.jobHears(k, name, yes, n);
   },
 
   // The pages of builders and investors.
@@ -312,15 +330,19 @@ export const rules = {
 
   // Under the posts of other people: your app where many read it, a kind word everywhere else.
   does_others() {
-    if (!this.mayStill('others')) return;
+    const plug = this.mayStill('mentions');
+    if (!this.mayStill('others') || !this.commentsUnder(plug)) return;
+    this.countIt('others');
+    if (plug && this.launched && this.idea) this.countIt('mentions');
+    return true;
+  },
+  commentsUnder(mention) {
     const list = this.s.feed
         .filter(p => p.who !== 'me' && !p.mine && !p.copy && !p.ad && !this.needsYou(p))
         .slice(-this.b.manager.looksAt),
-      plug = this.launched && !!this.idea && this.mayStill('mentions'),
+      plug = mention && this.launched && !!this.idea,
       p = plug ? list.filter(p => !p.by).sort((a, b) => b.likes - a.likes)[0] : list.find(p => p.by) || list.at(-1);
     if (!p) return;
-    this.countIt('others');
-    if (plug) this.countIt('mentions');
     this.remark(p.id, plug ? 'plug' : 'kind', true);
     this.managerNotes(
       'others',
@@ -332,12 +354,12 @@ export const rules = {
 
   // One post a day, and only when you did not post.
   does_posts() {
+    return this.minuteOfDay >= this.b.manager.postFrom * 60 && !!this.herPost();
+  },
+  herPost() {
     const s = this.s,
-      B = this.b.manager;
-    if (this.minuteOfDay < B.postFrom * 60) return;
-    const kinds = Object.keys(HER_POSTS).filter(
-      k => !this.whyPost(k) && k !== s.lastPost && (k !== 'advert' || this.idea),
-    );
+      B = this.b.manager,
+      kinds = Object.keys(HER_POSTS).filter(k => !this.whyPost(k) && k !== s.lastPost && (k !== 'advert' || this.idea));
     if (!kinds.length) return;
     const kind = this.pick(kinds),
       slip = this.rnd() < 1 / B.slip,
@@ -356,7 +378,7 @@ export const rules = {
         `social:${p.id}`,
       );
     } else this.managerNotes('posts', `Posted for you: “${text}”`, `social:${p.id}`);
-    return true;
+    return p;
   },
   // Only what others think of you. Her jokes do not cheer you up.
   herFx(fx) {

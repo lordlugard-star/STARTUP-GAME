@@ -28,6 +28,7 @@ function profile(sim) {
     title: MANAGER.job,
     body: `<div class="naya">${PICTURE}<div><b>${MANAGER.name}</b><small>${MANAGER.job}</small></div></div>
       <p>${esc(MANAGER.about)}</p>
+      <p>You write to her with your own words: “Find investors and pitch them”, “Message other founders”, “Post: we are live!”, “Do everything, every day”.</p>
       <h3>How good she is</h3>${traits(sim)}
       <h3>What she does for you</h3><p class="none">Switch off what you want to do yourself. You can change it any day.</p>${skills(sim)}
       <p class="none">${esc(YOURS)}</p>
@@ -62,6 +63,7 @@ function atWork(sim) {
   return {
     title: MANAGER.name,
     body: `<div class="naya">${PICTURE}<div><b>${MANAGER.name}</b><small>${here ? (p.stuck ? 'Stuck. Look in the team chat' : 'Working now') : esc(sim.restDay() ? 'Off today, it is Sunday' : 'Not at work now. She does the rest when she is back')}</small></div></div>
+      <button class="go" data-do="nayachat">Tell her what to do</button>
       <div class="stats three">${[
         ['Posts read today', read],
         ['Things done today', done.length],

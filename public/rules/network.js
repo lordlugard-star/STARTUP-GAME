@@ -16,6 +16,7 @@ export const rules = {
         s.raised.length +
           s.rounds.length +
           s.deals.length +
+          (s.orders.angel?.n || 0) +
           Object.values(s.net.letters).filter(l => l.state === 'in').length >
         0;
     const users = this.allUsers;
@@ -83,7 +84,8 @@ export const rules = {
   },
 
   /* ---- investors ---- */
-  whyWrite(id) {
+  // hers: Naya writes on your order. Then it is not your one message of today.
+  whyWrite(id, hers) {
     const I = this.b.network.investors[id],
       l = this.s.net.letters[id];
     if (!this.launched || !this.s.idea) return 'Build something first';
@@ -91,15 +93,15 @@ export const rules = {
     if (l?.state === 'wait') return 'Waiting for an answer';
     if (l?.state === 'offer') return 'Made you an offer';
     if (this.s.users < I.needs) return `Reads messages from ${I.needs} users`;
-    if (this.s.today.letter) return 'One message a day';
+    if (this.s.today.letter && !hers) return 'One message a day';
     return this.daysAgain(l?.day, this.b.network.waitDays);
   },
   // 0, 1 or 2: how strong this start is for your startup today.
   openingWorth(how) {
     return STARTS.find(x => x.id === how).worth(this.pitchFacts());
   },
-  writeInvestor(id, how) {
-    if (this.whyWrite(id) || !OPENING[how]) return;
+  writeInvestor(id, how, hers) {
+    if (this.whyWrite(id, hers) || !OPENING[how]) return;
     const N = this.b.network,
       [from, to] = N.answer,
       worth = this.openingWorth(how),
@@ -107,9 +109,9 @@ export const rules = {
         N.worth[worth] +
         (worth && INVESTORS_ONLINE[id].likes === how ? N.likes : 0) +
         N.perNet * (this.s.net.warm[id] || 0);
-    this.s.today.letter = 1;
+    if (!hers) this.s.today.letter = 1;
     // It is decided now, so that waiting or a reload does not change it.
-    this.s.net.letters[id] = { state: 'wait', day: this.day, how, worth, yes: this.rnd() < p };
+    this.s.net.letters[id] = { state: 'wait', day: this.day, how, worth, yes: this.rnd() < p, ...(hers && { hers }) };
     this.soon(from + this.rnd() * (to - from), 'investorAnswers', id);
   },
   investorAnswers(id) {
@@ -120,6 +122,7 @@ export const rules = {
     l.state = l.yes ? 'offer' : 'no';
     if (l.yes) l.offer = { cash, own };
     l.text = ANSWERS[l.yes ? 'offer' : l.worth ? 'no' : 'weak'];
+    this.nayaHears(id, l);
     this.alert({
       kind: 'startup',
       title: `${INVESTORS_ONLINE[id].name}, investor`,

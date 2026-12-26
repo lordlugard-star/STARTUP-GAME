@@ -430,6 +430,26 @@ const look = async () => {
     check('Social, with Naya');
     game.open('team');
     check('the team, with Naya');
+    // You give her an order in the chat, and take the money of a private investor.
+    {
+      const orders = structuredClone(s.orders),
+        input = document.getElementById('sec-say'),
+        own = s.own;
+      game.follow('social:manager');
+      click('nayachat');
+      if (document.getElementById('sec-chat').hidden) bad.push('Naya: no chat');
+      input.value = '<b id="nayaoops">find investors</b>';
+      input.form.requestSubmit();
+      if (document.getElementById('nayaoops')) bad.push('Naya: your words are not safe');
+      if (!s.orders.jobs.length) bad.push('Naya: she does not take an order');
+      game.sim.angelOffers('Aline Kamga');
+      input.value = 'yes';
+      input.form.requestSubmit();
+      if (s.own !== own - 2) bad.push('Naya: you cannot take an offer');
+      document.querySelector('#sec [data-sec="page"]').click();
+      check('Naya, her page from the chat');
+      Object.assign(s, { orders, own });
+    }
     game.follow('social:manager');
     click(`letnayago:${game.sim.manager.id}`);
     if (game.sim.manager) bad.push('Naya: she does not leave');
@@ -454,7 +474,7 @@ const look = async () => {
     write('<b id="secoops">hello</b>');
     if (document.getElementById('secoops')) bad.push('Colette: your words are not safe');
     write('hire somebody');
-    tap('say:1');
+    tap('say:sec,1');
     if (!s.sec.looks.length) bad.push('Colette: she does not look for anybody');
     tap('page');
     check('Colette, her page');
