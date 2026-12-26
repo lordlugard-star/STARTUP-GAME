@@ -43,7 +43,7 @@ Users come from known people first, through `sim.join` and the circles in `CIRCL
 
 ### Ads
 
-`rules/ads.js` runs the ads in `s.ads`, `ads.js` has the audiences and the ready words, `ui/ads.js` the app. `adTick` spends the money with the clock and turns it into people who saw it, tapped and stayed. `adTaste` says which words work for whom, mixed once for each game. How much a group needs the idea comes from `fit` in `story.js`. An ad is also a post in `s.feed` with `ad` set. A new idea needs a line in `LINES` for every angle.
+`rules/ads.js` runs the ads in `s.ads`, `ads.js` has the audiences and the ready words, `ui/ads.js` the app. `adTick` spends the money with the clock and turns it into people who saw it, tapped and stayed. `adTaste` says which words work for whom, mixed once for each game. How much a group needs the idea comes from `fit` in `story.js`. An ad is also a post in `s.feed` with `ad` set. A new idea needs some lines in `LINES` for every angle.
 
 `adForecast` says before you pay what an ad may bring, and `advisedAd` picks the best one. They use only what the player can know: `adKnown` is how words did on a group in the ads before, and it is `null` when nobody tried them. When `adTick` changes, change `adForecast` too.
 

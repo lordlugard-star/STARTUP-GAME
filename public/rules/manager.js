@@ -5,7 +5,7 @@ import { COMMENTS } from '../social.js';
 import { NAYA_SAYS } from '../orders.js';
 import { CUSTOMERS, FIRST_NAMES } from '../story.js';
 import { BUILDERS, INVESTORS_ONLINE, OPENING } from '../builders.js';
-import { money, put } from './common.js';
+import { money } from './common.js';
 
 // off: the skills that you switched off. next: when she does the next thing. log: what she did, { t, skill, text, go, n }.
 // last: the product that she did it for. read: how many posts she read on which day. day: how often she did something today. met: she wrote to you once.
@@ -216,7 +216,7 @@ export const rules = {
       this.sawPage(`chat:${m.who}`);
       if (m.who === 'app') this.managerNotes('messages', `Bills: ${last}`, 'dash:people');
       else {
-        this.logLine({ who: m.who, me: 1, read: 1, text: put(this.pick(REPLIES), { me: s.name }) });
+        this.logLine({ who: m.who, me: 1, read: 1, text: this.varyParts('naya.reply', REPLIES) });
         this.managerNotes('messages', `Read and answered ${name}: “${last}”`, `chat:${m.who}`);
       }
       return true;
@@ -363,11 +363,7 @@ export const rules = {
     if (!kinds.length) return;
     const kind = this.pick(kinds),
       slip = this.rnd() < 1 / B.slip,
-      text = put(this.rarely(slip ? 'nayaSlip' : `naya.${kind}`, slip ? SLIPS : HER_POSTS[kind]), {
-        day: this.day,
-        me: s.name,
-        it: this.idea?.short || 'what we built',
-      }),
+      text = this.vary(slip ? 'naya.slip' : `naya.${kind}`, slip ? SLIPS : HER_POSTS[kind]),
       p = this.post(kind, { text, via: MANAGER.name });
     if (slip) {
       this.give(B.slipped);

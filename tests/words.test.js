@@ -5,6 +5,10 @@ import fs from 'node:fs';
 import { Sim } from '../public/sim.js';
 import { SAYS, ASIDES, ADVICE } from '../public/secretary.js';
 import { ISSUES } from '../public/teamwork.js';
+import { HER_POSTS, SLIPS, REPLIES } from '../public/manager.js';
+import { ABOUT_POSTS, ANGEL_POST, FOUNDER_POSTS, NAYA_SAYS, TALK } from '../public/orders.js';
+import { AD_NEWS, LINES } from '../public/ads.js';
+import { COMMENTS } from '../public/social.js';
 
 const balance = JSON.parse(fs.readFileSync(new URL('../public/balance.json', import.meta.url)));
 const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -74,8 +78,8 @@ test('no line has a hole, and none stands in a list twice', () => {
         : x && typeof x === 'object'
           ? Object.entries(x).flatMap(([k, y]) => lists(y, `${at}.${k}`))
           : [],
-    all = { SAYS, ASIDES, ADVICE };
-  for (const [at, list] of lists(all, 'words')) {
+    all = { SAYS, ASIDES, ADVICE, HER_POSTS, SLIPS, REPLIES, ABOUT_POSTS, ANGEL_POST, FOUNDER_POSTS };
+  for (const [at, list] of lists({ ...all, NAYA_SAYS, TALK, AD_NEWS, LINES, COMMENTS }, 'words')) {
     assert.equal(new Set(texts(list)).size, list.length, at);
     for (const x of list) {
       assert.doesNotMatch(sim.vary(`t.${at}`, [x.text || x], more), /[{}]|undefined|NaN/, at);

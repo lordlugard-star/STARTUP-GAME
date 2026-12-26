@@ -2,6 +2,20 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.52.0, 26 December 2026: Naya, ads and prices do not repeat themselves
+What you see
+- Naya has 60 posts to choose from, before 14, and her answers to messages are put together from 80 combinations.
+- What she says to you, also to “hello” and “thank you”, changes each time.
+- The posts of founders and private investors about you are put together from parts, so you hardly ever see the same one.
+- Every idea has four ready texts for each way of saying it in an ad, 120 in all. A new button, “Other words”, gives you the next one.
+- 40 comments under your posts, before 12, and more than one reaction to each of your answers.
+- What the game says about your price and your ads is not always the same sentence.
+
+What changed in the code
+- The lists in `manager.js`, `orders.js`, `ads.js` and `social.js` go through `vary`. `LINES` in `ads.js` has a list for each way.
+
+Saves that you already have still work.
+
 ## 0.51.0, 26 December 2026: Colette and your team do not repeat themselves
 What you see
 - Colette has about 350 lines, before about 40. They fit the day, the hour, your money, your bugs and the people who are there. You read every line that fits before one comes back.

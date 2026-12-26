@@ -188,7 +188,7 @@ test('at night she says when she starts, and starts then', () => {
 test('without a product she says so, and she never spends your money', () => {
   const sim = founder({ launched: false });
   sim.nayaOrder('find investors');
-  assert.equal(last(sim), NAYA_SAYS.notOut);
+  assert.ok(NAYA_SAYS.notOut.includes(last(sim)));
   assert.equal(jobs(sim).length, 0);
   const rich = founder({ seed: 9 }),
     spent = [],

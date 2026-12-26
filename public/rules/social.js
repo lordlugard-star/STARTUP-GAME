@@ -105,7 +105,7 @@ export const rules = {
     const p = this.postOf(id);
     if (!p) return;
     const kind = this.pick(Object.keys(COMMENTS).filter(k => COMMENTS[k].on.includes(p.kind)));
-    this.commentOn(p, { kind, text: this.pick(COMMENTS[kind].text) });
+    this.commentOn(p, { kind, text: this.vary(`comment.${kind}`, COMMENTS[kind].text) });
   },
   // Somebody writes under your post.
   commentOn(p, c) {
@@ -134,7 +134,7 @@ export const rules = {
     if (hers) c.via = this.manager.name;
     this.give(hers ? this.herFx(a.fx) : a.fx);
     const yes = this.launched && !!this.idea && this.rnd() < a.p + (hers ? this.b.manager.words : 0);
-    c.back = yes ? a.yes : a.no;
+    c.back = this.vary(`back.${c.kind}.${i}.${yes ? 'yes' : 'no'}`, [yes ? a.yes : a.no].flat());
     if (yes) c.joined = this.signUp(c.who, 1);
   },
   // What you write under somebody else's post.

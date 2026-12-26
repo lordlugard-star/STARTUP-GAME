@@ -3,6 +3,12 @@
 import { money, clamp } from './common.js';
 
 const MONTH = 30;
+const OUTGROWN = [
+  'It is at level {level}. You ask {price} a month, and people would pay about {advised}.',
+  'Your product grew, your price did not. {price} a month now, and about {advised} would be fine.',
+  'Level {level}, and still {price} a month? People would pay about {advised}.',
+  'You built more, so you may ask for more: about {advised} a month instead of {price}.',
+];
 
 // price: what one person pays a month, in FCFA. 0 is free. null: you never chose one, so it follows the usual price.
 // payers: from 0.48.0 on, a user brings more, see upgradePrice. bugsTold: the day you heard what the bugs cost you.
@@ -157,7 +163,11 @@ export const rules = {
     this.alert({
       kind: 'startup',
       title: 'You can ask for more now',
-      text: `It is at level ${this.s.level}. You ask ${money(price)} a month, and people would pay about ${money(advised)}.`,
+      text: this.vary('price.outgrown', OUTGROWN, {
+        level: this.s.level,
+        price: money(price),
+        advised: money(advised),
+      }),
       go: 'dash:price',
       once: true,
     });
