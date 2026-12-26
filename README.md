@@ -17,7 +17,7 @@ Your founder has to eat, sleep and see people. School fees are due on the first 
 
 | | |
 |---|---|
-| ![The university from the street](docs/screenshots/campus.jpg) | ![The Circle, the lecture hall and library](docs/screenshots/lecture-hall.jpg) |
+| ![The town, on a giant desk](docs/screenshots/campus.jpg) | ![The Circle, the lecture hall and library](docs/screenshots/lecture-hall.jpg) |
 | ![Working at the desk at night](docs/screenshots/desk.jpg) | ![The villa in the evening](docs/screenshots/villa.jpg) |
 
 The full list is in [docs/features.md](docs/features.md).

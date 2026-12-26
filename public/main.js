@@ -164,9 +164,7 @@ function makeWorld() {
   rebuild();
   if (old?.inside && !g.world.inside) goInside(old.inside); // you stay in the building
   if (old) {
-    g.world.yaw = old.yaw;
-    g.world.pitch = old.pitch;
-    g.world.zoom = old.zoom;
+    for (const k of ['yaw', 'pitch', 'zoom', 'out', 'view', 'back']) g.world[k] = old[k];
     g.world.setPower(!g.dark, true);
     g.world.closeUp = old.closeUp;
     if (at && !g.sim.s.queue[0]?.on) {
@@ -1780,7 +1778,8 @@ function frame(now) {
     tips(panelT, free && $('alert').hidden);
     drawTodo(canChoose());
     livePageTick();
-    const wait = g.world.shell?.userData.wait?.() || '';
+    const { shell, town } = g.world,
+      wait = shell?.userData.wait?.() || (town.group.visible && town.wait()) || '';
     $('wait').textContent = wait;
     $('wait').hidden = !wait;
     g.sim.s.bossHere = g.world.inside === 'office';

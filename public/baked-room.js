@@ -121,14 +121,16 @@ const FRAGMENT = `
 const files = {}; // what was fetched, by name
 const came = {}; // how many bytes are here, by name
 // Gets the file of a room. Call it early, so that the room is there when you walk in.
-export function fetchRoom(name) {
-  return (files[name] ||= load(name, 3).catch(e => {
+// open: how to read it. The town has its own way, see desk.js.
+export function fetchRoom(name, open = read) {
+  return (files[name] ||= load(name, open, 3).catch(e => {
     delete files[name]; // the next visit tries again
     throw e;
   }));
 }
+export const kilobytes = name => Math.round((came[name] || 0) / 1000);
 // The address starts at the page, not at this file: some hosts serve the scripts from another place.
-async function load(name, tries) {
+async function load(name, read, tries) {
   try {
     came[name] = 0;
     const r = await fetch(`places/${name}.bin`);
@@ -139,12 +141,12 @@ async function load(name, tries) {
         out.enqueue(part);
       },
     });
-    const open = r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'));
-    return read(await new Response(open).arrayBuffer());
+    const plain = r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'));
+    return read(await new Response(plain).arrayBuffer());
   } catch (e) {
     if (tries < 2) throw e;
     await new Promise(ok => setTimeout(ok, 700));
-    return load(name, tries - 1);
+    return load(name, read, tries - 1);
   }
 }
 // The file: the length of the head, the head as JSON, then the numbers in this order.
@@ -202,7 +204,7 @@ export function makeBaked(o, low) {
       ? ''
       : state === 'failed'
         ? 'This place did not load. Check your internet, go out and come in again.'
-        : `Opening this place… ${Math.round((came[o.baked] || 0) / 1000)} KB`;
+        : `Opening this place… ${kilobytes(o.baked)} KB`;
   group.userData.ready = fetchRoom(o.baked).then(
     data => {
       state = 'here';

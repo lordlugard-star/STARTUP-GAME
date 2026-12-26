@@ -2,6 +2,22 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.42.0, 26 December 2026: The Desk
+What you see
+- The whole town outside is new: you live on a giant desk, in front of a laptop as high as a skyscraper.
+- Every building is now a thing that you find on a desk. The café is a mug, the school is a pile of books with a graduation cap, the investors sit in a calculator, the gear shop is a computer case, the Founders hub is a pencil cup, the chantier is made of toy bricks, the offices are a cabinet with drawers, the game house is a game console, the house agent has a toy house with a key, and the Sky Tower is a phone.
+- The street is a ruler and black tape, the cars are toys that you wind up, the park is a cutting mat, and the pond is a phone.
+- The desk grows with you: another one in the quartier, in the centre and in the GRA, with other wood, walls and houses behind yours.
+- At night the desk lamps come on, there is light behind the windows, and the code on the laptop shines over the town.
+- In the street the camera is lower and looks up at the buildings, and you can turn it to both sides. It goes back when you go in.
+- Every place is where it was, and what you do there and how it looks inside is the same.
+
+What changed in the code
+- The town is a file for each area, `places/desk-<area>.bin`, with the light already in its colors. `desk.js` shows it. `town.js` now only says where the places are and where you can walk.
+- `campus.js` is gone: the school is part of that file, and takes the name and the colors of your university.
+
+Saves that you already have still work.
+
 ## 0.41.0, 25 December 2026: The Circle
 What you see
 - The school is new inside: a round lecture hall with three rows of seats that go up, a stage for the lecturer and a ring of screens above it. Next to it are a library, a round sofa under a tree, and the desk where you pay your fees.
