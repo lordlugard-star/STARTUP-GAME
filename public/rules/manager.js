@@ -273,7 +273,7 @@ export const rules = {
     return true;
   },
   linkAnswer({ name, t, k }) {
-    if (this.s.dms[name] !== 'wait') return; // you changed your idea in the meantime
+    if (this.s.dms[name] !== 'wait') return this.jobHears(k, name, false, 0); // you changed your idea in the meantime
     const yes = this.launched && !!this.idea && this.rnd() < this.b.manager.link - (this.s.bugs > 10 ? 0.15 : 0),
       n = yes ? this.signUp(name, 1 + Math.floor(this.rnd() * 2)) : 0,
       note = this.s.manager.log.find(x => x.t === t && x.skill === 'links' && x.text.includes(` ${name} `));

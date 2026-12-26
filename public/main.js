@@ -7,7 +7,7 @@ import { INTERIORS } from './interiors.js';
 import { AT_DESK } from './workplaces.js';
 import { World, OFFICES, LABELS } from './world.js';
 import { PLACES, PEOPLE } from './town.js';
-import { g, balance, store, load, setAside, KEY, SET } from './ui/state.js';
+import { g, balance, store, load, setAside, takeBack, KEY, SET } from './ui/state.js';
 import { esc, num, gainOf, hex, pickBy, SHIRTS, SKINS, HAIRS, HAIRSTYLES, ROLE } from './ui/parts.js';
 import { WINDOWS } from './ui/windows.js';
 import { productClicks, productBar } from './ui/products.js';
@@ -1995,8 +1995,9 @@ addEventListener('error', e => {
   toast('Something went wrong. If the game stands still, reload the page. Your last save is kept.', 12000);
 });
 function start() {
+  takeBack();
   const s = load();
-  if (!s && store.get(KEY) !== null) setAside();
+  if (!s && store.raw(KEY) !== null) setAside();
   newGame(s);
   $('loading').remove();
   requestAnimationFrame(frame);

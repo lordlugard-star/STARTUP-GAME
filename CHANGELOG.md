@@ -2,6 +2,18 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.53.1, 26 December 2026: bugs that the code review found
+What you see
+- A saved game that cannot be opened is never lost, also when the browser has no space left. If a newer version of the game can open it again, and you did not begin another game, it comes back by itself.
+- When you close your product and build another idea in its place, the new one starts with the normal price. Before, it kept the price of the old product, so hardly anybody paid. Strangers also wait until you made the first sale, as with your first idea.
+- “Early backer” and “Growth fund” can no longer push your part of the company below zero.
+- Naya no longer waits forever for an answer about a product that you closed, and nobody says no to an idea that they never saw.
+
+What changed in the code
+- `move` and `takeBack` in `ui/state.js`, `chooseIdea` in `rules/selling.js`, and one line each in `sim.js`, `rules/manager.js` and `rules/social.js`. The tests are in `tests/review.test.js`.
+
+Saves that you already have still work.
+
 ## 0.53.0, 26 December 2026: investors ask something new each time
 What you see
 - 35 new questions from investors who visit you, so 45 in all. Fifteen of the new ones only come when they are true for you: your bugs, your school, your price, your team, your money.

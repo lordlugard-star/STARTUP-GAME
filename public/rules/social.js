@@ -190,6 +190,7 @@ export const rules = {
     this.soon(15 + this.rnd() * 60, 'reachAnswer', { name, how });
   },
   reachAnswer({ name, how }) {
+    if (this.s.dms[name] !== 'wait') return; // you changed your idea in the meantime
     const yes = this.launched && !!this.idea && this.rnd() < OPENERS[how].p - (this.s.bugs > 10 ? 0.15 : 0);
     this.s.dms[name] = yes ? 'yes' : 'no';
     if (yes) this.signUp(name, 1 + Math.floor(this.rnd() * 3));
