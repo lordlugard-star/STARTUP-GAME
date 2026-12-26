@@ -47,7 +47,7 @@ The numbers come from `public/balance.json`.
 | CA and exam | 0.17.0 | Big | The CA (with the register) is 30 marks and comes without a warning. The exam is 70. You need 50 on average, so skipping class to build is a real risk. |
 | School points and favours | 0.17.0 | Medium | 10 or 15 points buy hype, cash, code or people for your startup, once a semester each. |
 | Classmates in your team | 0.17.0 | Big | Up to three, each with one role. They work every evening without pay, for 3% to 5% of your company each. |
-| The school building | 0.17.0 | Feel | A campus in the colours of your university. The hall inside is new since 0.41.0. |
+| The school building | 0.17.0 | Feel | A pile of books with a graduation cap, in the colours of your university. The hall inside is new since 0.41.0, the outside since 0.42.0. |
 | Dad's trust | 0.3.0 | Big | While he trusts you, he pays the rent of your first room. |
 
 ## Your startup
@@ -89,6 +89,8 @@ The numbers come from `public/balance.json`.
 
 | Feature | Since | Impact | What it does to the game |
 |---|---|---|---|
+| The Desk, the town outside | 0.42.0 | Feel | The town is a giant desk and every building is a thing on it, from the mug café to the calculator of the investors. You know each place from far away. |
+| A desk for each area | 0.42.0 | Feel | The quartier, the centre and the GRA have another desk, wall and houses, so you see that you moved up. |
 | Buildings you can enter | 0.4.0 | Feel | The town feels like a real place with people in it. |
 | Game house: pool, darts, Okada Rush | 0.8.0 | Medium | Fun and small prizes. The first win against each person brings something. In class time somebody may tell Dad. |
 | Real 8-ball | 0.32.0 | Feel | Draw, follow and English, real cushions, fouls and ball in hand. Old Sam plans his next shot, so his stakes are a real risk. |

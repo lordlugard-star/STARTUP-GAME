@@ -15,6 +15,7 @@ import { LAYOUT as loft } from './loft.js';
 import { LAYOUT as villa } from './villa.js';
 import { dune, penthouse } from './baked-homes.js';
 import { makeTower } from './tower.js';
+import { lightDesk } from './desk.js';
 
 // r = quarter turns. 0 faces the camera, 1 faces right.
 export const OFFICES = { garage: studentRoom, flat, studio, loft, villa, dune, penthouse };
@@ -34,6 +35,8 @@ const PACE = 1.9,
   DOOR = 1.35,
   WALL = 2.7,
   FOV = 32,
+  // In the street the camera is lower and its lens wider, and it looks up a little: the desk is much bigger than you.
+  STREET_VIEW = { fov: 50, reach: 15.5, up: 0.14, yaw: 0.55, pitch: 0.34 },
   SHOT_TIME = 11; // seconds
 // The angles of the camera at your desk. turn: from right behind you to the side. at: what it looks at, as along the desk, height
 // and in front of it. wide: how many metres you see from left to right.
@@ -130,8 +133,8 @@ export class World {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color();
-    this.scene.fog = new THREE.Fog(0xffffff, 48, 105);
-    this.cam = new THREE.PerspectiveCamera(FOV, 1, 1, 170);
+    this.scene.fog = new THREE.Fog(0xffffff, 90, 260);
+    this.cam = new THREE.PerspectiveCamera(FOV, 1, 1, 260);
     this.setArea('quartier');
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x9a8672, 1.5);
     this.sun = new THREE.DirectionalLight(0xfff1d6, 2);
@@ -174,6 +177,15 @@ export class World {
     this.ground.position.set(5, -0.2, 5);
     this.ground.visible = false;
     this.scene.add(this.ground);
+    // The town has its light in its colors, so this catches the shadows of the people in the street.
+    this.shade = new THREE.Mesh(
+      new THREE.PlaneGeometry(BOUNDS.x1 - BOUNDS.x0, BOUNDS.z1 - FRONT).rotateX(-Math.PI / 2),
+      new THREE.ShadowMaterial({ color: 0x3a2030, opacity: 0.32, polygonOffset: true, polygonOffsetFactor: -2 }),
+    );
+    this.shade.position.set((BOUNDS.x0 + BOUNDS.x1) / 2, 0.02, (BOUNDS.z1 + FRONT) / 2);
+    this.shade.receiveShadow = true;
+    this.shade.visible = !low;
+    this.scene.add(this.shade);
     this.controls();
     this.resize();
     this.onresize = () => this.resize();
@@ -189,20 +201,15 @@ export class World {
   // The university in the street has the name and the colours of yours.
   setCampus(campus) {
     this.campus = campus;
-    if (this.area) this.setArea(this.area);
+    this.town?.setCampus(campus);
   }
   // The streets around your home look different in each area.
   setArea(area) {
-    const key = `${area} ${this.campus?.name}`;
-    if (key === this.townKey) return;
-    this.townKey = key;
+    if (area === this.area) return;
     this.area = area;
     if (this.town) {
       this.scene.remove(this.town.group);
-      this.town.group.traverse(m => {
-        m.geometry?.dispose();
-        m.material?.map?.dispose();
-      });
+      this.town.dispose();
     }
     this.town = buildTown(this.low, area, this.campus);
     this.scene.add(this.town.group);
@@ -216,6 +223,7 @@ export class World {
     this.home = [officeId, upgrades, setup, machines];
     this.inside = null;
     this.town.group.visible = true;
+    this.shade.visible = !this.low;
     this.ground.visible = false;
     for (const e of this.people.values()) if (!e.away) e.g.visible = true; // see lift
     this.makeRoom(OFFICES[officeId], upgrades);
@@ -249,7 +257,7 @@ export class World {
     else this.plainShell(o, box);
     if (!o.estate && !o.baked) this.lowWalls(o, box);
     const doorX = o.doorX ?? DOOR;
-    this.tower = o.tower ? makeTower(o) : null;
+    this.tower = o.tower ? makeTower(this.low) : null;
     if (this.tower) room.add(this.tower);
     else if (!id) box(1.3, 0.02, FRONT + 0.3 - o.d, 0xe6d3ae, doorX, -0.02, (FRONT + 0.3 + o.d) / 2);
     this.decorate(o, upgrades, id);
@@ -617,7 +625,7 @@ export class World {
     this.board = board;
     this.inside = id;
     this.night = night;
-    this.town.group.visible = false;
+    this.town.group.visible = this.shade.visible = false;
     this.ground.visible = !o.baked;
     this.makeRoom(o, [], id);
     for (const e of this.people.values())
@@ -1056,6 +1064,7 @@ export class World {
     if (high === this.high && this.shell.visible === high) return;
     this.high = this.shell.visible = high;
     this.town.group.visible = this.tower.visible = !high;
+    this.shade.visible = !this.low && !high;
     this.focus = null; // the camera does not fly from one to the other
   }
 
@@ -1103,8 +1112,9 @@ export class World {
         c.time = 0;
       } else if (e.buttons & 2 || e.shiftKey) this.slide(dx, dy);
       else {
-        this.yaw = Math.max(0.12, Math.min(1.45, this.yaw - dx * 0.006));
-        this.pitch = Math.max(0.3, Math.min(1.3, this.pitch + dy * 0.005));
+        // A room has no walls on two sides, and you look in from there. In the street you can look the other way too.
+        this.yaw = Math.max(this.out ? -0.9 : 0.12, Math.min(1.45, this.yaw - dx * 0.006));
+        this.pitch = Math.max(this.out ? 0.16 : 0.3, Math.min(1.3, this.pitch + dy * 0.005));
       }
     });
     const up = e => {
@@ -1228,8 +1238,9 @@ export class World {
     const { w, d } = this.o,
       a = this.cam.aspect,
       f = this.people.get('founder')?.g.position,
-      out = f && !this.indoors(f);
+      out = f && !this.inside && !this.indoors(f);
     if (this.frame) return this.lookFrame(ease);
+    this.goOut(!!out);
     if (this.back && !this.closeUp) {
       const { yaw, pitch } = this.back;
       this.yaw += (yaw - this.yaw) * ease;
@@ -1242,8 +1253,18 @@ export class World {
       want = (out ? new THREE.Vector3(f.x, 0.8, f.z) : new THREE.Vector3(...view)).add(this.pan);
     want.x = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, want.x));
     want.z = Math.max(-2, Math.min(BOUNDS.z1, want.z));
-    const reach = (out ? 21 * Math.max(1, 1.35 / a) : view[3] * Math.max(1.36, 1.95 / a) + 2.4) * this.zoom;
-    this.glide(want, reach, ease);
+    const reach = out
+      ? STREET_VIEW.reach * Math.max(1, 0.85 / a) // further away on a tall phone
+      : view[3] * Math.max(1.36, 1.95 / a) + 2.4;
+    this.glide(want, reach * this.zoom, ease, out ? STREET_VIEW.fov : FOV, out ? STREET_VIEW.up : 0);
+  }
+  // The street and your home each remember the angle that you looked from.
+  goOut(out) {
+    if (out === !!this.out || this.closeUp || this.near) return;
+    const { yaw, pitch } = this.back || this;
+    this.back = this.view || STREET_VIEW;
+    this.view = { yaw, pitch };
+    this.out = out;
   }
   // A fixed picture, for the opening. frame: { at, reach, yaw, pitch, side, up }. side and up move what you look at
   // away from the middle, so that a window fits next to it: 1 is the edge of the screen.
@@ -1315,7 +1336,8 @@ export class World {
     this.face(c, s.turn + drift + c.turn, Math.max(0.06, s.pitch + c.tip), slow);
     this.glide(at, reach, slow, Math.min(74, fov));
   }
-  glide(want, reach, ease, fov = FOV) {
+  // up: how much higher than you the camera looks, so that there is more of the town and less of the ground.
+  glide(want, reach, ease, fov = FOV, up = 0) {
     if (!this.focus) {
       this.focus = want;
       this.reach = reach;
@@ -1326,9 +1348,14 @@ export class World {
     if (this.cam.fov !== fov) {
       const f = this.cam.fov + (fov - this.cam.fov) * ease;
       this.cam.fov = Math.abs(f - fov) < 0.02 ? fov : f;
-      this.cam.near = this.cam.fov === FOV ? 1 : 0.35; // so near that the chair would be cut open
       this.cam.updateProjectionMatrix();
     }
+    const close = this.reach < 6 ? 0.35 : 1; // so near that the chair would be cut open
+    if (this.cam.near !== close) {
+      this.cam.near = close;
+      this.cam.updateProjectionMatrix();
+    }
+    this.up = (this.up || 0) + (up - (this.up || 0)) * ease;
     const t = this.focus,
       dist = this.reach;
     this.cam.position.set(
@@ -1337,6 +1364,7 @@ export class World {
       t.z + Math.cos(this.yaw) * Math.cos(this.pitch) * dist,
     );
     this.cam.lookAt(t);
+    this.cam.rotateX(this.up);
     this.cam.updateMatrixWorld();
     this.placeSun(t);
   }
@@ -1426,10 +1454,9 @@ export class World {
     if (power < 1 || this.dimmed) this.dim(power);
     this.moveTorch();
     this.scene.fog.color.copy(this.scene.background);
-    this.town.night(
-      (h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0) * power,
-      this.scene.background,
-    );
+    const late = h < 6 || h > 20 ? 1 : h < 7 ? 7 - h : h > 18.5 ? (h - 18.5) / 1.5 : 0;
+    lightDesk(h, late, power, this.focus);
+    this.town.night(late);
   }
 
   /* ---- a power cut, and the torch of your phone ---- */
