@@ -82,6 +82,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `manager.js` | Naya, the social media manager: her attributes, skills, posts and answers |
 | `money-book.js` | The name and the reason of every line in the money list |
 | `jobs.js`, `social.js`, `calls.js` | Jobs, the social app, phone calls |
+| `raising.js` | Companies that raise money for you, the funds and their questions. Spoilers |
 | `pitch.js`, `builders.js`, `tech-events.js` | Pitch Night, investors and builders, events at the hub |
 | `play.js` | Opponents at the game house, and the words for fouls |
 | `tracks.js` | Songs and where each one plays |
@@ -138,6 +139,16 @@ One startup can run more than one product. The team, the chat, the money, the of
 - Notifications about a page of one product get `in:<id>,` in front of their button. `alert` does that by itself, see `PAGES`.
 - `p.on` on a person has the products they work on, `p.task.in` the one of now. `forTask(p, fn)` runs a rule for that one.
 - `productBar` in `ui/products.js` is the row of buttons to change. Put it on every page that shows one product.
+
+### Companies that raise money
+
+`raising.js` has the companies (`RAISERS`), the funds (`FUNDS`) and what they ask, `rules/raising.js` the rules, `ui/raising.js` the Funding app and its windows, and `raising` in `balance.json` the numbers. `s.raise` is the search that runs, `s.rounds` the money that was raised.
+
+- Each fund in `s.raise.leads` goes from one state to the next: `todo`, `wrote`, `meet`, `thinks`, `offer`, `checks`, and `no` or `out` at any point. Every step is a rule that `soon` calls with the number of the search and the fund. `leadOf` returns nothing when the search is over or the fund is in another state, so an old step can never do something.
+- `raiseSoon` waits for the hours in which offices are open.
+- `raiseStrength` is the one place that says how good your startup is for a round, and what is weakest. The reason of a no comes from it (`NO`).
+- A visit uses `writeQuestion` of Pitch Night. The investor is a visitor in the world, with `look` from `FUNDS`.
+- To add a fund, add an entry to `FUNDS`. To add a company, add it to `RAISERS` and to `raising.firms`.
 
 ### The price
 

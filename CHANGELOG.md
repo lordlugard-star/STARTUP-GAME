@@ -2,6 +2,21 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.47.0, 26 December 2026: companies that raise money for you
+What you see
+- A new app on your phone, Funding, with three companies that look for investors for startups. They differ in price, in how well they are known, and in how honest they are. You can ask a founder who worked with them before you sign.
+- You pay a fee to start, and they keep a part of the money that arrives.
+- You choose how the letter to the investors begins. Then you watch the list: who got a letter, who said no and why, who wants to meet you.
+- Investors who are interested come to see you. They ask about your real numbers and about your plans, and then they think about it.
+- The best ones make an offer. You can compare offers, let the company ask for more, say yes or say no. Some funds pay half now and half when you have grown.
+- After your yes they check everything first. When the money arrives, the fund writes about you on Social, your team hears it, and so does Mum.
+- Three rounds: about 25 million, 280 million and 1.7 billion FCFA. The last one is about 3 million dollars.
+
+What changed in the code
+- New: `raising.js`, `rules/raising.js`, `ui/raising.js`, `tests/raising.test.js` and `raising` in `balance.json`.
+
+Saves that you already have still work.
+
 ## 0.46.0, 26 December 2026: your own price
 What you see
 - Choose any price a month for each product, and raise or lower it whenever you want. It is under Price in My startup, and one tap from the main screen.

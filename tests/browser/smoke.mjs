@@ -467,6 +467,55 @@ const look = async () => {
     if (game.sim.secretary) bad.push('Colette: she does not leave');
     Object.assign(s, was);
   }
+  // A company that raises money: you sign, an investor comes to see you, an offer, and the money.
+  {
+    const was = { raise: s.raise, rounds: s.rounds, raiser: structuredClone(s.raiser), t: s.t, soon: s.soon },
+      keep = { cash: s.cash, own: s.own, users: s.users, level: s.level, queue: s.queue };
+    Object.assign(s, { cash: 1e6, own: 100, users: 700, level: 2, queue: [], soon: [] });
+    s.t = Math.floor(s.t / 1440) * 1440 + 11 * 60;
+    game.follow('app:funding');
+    check('Funding');
+    for (const id of ['rocket', 'crest', 'baobab']) {
+      game.follow(`funding:${id}`);
+      check(`Funding, ${id}`);
+    }
+    click('raiseref:baobab');
+    click('raisestart:baobab,demo');
+    check('Funding, before you sign');
+    click('raisesign:baobab');
+    if (!s.raise) bad.push('Funding: you cannot sign');
+    const [first, second] = s.raise.leads;
+    Object.assign(first, { state: 'meet', until: s.t + 1440 });
+    game.open('phone');
+    check('Funding, somebody wants to meet you');
+    click(`vcmeet:${first.id}`);
+    for (let i = 0; i < 3; i++) {
+      check(`the investor, question ${i + 1}`);
+      click('vcsay:0');
+      check('the investor, after an answer');
+      click('vcnext');
+    }
+    check('the investor leaves');
+    click('vcbye');
+    if (W.people.has('cand')) bad.push('Funding: the investor does not leave');
+    Object.assign(first, { yes: true, big: false });
+    game.sim.raiseDecides({ k: s.raise.k, id: first.id });
+    Object.assign(second, { state: 'no', text: 'No.', why: 'users' });
+    game.follow('app:funding');
+    check('Funding, an offer');
+    click(`vcpush:${first.id}`);
+    click(`vcyes:${first.id}`);
+    check('Funding, they check everything');
+    game.sim.raiseSigned({ k: s.raise.k, id: first.id });
+    game.open('raised');
+    check('the money arrives');
+    click('raisedok');
+    game.follow('app:funding');
+    check('Funding, your rounds');
+    if (s.rounds.length !== 1) bad.push('Funding: no money after you said yes');
+    game.close();
+    Object.assign(s, was, keep);
+  }
   if (s.net.letters.amina.state !== 'in') bad.push('investor: you cannot take the money');
   game.close();
   s.t = clock;

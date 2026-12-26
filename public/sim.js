@@ -29,6 +29,7 @@ import * as workplace from './rules/workplace.js';
 import * as book from './rules/book.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
+import * as raising from './rules/raising.js';
 import * as calendar from './rules/calendar.js';
 import * as network from './rules/network.js';
 import * as story from './rules/story.js';
@@ -83,6 +84,7 @@ export const SUBJECTS = [
   book,
   play,
   pitch,
+  raising,
   calendar,
   network,
   story,
@@ -220,6 +222,7 @@ export class Sim {
     this.dropProgress();
     this.dropTraffic();
     this.dropAds();
+    this.dropRaise();
     this.upgradeFrontier();
     s.queue = s.queue.filter(a => a.id === 'collapse' || ACTIONS[a.id]);
     s.board = s.board.filter(x => adOf(x.id));
@@ -869,6 +872,7 @@ export class Sim {
     });
     this.teamMorning();
     this.pitchMorning();
+    this.raisingMorning();
     this.each(() => this.trafficMorning());
     this.bookMorning();
     this.on('morning');

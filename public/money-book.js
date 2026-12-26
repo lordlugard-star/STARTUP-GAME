@@ -38,6 +38,7 @@ export const BOOK = {
   games: ['The game house', 'Pool, darts and Okada Rush'],
   phone: ['Phone credit', ''],
   meetup: ['The meetup', 'You paid to get in'],
+  raise: ['Companies that look for investors', 'A fee to start, then their part of the money they bring'],
   apply: ['A company asked for money', 'You paid before you had the job'],
   training: ['Training your AI', 'The computers that you rented'],
   street: ['Musicians', 'You gave them a little'],
