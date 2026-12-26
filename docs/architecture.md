@@ -320,6 +320,16 @@ Old saves must keep loading:
 - When something is removed from a content file, `dropGone` in `sim.js` must remove it from saves too.
 - `tests/old-save.json` is a save from before the school story. It has `school: null`.
 
+### The online save
+
+Only the owner has it. The game works without it, also when the server does not answer.
+
+- `server/online.js` answers `/api/login`, `/api/logout` and `/api/save`, and knows nothing of Cloudflare, so `tests/online.test.js` runs it. `server/worker.js` joins it to a Durable Object, a small database that Cloudflare makes by itself. All other files are served without the Worker.
+- The password is the secret `SAVE_PASSWORD` in the Cloudflare dashboard, never in this repository. A device keeps a cookie made from it, which scripts cannot read. A new password logs out every device. Ten wrong ones close the door for an hour, for that address.
+- Test versions of a branch get their own empty storage and the public password in `previews` in `wrangler.jsonc`.
+- Every save has a number, `rev`. A device sends the one that it knows, and when another device saved after that, the server changes nothing and sends the newer game back (409). Then `meet` in `ui/online.js` goes on with that game, or asks which one to keep when both went on by themselves.
+- `npm run start:online` runs the game with the server on your computer.
+
 ## Performance
 
 The target is a laptop with 8 GB of RAM and 128 MB of graphics memory. Join static shapes into one mesh and avoid large textures.

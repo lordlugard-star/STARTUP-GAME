@@ -27,7 +27,7 @@ let you = {},
 const title = () => {
   const s = load();
   return `<div class="${s || g.dark ? '' : 'after-dark'}"><p class="logo">Issa<br>Startup</p><p class="tag">One student. One idea. ${s ? 'A whole town that needs convincing.' : 'And the light is gone again.'}</p>${g.lostSave ? '<p class="warn">Your saved game could not be opened. A copy of it is kept in this browser.</p>' : ''}
-    <div class="foot col">${s ? `<button class="go" data-do="continue">Continue<small>${esc(s.name)}, day ${Math.floor(s.t / 1440) + 1}. Last saved ${ago(s.savedAt)}</small></button>` : ''}<button class="${s ? 'quiet' : 'go'}" data-do="newgame">New game</button></div></div>`;
+    <div class="foot col">${s ? `<button class="go" data-do="continue">Continue<small>${esc(s.name)}, day ${Math.floor(s.t / 1440) + 1}. Last saved ${ago(s.savedAt)}</small></button>` : ''}<button class="${s ? 'quiet' : 'go'}" data-do="newgame">New game</button><button class="quiet" data-do="saves">Your saves</button></div></div>`;
 };
 const bubble = ({ who, text, photo }) =>
   who === 'me'

@@ -1377,6 +1377,17 @@ const look = async () => {
     sim.closeProduct(sim.productIds[1]);
     game.close();
   }
+  // Your saves, without a server.
+  game.open('help');
+  click('saves');
+  check('your saves');
+  modal.querySelector('#pw').value = 'a password';
+  click('login');
+  await until(() => modal.querySelector('.warn'), 'the online save without a server');
+  check('your saves, no server');
+  click('saved');
+  if (game.modalOpen) bad.push('your saves: you do not come back to the game');
+
   // The Music app: every song loads, is long enough for its loop, and plays.
   const { TRACKS } = await import('./tracks.js');
   document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));

@@ -2,7 +2,11 @@
   // Cloudflare Workers settings. "name" is the project name in the Cloudflare dashboard.
   "name": "issastartup",
   "compatibility_date": "2026-12-01",
+  "main": "server/worker.js",
   "assets": { "directory": "./public" },
-  // Needed for the test builds of branches, which run "wrangler preview". It may be empty.
-  "previews": {},
+  // The storage of the online save. Cloudflare makes it by itself. Never change or remove an old entry here.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OwnerSave"] }],
+  // The live game reads its password from SAVE_PASSWORD, a secret in the Cloudflare dashboard. It must never be in this file.
+  // Test versions have their own empty storage, so everybody may know the password of those.
+  "previews": { "vars": { "SAVE_PASSWORD": "only-for-testing" } },
 }

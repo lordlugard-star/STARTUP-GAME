@@ -24,7 +24,7 @@ The full list is in [docs/features.md](docs/features.md).
 
 ## Status
 
-Version 0.22, in active development. It is single player. Progress is saved in the browser's local storage, so it stays on one device and is lost if you clear your browsing data. The game switches to low graphics by itself when it runs slowly.
+Version 0.22, in active development. It is single player. Progress is saved in the browser's local storage, so it stays on one device and is lost if you clear your browsing data. You can download it as a file and load it somewhere else. The owner of the game can also save online with a password. The game switches to low graphics by itself when it runs slowly.
 
 ## How it is made
 
@@ -43,6 +43,7 @@ Needs Node.js 22 or newer.
 
 ```sh
 npm start        # serve the game, usually at http://localhost:3000
+npm run start:online  # the same with the online save, its password is only-for-testing
 npm test         # rules and content
 npm run lint
 npm run format
@@ -56,7 +57,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Pushing to `main` deploys to Cloudflare Workers, using the settings in `wrangler.jsonc`.
+Pushing to `main` deploys to Cloudflare Workers, using the settings in `wrangler.jsonc`. The online save needs a secret with the name `SAVE_PASSWORD` in the Cloudflare dashboard, 12 characters or more. Without it the game works as before.
 
 ## License
 

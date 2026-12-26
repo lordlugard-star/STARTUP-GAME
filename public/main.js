@@ -44,6 +44,7 @@ import { raisingClicks } from './ui/raising.js';
 import { FUNDS } from './raising.js';
 import { pitchClicks, pitchStarts } from './ui/pitch.js';
 import { beep as sfx, music, nowPlaying, setCalm, setSilent, wake } from './ui/audio.js';
+import { onlineClicks, onlineStarts, startOnline, sync } from './ui/online.js';
 import { musicClicks } from './ui/music.js';
 import { frontierClicks, frontierStarts, firstNight } from './ui/frontier.js';
 import { offerClicks, offerStarts, lastEvening } from './ui/offers.js';
@@ -112,6 +113,7 @@ const WINDOW_STARTS = {
   ...machinesStarts,
   ...laptopStarts,
   ...liveStarts,
+  ...onlineStarts,
   tech: lookAtSetup,
 }; // what runs once a window is on the screen
 const COVERED = ['phone', 'dash', 'team', 'town', 'help', 'ideas', 'report']; // nothing moves behind these windows, see frame
@@ -1272,6 +1274,7 @@ for (const clicks of [
   liveClicks,
   guideClicks,
   productClicks,
+  onlineClicks,
 ])
   for (const name in clicks) {
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
@@ -1885,6 +1888,7 @@ function save() {
   g.saveOk = ok;
   el.textContent = ok ? 'Saved' : 'Not saving';
   el.classList.toggle('neg', !ok);
+  if (ok) sync();
 }
 document.addEventListener('visibilitychange', () => {
   document.hidden && save();
@@ -1968,6 +1972,7 @@ Object.assign(g, {
   open,
   close,
   save,
+  newGame,
   toast,
   samePlace,
   cheer,
@@ -2001,6 +2006,7 @@ function start() {
   newGame(s);
   $('loading').remove();
   requestAnimationFrame(frame);
+  startOnline();
 }
 start();
 window.game = {
