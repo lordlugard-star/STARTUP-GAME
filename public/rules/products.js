@@ -10,7 +10,7 @@ import { DAY, clamp } from './common.js';
 // What belongs to one product. Everything else is yours or belongs to the whole startup.
 export const OWN = [
   ...['sid', 'name', 'since', 'idea', 'points', 'level', 'bugs', 'hype', 'users', 'history', 'people', 'spread'],
-  ...['sales', 'sold', 'accounts', 'price', 'shipped', 'toShip', 'inbox', 'seenAsks', 'askedBy', 'strict'],
+  ...['sales', 'sold', 'accounts', 'price', 'shipped', 'toShip', 'inbox', 'seenAsks', 'askedBy', 'strict', 'bugsTold'],
   ...['project', 'projects', 'appParts', 'payButton', 'dms', 'ads', 'traffic', 'daily'],
 ];
 // Rules that run later (see soon.js) and are about one product. The others are about you or the team.

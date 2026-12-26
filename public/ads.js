@@ -4,12 +4,12 @@
 // can spend on them before they have seen it too often. reach: how many of them really look at it, compared with a
 // group that you chose.
 export const AUDIENCES = {
-  students: { name: 'Students', leads: ['junior'], size: 24000, reach: 1 },
-  shops: { name: 'Shops and market', leads: ['solange'], size: 24000, reach: 1 },
-  sites: { name: 'Building sites', leads: ['talla'], size: 20000, reach: 1 },
-  alone: { name: 'People who work alone', leads: ['kevin'], size: 24000, reach: 1 },
-  homes: { name: 'Families and savings groups', leads: ['rose', 'grace'], size: 30000, reach: 1 },
-  all: { name: 'Everybody', leads: ['junior', 'solange', 'talla', 'kevin', 'rose', 'grace'], size: 260000, reach: 0.8 },
+  students: { name: 'Students', leads: ['junior'], size: 60000, reach: 1 },
+  shops: { name: 'Shops and market', leads: ['solange'], size: 60000, reach: 1 },
+  sites: { name: 'Building sites', leads: ['talla'], size: 50000, reach: 1 },
+  alone: { name: 'People who work alone', leads: ['kevin'], size: 60000, reach: 1 },
+  homes: { name: 'Families and savings groups', leads: ['rose', 'grace'], size: 75000, reach: 1 },
+  all: { name: 'Everybody', leads: ['junior', 'solange', 'talla', 'kevin', 'rose', 'grace'], size: 650000, reach: 0.8 },
 };
 // Ways of saying it. Which one works for whom is different in every game.
 export const ANGLES = {

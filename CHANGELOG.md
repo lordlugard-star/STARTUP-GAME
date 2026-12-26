@@ -2,6 +2,23 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.48.0, 26 December 2026: hard work and ads pay
+What you see
+- Each user brings more money: 2.5 times as much at level 1, 1.75 times at level 5. A normal price for a first version is 3,750 FCFA a month, before it was 1,500.
+- Bugs still send people away and stop them paying, but there is a limit. Before, a team could build for a year and lose people as fast as they came.
+- Now and then you hear how many people the bugs sent away in a night.
+- Ads bring many more people, most of all in the group that needs your idea. An ad for the first idea, the chat app, brings somebody too.
+- Before you pay for an ad you see how many people to expect, what they will pay you in 30 days, and if the ad brings its money back. If not, you see why.
+- One tap takes the advice: which group, which words, how much a day. When no ad is worth it, the game says so.
+- Words that you tried on a group make the numbers more exact, and the advice learns from them.
+- Under an ad you see what its people pay you a day.
+
+What changed in the code
+- `adForecast`, `advisedAd`, `adKnown` and `adStay` in `rules/ads.js`, `leavingWith` and `bugsNight` in `sim.js`. The numbers are under `ads`, `product` and `price` in `balance.json`.
+- How well an idea spreads by itself (`growth`) no longer changes what an ad brings.
+
+Saves that you already have still work. A price that you chose goes up once, as much as the normal price, so just as many people pay it. The game tells you.
+
 ## 0.47.0, 26 December 2026: companies that raise money for you
 What you see
 - A new app on your phone, Funding, with three companies that look for investors for startups. They differ in price, in how well they are known, and in how honest they are. You can ask a founder who worked with them before you sign.

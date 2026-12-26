@@ -35,6 +35,62 @@ export const rules = {
       { leads } = AUDIENCES[aud];
     return leads.reduce((a, who) => a + join[IDEAS[this.s.idea].fit[who]], 0) / leads.length;
   },
+  // The part of those who tapped that stays. How well an idea spreads by itself does not matter for an ad.
+  adStay(aud) {
+    return (this.adJoin(aud) * this.firstLook) / this.idea.growth;
+  },
+  // How well these words work for this group, compared with normal ones. null: you did not try them yet.
+  adKnown(aud, angle) {
+    const A = this.b.ads,
+      mine = this.s.ads.list.filter(a => a.aud === aud && a.angle === angle),
+      seen = mine.reduce((n, a) => n + a.seen, 0);
+    return seen < A.tried ? null : mine.reduce((n, a) => n + a.taps, 0) / seen / A.tap;
+  },
+  // What you can expect before you pay: people (from, to), and the money that they bring in the next days. It uses only what you can know.
+  adForecast({ aud, angle, perDay, days }) {
+    const A = this.b.ads,
+      X = AUDIENCES[aud],
+      known = this.adKnown(aud, angle),
+      [low, high] = known === null ? A.guess.new : A.guess.known;
+    let old = this.s.ads.tired[aud] || 0,
+      n = 0;
+    for (let i = 0; i < days; i++) {
+      n += (perDay * A.seen * X.reach * A.tap * (known ?? 1) * this.adStay(aud)) / (1 + (old + perDay / 2) / X.size);
+      old = (old + perDay) * A.tired;
+    }
+    const keep = 1 - this.leavingPart,
+      each = this.payingShare * this.payEach * ((1 - keep ** A.forecastDays) / (1 - keep)),
+      cost = perDay * days;
+    return {
+      from: Math.floor(n * low),
+      to: Math.ceil(n * high),
+      money: Math.round(n * each),
+      cost,
+      known: known !== null,
+    };
+  },
+  // The ad that we would run now: the people who need it most, words that worked or that you did not try, and an amount
+  // that you can lose. It is null when no ad would bring its money back.
+  get advisedAd() {
+    const A = this.b.ads,
+      days = A.days[1],
+      can = A.budgets.filter(n => n * days <= this.s.cash * A.part),
+      win = d => {
+        const f = this.adForecast(d);
+        return f.money - f.cost;
+      },
+      best = Object.keys(AUDIENCES)
+        .flatMap(aud => {
+          // Words that work well stay. Otherwise the next ones that you did not try, but never a promise that you cannot keep.
+          const all = Object.keys(ANGLES).filter(k => k !== 'big'),
+            tried = all.filter(k => this.adKnown(aud, k) !== null),
+            good = tried.sort((a, b) => this.adKnown(aud, b) - this.adKnown(aud, a))[0],
+            angle = good && this.adKnown(aud, good) >= 1.2 ? good : all.find(k => !tried.includes(k)) || good;
+          return (can.length ? can : A.budgets.slice(0, 1)).map(perDay => ({ aud, angle, perDay, days }));
+        })
+        .sort((a, b) => win(b) - win(a))[0];
+    return win(best) > 0 ? best : null;
+  },
   whyAd(perDay = 0) {
     return !this.launched || !this.idea
       ? 'Build something first'
@@ -128,7 +184,7 @@ export const rules = {
       s.ads.tired[a.aud] = (s.ads.tired[a.aud] || 0) + cost;
       a.seen += seen;
       a.taps += taps;
-      a.part += taps * this.adJoin(a.aud) * this.firstLook;
+      a.part += taps * this.adStay(a.aud);
       const n = Math.floor(a.part);
       if (n) {
         a.part -= n;

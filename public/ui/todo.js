@@ -1,6 +1,5 @@
 // A few things that you can do right now, at the side of the screen. One tap does it. You can fold the list away.
 import { CUSTOMERS } from '../story.js';
-import { money } from '../sim.js';
 import { g, store, SET } from './state.js';
 import { esc } from './parts.js';
 
@@ -107,8 +106,8 @@ const THINGS = [
   {
     id: 'ads',
     text: 'Run an ad',
-    note: s => `From ${money(s.b.ads.budgets[0])} a day`,
-    when: s => !s.whyAd(s.b.ads.budgets[0] * 3) && !s.adsOn.length,
+    note: 'It should bring its money back',
+    when: s => !s.whyAd(s.b.ads.budgets[0] * 3) && !s.adsOn.length && !!s.advisedAd,
     go: () => g.follow('ad:new'),
   },
   { id: 'promote', text: 'Tell people about it', note: 'More hype', when: can('promote'), go: act('promote') },

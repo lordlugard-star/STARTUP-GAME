@@ -261,7 +261,7 @@
     "pointsToReach": 60,
     "baseNewUsers": 10,
     "wordOfMouth": 0.04,
-    "incomePerUserPerDay": 20
+    "incomePerUserPerDay": 50
    },
    {
     "level": 2,
@@ -269,7 +269,7 @@
     "pointsToReach": 400,
     "baseNewUsers": 20,
     "wordOfMouth": 0.07,
-    "incomePerUserPerDay": 25
+    "incomePerUserPerDay": 55
    },
    {
     "level": 3,
@@ -277,7 +277,7 @@
     "pointsToReach": 900,
     "baseNewUsers": 35,
     "wordOfMouth": 0.1,
-    "incomePerUserPerDay": 30
+    "incomePerUserPerDay": 60
    },
    {
     "level": 4,
@@ -285,7 +285,7 @@
     "pointsToReach": 1800,
     "baseNewUsers": 50,
     "wordOfMouth": 0.13,
-    "incomePerUserPerDay": 35
+    "incomePerUserPerDay": 65
    },
    {
     "level": 5,
@@ -293,7 +293,7 @@
     "pointsToReach": 3200,
     "baseNewUsers": 70,
     "wordOfMouth": 0.16,
-    "incomePerUserPerDay": 40
+    "incomePerUserPerDay": 70
    }
   ],
   "newUsersPerHypePerLevel": 1,
@@ -302,6 +302,12 @@
   "hypeKeptOvernight": 0.8,
   "baseUsersLostPerDay": 0.02,
   "extraLostPerBug": 0.002,
+  "extraLostByBugsMax": 0.06,
+  "bugNews": {
+   "note": "When you hear that bugs send people away: at least so many people in a night, and again after so many days.",
+   "from": 5,
+   "days": 4
+  },
   "maxLostPerDay": 0.3,
   "serverCostPerUserPerDay": 1
  },
@@ -1231,8 +1237,9 @@
   "buildPointsPerPoint": 2
  },
  "price": {
-   "note": "What you ask for a month, see rules/price.js. usualShare: the part of your users who pay the usual price. step: the price moves by so many FCFA. most: the highest price, in times the usual one. curve: at so many times the usual price, share is the part of users who pay, grow and leave change how fast people come and go, afford is the part of all who would pay and still can. Between two points it goes in a straight line. days: how far the forecast looks. fine: a price is good when it earns at least this part of what the advice earns.",
+   "note": "What you ask for a month, see rules/price.js. usualShare: the part of your users who pay the usual price. step: the price moves by so many FCFA. most: the highest price, in times the usual one. before48: what a user brought a day at each level until 0.48.0, for older saves. curve: at so many times the usual price, share is the part of users who pay, grow and leave change how fast people come and go, afford is the part of all who would pay and still can. Between two points it goes in a straight line. days: how far the forecast looks. fine: a price is good when it earns at least this part of what the advice earns.",
    "usualShare": 0.4,
+   "before48": [20, 25, 30, 35, 40],
    "step": 25,
    "most": 4,
    "days": 30,
@@ -1561,14 +1568,18 @@
     "unknown": 0.2
   },
  "ads": {
-  "note": "Ads that you pay for, see rules/ads.js. budgets: FCFA a day. days: how long. review: minutes until it is allowed. seen: how many people see it for 1 FCFA. tap: the part of them who tap when the words are normal for them. words: how well the five ways of saying it work, mixed for each audience in every game. join: the part of those who tapped that stays, by how much they need your idea (fit 0, 1, 2). luck: how a day goes, chance and factor. tired: the part of the money of before that people still remember each morning. refuse: the chance that big promises are not allowed. most: how many run at once. keep: how many old ones stay in the list. hours: how many people look at their phone, from which hour.",
+  "note": "Ads that you pay for, see rules/ads.js. budgets: FCFA a day. days: how long. review: minutes until it is allowed. seen: how many people see it for 1 FCFA. tap: the part of them who tap when the words are normal for them. words: how well the five ways of saying it work, mixed for each audience in every game. join: the part of those who tapped that stays, by how much they need your idea (fit 0, 1, 2). guess: how far the forecast may be off, for words that you never tried on this group and for words that you did. tried: views until you know how good words are. forecastDays: how long the forecast looks. part: the advice never spends more than this part of your cash. luck: how a day goes, chance and factor. tired: the part of the money of before that people still remember each morning. refuse: the chance that big promises are not allowed. most: how many run at once. keep: how many old ones stay in the list. hours: how many people look at their phone, from which hour.",
   "budgets": [1000, 3000, 10000, 30000, 100000],
   "days": [1, 3, 7],
   "review": [25, 70],
   "seen": 1,
-  "tap": 0.035,
+  "tap": 0.05,
   "words": [1.9, 1.3, 0.9, 0.6, 0.35],
-  "join": [0.03, 0.08, 0.13],
+  "join": [0.09, 0.15, 0.24],
+  "guess": { "new": [0.45, 1.7], "known": [0.7, 1.35] },
+  "tried": 700,
+  "forecastDays": 30,
+  "part": 0.3,
   "luck": [[0.25, 0.55], [0.45, 1], [0.22, 1.5], [0.08, 2.6]],
   "tired": 0.7,
   "refuse": 0.35,
