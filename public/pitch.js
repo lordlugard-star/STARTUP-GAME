@@ -67,6 +67,14 @@ export const PITCH_QUESTIONS = [
     ask: 'How much does your startup bring in on a normal day?',
   },
   {
+    id: 'month',
+    by: 'chantal',
+    when: f => f.month >= 1000,
+    number: f => f.month,
+    cash: true,
+    ask: 'What was your revenue last month? The whole month.',
+  },
+  {
     id: 'costs',
     by: 'chantal',
     when: f => f.costs >= 500,

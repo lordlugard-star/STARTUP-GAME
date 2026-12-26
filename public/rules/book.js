@@ -1,8 +1,10 @@
 // Your money, line by line. Every rule that gives or takes money does it with book, so that you can always see why you
 // have more or less than yesterday. The words are in money-book.js.
 import { BOOK } from '../money-book.js';
+import { REVENUE } from '../reports.js';
 
 // from: what you had when this list began. lines: { id, n: how much, names }. A new list begins every morning.
+// sold, when something was: { product: its revenue }, for the reports.
 export const fields = b => ({ book: { from: b.start.cash, lines: [] } });
 
 export const rules = {
@@ -14,6 +16,10 @@ export const rules = {
     if (!l) lines.push((l = { id, n: 0, names: [] }));
     this.s.cash += n;
     l.n += n;
+    if (REVENUE.includes(id)) {
+      const sold = (this.s.book.sold ||= {});
+      sold[this.s.sid] = (sold[this.s.sid] || 0) + n;
+    }
     if (name && !l.names.includes(name)) l.names.push(name);
   },
   // The list until now. If something is missing in it, that shows as "Other", so the sum is always right.

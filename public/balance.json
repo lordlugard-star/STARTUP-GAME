@@ -1716,5 +1716,18 @@
   "rocketGone": { "hype": -10, "fun": -10 },
   "after": { "hype": 25, "fans": 150, "fun": 25, "trust": 6 },
   "mumAfter": 600
- }
+ },
+  "reports": {
+    "note": "Revenue by month, quarter and year, see rules/reports.js. A quarter is 3 months, a year 12. keep: how many months stay. fewDays: with fewer days nobody judges a month. grows: % a day on the month before that is okay and good. own: the part for your own life that is okay and good. lasts: days that the money must last. happy: from here an investor is happy, and below minus this not. good and bad: what their letter does. weight: how much your reports count when a fund looks at you, next to strength under raising.",
+    "monthDays": 30,
+    "keep": 36,
+    "fewDays": 7,
+    "grows": [0, 15],
+    "own": [0.4, 0.2],
+    "lasts": 60,
+    "happy": 0.34,
+    "good": { "hype": 8, "fans": 15, "fun": 6 },
+    "bad": { "hype": -4, "fun": -5 },
+    "weight": 0.15
+  }
 }
