@@ -81,6 +81,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `teamwork.js`, `team-life.js` | Team chat: problems that wait for you, and the day of the team: work, being stuck, help, talk |
 | `ways.js`, `family.js` | Working alone or in a team, money from home |
 | `finance.js` | Ferdinand, the finance manager: what he understands, and his words |
+| `desk-asks.js` | What your team shows you in the office, your answers and what comes of them |
 | `backers.js` | Investors after the deal: promises, questions, what they say |
 | `secretary.js` | Colette, the secretary: her duties, the orders that she understands, and her words |
 | `orders.js` | What you can tell Naya to do, how she understands it, and what she says |
@@ -202,6 +203,10 @@ One startup can run more than one product. The team, the chat, the money, the of
 ### Calm
 
 `rules/calm.js` has two things. `musts` lists what you must not miss now, the most important first; `mustNow` is the one that `#must` shows, and the clock waits for it. `COMES` says when each app comes to the phone. To add something that nobody may miss, add it to `musts` and to `mustsAhead`, and Colette reminds you by herself. The goals are in `ui/goals.js`.
+
+### Your team in the office
+
+`rules/desk-asks.js`: `deskMorning` picks who waits for you, `startDeskAsk` opens a scene, `answerDesk` puts `deskNews` on the list of `soon`. To add a scene, add it to the end of `ASKS`: the tests try every answer. In `main.js`, `mateArrives` walks the person to you.
 
 ### Investors after the deal
 

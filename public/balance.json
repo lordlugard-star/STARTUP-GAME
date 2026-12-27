@@ -1746,6 +1746,10 @@
   "helpsFrom": 65, "doubtsFrom": 35, "doubtsHype": 12, "weight": 0.2,
   "backTimes": 1.6, "valueDays": 540, "backAfter": 14
  },
+ "deskAsks": {
+  "note": "Somebody of your team shows you something in the office, once a day, see rules/desk-asks.js. fromHour: when they write to you. days: when you hear what came of it. skill: how much a better person makes it go well.",
+  "fromHour": 9.5, "days": [1, 2.6], "skill": 0.25
+ },
  "calm": {
   "note": "See rules/calm.js. fundingFrom: with so many users the Funding app comes.",
   "fundingFrom": 100

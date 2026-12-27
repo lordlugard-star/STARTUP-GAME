@@ -43,6 +43,7 @@ import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
 import { customizeClicks } from './ui/customize.js';
 import { backersClicks, promiseRow } from './ui/backers.js';
+import { deskClicks } from './ui/desk-asks.js';
 import { raisingClicks } from './ui/raising.js';
 import { FUNDS } from './raising.js';
 import { pitchClicks, pitchStarts } from './ui/pitch.js';
@@ -105,7 +106,19 @@ const DAD = {
   build: 'broad',
 };
 const INTRO = ['title', 'family', 'selfie', 'torch', 'night', 'after']; // only you and your room, see ui/opening.js and ui/frontier.js
-const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent', 'live', 'vcmeet', 'review']; // windows that leave the people visible above them
+const TALKS = [
+  'talk',
+  'interview',
+  'moment',
+  'game',
+  'lecture',
+  'pitchnight',
+  'techevent',
+  'live',
+  'vcmeet',
+  'review',
+  'deskask',
+]; // windows that leave the people visible above them
 const WINDOW_STARTS = {
   ...gameStarts,
   ...pitchStarts,
@@ -602,6 +615,46 @@ function syncStaff(now = false) {
       world.walk(p.id, door, () => world.removePerson(p.id));
     }
   });
+}
+// In the office somebody of your team gets up, comes over and shows you something, see rules/desk-asks.js.
+let coming = null; // { id, by } while they walk to you, by: the latest moment
+function mateArrives() {
+  const { sim, world } = g,
+    p = world.inside === 'office' && !sim.s.queue.length && !sim.mustNow && sim.deskWaits,
+    e = p && world.people.get(p.id),
+    f = world.people.get('founder');
+  if (!e || e.leaving || (f.path.length && !coming)) return false;
+  if (coming?.id !== p.id) {
+    // You take some steps into the room first, so that the wall and the door do not hide you two.
+    const me = f.g.position,
+      atDoor = Math.hypot(me.x - world.exit.x, me.z - world.exit.z) < 1.2,
+      free = (x, z) => world.middle(...world.freeNear(world.cell({ x, z }))),
+      spot = atDoor ? free(me.x + 0.9, me.z - 1.7) : me;
+    if (atDoor) world.walk('founder', spot);
+    coming = { id: p.id, by: performance.now() + 5000 };
+    world.walk(p.id, free(spot.x + 1.1, spot.z - 0.2));
+    return false;
+  }
+  if ((e.path.length || f.path.length) && performance.now() < coming.by) return false;
+  coming = null;
+  f.path = [];
+  world.stand(f);
+  e.path = [];
+  e.pose = 'talk';
+  f.pose = 'idle';
+  face(e, f);
+  face(f, e);
+  world.near = { x: (f.g.position.x + e.g.position.x) / 2, z: (f.g.position.z + e.g.position.z) / 2 };
+  sim.startDeskAsk();
+  return true;
+}
+function mateBack(id) {
+  const { sim, world } = g,
+    p = sim.person(id),
+    e = world.people.get(id),
+    desk = p && sim.sits(p) && world.deskFor(sim.seated.indexOf(p));
+  world.near = null;
+  if (e && desk) world.walk(id, desk.spot, () => world.use(id, desk, 'type'));
 }
 // You rent another office, or none any more. If you are in it, you see the new one at once.
 function newWorkplace() {
@@ -1274,6 +1327,7 @@ for (const clicks of [
   pitchClicks,
   raisingClicks,
   backersClicks,
+  deskClicks,
   musicClicks,
   openingClicks,
   frontierClicks,
@@ -1666,6 +1720,8 @@ function advance(dt) {
     if (s.live && !g.world.inside) return open('live');
     if (s.raise?.meet) return open('vcmeet');
     if (s.review) return open('review');
+    if (s.desk.open) return open('deskask');
+    if (mateArrives()) return comes('deskask');
     if (s.interview) return open('interview');
     if (s.talk) {
       faceCustomer();
@@ -1927,6 +1983,7 @@ Object.assign(g, {
   beep,
   offStage,
   visitorLeaves: candidateLeaves,
+  mateBack,
   act: doAct,
   sitInClass,
   beginGame,

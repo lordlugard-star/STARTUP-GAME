@@ -26,6 +26,14 @@ const untried = sim => sim.s.lab.open.find(id => !sim.s.lab.asked[id]);
 // when: can you do it now? note: a few words more, or a function that makes them.
 const THINGS = [
   {
+    id: 'deskask',
+    first: 1,
+    text: s => `${s.deskWaits.name} waits for you in the office`,
+    note: 'They want to show you something',
+    when: s => !!s.deskWaits && g.world.inside !== 'office',
+    go: () => g.act('enter', 'office'),
+  },
+  {
     id: 'meal',
     first: 1,
     text: 'Cook something',
@@ -326,7 +334,7 @@ export function drawTodo(free) {
     html = list
       .map(
         x =>
-          `<button data-todo="${x.id}"><b>${esc(x.text)}</b><small>${esc(x.note?.call ? x.note(g.sim) : x.note)}</small></button>`,
+          `<button data-todo="${x.id}"><b>${esc(x.text.call ? x.text(g.sim) : x.text)}</b><small>${esc(x.note?.call ? x.note(g.sim) : x.note)}</small></button>`,
       )
       .join('');
   $('fold').setAttribute('aria-expanded', more);

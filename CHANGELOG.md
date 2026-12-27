@@ -2,6 +2,16 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.59.0, 27 December 2026: your team waits for you in the office
+What you see
+- When you rent an office, one person of your team writes to you in the morning that they want to show you something. It is at the top of your things to do.
+- When you walk in, they get up, come to you and show you their work or a problem. You choose one of three answers.
+- One to three days later you hear what came of it: users, money, bugs, building points or the mood of your team.
+- Once a day at most, never on the day when your investors come, and nothing bad happens if you do not go.
+
+For developers
+- `desk-asks.js` has the 18 scenes, `rules/desk-asks.js` the rules, `ui/desk-asks.js` the window.
+
 ## 0.58.0, 27 December 2026: Ferdinand, your finance manager, and Colette by herself
 What you see
 - You can hire Ferdinand, a finance manager. Every Monday he says if you gain or lose, without the money of investors, how long the money lasts, and one advice.

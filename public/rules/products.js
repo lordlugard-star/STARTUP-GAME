@@ -15,7 +15,7 @@ export const OWN = [
 // Rules that run later (see soon.js) and are about one product. The others are about you or the team.
 const LATER = new Set([
   ...['mentionBrings', 'postBrings', 'floodStarts', 'floodKnown', 'newOneSays', 'adChecked', 'reachAnswer'],
-  ...['linkAnswer', 'payBites', 'teamHears', 'orderAnswer'],
+  ...['linkAnswer', 'payBites', 'teamHears', 'orderAnswer', 'deskNews'],
 ]);
 // Pages that show one product. A notification about them has to say which one.
 const PAGES = /^(dash|ad|laptop|app:(traffic|ads|first))(:|$)/;

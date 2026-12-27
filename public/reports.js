@@ -6,7 +6,7 @@ export const REVENUE = ['users', 'bills', 'sale'];
 
 // Where money went: [name, what it is, the lines of the money book]. What fits nowhere is "other".
 export const SPENT = {
-  team: ['Your team', 'Pay, contracts and treats', ['team', 'hire', 'fired', 'treat']],
+  team: ['Your team', 'Pay, contracts and treats', ['team', 'hire', 'fired', 'treat', 'desk']],
   grow: ['Getting users and investors', 'Ads, meetups, companies that raise money', ['ads', 'meetup', 'raise']],
   run: [
     'Running the app',
