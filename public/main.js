@@ -19,6 +19,7 @@ import { enrol, enrolClicks } from './ui/enrol.js';
 import { EVENING, openingClicks, openingStarts, meetTheFamily, stage } from './ui/opening.js';
 import { tips, tipWaits, newTips } from './ui/tips.js';
 import { classroomClicks, classroomStarts, drawLecture } from './ui/classroom.js';
+import { goalNow } from './ui/goals.js';
 import { drawTodo, newTodo } from './ui/todo.js';
 import { alertClicks, drawAlert, newAlerts } from './ui/alerts.js';
 import { calendarClicks, hubBoard } from './ui/calendar.js';
@@ -33,6 +34,7 @@ import { inLivePage, livePageTick } from './ui/livepage.js';
 import { adsClicks } from './ui/ads.js';
 import { MANAGER } from './manager.js';
 import { managerClicks } from './ui/manager.js';
+import { FINANCE } from './finance.js';
 import { SECRETARY } from './secretary.js';
 import { drawSecretary, secretaryClicks } from './ui/secretary.js';
 import { gameClicks, gameStarts } from './ui/gamehouse.js';
@@ -40,6 +42,7 @@ import { poolAppClicks } from './ui/pool-app.js';
 import { homesClicks } from './ui/homes.js';
 import { techClicks, lookAtSetup, drawSetup } from './ui/tech.js';
 import { customizeClicks } from './ui/customize.js';
+import { backersClicks, promiseRow } from './ui/backers.js';
 import { raisingClicks } from './ui/raising.js';
 import { FUNDS } from './raising.js';
 import { pitchClicks, pitchStarts } from './ui/pitch.js';
@@ -102,7 +105,7 @@ const DAD = {
   build: 'broad',
 };
 const INTRO = ['title', 'family', 'selfie', 'torch', 'night', 'after']; // only you and your room, see ui/opening.js and ui/frontier.js
-const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent', 'live', 'vcmeet']; // windows that leave the people visible above them
+const TALKS = ['talk', 'interview', 'moment', 'game', 'lecture', 'pitchnight', 'techevent', 'live', 'vcmeet', 'review']; // windows that leave the people visible above them
 const WINDOW_STARTS = {
   ...gameStarts,
   ...pitchStarts,
@@ -253,6 +256,7 @@ function placeOf(a) {
   if (g.world.people.get(a.target)?.mate) return g.world.inside; // somebody of your team, right here
   if (String(a.target).startsWith('in:')) return a.target.split(':')[1];
   const at = ACTIONS[a.id]?.at;
+  if (a.id === 'review' && g.sim.s.workplace) return 'office';
   if (at === 'office') return null; // you look at the building
   // In your office you have a desk and coffee too. Only what is not there makes you go home.
   if (g.world.inside === 'office' && g.world.items[at]) return 'office';
@@ -468,7 +472,7 @@ function wire() {
       toast(`You noticed a problem. New idea: ${v.name}`, 6000);
     }
     if (k === 'paid') beep(659, 880);
-    if (k === 'panel' && !['none', 'talk', 'pitchnight', 'techevent'].includes(v)) open(v);
+    if (k === 'panel' && !['none', 'talk', 'pitchnight', 'techevent', 'review'].includes(v)) open(v);
     if (k === 'level') {
       partyUntil = performance.now() + 2500;
       confetti();
@@ -567,7 +571,7 @@ function drawGoHome() {
     !!(a?.on && ['class', 'shift', 'site', 'collapse'].includes(a.id));
 }
 
-const LOOK_OF = { social: MANAGER.look, secretary: SECRETARY.look }; // the people with a name of their own
+const LOOK_OF = { social: MANAGER.look, secretary: SECRETARY.look, finance: FINANCE.look }; // the people with a name of their own
 // Your team comes in the morning and leaves in the evening: to your room, or to the office when you have one.
 // now: they are already at their desks, because you just came in.
 function syncStaff(now = false) {
@@ -657,6 +661,7 @@ function openMenu(hit, x, y) {
       gig: !g.sim.s.gig,
       project: !g.sim.project,
       homework: g.sim.whyHomework(),
+      review: !g.sim.reviewOpen,
       check: !g.world.people.get(hit.npc)?.mate,
     },
     ids = Object.keys(ACTIONS).filter(a => ACTIONS[a].at === hit.type && !hide[a]);
@@ -893,6 +898,10 @@ function open(v) {
     const c = g.sim.s.candidates[g.sim.s.interview.i];
     visitor('cand', lookOf(c.seed));
   }
+  if (v === 'review') {
+    const { look, who } = g.sim.s.review;
+    visitor('cand', FUNDS[look]?.look || lookOf([...who].reduce((a, c) => a * 7 + c.charCodeAt(0), 1) % 99991));
+  }
   if (v === 'vcmeet') visitor('cand', FUNDS[g.sim.s.raise.meet.id].look);
   if (TALKS.includes(v) || SHOWS.includes(v)) $('toasts').innerHTML = '';
   if (v === 'moment') momentComes();
@@ -923,7 +932,7 @@ function open(v) {
   stage(v);
   document.body.classList.toggle('talking', TALKS.includes(v));
   document.body.classList.toggle('showing', SHOWS.includes(v));
-  document.body.classList.toggle('pitching', v === 'pitchnight' || v === 'vcmeet');
+  document.body.classList.toggle('pitching', v === 'pitchnight' || v === 'vcmeet' || v === 'review');
   closeMenu();
   // A window that breaks must not leave you with a game that does not answer.
   try {
@@ -1028,6 +1037,7 @@ const CLICKS = {
     meetTheFamily();
   },
   app(arg) {
+    g.sim.sawApp(arg);
     if (OUTSIDE[arg]) return open(OUTSIDE[arg]);
     g.ui = { app: arg, person: '' };
     open('phone');
@@ -1263,6 +1273,7 @@ for (const clicks of [
   customizeClicks,
   pitchClicks,
   raisingClicks,
+  backersClicks,
   musicClicks,
   openingClicks,
   frontierClicks,
@@ -1280,105 +1291,6 @@ for (const clicks of [
     if (CLICKS[name]) throw new Error(`Two buttons are called "${name}"`);
     CLICKS[name] = clicks[name];
   }
-
-/* ---- goals ---- */
-const GOALS = [
-  ['Good morning', 'Tap anything in your room. Your phone will ring soon.', s => !s.feesDue],
-  [
-    'Pay the late school fees',
-    'You are out of class until you do. The chantier pays the same day.',
-    s => !s.school?.late || s.school.out,
-    s => s.cash / (balance.school.fees + balance.school.lateFine),
-  ],
-  ['Go to class', 'Be there before 14:00. Or skip it and build: both can work.', s => !s.school || s.did.class],
-  ['Choose what to build', 'Tap your desk. Do more in town to notice better ideas.', s => !s.school || s.idea],
-  ['Start your product', 'Tap your desk, then Build the product.', s => s.did.build || s.level > 0],
-  ['Eat something', 'Tap the kitchen and cook a meal.', s => s.did.meal || s.did.snack],
-  [
-    'Explore the town',
-    'Tap the front door, or a place outside.',
-    s =>
-      ['outside', 'class', 'site', 'sell', 'lunch', 'latte', 'relax', 'network', 'chat', 'gear', 'move'].some(
-        k => s.did[k],
-      ),
-  ],
-  ['Get a night of sleep', 'Tap the bed once it is past 20:00.', s => s.did.sleep],
-  ['Launch your product', 'Keep building until you reach 60 points.', s => s.level > 0, s => s.points / 60],
-  ['Make your first sale', 'Tap Map and find someone who has the problem.', s => !s.school || s.sales],
-  [
-    'Get 50 people to use it',
-    'Sell in person, then open your phone and ask people to spread it.',
-    s => !s.school || s.spread,
-    s => s.users / 50,
-  ],
-  [
-    'Pay the school fees',
-    `${usd(balance.school.fees)}, by Friday at midnight. Tap School.`,
-    s => !s.school || s.school.paid || s.school.out,
-    s => s.cash / balance.school.fees,
-  ],
-  [
-    'Reach your first 100',
-    'Friends, class, neighbours, market, chantier and family.',
-    s => !s.school || s.hundred,
-    s => s.users / 100,
-  ],
-  [
-    'Reach 10 out of 20',
-    'Go to class every day and study at your desk.',
-    s => !s.school || s.school.out || s.school.grade >= balance.school.passGrade,
-    s => s.school.grade / 10,
-  ],
-  ['Tell the world', 'Tap your desk, then Promote.', s => s.did.promote || s.level < 1],
-  ['Squash some bugs', 'Tap your desk, then Fix bugs.', s => s.did.fix || s.level > 1],
-  ['Reach level 2', 'Build up to 400 points.', s => s.level > 1, s => s.points / 400],
-  [
-    'Get 200 users',
-    'Hype brings them in. Bugs send them away.',
-    s => s.users >= 200 || s.office !== 'garage',
-    s => s.users / 200,
-  ],
-  [
-    'Build alone, or hire somebody',
-    'Open Team on your phone and choose how you want to build.',
-    s => s.did.hired || s.way.id === 'solo',
-  ],
-  [
-    'Win over an investor',
-    'Pitch Night is every Saturday from 16:00 at the Founders hub. Know your numbers.',
-    s => s.deals.length || s.raised.length || s.rounds.length,
-  ],
-  [
-    'Move to a better home',
-    `Open Homes on your phone. It costs ${usd(balance.offices.flat.moveCost)}.`,
-    s => s.office !== 'garage',
-  ],
-  [
-    'Get your first real compute',
-    'Vidya sells it, in the Shop app on your phone. An open rig and one card is a start.',
-    s => !s.lab.open.length || Object.values(s.machines.own).some(Boolean),
-    s => s.cash / (balance.machines.items.halo.cost + balance.machines.items.ember.cost),
-  ],
-  [
-    'Win a game of pool',
-    'The Game house is at the end of the street. Bobo is the easy one.',
-    s => !s.beaten || Object.keys(s.beaten).length || s.office !== 'garage',
-  ],
-  ['Reach level 3', 'Build up to 900 points.', s => s.level > 2, s => s.points / 900],
-  [
-    `Reach ${num(balance.end.winUsers)} users`,
-    'And make a profit that day. That is the win.',
-    s => s.won,
-    s => s.users / balance.end.winUsers,
-  ],
-  [
-    'Move to the GRA',
-    'Open Homes on your phone. Rent the villa, or buy it.',
-    s => balance.offices[s.office].area === 'gra' || s.office === 'penthouse',
-    s => s.users / balance.offices.villa.minUsers,
-  ],
-  ['Keep growing', 'You already won. See how big it can get.', () => false],
-];
 
 /* ---- panels ---- */
 let queueKey = '';
@@ -1428,7 +1340,7 @@ function drawPanels() {
     $('products').dataset.now = bar;
     $('products').innerHTML = bar;
   }
-  const price = priceRow(g.sim) + revenueRow(g.sim);
+  const price = priceRow(g.sim) + revenueRow(g.sim) + promiseRow(g.sim);
   if ($('price').dataset.now !== price) {
     $('price').dataset.now = price;
     $('price').innerHTML = price;
@@ -1465,14 +1377,15 @@ function drawPanels() {
   }
   $('runway').hidden = s.cash >= 0;
   if (s.cash < 0) set('runway', 'You are in debt. Find quick cash.');
-  const goal = GOALS.find(x => !x[2](s));
-  const C = s.story.begun && g.sim.chapter;
-  set('goalOf', C ? `Chapter ${s.story.chapter + 1}: ${C.title}` : 'Next goal');
-  set('goalT', goal[0]);
-  set('goalH', goal[1]);
-  $('goalBar').hidden = !goal[3];
-  if (goal[3]) $('goalBar').firstElementChild.style.width = Math.min(1, goal[3](s)) * 100 + '%';
+  const goal = goalNow(g.sim);
+  set('goalOf', goal.of);
+  set('goalT', goal.title);
+  set('goalH', goal.how);
+  $('goalGo').hidden = !goal.go;
+  $('goalBar').hidden = goal.part === null;
+  $('goalBar').firstElementChild.style.width = goal.part * 100 + '%';
   drawQueue();
+  drawMust(set);
   drawClassCall(set);
   drawJobCall(set);
   drawLecture(set);
@@ -1483,11 +1396,17 @@ $('products').onclick = e => {
   if (b) CLICKS.workon(b.dataset.do.split(':')[1]);
   drawPanels();
 };
-$('price').onclick = e => (e.target.closest('[data-reports]') ? CLICKS.reports() : CLICKS.dash('price'));
+$('price').onclick = e =>
+  e.target.closest('[data-promise]')
+    ? CLICKS.funding()
+    : e.target.closest('[data-reports]')
+      ? CLICKS.reports()
+      : CLICKS.dash('price');
 // Every school day, from the first hour until the doors close: go to class, or not.
 function drawClassCall(set) {
   const box = $('classCall'),
-    show = g.sim.classCalls && !g.sim.shiftCalls && !g.sim.s.feesDue && !g.sim.s.ringing && !g.modalOpen;
+    show =
+      g.sim.classCalls && !g.sim.shiftCalls && !g.sim.mustNow && !g.sim.s.feesDue && !g.sim.s.ringing && !g.modalOpen;
   if (show && box.hidden && calledOn !== g.sim.day) {
     calledOn = g.sim.day;
     beep(784, 659);
@@ -1514,11 +1433,36 @@ $('classCall').onclick = e => {
   }
   drawPanels();
 };
+// Something that you must not miss begins. The clock waits until you say if you go, see rules/calm.js.
+let mustOn = '';
+function drawMust(set) {
+  const box = $('must'),
+    m = g.started && !g.sim.s.ringing && !g.sim.s.call && (!g.modalOpen || inLivePage()) && g.sim.mustNow;
+  if (m && mustOn !== m.id) beep(784, 988, 1319);
+  mustOn = m ? m.id : '';
+  box.hidden = !m;
+  if (!m) return;
+  set('mustT', m.title);
+  set('mustH', m.text);
+}
+$('must').onclick = e => {
+  const b = e.target.closest('[data-must]'),
+    m = b && g.sim.musts.find(m => m.id === mustOn);
+  if (!m) return;
+  if (b.dataset.must === 'skip') g.sim.skipMust(m.id);
+  else {
+    if (g.modalOpen) close();
+    for (const a of [...g.sim.s.queue]) g.sim.cancel(a.k);
+    m.go ? g.follow(m.go) : doAct(m.act);
+  }
+  drawPanels();
+  save();
+};
 // The hour of your shift has come. The clock waits until you say if you go, see advance.
 function drawJobCall(set) {
   const box = $('jobCall'),
     { sim } = g,
-    show = g.started && sim.shiftCalls && !sim.s.ringing && !g.modalOpen;
+    show = g.started && sim.shiftCalls && !sim.mustNow && !sim.s.ringing && !g.modalOpen;
   if (show && box.hidden) beep(880, 1175, 880);
   box.hidden = !show;
   if (!show) return;
@@ -1653,11 +1597,12 @@ let last = performance.now(),
   slowT = 0;
 // Things that come by themselves (a surprise, a call, news, a notification) leave you time to play in between.
 // They also wait while you are in class, at work or asleep.
-const BREATH = 15; // seconds of play
+const BREATH = 40, // seconds of play
+  SHORT_BREATH = 15; // for a notification, which does not stop your game
 let rest = BREATH;
-const calm = () => {
+const calm = (after = BREATH) => {
   const a = g.sim.s.queue[0];
-  return rest >= BREATH && !(a?.on && ['class', 'shift', 'sleep', 'collapse'].includes(a.id));
+  return rest >= after && !(a?.on && ['class', 'shift', 'sleep', 'collapse'].includes(a.id));
 };
 function comes(v) {
   rest = 0;
@@ -1720,6 +1665,7 @@ function advance(dt) {
     if (s.visit) return open('techevent');
     if (s.live && !g.world.inside) return open('live');
     if (s.raise?.meet) return open('vcmeet');
+    if (s.review) return open('review');
     if (s.interview) return open('interview');
     if (s.talk) {
       faceCustomer();
@@ -1757,7 +1703,7 @@ function advance(dt) {
       }
     }
     const fast = a?.on && (a.id === 'sleep' || a.id === 'collapse');
-    if (!tipWaits() && !g.sim.shiftCalls && !nightHolds())
+    if (!tipWaits() && !g.sim.shiftCalls && !g.sim.mustNow && !nightHolds())
       g.sim.step(
         dt *
           balance.time.gameMinutesPerRealSecond *
@@ -1821,8 +1767,8 @@ function frame(now) {
   if ((panelT += dt) > 0.2) {
     drawPanels();
     const free = g.started && !g.modalOpen && speed > 0 && $('menu').hidden && $('banner').hidden;
-    drawAlert(panelT, free && calm() && $('hint').hidden);
-    tips(panelT, free && $('alert').hidden);
+    drawAlert(panelT, free && calm(SHORT_BREATH) && $('hint').hidden && $('must').hidden);
+    tips(panelT, free && $('alert').hidden && $('must').hidden);
     drawSecretary(panelT);
     drawTodo(canChoose());
     livePageTick();
@@ -1862,6 +1808,7 @@ const canChoose = () => {
     !feesDue &&
     !feesCall &&
     !g.sim.shiftCalls &&
+    !g.sim.mustNow &&
     (innerWidth > 760 || ($('classCall').hidden && $('hint').hidden)) && // on a phone they share one place
     queue.length < 4 &&
     !(a?.on && ['class', 'shift', 'sleep', 'collapse'].includes(a.id))

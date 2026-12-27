@@ -7,6 +7,7 @@ import { g, balance } from './state.js';
 import { esc, num, face, line, when } from './parts.js';
 import { productBar } from './products.js';
 import { MARKS } from '../reports.js';
+import { dealMeans, ownersPart } from './backers.js';
 
 const B = balance.raising;
 let start = ''; // how the letter begins, as you picked it
@@ -98,7 +99,7 @@ function lead(sim, l) {
       : ''
   }${
     o
-      ? `<div class="big two"><div><small>You get, FCFA</small><b>${num(o.cash)}</b><small>${dollars(o.cash)}</small></div><div><small>You give</small><b>${o.own}%</b><small>You keep ${sim.s.own - o.own}%</small></div></div>
+      ? `<div class="big two"><div><small>You get, FCFA</small><b>${num(o.cash)}</b><small>${dollars(o.cash)}</small></div><div><small>You give</small><b>${o.own}%</b><small>You keep ${sim.s.own - o.own}%</small></div></div>${dealMeans(o.own)}
         <p>${o.half ? `<b>Half now, half later:</b> the second half comes when you have ${num(o.next)} users.` : '<b>All of it at once.</b>'} ${esc(RAISERS[r.firm].name)} keeps ${B.firms[r.firm].cut}%.</p>
         <button class="choice" data-do="vcyes:${l.id}">Say yes<small>The other funds are out then</small></button>
         ${chance ? `<button class="choice" data-do="vcpush:${l.id}">Let them ask for more<small>${chance > 0.5 ? 'It can go both ways' : 'Small chance, because nobody else made an offer'}. If the fund gets angry, the money gets less</small></button>` : ''}
@@ -158,11 +159,11 @@ function lastSearch(sim) {
 }
 export function fundingPage(sim, id) {
   if (RAISERS[id]) return firmPage(sim, id);
-  if (sim.s.raise) return { title: 'Funding', body: searchPage(sim) + rounds(sim) };
+  if (sim.s.raise) return { title: 'Funding', body: ownersPart(sim) + searchPage(sim) + rounds(sim) };
   const r = sim.nextRound;
   return {
     title: 'Funding',
-    body: `${lastSearch(sim)}${
+    body: `${ownersPart(sim)}${lastSearch(sim)}${
       r
         ? `<div class="balance"><small>Your next round: ${r.name}</small><b>${num(r.cash)}</b><small>FCFA, ${dollars(r.cash)}. From ${num(r.minUsers)} users.</small></div>`
         : '<p class="none">You raised every round that there is.</p>'

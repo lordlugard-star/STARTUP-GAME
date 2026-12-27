@@ -86,6 +86,8 @@ test('she writes to investors, tells you who said yes, and you sign with one tap
     assert.equal(sim.s.cash, now + o.cash);
     assert.equal(sim.s.own, own - 2);
     assert.ok(cash);
+    assert.match(sim.whyAngel(), /Keep one promise/, 'nobody gives you more before you kept a promise');
+    sim.s.keptNow = true;
     assert.match(sim.whyAngel(), /want to see/, 'the next one wants to see that you grew');
     assert.equal(sim.nayaChoices.length, 0);
   }

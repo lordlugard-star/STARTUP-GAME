@@ -7177,3 +7177,165 @@ body.showing #sec {
 .part .bar {
   margin-top: 5px;
 }
+
+/* How important something is, you see from its look: #must stops the clock, #alert needs you or is only good to know */
+#must {
+  position: fixed;
+  z-index: 7;
+  left: 50%;
+  top: 92px;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 16px));
+  padding: 18px 20px 20px;
+  border-radius: 20px;
+  background: var(--coral);
+  color: #fff;
+  box-shadow:
+    0 0 0 6px rgba(232, 73, 47, 0.3),
+    0 14px 40px rgba(20, 35, 45, 0.45);
+  animation: hint-in 0.3s;
+}
+#must[hidden],
+body:is(.intro, .talking, .showing) #must {
+  display: none;
+}
+#must small {
+  color: #fff;
+}
+#must > b {
+  display: block;
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 4px 0;
+}
+#must p {
+  margin-bottom: 14px;
+}
+#must button {
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 14px;
+}
+#must .go {
+  background: #fff;
+  color: var(--ink);
+}
+#must .quiet {
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+}
+#alert[data-level='know'] {
+  width: max-content;
+  max-width: min(420px, calc(100% - 16px));
+  padding: 8px 14px;
+  border-left: 0;
+  background: rgba(27, 42, 51, 0.82);
+  color: #fff;
+}
+#alert[data-level='know'] :is(p, small, [data-alert='read']) {
+  display: none;
+}
+#alert[data-level='know'] .go {
+  min-height: 0;
+  margin-left: 10px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--sun);
+}
+.ahead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--coral);
+  color: #fff;
+}
+.ahead small {
+  flex: none;
+  color: #fff;
+}
+.app .fresh {
+  padding: 0 7px;
+  background: var(--sun);
+  color: var(--ink);
+}
+#goalGo {
+  min-height: 38px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff;
+}
+#goalGo[hidden] {
+  display: none;
+}
+
+/* Who owns the company, and what you promised, see ui/backers.js */
+.owners {
+  display: flex;
+  height: 38px;
+  margin: 6px 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.owners i {
+  flex: 0 1 0;
+  display: grid;
+  place-items: center;
+  min-width: 3px;
+  border-left: 2px solid #fff;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: #7b8a92;
+}
+.owners .you {
+  background: var(--teal);
+}
+.owners .they {
+  background: var(--coral);
+}
+.promise {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sun);
+}
+.promise b {
+  display: block;
+  margin: 2px 0 8px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.promise small {
+  color: #5a4300;
+}
+.promise .bar {
+  background: rgba(90, 67, 0, 0.2);
+}
+.promise .bar i {
+  background: var(--ink);
+}
+/* What a deal does to you, and the advice of your finance manager. */
+.means {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--coral);
+  border-radius: 6px 12px 12px 6px;
+  font-size: 15px;
+  text-align: left;
+  color: var(--ink);
+  background: #fff3cf;
+}
+/* The words of an investor in the meeting. They have their own quotes. */
+.spoken {
+  margin: 10px 0;
+  font-size: 18px;
+  font-weight: 600;
+}

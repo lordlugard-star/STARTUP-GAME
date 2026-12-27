@@ -3,6 +3,7 @@
 import { RAISERS, ROCKET, FUNDS, NO, VC_QUESTIONS, SUMS, SUM_SAYS, THINKS, RAISING } from '../raising.js';
 import { PITCH_QUESTIONS, STARTS } from '../pitch.js';
 import { DAY, clamp, money, put } from './common.js';
+import { fundBacker } from './backers.js';
 
 const OPEN = 9, // offices, from and to
   SHUT = 18,
@@ -35,6 +36,7 @@ export const rules = {
     if (s.raise) return `You already work with ${RAISERS[s.raise.firm].name}`;
     if (!this.launched || !s.idea) return 'Build something first';
     if (!r) return 'You raised every round';
+    if (this.whyNewMoney()) return this.whyNewMoney();
     if (s.rounds.length >= F.rounds) return 'They only do first rounds';
     if (F.needs && s.users < Math.max(F.needs, r.minUsers))
       return `From ${Math.max(F.needs, r.minUsers).toLocaleString('en')} users`;
@@ -61,7 +63,8 @@ export const rules = {
         story: STARTS.find(x => x.id === start).worth(f) / 2,
       },
       missing = k => (1 - parts[k]) * B.strength[k],
-      books = this.booksWeight, // what your last monthly report adds or takes away
+      // what your last monthly report and the investors that you have add or take away
+      books = this.booksWeight + (this.s.backers.length ? ((this.backersMood - 50) / 50) * this.b.backers.weight : 0),
       worst = Object.keys(parts).sort((a, b) => missing(b) - missing(a))[0];
     return {
       all: clamp(
@@ -354,6 +357,7 @@ export const rules = {
       ...{ round: r.round, firm: r.firm, by: l.id, cash: o.cash, now, fee, own: o.own, day: this.day },
       later: o.half ? { cash: o.cash - now, users: o.next } : null,
     });
+    this.newBacker(fundBacker({ by: l.id, cash: now, own: o.own }));
     this.raisePays(r.firm, l.id, now);
     s.raiser.party = s.rounds.length;
     s.raiser.last = null;

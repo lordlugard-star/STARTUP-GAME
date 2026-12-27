@@ -2,6 +2,47 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.58.0, 27 December 2026: Ferdinand, your finance manager, and Colette by herself
+What you see
+- You can hire Ferdinand, a finance manager. Every Monday he says if you gain or lose, without the money of investors, how long the money lasts, and one advice.
+- Ask him in your own words: “Are we gaining?”, “Where does the money go?”, “Can I afford 500000?”. You agree with him on a budget for your own life.
+- He collects what customers owe you, prepares you before investors come, and sits next to you in the meeting.
+- Colette reminds you by herself, the evening before and an hour before everything that you must not miss. When she goes home she says what she did, and her page counts it.
+
+What changed in the code
+- New: `finance.js`, `rules/finance.js`, `tests/finance.test.js`, `finance` in `balance.json`, `people/ferdinand.webp`. `ui/secretary.js` draws his chat and page too.
+
+Saves that you already have still work.
+
+## 0.57.0, 27 December 2026: investors that you feel
+What you see
+- Whoever gives you money comes to see you every Thursday, in your office or at home. They look at what you promised, ask one hard question about something that is true, and you promise something for the next week.
+- In the middle of the week one of them writes how it looks.
+- Their part of the profit goes to them every week.
+- The more you give away, the more they decide. From 20% they want to be asked before you buy big things for yourself. When you own less than half, they can outvote you, and without trust they hold the money until you keep a promise.
+- Nobody gives you more money before you kept one promise. Every offer says what it will cost you.
+- With trust they bring you people. Without it they say so on Social. You can buy their part back.
+- The Funding app shows who owns your company, and the promise stands on the main screen.
+
+What changed in the code
+- New: `backers.js`, `rules/backers.js`, `ui/backers.js`, `tests/backers.test.js`, `backers` in `balance.json`. Every deal goes through `newBacker`.
+
+Saves that you already have still work. Investors from before remember you.
+
+## 0.56.0, 27 December 2026: calmer
+What you see
+- One goal on the screen, with a button that takes you there. Everything else waits under “More to do”.
+- What you must not miss (Pitch Night, an exam, an investor at your door, an event you said yes to) stops the clock and asks you. A small white note is only good to know.
+- Less at once: more time between two things that come by themselves.
+- Apps come to your phone one after the other as your startup grows. What you had before stays.
+- Every chapter also waits for a number of users, so the story goes with your startup.
+- The morning list says which day the team was paid for.
+
+What changed in the code
+- New: `rules/calm.js`, `ui/goals.js` (out of `main.js`), `tests/calm.test.js`.
+
+Saves that you already have still work.
+
 ## 0.55.0, 26 December 2026: save your game online
 What you see
 - “Your saves” is new, on the title screen and in Settings.

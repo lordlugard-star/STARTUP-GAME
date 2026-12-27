@@ -1,4 +1,5 @@
 // The page of a builder or an investor on Social, and your messages to investors. The rules are in rules/network.js.
+import { dealMeans } from './backers.js';
 import { money } from '../sim.js';
 import { BUILDERS, INVESTORS_ONLINE, OPENING } from '../builders.js';
 import { g, balance } from './state.js';
@@ -42,7 +43,7 @@ function investor(sim, id) {
     ${l ? `<div class="chat"><p class="me">${esc(fill(OPENING[l.how].say))}</p>${l.text ? `<p>${esc(l.text)}</p>` : ''}</div>` : ''}
     ${
       l?.state === 'offer'
-        ? `<div class="big two"><div><small>You get, FCFA</small><b>${num(l.offer.cash)}</b></div><div><small>You give</small><b>${l.offer.own}%</b><small>of the company</small></div></div><button class="choice" data-do="investor:${id},1">Take the money<small>You own ${sim.s.own}% now</small></button><button class="choice" data-do="investor:${id},">Say no, thank you<small>You keep everything</small></button>`
+        ? `<div class="big two"><div><small>You get, FCFA</small><b>${num(l.offer.cash)}</b></div><div><small>You give</small><b>${l.offer.own}%</b><small>of the company</small></div></div>${dealMeans(l.offer.own)}<button class="choice" data-do="investor:${id},1">Take the money<small>You own ${sim.s.own}% now</small></button><button class="choice" data-do="investor:${id},">Say no, thank you<small>You keep everything</small></button>`
         : why
           ? `<p class="none">${esc(why)}.</p>`
           : `<h3>Write to them</h3>${Object.entries(OPENING)

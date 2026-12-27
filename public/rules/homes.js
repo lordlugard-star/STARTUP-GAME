@@ -31,7 +31,7 @@ export const rules = {
     const o = this.b.offices[id],
       s = this.s;
     if (s.users < o.minUsers && !this.owns(id)) return `Needs ${o.minUsers.toLocaleString('en')} users`;
-    return s.cash < cost ? `You need ${money(cost)}` : '';
+    return s.cash < cost ? `You need ${money(cost)}` : this.whyBackers(cost);
   },
   goTo(id) {
     const s = this.s,

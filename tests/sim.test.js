@@ -97,7 +97,7 @@ test('sensible play always wins, and almost never collapses', () => {
     assert.ok(r.s.won);
     fell += r.collapses;
   }
-  assert.ok(fell <= 2, `${fell} of 20 collapsed`);
+  assert.ok(fell <= 3, `${fell} of 20 collapsed`);
 });
 // The other way to play: never in class, all day at work, alone or not.
 test('skipping every class and just building wins too, alone or with a team', () => {

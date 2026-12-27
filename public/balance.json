@@ -339,7 +339,8 @@
     "days": [[0.22, 0, 0], [0.45, 0.4, 1.3], [0.24, 1.5, 3], [0.09, 4.5, 9]]
    },
    "social": { "payPerDay": 4000, "perDay": {}, "byName": true, "noDesk": true },
-   "secretary": { "payPerDay": 4500, "perDay": {}, "byName": true, "noDesk": true }
+   "secretary": { "payPerDay": 4500, "perDay": {}, "byName": true, "noDesk": true },
+   "finance": { "payPerDay": 6000, "perDay": {}, "byName": true, "noDesk": true }
   },
   "tiers": {
    "low": { "name": "Low level", "skill": [0.5, 0.75], "pay": 0.8, "bugs": 1.8, "flaky": 0.45, "level": 0 },
@@ -1325,7 +1326,7 @@
  },
  "alerts": {
   "note": "Notifications. gap: minutes of the game between two that come up. again: when one that you did not read comes back. days: how long it comes back. keep: how many stay in the list. quick: minutes between two of the kind that comes up at once and only once, such as comments.",
-  "gap": 240, "quick": 180,
+  "gap": 240, "quick": 480,
   "again": 480,
   "days": 2,
   "keep": 60
@@ -1711,9 +1712,17 @@
   },
   "keep": 80
  },
+ "finance": {
+  "note": "Ferdinand, the finance manager, see rules/finance.js. His pay is under staff.roles.finance. food: what a day of food costs you, for the budget. life: how big the three budgets are next to rent and food. warnDays: he warns when the money lasts fewer days. safeDays: from here he calls it safe. meetFrom: the cash at which he writes for the first time. richFrom, lifeFrom, adsFrom: when he talks about it. collectAt: the hour at which he calls somebody who owes you. collects: how often they pay then. papers and budgetKept: trust of your investors when he sits next to you. keep: how many messages stay.",
+  "skill": 1.1, "seed": 27, "food": 2500, "life": { "small": 1, "fair": 1.6, "big": 3 },
+  "warnDays": 14, "safeDays": 45, "meetFrom": 60000, "richFrom": 1000000, "lifeFrom": 20000, "adsFrom": 100000,
+  "collectAt": 11, "collects": 0.65, "papers": 2, "budgetKept": 2, "keep": 60
+ },
  "secretary": {
-  "note": "Colette, the secretary, see rules/secretary.js. Her pay is under staff.roles.secretary. every: minutes between two times that she looks around. gap: minutes after your answer before she comes with something new. search: minutes to talk to everybody who looks for work. tries: mornings on which she looks for the same kind of person. daysLeft: with You decide, she only spends when enough is left for so many days. hungryAt: the Food at which she asks if you eat. meetFrom: how many people work for you when she writes for the first time. keep: how many messages stay. aside: how often she adds something of her own.",
+  "note": "Colette, the secretary, see rules/secretary.js. Her pay is under staff.roles.secretary. every: minutes between two times that she looks around. gap: minutes after your answer before she comes with something new. search: minutes to talk to everybody who looks for work. tries: mornings on which she looks for the same kind of person. daysLeft: with You decide, she only spends when enough is left for so many days. hungryAt: the Food at which she asks if you eat. meetFrom: how many people work for you when she writes for the first time. keep: how many messages stay. aside: how often she adds something of her own. eveningAt: the hour at which she tells you what is important tomorrow. before: minutes before it when she says it again.",
   "aside": 0.45,
+  "eveningAt": 19,
+  "before": 65,
   "skill": 1.1,
   "seed": 12,
   "every": 6,
@@ -1725,6 +1734,21 @@
   "meetFrom": 1,
   "food": { "cost": 1500, "food": 55, "minutes": 25, "perDay": 3 },
   "keep": 80
+ },
+ "backers": {
+  "note": "Your investors after the deal, see rules/backers.js. start: how much they trust you at first. weekday, fromHour, untilHour: when they come (3 is Thursday). firstAfter: days before the first meeting. checkBefore: so many days before it, one of them writes. dare: how big a promise is, next to how fast you grow now. kept and missed: trust for each size. askFrom: from this % outside, they want to be asked. askTrust, voteTrust: the trust you need then. bigFrom: a payment from here is big. weight: how much their trust counts when you look for more money. backTimes and valueDays: the price of their part. backAfter: days before they sell.",
+  "start": 55, "weekday": 3, "fromHour": 15, "untilHour": 20, "minutes": 60, "firstAfter": 2, "checkBefore": 3,
+  "leastUsers": 12, "leastPart": 0.05, "leastMoney": 7000,
+  "dare": { "small": 0.6, "fair": 1.1, "big": 1.8 },
+  "kept": { "small": 5, "fair": 11, "big": 20 },
+  "missed": { "small": -20, "fair": -17, "big": -14 },
+  "noShow": 18, "askFrom": 20, "askTrust": 45, "voteTrust": 60, "bigFrom": 40000,
+  "helpsFrom": 65, "doubtsFrom": 35, "doubtsHype": 12, "weight": 0.2,
+  "backTimes": 1.6, "valueDays": 540, "backAfter": 14
+ },
+ "calm": {
+  "note": "See rules/calm.js. fundingFrom: with so many users the Funding app comes.",
+  "fundingFrom": 100
  },
  "raising": {
   "note": "Companies that raise money for you, see rules/raising.js. usd: FCFA for a dollar, only to show it. rounds: from so many users, cash and own (the part of your company) are the middle of an offer, good is what a strong startup has, next: the least users for the second half of the money, and offer.grow: how much you must grow for it. firms: fee to start, cut in % of the money that arrives, needs: users, rounds: how many they can do, funds: how many they write to, door: how well they are known there. strength: how much each part of your startup counts. offer: base, talk and strength make the chance of an offer, others is added when another fund made one already. sums: how often the last question of a visit is a sum.",

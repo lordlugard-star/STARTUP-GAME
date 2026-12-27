@@ -1,4 +1,5 @@
 // The windows of Pitch Night: your start, the questions with a clock, what they think, and the offer.
+import { dealMeans } from './backers.js';
 import { money } from '../sim.js';
 import { JUDGES, STARTS } from '../pitch.js';
 import { g, balance } from './state.js';
@@ -44,7 +45,7 @@ const STEPS = {
   offer: p => {
     const o = p.offer,
       chance = g.sim.haggleChance;
-    return `${head(o.by, p)}<p class="says">${esc(o.say)}</p><div class="big two"><div><small>You get, FCFA</small><b>${o.cash.toLocaleString('en')}</b></div><div><small>You give</small><b>${o.own}%</b><small>of the company</small></div></div>
+    return `${head(o.by, p)}<p class="says">${esc(o.say)}</p><div class="big two"><div><small>You get, FCFA</small><b>${o.cash.toLocaleString('en')}</b></div><div><small>You give</small><b>${o.own}%</b><small>of the company</small></div></div>${dealMeans(o.own)}
       <button class="choice" data-do="pitchtake">Shake hands</button>${o.asked ? '' : button('pitchhaggle', 'Ask to give a smaller part', `${chance > 0.75 ? 'Good chance' : chance > 0.4 ? 'It can go both ways' : 'Small chance'}. If they refuse, they pay less`)}${button('pitchrefuse', 'Say no, thank you', 'You keep everything, and can come back next Saturday')}`;
   },
   end: p => {

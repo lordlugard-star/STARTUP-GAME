@@ -2,6 +2,7 @@
 import { JUDGES, STARTS, PITCH_QUESTIONS, NUMBER_SAYS, IDEA_SAYS, FREEZE, NIGHT } from '../pitch.js';
 import { IDEAS } from '../story.js';
 import { money } from './common.js';
+import { judgeBacker } from './backers.js';
 
 const SATURDAY = 5;
 // pitch: the pitch you are in, with its questions already written out, so that a reload cannot change them.
@@ -28,6 +29,7 @@ export const rules = {
     const s = this.s,
       N = this.b.pitchNight;
     if (!this.launched || !s.idea) return 'Build something first';
+    if (this.whyNewMoney()) return this.whyNewMoney();
     if (!this.openRound) {
       const last = Math.max(-1, ...s.raised.map(r => r.round)),
         next = N.rounds[last + 1];
@@ -240,6 +242,7 @@ export const rules = {
     if (p?.step !== 'offer') return;
     this.book(o.cash, 'investor', JUDGES[o.by].name);
     s.own = Math.max(1, s.own - o.own);
+    this.newBacker(judgeBacker(o));
     s.raised.push({ round: p.round, by: o.by, cash: o.cash, own: o.own, day: this.day });
     p.step = 'end';
     p.result = 'yes';
@@ -269,7 +272,7 @@ export const rules = {
     this.tell('mum', NIGHT.mum);
   },
   pitchMorning() {
-    if (this.weekday === SATURDAY && this.launched && this.s.idea && this.openRound)
+    if (this.weekday === SATURDAY && !this.whyNewMoney() && this.launched && this.s.idea && this.openRound)
       this.tell(NIGHT.host, NIGHT.invite, true);
   },
 };

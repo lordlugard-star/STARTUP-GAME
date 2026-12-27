@@ -357,7 +357,7 @@ export const CHAPTERS = [
     title: 'The copy',
     line: 'Somebody with more money is building the same thing.',
     hook: 'The radio wants two founders in one room.',
-    needs: { text: 'Get 40 people to use your product.', ok: f => f.users >= 40 },
+    needs: { users: 40, text: 'Get 40 people to use your product.', ok: f => f.users >= 40 },
     scenes: [
       {
         id: 'c3-copy',
@@ -552,7 +552,7 @@ export const CHAPTERS = [
     title: 'What you owe',
     line: 'Everybody who helped you needs something, in the same week.',
     hook: 'Dad heard the radio.',
-    needs: { text: 'Get 80 people to use your product.', ok: f => f.users >= 80 },
+    needs: { users: 80, text: 'Get 80 people to use your product.', ok: f => f.users >= 80 },
     scenes: [
       {
         id: 'c4-grace',
@@ -741,7 +741,7 @@ export const CHAPTERS = [
     title: 'The day you cannot split',
     line: 'Three places need you at the same hour. Who will stand there for you?',
     hook: 'Madame Kotto will want an answer.',
-    needs: { text: 'Get 150 people to use your product.', ok: f => f.users >= 150 },
+    needs: { users: 150, text: 'Get 150 people to use your product.', ok: f => f.users >= 150 },
     scenes: [
       {
         id: 'c5-offer',

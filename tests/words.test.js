@@ -71,7 +71,7 @@ test('what you read already is saved', () => {
 test('no line has a hole, and none stands in a list twice', () => {
   const sim = founder(),
     keys =
-      'a,b,text,feels,speed,full,place,n,role,when,min,x,own,fees,gap,does,start,who,cash,fans,people,fund,name,users',
+      'a,b,text,feels,speed,full,place,n,role,when,min,x,own,fees,gap,does,start,who,cash,fans,people,fund,name,users,hour,list',
     more = Object.fromEntries(keys.split(',').map(k => [k, 'X'])),
     // Every list of texts in it, however deep.
     lists = (x, at) =>

@@ -112,6 +112,8 @@ test('from the letters to the money', () => {
   assert.equal(sim.s.cash, before + now - (now * firm.cut) / 100, 'it comes only once');
   // The next round is bigger, and needs another company.
   assert.deepEqual(sim.nextRound, B.rounds[1]);
+  assert.match(sim.whyRaise('baobab'), /Keep one promise/);
+  sim.s.keptNow = true;
   assert.match(sim.whyRaise('baobab'), /first rounds/);
 });
 test('a number that you made bigger comes out in the checks, and you can still say no', () => {
