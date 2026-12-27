@@ -13,6 +13,7 @@ import * as family from './rules/family.js';
 import * as campus from './rules/campus.js';
 import * as alerts from './rules/alerts.js';
 import * as calm from './rules/calm.js';
+import * as deskAsks from './rules/desk-asks.js';
 import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
 import * as surprises from './rules/surprises.js';
@@ -89,6 +90,7 @@ export const SUBJECTS = [
   soon,
   homes,
   workplace,
+  deskAsks,
   book,
   reports,
   play,
@@ -240,6 +242,7 @@ export class Sim {
     this.dropLecture();
     this.dropMachines();
     this.dropRun();
+    this.dropDesk();
     this.dropStudy();
     this.dropLive();
     this.dropTales();
@@ -622,6 +625,7 @@ export class Sim {
     this.finTick();
     this.progressTick();
     this.runSoon();
+    this.deskMorning();
     const before = Math.floor(s.t / DAY),
       m0 = this.minuteOfDay;
     s.t += min;

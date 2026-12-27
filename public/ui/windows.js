@@ -19,6 +19,7 @@ import { linesNow } from './pool.js';
 import { homesWindow } from './homes.js';
 import { pitchNight, pitchDate } from './pitch.js';
 import { reviewWindows } from './backers.js';
+import { deskWindows } from './desk-asks.js';
 import { raisingWindows } from './raising.js';
 import { enrolWindows } from './enrol.js';
 import { markTable } from './school.js';
@@ -122,6 +123,7 @@ export const WINDOWS = {
   ...productWindows,
   ...raisingWindows,
   ...reviewWindows,
+  ...deskWindows,
   ...onlineWindows,
   machines: machinesWindow,
   lecture: classWindow,
