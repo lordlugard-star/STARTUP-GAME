@@ -2,6 +2,16 @@
 
 Newest version first. A version goes live when it is merged into `main`.
 
+## 0.60.0, 27 December 2026: a new computer that you feel
+What you see
+- Your old laptop hangs while you work. You wait, or you hit it on the side.
+- When you buy a better computer, you switch it on for the first time and see your app open on the old one and on the new one.
+- A better computer never hangs, and the next question comes much sooner. A PC looks like a PC when you sit in front of it.
+- Your team notices what you bought. The Shop says what you will notice, not "8% faster".
+
+For developers
+- Words in `computers.js`, rules under "how it feels" in `rules/laptop.js`, numbers under `laptop` in `balance.json`.
+
 ## 0.59.0, 27 December 2026: your team waits for you in the office
 What you see
 - When you rent an office, one person of your team writes to you in the morning that they want to show you something. It is at the top of your things to do.

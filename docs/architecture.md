@@ -81,6 +81,7 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `teamwork.js`, `team-life.js` | Team chat: problems that wait for you, and the day of the team: work, being stuck, help, talk |
 | `ways.js`, `family.js` | Working alone or in a team, money from home |
 | `finance.js` | Ferdinand, the finance manager: what he understands, and his words |
+| `computers.js` | How your computer feels: the old laptop that hangs, the first start of a new one |
 | `desk-asks.js` | What your team shows you in the office, your answers and what comes of them |
 | `backers.js` | Investors after the deal: promises, questions, what they say |
 | `secretary.js` | Colette, the secretary: her duties, the orders that she understands, and her words |
