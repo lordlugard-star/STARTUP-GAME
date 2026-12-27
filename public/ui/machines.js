@@ -8,6 +8,7 @@ import { Machines } from '../machine-models.js';
 import { machineRoom } from '../machine-room.js';
 import { makeSetup } from '../setup.js';
 import { g, balance } from './state.js';
+import { SHARES } from '../computers.js';
 import { esc, num } from './parts.js';
 import { sing, boot, knock } from './audio.js';
 
@@ -41,7 +42,7 @@ function shopWords(sim) {
     n = desk ? 0 : sim.machineCount(id),
     { mods } = sim.s.lab;
   return `<div class="mr-text"><small>${desk ? 'Computer for your desk' : `Vidya, ${esc(MACHINES[id].kind)}`}</small><h2>${esc(nameOf(id))}</h2><p>${esc(desk ? DESK_LINES[id] : MACHINES[id].line)}</p>
-      <div class="specs">${spec('Compute', x.compute, strong(x.compute))}${desk ? spec('You work faster', `${Math.round((x.work - 1) * 100)}%`, (x.work - 1) * 5) : spec('Electricity', `${num(x.watts)} W`, x.watts / 5500) + spec('Sockets it takes', x.room, x.room / 6)}</div></div>
+      <div class="specs">${spec('Compute', x.compute, strong(x.compute))}${desk ? spec('You notice', SHARES[id], 1, 'feel') : spec('Electricity', `${num(x.watts)} W`, x.watts / 5500) + spec('Sockets it takes', x.room, x.room / 6)}</div></div>
     <button class="turn l" data-do="shelfturn:-1" aria-label="The one before">‹</button><button class="turn r" data-do="shelfturn:1" aria-label="The next one">›</button>
     <div class="mr-foot"><div><b>${money(price)}</b><small>${!desk && mods.dear ? 'Dearer because of the news' : !desk && mods.cheap ? 'Cheaper because of the news' : old ? `Your ${esc(nameOf(old))} goes into storage` : n ? `You have ${n}` : `You have ${money(sim.s.cash)}`}</small></div>${
       mine && !used

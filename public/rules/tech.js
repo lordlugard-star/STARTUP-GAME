@@ -56,6 +56,7 @@ export const rules = {
   placeTech(id) {
     const { slot } = this.b.shop[id];
     if (ONE_OF.includes(slot)) this.setUp(slot, id);
+    if (slot === 'computer') this.newComputer(id);
     if (id === 'tradeScreens') this.setUp('show', 'charts');
   },
 

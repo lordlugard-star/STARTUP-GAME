@@ -74,7 +74,7 @@ function thing(sim, id, t) {
     taken = !mine && !why && on, // something else stands there
     opens = t.power && sim.bigProjects.find(p => p.power === t.power),
     facts = [
-      t.work && `You work ${Math.round((t.work - 1) * 100)}% faster`,
+      t.work && (t.slot === 'screen' ? 'You see everything at once and work a little faster' : 'You work faster'),
       t.compute && `Compute ${t.compute}`,
       opens && `Opens: ${opens.name}`,
     ].filter(Boolean);

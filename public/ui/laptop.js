@@ -1,5 +1,6 @@
 // Your laptop: a window that looks like its screen. The clock goes on while it is open, so you see your work happen,
 // and your clicks help. The rules are in rules/laptop.js, the words in laptop.js.
+import { FIRST_START } from '../computers.js';
 import { TINY, CHOICES, GAPS, PROGRAM } from '../laptop.js';
 import { g, balance, store, SET } from './state.js';
 import { esc, num, svg, clock, gainOf } from './parts.js';
@@ -145,9 +146,21 @@ function small(sim) {
       <div class="out"><small>${esc(x.name)} says</small><p data-n="says"></p></div></div>
       <div class="lp-foot lp-row"><button class="quiet" data-do="machines:">Look at the machines</button><button class="quiet" data-do="trainstop">Stop it</button></div>`;
 }
+// The old laptop stopped in the middle of your work.
+const hung = sim =>
+  `<div class="lp-hung" role="status"><i></i><b>Not responding</b><p>${esc(sim.s.pc.line)}</p>${sim.s.pc.hit ? '' : '<button class="go" data-do="hitlaptop">Hit it on the side</button>'}</div>`;
+// The first start of a computer that you bought: your app opens on the old one and on the new one.
+const firstStart = id => {
+  const { secs, line } = FIRST_START[id],
+    one = (name, n, cls) =>
+      `<div class="lp-race ${cls}"><small>${name}</small><div class="bar"><i style="animation-duration:${n / 2}s"></i></div><b>${n} second${n > 1 ? 's' : ''}</b></div>`;
+  return `<div class="lp-first"><h2>${esc(balance.shop[id].name)}</h2><p>${esc(line)}</p><h3>Opening ${esc(g.sim.s.name)}</h3>${one('Your old laptop', 14, 'old')}${one('This one', secs, 'new')}<button class="go" data-do="switchon">Start working</button></div>`;
+};
+const stops = sim => sim.hangs && ['code', 'bugs'].includes(at);
 const inside = () => {
   const { sim } = g;
-  return `<div class="lp-bar"><b>${at === 'python' ? esc(pyTitle()) : ICONS[at][0]}</b><span></span>${at === 'code' && sim.idea ? `<button data-do="realcode">${g.settings.realCode ? 'Plain words' : 'I can code'}</button>` : ''}</div><div class="lp-body">${VIEW[at](sim)}</div>
+  if (sim.s.pc.fresh) return firstStart(sim.s.pc.fresh);
+  return `<div class="lp-bar"><b>${at === 'python' ? esc(pyTitle()) : ICONS[at][0]}</b><span></span>${at === 'code' && sim.idea ? `<button data-do="realcode">${g.settings.realCode ? 'Plain words' : 'I can code'}</button>` : ''}</div><div class="lp-body">${VIEW[at](sim)}${stops(sim) ? hung(sim) : ''}</div>
     <nav class="lp-dock">${Object.entries(ICONS)
       .map(
         ([id, [name, color, d]]) =>
@@ -156,7 +169,7 @@ const inside = () => {
       .join('')}</nav>`;
 };
 export const laptopWindow = () =>
-  `<div class="laptop"><button class="lp-close" data-do="close" aria-label="Close the laptop">✕</button><div class="lp-screen" id="lp">${inside()}</div><div class="lp-deck" aria-hidden="true"><i></i></div></div>`;
+  `<div class="laptop ${['gamingPc', 'proPc'].includes(g.sim.deskSetup.computer) ? 'pc' : g.sim.power < 2 ? 'worn' : ''}"><button class="lp-close" data-do="close" aria-label="Close the laptop">✕</button><div class="lp-screen" id="lp">${inside()}</div><div class="lp-deck" aria-hidden="true"><i></i></div></div>`;
 
 /* ---- it moves ---- */
 let was = ''; // what the screen showed, to draw it again only when something changed
@@ -166,6 +179,7 @@ const state = sim =>
     : [
         at,
         sim.laptopWork,
+        stops(sim) && sim.s.pc.line,
         sim.laptopReady,
         Math.ceil(sim.s.bugs),
         !!sim.s.run,
@@ -232,6 +246,10 @@ function move(dt) {
     el = document.getElementById('lp');
   if (!el) return;
   time += dt;
+  if (sim.s.pc.fresh || stops(sim)) {
+    if (state(sim) !== was) redraw(); // nothing else moves
+    return;
+  }
   if (state(sim) !== was) {
     if (sim.laptopReady && at === 'code' && !answer && !was.includes('build,true')) mix();
     return redraw();
@@ -254,7 +272,7 @@ function move(dt) {
     write(editor, all.slice(0, 120 + (Math.floor(typed) % all.length)), 16);
   }
   const wait = el.querySelector('.wait i');
-  if (wait) wait.style.width = `${Math.min(100, 100 - ((sim.s.laptopNext - sim.s.t) / balance.laptop.gap) * 100)}%`;
+  if (wait) wait.style.width = `${Math.min(100, 100 - ((sim.s.laptopNext - sim.s.t) / sim.laptopGap) * 100)}%`;
   if (at === 'ai' && trainPage() !== 'small') trainMove(el);
   else if (at === 'ai' && sim.s.run) {
     const p = sim.runPart,
@@ -330,6 +348,17 @@ export const laptopClicks = {
     store.set(SET, g.settings);
     last = answer = null;
     redraw();
+  },
+  hitlaptop() {
+    knock('dart');
+    g.sim.hitLaptop();
+    redraw();
+  },
+  switchon() {
+    g.sim.switchOn();
+    g.beep(523, 659, 784);
+    redraw();
+    g.save();
   },
   squash() {
     const text = g.sim.laptopClick(true);

@@ -26,6 +26,14 @@ const untried = sim => sim.s.lab.open.find(id => !sim.s.lab.asked[id]);
 // when: can you do it now? note: a few words more, or a function that makes them.
 const THINGS = [
   {
+    id: 'switchon',
+    first: 1,
+    text: 'Switch on your new computer',
+    note: 'It is on your desk',
+    when: s => !!s.s.pc.fresh && !g.world.inside,
+    go: () => g.follow('laptop:code'),
+  },
+  {
     id: 'deskask',
     first: 1,
     text: s => `${s.deskWaits.name} waits for you in the office`,
