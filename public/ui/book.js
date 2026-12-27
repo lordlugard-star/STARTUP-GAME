@@ -9,25 +9,28 @@ const NAMES = 3; // how many names a line shows
 const nameOf = l => BOOK[l.id][0],
   signed = n => (n > 0 ? '+' : '') + money(n);
 // What it was: the names, then the reason.
-function why(l) {
+function why(l, day) {
   const more = l.names.length - NAMES,
     names = l.names.slice(0, NAMES).join(', ') + (more > 0 ? ` and ${more} more` : '');
-  return [names && names[0].toUpperCase() + names.slice(1), BOOK[l.id][1]].filter(Boolean).join('. ');
+  // The team is paid at midnight, so on a free day you still see the pay of the day before.
+  const worked = l.id === 'team' && day && `For their work on ${WEEK[(day - 1) % 7]}. A free day costs nothing`;
+  return [names && names[0].toUpperCase() + names.slice(1), worked || BOOK[l.id][1]].filter(Boolean).join('. ');
 }
-const part = (title, lines) =>
+const part = (title, lines, day) =>
   lines.length
     ? `<h3>${title}<b>${signed(lines.reduce((a, l) => a + l.n, 0))}</b></h3>${lines
         .sort((a, b) => Math.abs(b.n) - Math.abs(a.n))
         .map(
           l =>
-            `<div class="line"><span>${esc(nameOf(l))}<small>${esc(why(l))}</small>${l.id === 'users' ? priceLink() : ''}</span><b class="${l.n < 0 ? 'neg' : 'yes'}">${signed(l.n)}</b></div>`,
+            `<div class="line"><span>${esc(nameOf(l))}<small>${esc(why(l, day))}</small>${l.id === 'users' ? priceLink() : ''}</span><b class="${l.n < 0 ? 'neg' : 'yes'}">${signed(l.n)}</b></div>`,
         )
         .join('')}`
     : '';
-export const bookLines = ({ lines }) =>
+export const bookLines = ({ lines, day }) =>
   `<div class="book">${part(
     'Money out',
     lines.filter(l => l.n < 0),
+    day,
   )}${part(
     'Money in',
     lines.filter(l => l.n > 0),

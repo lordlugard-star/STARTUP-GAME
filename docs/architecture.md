@@ -80,6 +80,8 @@ Every tap goes to `sawPage`, which marks the notifications of that page as read,
 | `apps.js`, `projects.js` | Dashboard text, product features, big projects |
 | `teamwork.js`, `team-life.js` | Team chat: problems that wait for you, and the day of the team: work, being stuck, help, talk |
 | `ways.js`, `family.js` | Working alone or in a team, money from home |
+| `finance.js` | Ferdinand, the finance manager: what he understands, and his words |
+| `backers.js` | Investors after the deal: promises, questions, what they say |
 | `secretary.js` | Colette, the secretary: her duties, the orders that she understands, and her words |
 | `orders.js` | What you can tell Naya to do, how she understands it, and what she says |
 | `manager.js` | Naya, the social media manager: her attributes, skills, posts and answers |
@@ -196,6 +198,21 @@ One startup can run more than one product. The team, the chat, the money, the of
 - `priceForecast(n)` uses the same formulas as the night (`leavingPart`, `joining`). `advisedPrice` tries prices and takes the one that earns the most in 30 days.
 - `waysToEarn` lists what would bring more money, with how much.
 - What a user brings is `incomePerUserPerDay` of the level. If you change it, scale the prices in older saves, as `upgradePrice` does with `before48`.
+
+### Calm
+
+`rules/calm.js` has two things. `musts` lists what you must not miss now, the most important first; `mustNow` is the one that `#must` shows, and the clock waits for it. `COMES` says when each app comes to the phone. To add something that nobody may miss, add it to `musts` and to `mustsAhead`, and Colette reminds you by herself. The goals are in `ui/goals.js`.
+
+### Investors after the deal
+
+- Every deal calls `newBacker` in `rules/backers.js`. Never change `s.own` for an investor without it.
+- `s.promise` is `{ kind, size, want, day }`. `promiseNow(kind)` reads the real number. To add a kind, add it to `PROMISES`, `promiseNow` and `promiseOf`.
+- The week: `backersMorning` adds up the money book, `startReview` takes their part and asks, `weekEnds` decides what the promise brings.
+- `whyBackers(cost, yours)` must stand in every rule that spends big money, and `whyNewMoney` in every rule that raises some.
+
+### The finance manager
+
+`rules/finance.js` keeps the last seven days of the money book in `s.fin.days`. `finOrder(text)` works like `secOrder`: the first entry of `ORDERS` (`finance.js`) that fits, then `money_<name>`.
 
 ### The secretary
 

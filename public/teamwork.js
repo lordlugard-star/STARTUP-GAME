@@ -27,6 +27,13 @@ export const SMALL_TALK = {
     'Boss, your best post is still the one with the typing mistake.',
     'I blocked nobody today. That is growth.',
   ],
+  finance: [
+    'Who bought four chargers? I have the receipt. I want the story.',
+    'The books are closed for today. They are right to the last franc.',
+    'Somebody paid us before I called. I keep a copy of it on the wall.',
+    'Please, receipts. With a date. Not on a napkin.',
+    'I printed the week on one page. It is the good kind of page.',
+  ],
   secretary: [
     'Whoever took my pen has until noon.',
     'A man called for the boss. I said the boss is in a meeting. The boss was asleep.',

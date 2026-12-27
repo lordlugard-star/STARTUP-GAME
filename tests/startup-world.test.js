@@ -156,6 +156,8 @@ test('an investor reads one message a day, answers later, and only then you can 
   sim.answerInvestor('amina', true);
   assert.equal(sim.s.cash, cash + I.cash);
   assert.equal(sim.s.own, own - I.own);
+  assert.match(sim.whyWrite('helena'), /Keep one promise/);
+  sim.s.keptNow = true;
   assert.match(sim.whyWrite('helena'), /400 users/);
 });
 test('a no is a no for a week', () => {

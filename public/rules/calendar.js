@@ -166,6 +166,12 @@ export const rules = {
       out.push({ kind: 'work', text: 'Work for your client', note: `Ready by ${this.dueText(s.gig.due)}` });
     if (s.workplace && day === s.paidUntil + 1)
       out.push({ kind: 'work', text: 'Rent of the office', note: money(this.workplaceInfo.rent) });
+    if (this.reviewDay === day)
+      out.push({
+        kind: 'work',
+        text: 'Your investors come',
+        note: `${this.b.backers.fromHour}:00. You promised something`,
+      });
     if (e) out.push({ kind: 'tech', text: e.name, note: `Founders hub, from ${e.from}:00`, event: e });
     if (wd === FRIDAY)
       out.push({ kind: 'tech', text: 'Pitch Night', note: `Founders hub, ${N.fromHour}:00 to ${N.untilHour}:00` });

@@ -37,10 +37,11 @@
         <small id="goalOf">Next goal</small><b id="goalT"></b>
         <p id="goalH"></p>
         <div class="bar" id="goalBar"><i></i></div>
+        <button id="goalGo">Take me there</button>
       </section>
       <section id="todo" aria-label="Things to do now" hidden>
-        <button id="fold" aria-expanded="true" aria-controls="things">Things to do</button>
         <div id="things"></div>
+        <button id="fold" aria-expanded="false" aria-controls="things">More to do</button>
       </section>
     </div>
 
@@ -86,7 +87,16 @@
       <button class="quiet" data-job="skip">Not today</button>
     </section>
 
+    <section id="must" aria-live="assertive" hidden>
+      <small>You must not miss this. The clock waits for you.</small>
+      <b id="mustT"></b>
+      <p id="mustH"></p>
+      <button class="go" data-must="go">Take me there</button>
+      <button class="quiet" data-must="skip">Not today</button>
+    </section>
+
     <section id="alert" class="card" aria-live="polite" hidden>
+      <small id="alertK"></small>
       <b id="alertT"></b>
       <p id="alertH"></p>
       <button class="go" data-alert="open">Open</button>
@@ -107,7 +117,7 @@
         <nav id="sec-who" aria-label="Who you write to"></nav>
         <header>
           <img src="people/colette.webp" alt="" width="40" height="40" /><span><b></b><small></small></span
-          ><button data-sec="page">Her work</button><button data-sec="shut" aria-label="Close the chat">✕</button>
+          ><button data-sec="page">The work</button><button data-sec="shut" aria-label="Close the chat">✕</button>
         </header>
         <div id="sec-list"></div>
         <div id="sec-ways"></div>
@@ -116,8 +126,8 @@
             id="sec-say"
             maxlength="200"
             autocomplete="off"
-            placeholder="Tell her what to do"
-            aria-label="Tell her what to do"
+            placeholder="Write what you need"
+            aria-label="Write what you need"
           /><button class="go">Send</button>
         </form>
       </section>

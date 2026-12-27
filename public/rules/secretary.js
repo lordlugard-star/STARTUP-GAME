@@ -1,16 +1,17 @@
 // Colette, your secretary. She is part of the team (role "secretary" in rules/team.js). You write to her at any time, and
 // she comes to you with one question at a time. Her words are in secretary.js, the numbers in balance.json.
-import { SECRETARY, DUTIES, MODES, ORDERS, YES, NO, SAYS, ASIDES, ADVICE, roleIn } from '../secretary.js';
+import { SECRETARY, DUTIES, DID, MODES, ORDERS, YES, NO, SAYS, ASIDES, ADVICE, roleIn } from '../secretary.js';
 import { STUCK_SAY } from '../team-life.js';
 import { WORKPLACES } from '../workplaces.js';
-import { DAY, WEEK, money, plain } from './common.js';
+import { DAY, WEEK, money, plain, put } from './common.js';
 
 // chat: { t, me, text, loud }, loud comes up on the screen. new: how many you did not read. q: her open question,
 // { kind, t, in: the product, ... }, see KINDS. looks: who she searches for, { role, at, how, n, from, tries }. duty: how she does each of
-// the DUTIES. next: when she looks around again. day: what she asked today. met: she wrote to you once.
+// the DUTIES. next: when she looks around again. day: what she asked today. met: she wrote to you once. did: how
+// often she did what for you, by the names in DID.
 export const fields = () => ({
   sec: {
-    ...{ chat: [], new: 0, q: null, looks: [], next: 0, day: { day: 0 }, met: false },
+    ...{ chat: [], new: 0, q: null, looks: [], next: 0, day: { day: 0 }, met: false, did: {} },
     duty: { hire: 'ask', contracts: 'ask', team: 'ask', customers: 'ask', food: 'ask', day: 'do' },
   },
 });
@@ -301,9 +302,10 @@ export const rules = {
     this.secLine({ me: 1, text: c.label });
     this.inside(this.s.sec.q.in, () => this.secDoes(c));
   },
-  secDoes(c) {
+  secDoes(c, kind = this.s.sec.q?.kind) {
     const S = this.s.sec,
       p = this.secretary;
+    this.secDid(kind);
     S.q = null;
     const text = c.act();
     S.next = Math.max(S.next, this.s.t + this.b.secretary.gap);
@@ -322,7 +324,7 @@ export const rules = {
       text = q.in ? this.named(K.text(this, q)) : K.text(this, q);
     if (c && !c.why) {
       this.secSays(`${text} I said: “${c.label}”.`);
-      return this.secDoes(c);
+      return this.secDoes(c, q.kind);
     }
     S.q = { ...q, t: this.s.t };
     this.secSays(text, true);
@@ -354,6 +356,7 @@ export const rules = {
       if (by) {
         this.answerStuck('ask', p);
         this.dayWork(p).arranged = (p.done.arranged || 0) + 1;
+        this.secDid('stuck');
         return this.secSays(this.colette('helped', { a: one.name, b: by.name }));
       }
     }
@@ -367,6 +370,47 @@ export const rules = {
       S.day[kind + q.key] = 1;
       return this.secAsks({ kind, ...q });
     }
+  },
+  // What you must not miss: she says it the evening before, and an hour before. She does that by herself, also on a Sunday.
+  // When she goes home, she tells you what she did.
+  secAhead() {
+    const S = this.s.sec,
+      { eveningAt, before } = this.b.secretary,
+      p = this.secretary,
+      now = this.minuteOfDay;
+    if (!p || S.duty.day === 'off' || S.day.day !== this.day) return;
+    const say = (key, x) => {
+      this.secDid('remind');
+      this.secSays(this.colette(key, { x: x.text, hour: `${two(x.at / 60)}:00` }), true);
+    };
+    for (const x of this.mustsAhead) {
+      const left = (x.day - this.day) * DAY + x.at - now;
+      if (x.day === this.day && left <= before && !S.day[`hour${x.text}`]) {
+        S.day[`hour${x.text}`] = 1;
+        return say('hour', x);
+      }
+      if (x.day === this.day + 1 && now >= eveningAt * 60 && !S.day[`eve${x.text}`]) {
+        S.day[`eve${x.text}`] = 1;
+        return say('eve', x);
+      }
+    }
+    if (now >= this.b.staff.toHour * 60 && !S.day.evening && S.day.brief) {
+      S.day.evening = 1;
+      if (this.didToday) this.secSays(this.colette('evening', { list: this.didToday }));
+    }
+  },
+  secDid(kind) {
+    const S = this.s.sec;
+    if (!DID[kind]) return;
+    S.did[kind] = (S.did[kind] || 0) + 1;
+    S.day[`did-${kind}`] = (S.day[`did-${kind}`] || 0) + 1;
+  },
+  get didToday() {
+    const { day } = this.s.sec,
+      list = Object.keys(DID)
+        .filter(k => day[`did-${k}`])
+        .map(k => put(DID[k][day[`did-${k}`] > 1 ? 2 : 1], { n: day[`did-${k}`] }));
+    return list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0] || '';
   },
   // A teammate is on the way to somebody who is stuck.
   helpComes(p) {
@@ -664,6 +708,13 @@ export const rules = {
       if (from && (day > this.day || from * 60 - 30 > this.minuteOfDay)) return [day, from * 60 - 30];
     }
     return null;
+  },
+  order_ahead() {
+    const list = this.mustsAhead;
+    return list.length ? list.map(x => `• ${x.when}: ${x.text}`).join('\n') : this.colette('quiet');
+  },
+  order_did() {
+    return this.didToday ? `Today I ${this.didToday}.` : this.colette('didNothing');
   },
   order_mode(t) {
     const duty =

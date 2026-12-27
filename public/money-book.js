@@ -18,6 +18,8 @@ export const BOOK = {
   prize: ['Prizes', 'You won it'],
   sold: ['Things you sold', 'You do not have them any more'],
   // Money that goes out
+  share: ['Your investors', 'Their part of the profit of this week'],
+  back: ['A part of your company', 'You bought it back'],
   rent: ['Rent', 'Taken every night at midnight'],
   office: ['The office', 'For a whole month. Your team works there'],
   team: ['Your team', 'You pay them for the hours they work, every day'],

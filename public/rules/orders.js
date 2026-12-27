@@ -42,7 +42,7 @@ export const rules = {
     return [
       ...offers.map(o => ({
         label: `Take ${money(o.cash)} from ${o.name}`,
-        hint: `They get ${o.own}% of the company. You own ${this.s.own}% now`,
+        hint: `They get ${o.own}% of the company. ${this.dealMeans(o.own)}`,
         why: this.s.own - o.own < this.b.orders.angel.keep ? 'You own too little' : '',
         act: () => this.takeAngel(o),
       })),
@@ -432,6 +432,7 @@ export const rules = {
       { angel, offers } = this.s.orders,
       needs = Math.max(A.from, angel ? Math.ceil(angel.users * A.growth) : 0);
     if (offers.length) return 'First answer the offer that you have';
+    if (this.whyNewMoney()) return this.whyNewMoney();
     if (this.s.own - A.own < A.keep) return 'You own too little of your company to give more away';
     return this.allUsers < needs ? `Private investors want to see ${needs.toLocaleString('en')} users first` : '';
   },
@@ -448,6 +449,7 @@ export const rules = {
       O = s.orders;
     this.book(cash, 'investor', name);
     s.own -= own;
+    this.newBacker({ name, cash, own });
     O.angel = { n: (O.angel?.n || 0) + 1, users: Math.floor(this.allUsers) };
     O.offers = [];
     this.feed({

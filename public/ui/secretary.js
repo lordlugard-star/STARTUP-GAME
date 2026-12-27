@@ -1,12 +1,13 @@
-// Colette and Naya on the screen: the round button that is always there, the message that comes up, and the chats. They lie
-// over the game, so you can walk around or play pool while you write. The page of Colette on the phone says what she may do.
-import { SECRETARY, DUTIES, MODES, QUICK, YOURS_ALONE } from '../secretary.js';
+// Colette, Ferdinand and Naya on the screen: the round button that is always there, the message that comes up, and the chats. They lie
+// over the game, so you can walk around or play pool while you write. The pages of Colette and Ferdinand on the phone are here too.
+import { SECRETARY, DUTIES, DID, MODES, QUICK, YOURS_ALONE } from '../secretary.js';
+import { FINANCE, DOES as FINANCE_DOES, QUICK as MONEY_QUICK } from '../finance.js';
 import { MANAGER } from '../manager.js';
 import { NAYA_QUICK } from '../orders.js';
 import { put } from '../rules/common.js';
 import { money } from '../sim.js';
 import { g, balance } from './state.js';
-import { esc, when, contracts, row } from './parts.js';
+import { esc, when, contracts, row, line } from './parts.js';
 
 const $ = id => document.getElementById(id),
   STAYS = 16, // seconds that a message stays on the screen
@@ -22,6 +23,16 @@ const WHO = {
     answer: (sim, i) => sim.secAnswer(i),
     order: (sim, text) => sim.secOrder(text),
     says: (sim, text) => sim.secSays(text),
+  },
+  fin: {
+    ...{ name: FINANCE.name, img: 'people/ferdinand.webp', quick: MONEY_QUICK, page: 'app:finance', him: 'him' },
+    works: sim => sim.finance,
+    box: sim => sim.s.fin,
+    choices: sim => sim.finChoices,
+    asks: sim => !!sim.s.fin.q,
+    answer: (sim, i) => sim.finAnswer(i),
+    order: (sim, text) => sim.finOrder(text),
+    says: (sim, text) => sim.finSays(text),
   },
   naya: {
     ...{ name: MANAGER.name, img: 'people/naya.webp', quick: NAYA_QUICK, page: 'social:manager' },
@@ -96,7 +107,7 @@ function drawPop(sim, all, dt) {
   const W = WHO[from],
     mine = W.asks(sim) && W.box(sim).chat.findLast(m => !m.me) === now,
     list = mine ? W.choices(sim) : [],
-    html = `<b>${W.name}</b><p>${esc(now.text)}</p>${list.length && list.length <= FITS ? answers(from, list) : ''}<div><button class="${list.length > FITS ? 'go' : 'quiet'}" data-sec="open:${from}">${list.length > FITS ? 'Answer' : 'Write to her'}</button><button class="quiet" data-sec="hide">${list.length ? 'Later' : 'Okay'}</button></div>`;
+    html = `<b>${W.name}</b><p>${esc(now.text)}</p>${list.length && list.length <= FITS ? answers(from, list) : ''}<div><button class="${list.length > FITS ? 'go' : 'quiet'}" data-sec="open:${from}">${list.length > FITS ? 'Answer' : `Write to ${W.him || 'her'}`}</button><button class="quiet" data-sec="hide">${list.length ? 'Later' : 'Okay'}</button></div>`;
   if (html !== shown) $('sec-pop').innerHTML = shown = html;
 }
 let chatShown = '',
@@ -207,6 +218,15 @@ const duties = sim =>
           .join('')}</div></div>`,
     )
     .join('');
+// What she keeps an eye on, and what she did for you.
+const ahead = sim =>
+  sim.mustsAhead.length
+    ? `<h3>She reminds you</h3><ul>${sim.mustsAhead.map(x => `<li><b>${esc(x.text)}.</b> ${x.when}</li>`).join('')}</ul>`
+    : '';
+const didList = sim => {
+  const did = Object.entries(sim.s.sec.did);
+  return did.length ? `<h3>What she did for you</h3>${did.map(([k, n]) => line(DID[k][0], n)).join('')}` : '';
+};
 export function secretaryPage(sim) {
   const p = sim.secretary;
   if (!p)
@@ -224,7 +244,7 @@ export function secretaryPage(sim) {
   return [
     SECRETARY.name,
     `${card(sim.isHere(p) ? 'At work' : 'At home. You can still write')}<button class="go" data-do="secchat">Write to her</button>
-    <h3>What she may do</h3>${duties(sim)}<p class="none">${esc(YOURS_ALONE)}</p>
+    ${ahead(sim)}${didList(sim)}<h3>What she may do</h3>${duties(sim)}<p class="none">${esc(YOURS_ALONE)}</p>
     <h3>Her contract</h3><p>${money(p.pay)} a day. ${days < 1 ? 'Today is her last day.' : `${days} day${days > 1 ? 's' : ''} left.`}</p>${days < 2 ? contracts(p, `keepsec:${p.id}`) : ''}<button class="link" data-do="letsecgo:${p.id}">Let her go${cost ? `, costs ${money(cost)}` : ''}</button>`,
   ];
 }
@@ -241,6 +261,54 @@ export const secretaryRow = sim =>
     sim.secretary ? 'Write' : 'Meet her',
   );
 
+/* ---- his page on the phone ---- */
+const banker = small =>
+  `<div class="colette"><img src="people/ferdinand.webp" alt="${FINANCE.name}, with short hair, glasses and a light shirt" width="96" height="96"><div><b>${FINANCE.name}</b><small>${esc(small)}</small></div></div>`;
+export function financePage(sim) {
+  const p = sim.finance;
+  if (!p)
+    return [
+      FINANCE.job,
+      `${banker(FINANCE.job)}<p>${esc(FINANCE.about)}</p><h3>What he does for you</h3><ul>${FINANCE_DOES.map(
+        ([name, what]) => `<li><b>${name}</b> ${esc(what)}.</li>`,
+      ).join('')}</ul>
+      <h3>Hire him for how long?</h3><p class="none">He needs no desk. Monday to Saturday, ${balance.staff.fromHour}:00 to ${balance.staff.toHour}:00. In the chat he answers day and night.</p>${contracts(sim.financeCard, 'hirefin:1')}`,
+    ];
+  const w = sim.weekSum,
+    f = sim.moneyFacts,
+    { fin } = sim.s,
+    days = p.until - sim.day,
+    cost = sim.endCost(p);
+  return [
+    FINANCE.name,
+    `${banker(sim.isHere(p) ? 'At work' : 'At home. You can still write')}<button class="go" data-do="finchat">Write to him</button>
+    <h3>${w.n < 2 ? 'The last day' : `The last ${w.n} days`}</h3><p class="outcome ${w.left < 0 ? 'nope' : 'yes'}"><b>${w.left < 0 ? `You lose ${f.minus}` : `You gain ${f.left}`}</b></p>
+    ${line('Customers paid', money(w.in))}${line('The company cost', money(-(w.spent - (w.out.you || 0))), true)}${line('Your own life', money(-(w.out.you || 0)), true)}
+    ${fin.budget ? line('Your budget for a week', money(fin.budget), (w.out.you || 0) > fin.budget) : ''}${line('The money lasts', f.lasts === Infinity ? 'It grows' : `${f.lasts} days, until ${f.end}`, f.lasts < balance.finance.warnDays)}${fin.got ? line('He collected', money(fin.got)) : ''}
+    <p class="means"><b>His advice:</b> ${esc(advice(sim))}</p>
+    <h3>His contract</h3><p>${money(p.pay)} a day. ${days < 1 ? 'Today is his last day.' : `${days} day${days > 1 ? 's' : ''} left.`}</p>${days < 2 ? contracts(p, `keepsec:${p.id}`) : ''}<button class="link" data-do="letsecgo:${p.id}">Let him go${cost ? `, costs ${money(cost)}` : ''}</button>`,
+  ];
+}
+// The same words all day, or it would change while you read it.
+let said = [];
+const advice = sim => {
+  const key = `${sim.s.seed}-${sim.day}`;
+  if (said[0] !== key) said = [key, sim.moneyAdvice()];
+  return said[1];
+};
+export const financeRow = sim =>
+  row(
+    `${FINANCE.name}, finance manager`,
+    sim.finance
+      ? 'Tells you if you gain, and prepares you for investors'
+      : put(
+          'Tells you if you gain or lose, collects what customers owe, sits next to you when investors come. No desk, about {pay} a day',
+          { pay: money(balance.staff.roles.finance.payPerDay) },
+        ),
+    sim.finance ? 'finchat' : 'finpage:',
+    sim.finance ? 'Write' : 'Meet him',
+  );
+
 const again = () => {
   g.samePlace('phone');
   g.save();
@@ -249,6 +317,14 @@ export const secretaryClicks = {
   secchat: () => openChat('sec'),
   nayachat: () => openChat('naya'),
   secpage: () => g.showApp('secretary'),
+  finchat: () => openChat('fin'),
+  finpage: () => g.showApp('finance'),
+  hirefin(arg) {
+    if (!g.sim.hireFinance(arg.split(',')[1])) return;
+    g.beep(523, 659, 784);
+    g.save();
+    openChat('fin');
+  },
   hiresec(arg) {
     if (!g.sim.hireSecretary(arg.split(',')[1])) return;
     g.beep(523, 659, 784);

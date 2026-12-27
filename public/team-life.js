@@ -102,6 +102,15 @@ export const TASKS = {
     'a kind word for somebody important',
     'the next post',
   ],
+  // Ferdinand, your finance manager.
+  books: [
+    'the bills of this month',
+    'a page with every franc of last week',
+    'the papers for your investors',
+    'who still has to pay us',
+    'what one customer really costs',
+    'a forecast, and a second one for bad days',
+  ],
   // Colette, your secretary.
   desk: [
     'the letters of this week',

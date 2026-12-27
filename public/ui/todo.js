@@ -1,9 +1,10 @@
-// A few things that you can do right now, at the side of the screen. One tap does it. You can fold the list away.
+// What cannot wait, at the side of the screen, under the goal. One tap does it. "More to do" shows other ideas too.
 import { CUSTOMERS } from '../story.js';
 import { g, store, SET } from './state.js';
 import { esc } from './parts.js';
 
 const SHOWN = 4,
+  URGENT = 2,
   NEW_EVERY = 4 * 60; // minutes of the game until the list looks for other ideas
 const $ = id => document.getElementById(id);
 
@@ -294,7 +295,7 @@ let now = [], // the ids on the screen
 export function newTodo() {
   now = [];
 }
-function choose(sim) {
+function choose(sim, more) {
   const { t } = sim.s,
     busy = sim.s.queue.map(a => a.id),
     ok = THINGS.filter(x => !busy.includes(x.id.split('-')[0]) && x.when(sim));
@@ -307,6 +308,7 @@ function choose(sim) {
     // One customer at the most, or the whole list would be about selling.
     free = ok.filter(x => !x.first && !kept.includes(x)),
     out = [...first, ...kept.filter(x => !x.first)].slice(0, SHOWN);
+  if (!more) return first.slice(0, URGENT);
   while (out.length < SHOWN && free.length) {
     const [x] = free.splice(Math.floor(Math.random() * free.length), 1);
     if (!x.id.startsWith('sell-') || !out.some(y => y.id.startsWith('sell-'))) out.push(x);
@@ -319,22 +321,22 @@ export function drawTodo(free) {
   const box = $('todo');
   box.hidden = !free;
   if (!free) return;
-  const folded = g.settings.todo === false,
-    list = folded ? [] : choose(g.sim),
+  const more = g.settings.todo === 'more',
+    list = choose(g.sim, more),
     html = list
       .map(
         x =>
           `<button data-todo="${x.id}"><b>${esc(x.text)}</b><small>${esc(x.note?.call ? x.note(g.sim) : x.note)}</small></button>`,
       )
       .join('');
-  $('fold').setAttribute('aria-expanded', !folded);
+  $('fold').setAttribute('aria-expanded', more);
   if (html === drawn) return;
   drawn = html;
   $('things').innerHTML = html;
 }
 $('todo').onclick = e => {
   if (e.target.closest('#fold')) {
-    g.settings.todo = g.settings.todo === false;
+    g.settings.todo = g.settings.todo === 'more' ? '' : 'more';
     store.set(SET, g.settings);
     return drawTodo(true);
   }

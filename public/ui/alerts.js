@@ -5,7 +5,8 @@ import { g } from './state.js';
 import { esc, face, when } from './parts.js';
 
 const $ = id => document.getElementById(id),
-  STAYS = 12; // seconds on the screen. If you do nothing, it comes back later.
+  STAYS = 12,
+  SHORT = 6; // seconds on the screen. If you do nothing, it comes back later.
 let now = null, // the one on the screen
   left = 0;
 
@@ -21,11 +22,13 @@ export function drawAlert(dt, calm) {
   now = g.sim.nextAlert;
   if (!now) return;
   g.sim.alertShown(now.k);
-  left = STAYS;
+  left = now.once ? SHORT : STAYS;
+  $('alert').dataset.level = now.once ? 'know' : 'need'; // how it looks says how important it is
+  $('alertK').textContent = now.once ? 'Good to know' : ALERT_KINDS[now.kind];
   $('alertT').textContent = now.title;
   $('alertH').textContent = now.text;
   $('alert').hidden = false;
-  g.beep(880, 1175);
+  if (!now.once) g.beep(880, 1175);
 }
 $('alert').onclick = e => {
   const b = e.target.closest('[data-alert]');
@@ -51,12 +54,14 @@ function lines(sim, list) {
 export function alertsPage(sim) {
   const { alerts } = sim.s,
     open = sim.openAlerts,
-    rest = alerts.filter(a => !open.includes(a));
+    rest = alerts.filter(a => !open.includes(a)),
+    ahead = sim.mustsAhead;
   return {
     title: 'Notifications',
     body: `${alerts.some(a => !a.read) ? '<button class="quiet" data-do="allread">Mark all as read</button>' : ''}
-      <h3>Important</h3>${lines(sim, open) || '<p class="none">Nothing waits for you.</p>'}
-      <h3>The rest</h3>${lines(sim, rest) || '<p class="none">Nothing yet.</p>'}`,
+      ${ahead.length ? `<h3>Do not miss</h3>${ahead.map(m => `<p class="ahead"><b>${esc(m.text)}</b><small>${esc(m.when)}</small></p>`).join('')}` : ''}
+      <h3>Needs you</h3>${lines(sim, open) || '<p class="none">Nothing waits for you.</p>'}
+      <h3>Good to know</h3>${lines(sim, rest) || '<p class="none">Nothing yet.</p>'}`,
   };
 }
 export const alertClicks = {

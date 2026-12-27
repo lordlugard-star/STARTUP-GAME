@@ -81,6 +81,7 @@ export const rules = {
   workKind(p) {
     if (p.role === 'social') return 'social';
     if (p.role === 'secretary') return 'desk';
+    if (p.role === 'finance') return 'books';
     if (p.role === 'builder') return this.nextLevel ? 'build' : 'idle';
     if (p.role === 'tester') return this.s.bugs >= 1 ? 'test' : this.nextLevel ? 'help' : 'idle';
     return !this.launched || this.needsSale ? 'wait' : this.canBring && this.openCircles.length ? 'bring' : 'hype';
@@ -135,7 +136,9 @@ export const rules = {
     const same = x => (x.role === p.role ? 1 : 0);
     return (
       this.here
-        .filter(x => x !== p && x.role !== 'secretary' && !x.stuck && !p.stuck?.tried.includes(x.id))
+        .filter(
+          x => x !== p && !['secretary', 'finance'].includes(x.role) && !x.stuck && !p.stuck?.tried.includes(x.id),
+        )
         .sort((x, y) => same(y) - same(x) || y.skill - x.skill)[0] || null
     );
   },

@@ -304,9 +304,9 @@ const look = async () => {
   s.job = null;
   await until(() => !todo.hidden, 'the things to do');
   const things = [...todo.querySelectorAll('[data-todo]')];
-  if (things.length !== 4) bad.push(`things to do: ${things.length}, not 4`);
+  if (things.length > 2) bad.push(`things to do: ${things.length}, more than 2`);
   document.getElementById('fold').click();
-  if (todo.querySelector('[data-todo]')) bad.push('things to do: they do not fold away');
+  if (todo.querySelectorAll('[data-todo]').length !== 4) bad.push('things to do: "More to do" does not open them');
   document.getElementById('fold').click();
   s.t = day;
   game.close();
@@ -442,6 +442,7 @@ const look = async () => {
       input.form.requestSubmit();
       if (document.getElementById('nayaoops')) bad.push('Naya: your words are not safe');
       if (!s.orders.jobs.length) bad.push('Naya: she does not take an order');
+      s.keptNow = true; // or nobody gives you money again
       game.sim.angelOffers('Aline Kamga');
       input.value = 'yes';
       input.form.requestSubmit();
@@ -499,6 +500,34 @@ const look = async () => {
       game.follow(`funding:${id}`);
       check(`Funding, ${id}`);
     }
+    // Whoever gave you money before comes to see you now: the promise, the meeting, and Ferdinand.
+    s.keptNow = true;
+    if (!s.backers.length) bad.push('investors: nobody knows them after the deal');
+    const day = s.t,
+      must = document.getElementById('must');
+    game.close();
+    game.sim.hireFinance('week');
+    s.t = (s.meets - 1) * 1440 + 15.2 * 60;
+    s.queue = [];
+    game.drawPanels();
+    if (must.hidden) bad.push('investors: no question when they come');
+    game.sim.startReview();
+    game.open('review');
+    check('the investors, a question');
+    click('reviewsay:0');
+    check('the investors, a promise');
+    click('reviewpromise:1');
+    check('the investors, the end');
+    click('reviewbye');
+    game.follow('app:finance');
+    check('Finance, Ferdinand');
+    game.sim.fire(game.sim.finance.id);
+    game.follow('app:finance');
+    check('Finance, before you hire');
+    s.t = day;
+    s.queue = [];
+    s.keptNow = true;
+    game.follow('funding:baobab');
     click('raiseref:baobab');
     click('raisestart:baobab,demo');
     check('Funding, before you sign');
@@ -1006,8 +1035,9 @@ const look = async () => {
   click('plankind:voices');
   const clockBefore = s.t;
   s.t = (game.sim.day - 1) * 1440 + 20.5 * 60;
+  const starts = modal.querySelector('[data-do="startplan"]').textContent; // says why not, when it cannot
   click('startplan');
-  if (s.study.night?.plan.place !== 'cloud' || s.study.night.of !== 4) bad.push('training: it does not start');
+  if (s.study.night?.plan.place !== 'cloud' || s.study.night.of !== 4) bad.push(`training: it does not start: ${starts}`);
   check('the training night');
   click('nighthear');
   game.sim.nightTrouble('fast');
@@ -1084,6 +1114,7 @@ const look = async () => {
     click('ofsign');
     if (!s.offers.end?.sign.length || !s.offers.after) bad.push('offers: signing does nothing');
     s.study.ready = s.study.night = null;
+    s.reportSeen = true;
     game.advance(0.1);
     if (game.modalOpen !== 'after') bad.push('offers: the last evening does not come');
     check('the last evening');

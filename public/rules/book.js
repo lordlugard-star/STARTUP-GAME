@@ -30,7 +30,7 @@ export const rules = {
     return { from, to, lines: Math.abs(rest) < 1 ? lines : [...lines, { id: 'other', n: rest, names: [] }] };
   },
   bookMorning() {
-    if (this.s.report) this.s.report.book = this.bookNow;
+    if (this.s.report) this.s.report.book = { ...this.bookNow, day: this.s.report.day };
     this.s.book = { from: this.s.cash, lines: [] };
   },
   // An older save has no list yet, or one with a line that does not exist any more.

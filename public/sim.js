@@ -12,6 +12,7 @@ import * as way from './rules/way.js';
 import * as family from './rules/family.js';
 import * as campus from './rules/campus.js';
 import * as alerts from './rules/alerts.js';
+import * as calm from './rules/calm.js';
 import * as people from './rules/people.js';
 import * as selling from './rules/selling.js';
 import * as surprises from './rules/surprises.js';
@@ -31,6 +32,7 @@ import * as reports from './rules/reports.js';
 import * as play from './rules/play.js';
 import * as pitch from './rules/pitch.js';
 import * as raising from './rules/raising.js';
+import * as backers from './rules/backers.js';
 import * as calendar from './rules/calendar.js';
 import * as network from './rules/network.js';
 import * as story from './rules/story.js';
@@ -50,6 +52,7 @@ import * as traffic from './rules/traffic.js';
 import * as ads from './rules/ads.js';
 import * as manager from './rules/manager.js';
 import * as orders from './rules/orders.js';
+import * as finance from './rules/finance.js';
 import * as secretary from './rules/secretary.js';
 import * as products from './rules/products.js';
 import * as words from './rules/words.js';
@@ -70,6 +73,7 @@ export const SUBJECTS = [
   campus,
   family,
   alerts,
+  calm,
   people,
   selling,
   surprises,
@@ -90,6 +94,7 @@ export const SUBJECTS = [
   play,
   pitch,
   raising,
+  backers,
   calendar,
   network,
   story,
@@ -109,6 +114,7 @@ export const SUBJECTS = [
   manager,
   orders,
   secretary,
+  finance,
   products,
   words,
 ];
@@ -139,6 +145,7 @@ export const ACTIONS = {
   latte: { label: 'Coffee with a stranger', verb: 'Having coffee', at: 'cafe' },
   relax: { label: 'Sit on the bench', verb: 'Relaxing', at: 'park' },
   record: { label: 'Record', verb: 'Recording' }, // where depends on what, see SOURCES in training.js
+  review: { label: 'Sit down with your investors', verb: 'In the meeting', at: 'desk', panel: 'review' },
   network: { label: 'Go to the meetup', verb: 'Networking', at: 'hub' },
   meet: { label: 'Pitch in person', verb: 'Pitching', at: 'bank' },
   pitchnight: { label: 'Go on stage: Pitch Night', verb: 'Pitching', at: 'hub', panel: 'pitchnight' },
@@ -193,6 +200,8 @@ export class Sim {
       noChapters = !s.story,
       oneProduct = !s.sid,
       oldMoney = !s.payers,
+      noApps = !s.apps,
+      noBackers = !s.backers,
       out = Object.assign(s, { ...this.storyFields(), school: null, ...s });
     delete s.scene; // from when Dad brought the fees to your room
     if (older) {
@@ -217,6 +226,9 @@ export class Sim {
     this.dropGone();
     this.upgradeProducts(oneProduct);
     this.upgradeReports(noReports);
+    this.upgradeBackers(noBackers);
+    this.upgradeApps(noApps);
+    s.sec.did ||= {}; // since 0.58.0 she counts what she did
     s.own = Math.max(1, s.own); // until 0.53.0 it could go below zero
     return out;
   }
@@ -381,6 +393,7 @@ export class Sim {
     if (id === 'pool' || id === 'darts' || id === 'rush') return this.whyPlay(id);
     if (id === 'pitchnight') return this.whyPitchNight();
     if (id === 'techevent') return this.whyTechEvent();
+    if (id === 'review') return this.whyReview();
     if (id === 'home') return this.whyCall(target === 'dad' ? 'dad' : 'mum');
     if (id === 'study' && !this.atSchool)
       return s.school ? 'You lost your place' : 'This save is from before school was added';
@@ -408,6 +421,7 @@ export class Sim {
     if (c?.perDay && (s.today[id] || 0) >= c.perDay) return 'Enough for today';
     if (id === 'pitch' || id === 'meet') {
       if (s.pitched) return 'One pitch a day';
+      if (this.whyNewMoney()) return this.whyNewMoney();
       const d = this.b.investors.deals.find(d => !s.deals.includes(d.name));
       if (!d) return 'No investors left to ask';
       if (s.level < d.minLevel || s.users < d.minUsers)
@@ -458,6 +472,7 @@ export class Sim {
     if (id === 'pitchnight') return 'Three investors, and questions you do not know';
     if (id === 'techevent') return `${this.techEvent.name}, about ${Math.round(this.techEvent.minutes / 60)} hours`;
     if (id === 'check') return 'Opens their page';
+    if (id === 'review') return 'They want to know how it goes';
     if (id === 'offices')
       return this.workplaceInfo ? `You have ${WORKPLACES[this.s.workplace].name.toLowerCase()}` : 'For your team';
     if (id === 'outside') return 'Walk around town';
@@ -524,6 +539,7 @@ export class Sim {
       if (a.id === 'sell') this.startTalk(this.customerOf(a.target));
       if (a.id === 'pitchnight') this.startPitch();
       if (a.id === 'techevent') this.startTechEvent();
+      if (a.id === 'review') this.startReview();
       this.unlock(a.id);
       this.on('panel', ACTIONS[a.id].panel);
       return this.finish();
@@ -602,6 +618,8 @@ export class Sim {
     });
     this.managerTick();
     this.secTick();
+    this.secAhead();
+    this.finTick();
     this.progressTick();
     this.runSoon();
     const before = Math.floor(s.t / DAY),
@@ -742,6 +760,7 @@ export class Sim {
       s.deals.push(d.name);
       this.book(d.cash, 'investor', d.name);
       s.own = Math.max(1, s.own - d.ownershipGiven);
+      this.newBacker({ name: INVESTORS[d.name]?.name || d.name, likes: 'money', cash: d.cash, own: d.ownershipGiven });
       this.on('deal', d);
       if (INVESTORS[d.name]) this.tell(d.name, INVESTORS[d.name].hello);
     } else this.on('toast', 'They said no. Try again tomorrow in a better mood.');
@@ -913,6 +932,8 @@ export class Sim {
     this.pitchMorning();
     this.raisingMorning();
     this.each(() => this.trafficMorning());
+    this.backersMorning();
+    this.financeMorning();
     this.reportsMorning();
     this.bookMorning();
     this.on('morning');
@@ -920,7 +941,8 @@ export class Sim {
 
   /* ---- company ---- */
   whyBuy(id) {
-    return this.has(id) ? 'Yours' : this.s.cash < this.b.shop[id].cost ? 'Not enough cash' : '';
+    if (this.has(id)) return 'Yours';
+    return this.s.cash < this.b.shop[id].cost ? 'Not enough cash' : this.whyBackers(this.b.shop[id].cost);
   }
   buy(id) {
     if (this.whyBuy(id)) return;

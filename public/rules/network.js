@@ -2,6 +2,7 @@
 import { LEVELS, BUILDERS, INVESTORS_ONLINE, OPENING, ANSWERS } from '../builders.js';
 import { STARTS } from '../pitch.js';
 import { clamp } from './common.js';
+import { onlineBacker } from './backers.js';
 
 // net: how well a builder or an investor knows you. asked: the day of their last advice. shown: the day you last showed your product.
 // letters: your message to an investor, { state, day, offer }. state: wait, no, offer, in or refused.
@@ -92,6 +93,7 @@ export const rules = {
     if (l?.state === 'in') return 'Invested in you';
     if (l?.state === 'wait') return 'Waiting for an answer';
     if (l?.state === 'offer') return 'Made you an offer';
+    if (this.whyNewMoney()) return this.whyNewMoney();
     if (this.s.users < I.needs) return `Reads messages from ${I.needs} users`;
     if (this.s.today.letter && !hers) return 'One message a day';
     return this.daysAgain(l?.day, this.b.network.waitDays);
@@ -141,6 +143,7 @@ export const rules = {
     if (!yes) return;
     this.book(l.offer.cash, 'investor', INVESTORS_ONLINE[id].name);
     s.own = Math.max(1, s.own - l.offer.own);
+    this.newBacker(onlineBacker(id, l.offer));
     this.feed({
       who: INVESTORS_ONLINE[id].name,
       by: id,

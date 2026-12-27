@@ -104,6 +104,8 @@ test('good answers bring money, bad ones do not', () => {
     assert.equal(good.s.cash, cash + p.offer.cash, 'only once');
     good.endPitch();
     assert.equal(good.s.pitch, null);
+    assert.match(good.why('pitchnight'), /Keep one promise/);
+    good.s.keptNow = true;
     assert.match(good.why('pitchnight'), /300 users/);
     const bad = ready(60, seed);
     assert.equal(pitch(bad, 'worst').result, 'no');

@@ -338,6 +338,7 @@ export const rules = {
     else if (p.role === 'tester' && this.s.bugs < 0.5)
       now = this.nextLevel ? 'No bugs now, so they help to build.' : 'No bugs now, so there is nothing to do.';
     else if (p.role === 'social') now = 'Handles Social and your messages.';
+    else if (p.role === 'finance') now = 'Watches your money. Ask him any time.';
     else if (p.role === 'secretary') now = 'Looks after you and the team. Write to her any time.';
     else if (p.role === 'promoter' && !this.launched) now = 'Cannot help much until your product is ready.';
     else if (p.role === 'promoter' && this.needsSale) now = 'Make your first sale. Then they can bring people.';
@@ -482,7 +483,7 @@ export const rules = {
   startIssue(id, who) {
     const s = this.s,
       here = [...(this.here.length ? this.here : this.atWork)]
-        .filter(p => p.role !== 'secretary') // she never brings you her own problems
+        .filter(p => !['secretary', 'finance'].includes(p.role)) // they never bring you their own problems
         .sort(() => this.rnd() - 0.5),
       pairs = here.length > 1;
     if (!here.length || s.issue) return;

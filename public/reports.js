@@ -13,6 +13,7 @@ export const SPENT = {
     'Servers, the office, electricity, training',
     ['servers', 'crowd', 'office', 'light', 'repair', 'training', 'customers', 'freeweek'],
   ],
+  investors: ['Your investors', 'Their part of the profit, and what you bought back', ['share', 'back']],
   gear: ['Things you bought', 'Computers, machines, furniture', ['bought']],
   you: [
     'Your own life',

@@ -18,7 +18,7 @@ import { frontierPage } from './frontier.js';
 import { musicPage } from './music.js';
 import { dashboardNews } from './dashboard.js';
 import { poolPage } from './pool-app.js';
-import { secretaryPage } from './secretary.js';
+import { financePage, secretaryPage } from './secretary.js';
 import { fundingPage } from './raising.js';
 import { reportsPage } from './reports.js';
 import { adsPage, trafficPage } from './ads.js';
@@ -76,6 +76,11 @@ const APPS = {
     '#0f5f5a',
     '<path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H5.500A1.500 1.500 0 0 1 4 17.500zM20 13h-3v6h1.500a1.500 1.500 0 0 0 1.500-1.500zM18 19c0 1.700-2 2.500-5 2.500"/>',
   ],
+  finance: [
+    'Finance',
+    '#2f5d3a',
+    '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01"/>',
+  ],
   office: ['Homes', '#5b6b74', '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>'],
   pool: [
     '8 Ball',
@@ -108,7 +113,7 @@ const APPS = {
 // The home screen: each group has a name, so that you know where to look.
 const GROUPS = {
     Social: ['social', 'messages', 'contacts', 'alerts'],
-    Startup: ['startup', 'first', 'reports', 'ads', 'team', 'work', 'secretary', 'funding'],
+    Startup: ['startup', 'first', 'reports', 'ads', 'team', 'work', 'secretary', 'finance', 'funding'],
     Tech: ['shop', 'frontier'],
     School: ['school', 'calendar'],
     Life: ['bank', 'office', 'jobs', 'story', 'pool'],
@@ -129,12 +134,13 @@ export function phoneView(sim, balance, ui) {
       shop: s.machines.faults.length,
       funding: sim.raiseWaits,
       secretary: sim.secretary ? s.sec.new : 0,
+      finance: sim.finance ? s.fin.new : 0,
       work: unreadTeam(s) || (s.issue ? 1 : 0),
       school: s.school ? sim.gaps.length : 0,
     };
   const icon = id => {
     const [l, c, d] = APPS[id];
-    return `<button class="app" data-do="app:${id}"><span style="background:${c}">${svg(d)}${badge[id] ? `<em>${badge[id]}</em>` : ''}</span>${l}</button>`;
+    return `<button class="app" data-do="app:${id}"><span style="background:${c}">${svg(d)}${sim.newApp(id) ? '<em class="fresh">New</em>' : badge[id] ? `<em>${badge[id]}</em>` : ''}</span>${l}</button>`;
   };
   const bat = Math.max(8, Math.round(100 - ((sim.minuteOfDay - 420 + 1440) % 1440) / 11));
   const status = `<div class="status"><b>${clock(sim.minuteOfDay)}</b><span><svg viewBox="0 0 18 12" width="18" height="12" fill="currentColor" aria-hidden="true"><rect y="8" width="3" height="4"/><rect x="5" y="5" width="3" height="7"/><rect x="10" y="2.500" width="3" height="9.500"/><rect x="15" width="3" height="12" opacity=".35"/></svg>${bat}%<u class="bat"><i style="width:${bat}%"></i></u></span></div>`;
@@ -216,6 +222,7 @@ export function phoneView(sim, balance, ui) {
     frontier: () => frontierPage(sim, ui.person),
     work: () => teamPage(sim, ui.person),
     secretary: () => secretaryPage(sim),
+    finance: () => financePage(sim),
     ads: () => adsPage(sim, ui.person),
     traffic: () => trafficPage(sim),
     funding: () => fundingPage(sim, ui.person),
@@ -240,12 +247,11 @@ export function phoneView(sim, balance, ui) {
     inner = `<div class="home"><div class="bigclock"><b>${clock(sim.minuteOfDay)}</b><small>${WEEK[sim.weekday]}, day ${sim.day}</small></div><div class="groups">${Object.entries(
       GROUPS,
     )
+      .map(([name, ids]) => [name, ids.filter(id => sim.hasApp(id) && (s.lab.began || !LATER.includes(id)))])
+      .filter(([, ids]) => ids.length)
       .map(
         ([name, ids]) =>
-          `<section class="apps${ids.length < 3 ? ' half' : ids.length > 4 ? ' five' : ''}"><h3>${name}</h3>${ids
-            .filter(id => s.lab.began || !LATER.includes(id))
-            .map(icon)
-            .join('')}</section>`,
+          `<section class="apps${ids.length < 3 ? ' half' : ids.length > 4 ? ' five' : ''}"><h3>${name}</h3>${ids.map(icon).join('')}</section>`,
       )
       .join('')}</div><div class="dock">${DOCK.map(icon).join('')}</div></div>`;
   else {

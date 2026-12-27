@@ -51,7 +51,9 @@ export const rules = {
     const s = this.s;
     if (id === s.workplace) return 'You rent this one';
     if (this.seated.length > this.b.workplaces.floors[id].desks) return 'Too small for your team';
-    return s.cash < this.rentPrice(id) ? `You need ${money(this.rentPrice(id))}` : '';
+    return s.cash < this.rentPrice(id)
+      ? `You need ${money(this.rentPrice(id))}`
+      : this.whyBackers(this.rentPrice(id), false);
   },
   rentOffice(id) {
     if (this.whyRent(id)) return false;

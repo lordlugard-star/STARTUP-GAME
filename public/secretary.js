@@ -26,7 +26,17 @@ export const DUTIES = {
   team: ['Problems in the team', 'She reads the team chat and brings you what they wait for'],
   customers: ['Questions of customers', 'The ones where somebody has to decide'],
   food: ['Your food', 'She sees when you forget to eat, and sends for something'],
-  day: ['Your day', 'In the morning: class, events, money, and who leaves'],
+  day: ['Your day', 'What is on today, a word before everything important, and what she did'],
+};
+// What she did, by the kind of question: [on her page, in her evening message, for one and for more].
+export const DID = {
+  hire: ['People she found', 'found somebody new', 'found {n} new people'],
+  renew: ['Contracts', 'settled a contract', 'settled {n} contracts'],
+  issue: ['Problems in the team', 'settled a problem in the team', 'settled {n} problems in the team'],
+  stuck: ['Helped somebody who was stuck', 'got help for somebody', 'got help for {n} people'],
+  customer: ['Answered customers', 'answered a customer', 'answered {n} customers'],
+  food: ['Fed you', 'made sure that you ate', 'made you eat {n} times'],
+  remind: ['Reminded you', 'reminded you once', 'reminded you {n} times'],
 };
 export const MODES = { off: 'Leave it', ask: 'Ask me', do: 'You decide' };
 export const YOURS_ALONE =
@@ -43,7 +53,9 @@ const HIRE = '(hire|find|get|need|want|look for|looking for|search|recruit|bring
 export const roleIn = text => Object.keys(WHO).find(r => WHO[r].test(text)) || '';
 export const ORDERS = [
   ['naya', /^(please )?(tell|ask|say to|write to|inform) naya\b/],
+  ['did', /\bwhat did you do\b|\bwhat have you done\b/],
   ['remind', /\b(remind|reminder|rappelle|wake me)\b/],
+  ['ahead', /\b(coming up|upcoming|next days|this week|pitch night|(when|what).* investors?|important)\b/],
   // "you decide who we hire", "ask me before you hire", "stop hiring"
   [
     'mode',
@@ -90,6 +102,7 @@ export const YES = /^(yes|yeah|yep|yup|ok|okay|sure|go|go ahead|do it|oui|fine|p
 export const QUICK = [
   'How are we doing?',
   'What is on today?',
+  'What is coming up?',
   'What should I do now?',
   'Find us a developer',
   'I am hungry',
@@ -102,6 +115,38 @@ const staffed = S => S.here.some(p => !S.isHelper(p));
 // What she says. A list of lines goes through vary in rules/words.js: you read all of them before one comes back. {words}
 // are true numbers and names, see trueWords there, or what the line is about.
 export const SAYS = {
+  eve: [
+    'Tomorrow at {hour}: {x}. Sleep early, I mean it.',
+    'Before you go to bed: {x}, tomorrow at {hour}. Do not plan anything over it.',
+    'Put this on your pillow: tomorrow, {hour}, {x}.',
+    'Tomorrow is one of those days. {x}, at {hour}.',
+    'I ironed nothing, but I tell you: {x}, tomorrow at {hour}.',
+    'If you remember one thing tomorrow, it is this: {x}, {hour}.',
+  ],
+  hour: [
+    'One hour, boss. {x}, at {hour}. Finish what you do and go.',
+    '{x} at {hour}. Wash your face, there is still time.',
+    'I look at the clock for both of us: {x}, {hour}.',
+    'Shoes on. {x} begins at {hour}.',
+    'You said I should not let you miss it. {x}, {hour}.',
+    'Close the laptop slowly. {x} at {hour}.',
+  ],
+  evening: [
+    'I go home now. Today I {list}.',
+    'My day in one line: I {list}. Good evening.',
+    'So that you know what you pay me for: today I {list}.',
+    'Coat on, light off. I {list}. Until tomorrow.',
+    'Today I {list}. The rest slept, so I let it sleep.',
+  ],
+  quiet: [
+    'Nothing big in the next days. Work in peace.',
+    'My page is empty for a week. That will not last.',
+    'Nothing you could miss. I looked twice.',
+  ],
+  didNothing: [
+    'Today nothing yet. Give me something, my hands are cold.',
+    'I watched. That is also work, ask any ministry.',
+  ],
   meet: ['You have a team now. Who answers them?', 'Colette here, secretary. I can do it while you live a little.'],
   first:
     'Good. I have my own chair, my own pen, and your phone number. Write to me here any time, also at night. Try: “Find us a developer”.',
