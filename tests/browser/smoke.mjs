@@ -1030,6 +1030,12 @@ const look = async () => {
   game.follow('train:plan');
   check('training, the plan');
   s.cash += 1e6;
+  s.lab.mods.cable = 1; // the news can cut the internet cable, and then there is no cloud and nobody to ask
+  game.follow('train:plan');
+  if (!modal.querySelector('[data-do="planplace:cloud"]').disabled)
+    bad.push('training: the cloud works without internet');
+  delete s.lab.mods.cable;
+  game.follow('train:plan');
   click('planplace:cloud');
   click('plannights:1');
   click('plankind:voices');
