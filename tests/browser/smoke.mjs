@@ -1037,7 +1037,8 @@ const look = async () => {
   s.t = (game.sim.day - 1) * 1440 + 20.5 * 60;
   const starts = modal.querySelector('[data-do="startplan"]').textContent; // says why not, when it cannot
   click('startplan');
-  if (s.study.night?.plan.place !== 'cloud' || s.study.night.of !== 4) bad.push(`training: it does not start: ${starts}`);
+  if (s.study.night?.plan.place !== 'cloud' || s.study.night.of !== 4)
+    bad.push(`training: it does not start: ${starts}`);
   check('the training night');
   click('nighthear');
   game.sim.nightTrouble('fast');
